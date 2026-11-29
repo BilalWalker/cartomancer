@@ -1236,6 +1236,37 @@
         "chatSessionId": "sess_822f2039-fa77-430a-9942-7440c049c6c9",
         "timestamp": 1795701819515
       }
+    ],
+    "25.1 Playwright frame benchmark": [
+      {
+        "executionId": "04502130-19cc-4347-a888-8bd26e227d65",
+        "chatSessionId": "sess_822f2039-fa77-430a-9942-7440c049c6c9",
+        "timestamp": 1795701866621
+      },
+      {
+        "executionId": "04502130-19cc-4347-a888-8bd26e227d65",
+        "chatSessionId": "sess_822f2039-fa77-430a-9942-7440c049c6c9",
+        "timestamp": 1795702265679
+      }
+    ],
+    "25. Frame benchmark": [
+      {
+        "executionId": "04502130-19cc-4347-a888-8bd26e227d65",
+        "chatSessionId": "sess_822f2039-fa77-430a-9942-7440c049c6c9",
+        "timestamp": 1795702265828
+      }
+    ],
+    "26. Checkpoint - End of block": [
+      {
+        "executionId": "04502130-19cc-4347-a888-8bd26e227d65",
+        "chatSessionId": "sess_822f2039-fa77-430a-9942-7440c049c6c9",
+        "timestamp": 1795702265967
+      },
+      {
+        "executionId": "04502130-19cc-4347-a888-8bd26e227d65",
+        "chatSessionId": "sess_822f2039-fa77-430a-9942-7440c049c6c9",
+        "timestamp": 1795702328925
+      }
     ]
   }
 }

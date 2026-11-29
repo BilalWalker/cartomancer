@@ -526,15 +526,15 @@ Each task is small (a few files) and ends with its own commit. A piece of code a
   - Update the task status in `.kiro/specs/map-views/tasks.md` and `.kiro/specs/map-views/tasks.meta.json` (if it exists) and commit those files together as one commit with the subject `Specs: record map-views task status`. If they did not change, make no commit.
   - _Requirements: 19.2, 19.5, 29.5_
 
-- [ ] 25. Frame benchmark
-  - [ ] 25.1 Playwright frame benchmark
+- [x] 25. Frame benchmark
+  - [x] 25.1 Playwright frame benchmark
     - Create `kit/demo/playwright.config.ts` (starts the Vite server, a Chromium project, a separate command from the default suite) and `kit/demo/bench/frame-bench.spec.ts`: load the Large_Generated_Map, move the player along a fixed seeded path for at least 300 frames, measure each View's draw time with `performance.now()` and the interval between animation frames, measure the Full_Map at the fit zoom and at 4 px per world unit, count the paths begun per frame for each View with a counting wrapper around the Canvas_Interface, and print the median, 95th percentile and maximum in ms with 2 decimals for each View (Minimap, Full_Map, Tilted_View) on both the Town_Map and the Large_Generated_Map (the player path and the 300 frame minimum apply to each map; the Full_Map is measured at both zoom levels on each), plus browser name and version, Node version, viewport, Device_Pixel_Ratio and machine description. No pass or fail threshold on the numbers. It fails with a plain reason only when fewer than 300 frames were measured (stating both numbers), a time is not finite or is negative (naming the View and the measurement), or the page or browser cannot run.
     - Add a Node-level test `kit/demo/tests/bench-stats.test.ts` for the statistics helper (median, 95th percentile, maximum, the failure reasons) in `kit/demo/bench/bench-stats.ts`.
     - Run `npm run bench` once (generous timeout) and put the printed numbers in the commit body. The benchmark stays out of `npm test`.
     - Commit subject: `Demo: add Playwright frame benchmark`
     - _Requirements: 18.1, 18.2, 18.3, 18.4, 18.5, 18.6, 18.8, 18.9, 18.10, 22.13_
 
-- [ ] 26. Checkpoint - End of block
+- [x] 26. Checkpoint - End of block
   - Run `npm run build` and `npm test` in `kit/engine` and in `kit/demo`, each as its own call, with run times. Run `npm run bench` in `kit/engine` and `npm run bench` in `kit/demo` once more. Run `git status` and `git log --oneline` as separate calls.
   - Update the task status in `tasks.md` and `tasks.meta.json` (if it exists) and commit those two files together with the subject `Specs: record map-views task status`.
   - Report plainly: the start command and address of the demo page (`npm run dev` in `kit/demo`, `http://localhost:5173/`), real `git status` output, the commit list, test results with time, measured route times, measured frame times (median, 95th percentile, maximum for each View on both the Town_Map and the Large_Generated_Map, with the machine description), the result of the dev tooling audit of task 23.1 with any package left at its version and paths begun per frame, and anything not done or not verified. Do not report credit figures. Do not push. Ensure all tests pass, ask the user if questions arise.
