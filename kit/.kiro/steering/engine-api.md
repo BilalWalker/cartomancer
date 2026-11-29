@@ -26,7 +26,7 @@ Each mount function takes a canvas element, an `Engine` and optional options, an
 - `mountFullMap(canvas, engine, options?)`: pan, zoom, click to set a destination. Handle: `pan`, `zoomAt`, `fit`, `follow`, `select`, `selectPlace`, `resize`, `destroy`.
 - `mountTiltedView(canvas, engine, options?)`: buildings as raised blocks. Handle: `setTiltAngle`, `setHeightFactor`, `resize`, `destroy`.
 
-Options common to all: `smoothingDurationMs`, `images`, `services`, `onNotice`, `onGuidance`, `liveRegion`.
+Options common to all: `smoothingDurationMs`, `images`, `services`, `onNotice`, `onGuidance`, `liveRegion`, `playerMarker` (`"arrow"` by default, or `"vehicle"`).
 
 ## Style keys, colours
 

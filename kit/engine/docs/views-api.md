@@ -192,6 +192,7 @@ Every option is optional.
 | `onNotice` | all | a function called with `{ message }` for each notice and drawing problem | none |
 | `onGuidance` | all | a function called with the guidance sentence whenever it changes | none |
 | `liveRegion` | all | an element; it becomes an `aria-live="polite"` region and receives the guidance sentence (and, for the full map, the focus announcements) | none |
+| `playerMarker` | all | `"arrow"` or `"vehicle"` | `"arrow"` |
 | `minZoom` | `mountMinimap` | number from 0.001 to 1000 | 0.5 (or the first zoom, if lower) |
 | `maxZoom` | `mountMinimap` | number from 0.001 to 1000, above `minZoom` | 4 (or the first zoom, if higher) |
 | `zoom` | `mountMinimap` | number from 0.001 to 1000, inside the zoom limits | 1 |
@@ -202,6 +203,15 @@ Every option is optional.
 | `heightFactors` | `mountTiltedView` | an object from prop kind to a finite number from 0 to 100 | factor 1 for every kind |
 
 `smoothingDurationMs` has no effect on the full map, which does not smooth its camera.
+
+`playerMarker` chooses the shape drawn for the player. `"arrow"` is a triangle that points along
+the heading. `"vehicle"` is a small rounded body with a clear front, turned to the heading; in the
+tilted view it also shows side faces. Any other value returns a `ViewError` that names
+`playerMarker` and the allowed values.
+
+```ts
+const view = mountMinimap(canvas, engine, { playerMarker: "vehicle" });
+```
 
 A rejected option returns a `ViewError` that names the option and its range.
 
