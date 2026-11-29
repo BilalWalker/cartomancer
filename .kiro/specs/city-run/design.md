@@ -2,7 +2,7 @@
 
 ## Overview
 
-City Run is a static page built with Vite and TypeScript (strict). One `Engine` from the kit holds the map, the position and the destination. The application adds a car, a run with a timer and a score, controls for keyboard and touch, a HUD, and a look. It uses the engine only through `kit/engine/src/index.ts` and does not change the engine or the views.
+City Run is a static page built with Vite and TypeScript (strict). One `Engine` from the kit holds the map, the position and the destination. The application adds a car, a run with a timer and a score, controls for keyboard and touch, a HUD, and a look. It uses the engine only through `kit/engine/src/index.ts`. The application itself does not change the engine or the views. Two kit changes, made first and in the kit, are the only allowed edits under `kit/engine/`: K1 (`Engine.getRerouteCount()`) and K2 (the `playerMarker` option of the three mount functions). The kit's spec template is also fixed first (Requirement 12).
 
 The page has three canvases. The Tilted_Main_View fills the main area and shows the road ahead. The Minimap sits in a corner and is always visible. The Full_Map lives in an overlay that opens on the M key or the "Map" button and lets the player pick a destination by hand. Around them sit the HUD (guidance sentence, distance left, timer, speed, messages) and, on narrow screens, the Touch_Controls.
 
@@ -15,12 +15,14 @@ All logic that is not drawing or DOM is pure: it takes the time step in millisec
 - **Map text bundled.** `import cityText from "../maps/city.map.json?raw"` puts the text in the bundle, so there is no request at run time.
 - **Fixed-step driving.** The frame loop collects time in an accumulator, clamps one frame to 100 ms and advances the car in steps of 1/60 s. This keeps physics deterministic and stops the car passing through a thin blocked area after a stall.
 - **Blocked areas stop the car.** The engine already leaves roads that cross blocked areas out of routes. The car itself is kept out of a blocked area by the application with its own point-in-polygon test. Off-road ground slows the car, so leaving the road is possible but costly, and rerouting can be shown.
-- **Road surface from `snapToRoad`.** The distance to the nearest usable road comes from `snapToRoad(map, point)` and the road width from `map.roads`. On a map of about 150 roads this is cheap enough per step; the speed is measured in task 10.
+- **Road surface from `snapToRoad`.** The distance to the nearest usable road comes from `snapToRoad(map, point)` and the road width from `map.roads`. On a map of about 150 roads this is cheap enough per step; the speed is measured in task 13.
 - **Manual choice starts a new run.** Choosing a place on the Full_Map resets the timer and distance, so the score stays fair (par time is taken from the new first route).
 - **Full map pauses the game.** Picking on a map while the car moves is hard, so the car and the timer stop while the overlay is open.
 - **Full map mounted on open, destroyed on close.** A canvas with CSS size 0 cannot be mounted, so the overlay is not mounted while hidden. The Tilted_Main_View and the Minimap are mounted once.
-- **Reroute detection by route signature.** The engine has no reroute event. The Reroute_Detector compares a signature of `getRoute()` (destination key, start of first part, number of parts, length) for the same destination between frames. If task 6.6 shows the signature cannot tell a replaced route from the same route, this is a kit gap and Task 13 applies.
-- **Test_Probe.** With `?test` in the address, the page sets `window.__cityRun` with read access to the Run_State, the elapsed time, the reroute count, the Car, and the controls `setAutopilot(on)` and `nudgeOffRoute()`. Without the query nothing is exposed. The demo page uses the same approach with `?bench`.
+- **Reroute detection by the engine count.** The engine had no reroute signal, and a route signature cannot reliably tell a replaced route from the same one. K1 adds `Engine.getRerouteCount()` to the kit. The Reroute_Detector is a thin wrapper: it keeps the last count seen and reports a reroute when the count goes up. A count that goes down (reset by `setDestination` or `clearDestination`) is taken as the new baseline, not as a reroute.
+- **Player marker from the kit.** The views drew only a round marker. K2 adds the shared option `playerMarker` (`"arrow"` or `"car"`) to the three mount functions, and City Run passes `"car"`. The application draws no marker of its own.
+- **Names in the repository.** Requirement 7.6 stays a statement. The reviewer scans for other products' names from outside, and the repository holds no list of such names, so there is no deny-list file or test.
+- **Test_Probe.** With `?test` in the address, the page sets `window.__cityRun` with read access to the Run_State, the elapsed time, the reroute count (read from `Engine.getRerouteCount()`), the Car (position, heading, speed), and the controls `setAutopilot(on)` and `nudgeOffRoute()`. Without the query nothing is exposed. The demo page uses the same approach with `?bench`.
 - **Score and par.** Par speed is 40 world units per second, below the top speed of 60, so a clean drive scores near 1000 and a slow one falls smoothly.
 - **Distance unit in text.** World units are shown as "m". The town is invented, so there is no real scale.
 
@@ -67,9 +69,9 @@ scripts/make-map.ts  writes maps/city.map.json (run with vite-node)
 
 ## Views
 
-- `mountTiltedView(mainCanvas, engine, { tiltAngleDegrees: 40, heightFactors: { building: 1.2 }, onNotice })`, once.
-- `mountMinimap(miniCanvas, engine, { zoom: 1.5, onNotice })`, once. Canvas 200 px square on desktop and 130 px at 375 px width, fixed in the top-right corner of the main area.
-- `mountFullMap(overlayCanvas, engine, { onSelect, onNotice, liveRegion })` on open; `handle.destroy()` on close.
+- `mountTiltedView(mainCanvas, engine, { tiltAngleDegrees: 40, heightFactors: { building: 1.2 }, playerMarker: "car", onNotice })`, once.
+- `mountMinimap(miniCanvas, engine, { zoom: 1.5, playerMarker: "car", onNotice })`, once. Canvas 200 px square on desktop and 130 px at 375 px width, fixed in the top-right corner of the main area.
+- `mountFullMap(overlayCanvas, engine, { onSelect, playerMarker: "car", onNotice, liveRegion })` on open; `handle.destroy()` on close.
 - Palette: `src/palette.ts` exports `palette` (map colours by kit style key, line styles, HUD colours). `map-builder.ts` copies the map keys into `style`. `src/theme.ts` sets the HUD keys as CSS custom properties on `document.documentElement`.
 - `onNotice` goes to `Hud.showNotice`. A `ViewError` from a mount goes to `Hud.showError`; the page keeps running with the views that did mount.
 - Resize: a `ResizeObserver`-free path is not needed, since the views observe their canvas; the application also calls `resize()` on `window` resize through the `Views` wrapper in `src/views.ts` (mount and destroy bookkeeping; the file is tested with fake mount functions).
@@ -122,8 +124,11 @@ export function parMs(routeLengthUnits: number): number
 export function score(elapsedMs: number, parMs: number): number
 
 // src/run/reroute-detector.ts
-export function routeSignature(route: Route | undefined): string
-export class RerouteDetector { observe(route: Route | undefined, destinationKey: string): boolean }
+export class RerouteDetector {
+  constructor(engine: { getRerouteCount(): number })
+  observe(): boolean   // true when getRerouteCount() is higher than the last value seen
+  reset(): void        // takes the current count as the baseline (new destination)
+}
 
 // src/game.ts
 export class Game {
@@ -226,7 +231,7 @@ The autopilot driving the remaining route never produces a reroute
 
 ### Property 14: Reroute detected
 
-After the car is put on a street off the route and the engine's delay has passed, the detector reports exactly one reroute and the new route starts near the car
+After the car is put on a street off the route and the engine's delay has passed, the detector (watching `getRerouteCount()`) reports exactly one reroute and the new route starts near the car
 
 **Validates: Requirements 5.3**
 
@@ -242,6 +247,18 @@ No source file other than `frame-loop.ts` and `main.ts` mentions `Date.now`, `ne
 
 **Validates: Requirements 10.6**
 
+### Property 17: Reroute count (kit change K1)
+
+For any generated map, destination and sequence of positions, `getRerouteCount()` goes up by exactly one for each replaced route, stays unchanged while the position stays on the route, and is 0 after `setDestination` or `clearDestination`
+
+**Validates: Requirements 11.1**
+
+### Property 18: Player marker option (kit change K2)
+
+For any value given as `playerMarker`, the mount function accepts it exactly when it is `"arrow"` or `"car"`, and returns a `ViewError` naming the option otherwise; for any heading the car marker's front point lies in the heading direction from the marker centre
+
+**Validates: Requirements 11.3, 11.4, 11.5**
+
 
 ## Error Handling
 
@@ -256,45 +273,41 @@ No source file other than `frame-loop.ts` and `main.ts` mentions `Date.now`, `ne
 
 - Default_Suite (`npm test` in `apps/city-run/`, Vitest with fast-check): the properties above plus examples for formatting, keyboard and touch state, the help text, the HUD messages, the mount bookkeeping with fake mount functions and `index.html` landmarks. Target runtime: under 20 seconds, limit 60.
 - Kit tests before each commit: `npm --prefix kit/engine run test` and `npm run test:kit` in `kit/`.
-- E2E_Suite (`npm run test:e2e`, Playwright, Chromium, against `vite preview` of the build on port 4174): full run at 1280 by 800; full run at 375 by 667 with touch; keyboard-only map use; no sideways scroll at 375; no network request after load; frame times.
+- Kit change tests live in the kit: engine tests for K1 and for K2 (option validation and drawing, with a recording canvas), the kit template test and the steering facts test.
+- E2E_Suite (`npm run test:e2e`, Playwright, Chromium, against `vite preview` of the build on port 4174), after the page is playable: autopilot full run at 1280 by 800; autopilot full run at 375 by 667 with touch; a separate real-keys check (`keyboard.down` on ArrowUp and ArrowLeft, car moves and heading changes, read from the Test_Probe car state); a separate real-pointer check at 375 (a real press on the "Gas" button, car moves); keyboard-only map use; no sideways scroll at 375; no network request after load; frame times.
 - Measured: median and 95th percentile frame time of the page over 10 seconds of autopilot driving on both window sizes; route time on the city map over 200 `setDestination` calls. Reported, not gated.
 - No test is skipped, no time limit is raised and no threshold is loosened.
 
 ## Kit Hooks
 
-The Kit_Hooks live in `kit/.kiro/hooks/` and are written for a `kit/` working folder. This application sits in `apps/city-run/`, so whether they fire, and from which folder they run, is not known. Task 3 saves `maps/city.map.json` and finishes one task, then records in `apps/city-run/docs/hook-log.md` whether each hook ran, the output seen and any failure. If a hook does not fire or fails because of the folder, the log says so and the same command is run by hand; the hook is not edited inside this block without a Kit_Change.
+The Kit_Hooks live in `kit/.kiro/hooks/` and are written for a `kit/` working folder. This application sits in `apps/city-run/`, so whether they fire, and from which folder they run, is not known. Task 6 saves `maps/city.map.json` and finishes one task, then records in `apps/city-run/docs/hook-log.md` whether each hook ran, the output seen and any failure. If a hook does not fire or fails because of the folder, the log says so and the same command is run by hand; the hook is not edited inside this block.
 
 ## Kit changes
 
-None is decided now. Candidates, each checked by a test before it is accepted as a gap:
+Kit changes touch `kit/engine/` and are the only allowed edits there. Both are decided and are made before any City Run application task. Each has its own tasks, tests, docs and commit, and keeps every existing engine test unchanged.
 
-- **K1: reroute signal.** If the route signature cannot tell a replaced route from the same one (task 6.6 test fails with the real engine), add `getRerouteCount(): number` to `Engine` with tests, `api.md` and steering updates (Task 13).
-- **K2: car-shaped player marker.** The views draw a round player marker. This is accepted and listed under Not done, not treated as a gap.
-- **K3: point in polygon.** The application has its own. If the second application needs the same, move it to the engine at that time.
+- **K1: reroute count.** `Engine.getRerouteCount(): number`. Goes up by one each time the engine replaces the route after the player left it. Unchanged while the player is on the route. Reset to 0 by `setDestination` and by `clearDestination`. Engine tests for each rule, an entry in `kit/engine/docs/api.md`, an entry in `kit/.kiro/steering/engine-api.md`, and the steering facts test.
+- **K2: player marker.** One shared option `playerMarker` in `BaseMountOptions` in `kit/engine/src/views/mount.ts`, so `mountTiltedView`, `mountMinimap` and `mountFullMap` all take it. Values `"arrow"` (default, drawing unchanged) and `"car"` (a small rounded body with a clear front, turned to the heading; in the tilted view it also has side faces). Any other value gives a `ViewError` that names the option and the allowed values. Done in four small steps: option plumbing and validation; car shape in the flat views; car shape with side faces in the tilted view; docs (`views-api.md`, steering) and the steering facts test.
+- **K3 (not decided): point in polygon.** The application has its own. If the second application needs the same, move it to the engine at that time.
 
 ## Template feedback
 
-Notes on `kit/.kiro/templates/new-application/`. Written while writing this spec; the checkpoint report adds what happened during the build.
+Notes on `kit/.kiro/templates/new-application/`. The gaps found while writing this spec are fixed in the kit template in Task 1, before the City Run tasks (Requirement 12). The City Run spec is written in the same shape. The checkpoint report adds what happened during the build.
+
+Fixed in the kit template (Task 1): a Glossary section; a "Goal and result" section (goal, timer, score, result); a requirement line and a test line for time (logic reads no system clock, time is passed in); the placeholder `<ENGINE_DIR>` in every command; a note in the Map part that the map style lives inside the map file and the palette file feeds a map builder; parts for build and hosting, error handling, and small screen (375 px) and keyboard use; a hook check step; and small tasks with one commit each, code and tests together. One assertion in `kit/scripts/template.test.ts` stated the old wording `npm --prefix engine run test`; it is changed to the placeholder form and nothing else in that test is weakened.
 
 Helped:
 - The six sections (Map, Player movement, Destination choice, Guidance display, Views, Checks) covered nearly everything. They forced a decision on each before design started.
 - The task skeleton's "run `npm --prefix engine run test` and `npm run test:kit`, then commit" line is a good default and fed the working rules here.
 - "Do not change the engine; report a gap" gave a clear rule, which became Requirement 11.
 
-Fell short:
-- No Glossary section, which the spec checker and EARS wording expect. This spec adds one.
-- No section for the run or game loop (goal, timer, score, result). Player movement and Destination choice stretched to cover it. A "Goal and result" section would fit.
-- The template says nothing about time. The steering says "logic reads no system clock", but the template has no requirement or test for it. This spec adds Requirement 10.6.
-- The commands assume the application sits next to `engine/` in the kit folder (`npm --prefix engine ...`). An application in `apps/city-run/` has to use `kit/engine`. The path needs a placeholder.
-- The map section does not say how the style reaches the views (inside the map file), so the palette file cannot be a plain TypeScript object. This forced the Map_Builder.
-- No section for build and hosting (static build, relative paths, no network).
-- No section for error handling, mobile layout or accessibility beyond "375 px and keyboard".
-- The template tasks are six large tasks. The commit rules need small ones, so the tasks here were cut by hand.
-- The template names no hook step. This spec adds a task that checks the Kit_Hooks.
+What still fell short after the fix:
+- The kit template test counts exactly six top-level tasks, so the new parts (Goal and result, build and hosting, error handling, hook check) sit as sub-tasks inside the six existing tasks and not as tasks of their own.
+- The template has no section for a spec amendment (a kit change found during a build). City Run handles it by hand under Requirement 11.
 
 ## Not done
 
-- No car picture: the player marker is the views' round marker in the palette colour.
+- No car picture file: the car is the kit's drawn `"car"` marker in the palette colour.
 - No sound, no saved best scores, no traffic, no police, no damage.
 - No second map and no map choice.
 - No touch gestures on the Tilted_Main_View.

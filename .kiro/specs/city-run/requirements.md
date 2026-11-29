@@ -4,7 +4,7 @@
 
 City Run is a small driving game in `apps/city-run/`. The player drives a car around an invented town with the keyboard (on-screen buttons on a phone). The game gives a destination, the player drives there with the kit's guidance, and arriving ends the run with a time, a distance and a score. This is application 1 of the kit's Skeleton Crew entry (Block D). It is built from the kit's spec template `kit/.kiro/templates/new-application/`, and the write-up will say how that went.
 
-The application uses the kit's engine and views through their public API only. It does not change the engine or the views. Movement, runs, scores and the look are the application's own code. If a real gap in the kit shows up, it becomes a kit change with its own tasks, tests and commit (Requirement 11), so that every application gains from it.
+The application uses the kit's engine and views through their public API only. It does not change the engine or the views. Movement, runs, scores and the look are the application's own code. Two kit changes are decided and made first, before any application task: a reroute count on the Engine (K1) and a car-shaped player marker option on the views (K2), both under Requirement 11. The kit's spec template is also fixed first, for the gaps found while writing this spec (Requirement 12). These are the only edits outside `apps/city-run/`.
 
 ## Glossary
 
@@ -23,7 +23,9 @@ The application uses the kit's engine and views through their public API only. I
 - **Run_Result**: the elapsed time in milliseconds, the distance driven in world units and the score of a finished Run.
 - **Score**: a whole number from 0 to 1000 computed from the elapsed time and the length of the first route of the Run.
 - **Destination_Picker**: the pure function that picks the next destination place.
-- **Reroute_Detector**: the application code that notices that the Engine has replaced the route for the same destination.
+- **Reroute_Detector**: a thin application wrapper that remembers the last value of `Engine.getRerouteCount()` and reports a reroute when the value goes up.
+- **Player_Marker**: the shape the views draw for the player; the kit option `playerMarker` selects `"arrow"` (default) or `"car"`.
+- **Kit_Template**: the spec template in `kit/.kiro/templates/new-application/` (`requirements.md`, `design.md`, `tasks.md`).
 - **Tilted_Main_View**: the Tilted_View mounted with `mountTiltedView` on the main canvas.
 - **Minimap**: the minimap mounted with `mountMinimap` on its own canvas.
 - **Full_Map**: the full map mounted with `mountFullMap` on a canvas in the Map_Overlay.
@@ -34,7 +36,7 @@ The application uses the kit's engine and views through their public API only. I
 - **Kit_Hooks**: the hooks in `kit/.kiro/hooks/`: `check-map-file` (on save of a `*.map.json` file) and `kit-tests-after-task` (after a spec task).
 - **Default_Suite**: the application's Vitest tests, run with `npm test` inside `apps/city-run/`.
 - **E2E_Suite**: the application's Playwright checks, run with `npm run test:e2e` inside `apps/city-run/`.
-- **Kit_Change**: a change to `kit/engine/` made because City_Run found a real gap.
+- **Kit_Change**: one of the two changes to `kit/engine/` decided for this application: K1 (reroute count) and K2 (`playerMarker` option).
 
 ## Requirements
 
@@ -117,7 +119,7 @@ The application uses the kit's engine and views through their public API only. I
 
 1. WHILE the Run_State is `driving`, THE HUD SHALL show the guidance sentence from `Engine.getGuidanceSentence` and the distance left from `Engine.getGuidance`.
 2. WHEN the guidance sentence changes, THE City_Run SHALL announce it to screen readers through a polite live region.
-3. WHEN the Reroute_Detector sees that the route for the same destination was replaced, THE HUD SHALL show the message "You left the route. A new route was found." for 4 seconds of game time.
+3. WHEN the Reroute_Detector sees `Engine.getRerouteCount()` go up, THE HUD SHALL show the message "You left the route. A new route was found." for 4 seconds of game time.
 4. WHILE the Car stays on the route, THE Reroute_Detector SHALL report no reroute.
 5. IF the Engine has no route from the Car position to the destination, THEN THE HUD SHALL show the message of the `NoWayResult` and SHALL NOT draw a route.
 6. WHEN a reroute happens, THE City_Run SHALL keep the elapsed time and distance of the Run running.
@@ -139,6 +141,7 @@ The application uses the kit's engine and views through their public API only. I
 8. THE City_Run SHALL pass `onNotice` to every mount and show each notice message in the HUD.
 9. THE City_Run SHALL pass `liveRegion` to the Full_Map.
 10. THE City_Run SHALL use no function of the engine or the views that is not exported by `kit/engine/src/index.ts`.
+11. THE City_Run SHALL pass the option `playerMarker: "car"` to `mountTiltedView`, `mountMinimap` and `mountFullMap`.
 
 ### Requirement 7: Look
 
@@ -188,19 +191,41 @@ The application uses the kit's engine and views through their public API only. I
 2. THE Default_Suite SHALL run in under 60 seconds.
 3. THE E2E_Suite SHALL play one full Run on a desktop window of 1280 by 800 pixels and one at 375 by 667 pixels with touch: a destination is given, the Car is driven along the route, the Car leaves the route and a new route appears, the Car arrives and the Run_Result is shown.
 4. THE E2E_Suite SHALL check that the page makes no network request after load, that the 375 pixel layout does not scroll sideways, and that the Map_Overlay can be opened, used and closed with the keyboard only.
-5. THE City_Run SHALL leave every file under `kit/engine/` unchanged, except by a Kit_Change under Requirement 11.
+5. THE City_Run SHALL leave every file under `kit/engine/` unchanged, except by the Kit_Changes K1 and K2 of Requirement 11.
 6. THE City_Run SHALL read the system clock only in the frame loop module and the page entry module, and a test SHALL fail when another source file uses `Date.now`, `new Date`, `performance.now` or `setTimeout`.
 7. THE City_Run tasks SHALL include a task that verifies whether each Kit_Hook fired for this application and records the result in `apps/city-run/docs/hook-log.md`.
 8. THE City_Run SHALL measure the median and 95th percentile frame time of the page in the E2E_Suite and the route time on the Map_File, and SHALL report them without a threshold that is later changed.
 9. THE City_Run SHALL run `npm --prefix kit/engine run test` and `npm run test:kit` in `kit/` before each commit.
+10. THE E2E_Suite SHALL contain a separate check that holds the real keys ArrowUp and ArrowLeft down with `keyboard.down` on a window of 1280 by 800 pixels and verifies through the Test_Probe that the Car position changes and the Car heading changes.
+11. THE E2E_Suite SHALL contain a separate check on a window of 375 by 667 pixels with touch that presses the on-screen "Gas" button with a real pointer press and verifies through the Test_Probe that the Car position changes.
 
-### Requirement 11: Kit gaps
+### Requirement 11: Kit changes
 
-**User Story:** As the kit maintainer, I want gaps in the kit fixed in the kit, so that both applications gain.
+**User Story:** As the kit maintainer, I want what City Run needs and the kit lacks added to the kit, so that both applications gain.
 
 #### Acceptance Criteria
 
-1. IF City_Run finds that the Reroute_Detector cannot tell a replaced route from the same route using only the Engine public API, THEN THE City_Run SHALL add a Kit_Change to the engine, with its own tests, documentation and commit, and SHALL NOT work around it inside the application.
-2. WHEN a Kit_Change is made, THE City_Run SHALL record it in a spec amendment that changes `requirements.md`, `design.md` and `tasks.md` in one commit.
-3. WHEN a Kit_Change is made, THE Kit_Change SHALL keep every existing engine test unchanged and passing.
-4. THE City_Run SHALL name each Kit_Change in the checkpoint report.
+1. THE Engine SHALL provide `getRerouteCount()` (K1) that returns a whole number that goes up by one each time the Engine replaces the route after the player left it, stays unchanged while the player is on the route, and is 0 after `setDestination` and after `clearDestination`.
+2. THE K1 change SHALL come with Engine tests for each rule of criterion 1, an entry in `kit/engine/docs/api.md`, an entry in `kit/.kiro/steering/engine-api.md`, a passing steering facts test, and its own commit, made before the City_Run Run logic tasks.
+3. THE mount functions `mountTiltedView`, `mountMinimap` and `mountFullMap` SHALL accept one shared option `playerMarker` (K2) with the values `"arrow"` and `"car"`, where `"arrow"` is the default and keeps the present drawing unchanged.
+4. WHEN `playerMarker` is `"car"`, THE views SHALL draw the player as a small rounded body with a clear front, turned to the heading, and THE Tilted_Main_View SHALL also draw side faces.
+5. IF `playerMarker` is any value other than `"arrow"` or `"car"`, THEN THE mount function SHALL return a `ViewError` with a plain message that names the option and the allowed values.
+6. THE K2 change SHALL come with tests, entries in `kit/engine/docs/views-api.md` and in `kit/.kiro/steering/engine-api.md`, a passing steering facts test, and its own small commits, made before the City_Run view mounting task.
+7. THE Kit_Changes SHALL keep every existing engine test unchanged and passing.
+8. WHEN a spec amendment is made, THE City_Run SHALL change `requirements.md`, `design.md` and `tasks.md` in one commit.
+9. THE City_Run SHALL name each Kit_Change in the checkpoint report.
+
+### Requirement 12: Kit template fixes
+
+**User Story:** As a kit user, I want the spec template to cover the gaps City Run found, so that the second application starts from a better template.
+
+#### Acceptance Criteria
+
+1. THE Kit_Template SHALL contain a Glossary section in `requirements.md`.
+2. THE Kit_Template SHALL contain a "Goal and result" section in `requirements.md`, `design.md` and `tasks.md` that covers the goal, the timer, the score and the result.
+3. THE Kit_Template SHALL state that logic reads no system clock and that time is passed in, with a requirement line and a test line for it.
+4. THE Kit_Template SHALL write the engine folder in every command as the placeholder `<ENGINE_DIR>`.
+5. THE Kit_Template SHALL state in its Map part that the map style lives inside the map file and that the palette file feeds a map builder.
+6. THE Kit_Template SHALL contain parts for build and hosting (static files, relative paths, no network), error handling, and small screen (375 px) and keyboard use.
+7. THE Kit_Template tasks SHALL contain a hook check step and SHALL be written as small tasks with one commit each, code and tests together.
+8. THE kit template test SHALL stay passing, and WHEN a test assertion states the old wording, THE City_Run tasks SHALL change only that assertion and the task report SHALL say so.
