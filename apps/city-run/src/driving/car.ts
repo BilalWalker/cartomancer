@@ -10,7 +10,7 @@ export interface Car {
   readonly speed: number;
 }
 
-/** Where the car is. Used by the off-road cap (not applied yet). */
+/** Where the car is. Off the road, speed is capped at OFF_ROAD_CAP. */
 export interface Surface {
   readonly onRoad: boolean;
 }
@@ -79,20 +79,24 @@ function normaliseHeading(degrees: number): number {
  * Steering uses the speed AFTER this step's speed update, the same speed
  * that moves the car, so a car that ends the step at rest does not turn.
  * The turn is applied before the move, so the new heading is the one the
- * car drives along in this step. `surface` is accepted but ignored for now
- * (off-road cap comes later).
+ * car drives along in this step. Off the road, speed is clamped to
+ * OFF_ROAD_CAP (see below).
  */
 export function stepCar(
   car: Car,
   controls: Controls,
   dtMs: number,
-  _surface: Surface,
+  surface: Surface,
 ): Car {
   const dt = safeDtSeconds(dtMs);
   let speed: number;
   if (controls.brake) speed = brake(car.speed, dt);
   else if (controls.throttle) speed = accelerate(car.speed, dt);
   else speed = coast(car.speed, dt);
+  // Off the road, forward speed is clamped to the cap in the same step, so a
+  // fast car drops to the cap at once and throttle cannot exceed it. Reverse
+  // is already limited to REVERSE_SPEED (20), below the cap.
+  if (!surface.onRoad && speed > OFF_ROAD_CAP) speed = OFF_ROAD_CAP;
 
   const turn = steerDegrees(controls, speed, dt);
   const heading = turn === 0 ? car.headingDegrees : normaliseHeading(car.headingDegrees + turn);

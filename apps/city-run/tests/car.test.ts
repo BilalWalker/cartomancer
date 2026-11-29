@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import fc from "fast-check";
 import { NO_CONTROLS, type Controls } from "../src/input/controls";
 import {
+  OFF_ROAD_CAP,
   REVERSE_SPEED,
   TOP_SPEED,
   stepCar,
@@ -86,6 +87,54 @@ describe("stepCar steering", () => {
   it("flips the steering when reversing", () => {
     expect(stepCar(at(-20, 180), RIGHT, 100, ROAD).headingDegrees).toBeCloseTo(168);
     expect(stepCar(at(-20, 180), LEFT, 100, ROAD).headingDegrees).toBeCloseTo(192);
+  });
+});
+
+describe("stepCar off the road", () => {
+  const OFF: Surface = { onRoad: false };
+
+  it("caps throttle at 24 off-road", () => {
+    expect(stepCar(at(20), GAS, 1000, OFF).speed).toBe(OFF_ROAD_CAP);
+    expect(stepCar(at(0), GAS, 1000, OFF).speed).toBe(OFF_ROAD_CAP);
+  });
+  it("clamps a fast car to the cap in one step", () => {
+    expect(stepCar(at(60), NO_CONTROLS, 100, OFF).speed).toBe(OFF_ROAD_CAP);
+  });
+  it("keeps reverse limited to -20", () => {
+    expect(stepCar(at(-19), BRAKE, 1000, OFF).speed).toBe(-REVERSE_SPEED);
+  });
+  it("leaves slow speeds and on-road driving alone", () => {
+    expect(stepCar(at(10), GAS, 100, OFF).speed).toBeCloseTo(14);
+    expect(stepCar(at(20), GAS, 1000, ROAD).speed).toBe(TOP_SPEED);
+  });
+
+  // Feature: city-run, Property 4: Speed bounds
+  // **Validates: Requirements 2.7**
+  // Starting from any speed in [-20, 60], after every step taken off-road
+  // the speed is within [-20, 24] and all values are finite.
+  it("keeps speed within [-20, 24] after any off-road control sequence", () => {
+    const step = fc.record({
+      throttle: fc.boolean(),
+      brake: fc.boolean(),
+      left: fc.boolean(),
+      right: fc.boolean(),
+      dt: fc.integer({ min: 0, max: 100 }),
+    });
+    fc.assert(
+      fc.property(
+        fc.double({ min: -REVERSE_SPEED, max: TOP_SPEED, noNaN: true }),
+        fc.array(step, { maxLength: 200 }),
+        (start, steps) => {
+          let car = at(start);
+          for (const s of steps) {
+            car = stepCar(car, s, s.dt, OFF);
+            if (![car.x, car.y, car.headingDegrees, car.speed].every(Number.isFinite)) return false;
+            if (car.speed < -REVERSE_SPEED || car.speed > OFF_ROAD_CAP) return false;
+          }
+          return true;
+        },
+      ),
+    );
   });
 });
 
