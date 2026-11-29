@@ -16,7 +16,7 @@ Create with `new Engine(options?)`. Methods:
 - `clearDestination()`.
 - `feedPosition(position, timestampMs)`: a `Position` is `x`, `y`, `headingDegrees`. Follows the route and reroutes when needed.
 - `configure(options)`: a partial `EngineOptions`: `searchWindow`, `rerouteMargin`, `rerouteDelayMs`, `arrivalRadius`.
-- `getGuidance()`, `getGuidanceSentence()`, `getRoute()`, `getRemainingRoute()`, `getLastNoWayResult()`.
+- `getGuidance()`, `getGuidanceSentence()`, `getRoute()`, `getRemainingRoute()`, `getLastNoWayResult()`, `getRerouteCount()` (rises by one each time the route is replaced after the player left it; 0 after `setDestination` or `clearDestination`).
 
 ## Views
 

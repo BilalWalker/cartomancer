@@ -42,6 +42,8 @@ export class Engine {
   private rerouter: Rerouter | undefined;
   /** 0 before any load, raised by 1 on every successful loadMap. */
   private mapVersion = 0;
+  /** Routes replaced after the player left the route; reset with each destination. */
+  private rerouteCount = 0;
 
   /** Load map file text. A failed load leaves the previous map in place. */
   loadMap(text: string): LoadResult {
@@ -60,6 +62,7 @@ export class Engine {
       this.lastPosition = undefined;
       this.rerouter = undefined;
       this.destination = undefined;
+      this.rerouteCount = 0;
     }
     return result;
   }
@@ -118,6 +121,7 @@ export class Engine {
 
     this.progress = 0;
     this.rerouter = undefined;
+    this.rerouteCount = 0;
     this.destination = destination;
     if ("parts" in found) {
       this.route = found;
@@ -168,6 +172,7 @@ export class Engine {
     if (!decision.requestReroute) return;
     const found = findRoute(map, position, this.destination);
     this.progress = 0;
+    this.rerouteCount += 1;
     if ("parts" in found) {
       this.route = found;
       this.remainingRoute = found;
@@ -223,6 +228,15 @@ export class Engine {
     this.progress = 0;
     this.rerouter = undefined;
     this.destination = undefined;
+    this.rerouteCount = 0;
+  }
+
+  /**
+   * How many times the route was replaced because the player left it, since
+   * the last setDestination or clearDestination (0 right after either).
+   */
+  getRerouteCount(): number {
+    return this.rerouteCount;
   }
 
   /** Guidance data for the remaining route; inactive when there is no route. */

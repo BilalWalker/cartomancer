@@ -33,6 +33,7 @@ Methods:
 - `getRoute()`: returns the whole `Route` or nothing.
 - `getRemainingRoute()`: returns the part of the route not yet travelled, or nothing.
 - `getLastNoWayResult()`: returns the last `NoWayResult` or nothing.
+- `getRerouteCount()`: returns how many times the engine has replaced the route after the player left it. It is 0 after `setDestination` and after `clearDestination`, and it does not change while the player is on the route.
 
 ```ts
 const engine = new Engine();
