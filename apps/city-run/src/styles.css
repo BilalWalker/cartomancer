@@ -1,0 +1,283 @@
+/* City Run page. Colours come only from custom properties that the
+   palette sets (--hud-* and --touch-*). */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  background: var(--hud-page);
+  color: var(--hud-text);
+  font-family: system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+#game {
+  display: block;
+  max-width: 100%;
+  padding: 8px;
+}
+
+.page-title {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+}
+
+h2 {
+  margin: 0 0 4px;
+  font-size: 1.1rem;
+}
+
+p {
+  margin: 0;
+}
+
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--hud-button);
+  color: var(--hud-button-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--hud-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Main view and minimap */
+#main-view-section {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  height: min(60vh, 480px);
+  background: var(--hud-panel);
+  overflow: hidden;
+}
+
+#main-view {
+  width: 100%;
+  height: 100%;
+}
+
+#minimap {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 130px;
+  height: 130px;
+  background: var(--hud-panel);
+}
+
+/* Result panel, centred over the view */
+#result {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(90%, 320px);
+  padding: 16px;
+  transform: translate(-50%, -50%);
+  border-radius: 8px;
+  background: var(--hud-panel);
+  color: var(--hud-text);
+  text-align: center;
+}
+
+#result button {
+  margin-top: 12px;
+}
+
+/* HUD */
+#hud {
+  margin-top: 8px;
+  padding: 8px;
+  border-radius: 6px;
+  background: var(--hud-panel);
+  color: var(--hud-text);
+}
+
+#hud-guidance {
+  font-size: 1.1rem;
+  font-weight: bold;
+}
+
+#hud-destination,
+#hud-distance,
+#hud-timer,
+#hud-speed {
+  color: var(--hud-text-muted);
+}
+
+#hud-message {
+  min-height: 1.4em;
+  color: var(--hud-error-text);
+}
+
+#hud-message:not(:empty) {
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: var(--hud-error-background);
+}
+
+/* Controls */
+#controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+#touch-controls-slot {
+  display: block;
+  max-width: 100%;
+}
+
+/* Help */
+#help {
+  margin-top: 8px;
+  padding: 8px;
+  border-radius: 6px;
+  background: var(--hud-panel);
+  color: var(--hud-text-muted);
+}
+
+/* Map overlay: a full-screen dialog */
+#map-overlay {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  background: var(--hud-page);
+  color: var(--hud-text);
+}
+
+#full-map {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  background: var(--hud-panel);
+}
+
+#map-live {
+  min-height: 1.4em;
+}
+
+#map-close {
+  align-self: flex-start;
+}
+
+/* Touch controls (from src/input/touch-controls.ts) */
+.touch-controls {
+  display: flex;
+  gap: 8px;
+}
+.touch-controls button {
+  min-width: 44px;
+  min-height: 44px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  background: var(--touch-button);
+  color: var(--touch-button-text);
+}
+
+/* Larger minimap above 480 px */
+@media (min-width: 481px) {
+  #minimap {
+    width: 200px;
+    height: 200px;
+  }
+}
+
+/* Keyboard screens: hide touch buttons unless the pointer is coarse */
+@media (min-width: 769px) and (pointer: fine) {
+  #touch-controls-slot {
+    display: none;
+  }
+}
+
+@media (max-width: 768px), (pointer: coarse) {
+  #touch-controls-slot {
+    display: block;
+  }
+}
+
+/* Desktop layout: large view on the left, panels on the right */
+@media (min-width: 1024px) {
+  #game {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-areas:
+      "title title"
+      "view hud"
+      "view controls"
+      "view help";
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 16px;
+    align-items: start;
+    padding: 16px;
+  }
+
+  .page-title {
+    grid-area: title;
+  }
+
+  #main-view-section {
+    grid-area: view;
+    height: min(75vh, 720px);
+  }
+
+  #hud {
+    grid-area: hud;
+    margin-top: 0;
+  }
+
+  #controls {
+    grid-area: controls;
+  }
+
+  #help {
+    grid-area: help;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
