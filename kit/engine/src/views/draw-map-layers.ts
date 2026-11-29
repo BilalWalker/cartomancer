@@ -15,6 +15,7 @@ import {
   drawBlockedAreas,
   drawFlatProps,
   drawGround,
+  type WorldRegion,
 } from "./layers-areas.js";
 import { drawPlaceLabels, drawPlaceMarkers } from "./layers-places.js";
 import {
@@ -68,23 +69,31 @@ function applyCameraTransform(canvas: CanvasInterface, camera: Camera): void {
   canvas.translate(-camera.centerX, -camera.centerY);
 }
 
-/** Draws every layer once, in the fixed order. Returns the notices the layers report. */
-export function drawMapLayers(canvas: CanvasInterface, input: DrawMapLayersInput): Notice[] {
-  const { map, style, camera, visible, remainingRoute, position, destinationPlaceId } = input;
-  const mark = input.onLayer ?? ((): void => {});
+/**
+ * The notice for a camera that cannot be drawn (the same notice every
+ * group function and the cache return), or undefined when it can.
+ */
+export function cameraProblem(camera: Camera): Notice[] | undefined {
   const cameraError = validateCamera(camera);
   if (cameraError !== undefined) {
     return [notice(`${cameraError.message} Nothing was drawn.`)];
   }
   const region = visibleRegion(camera, 0);
   if ("message" in region) return [notice(`${region.message} Nothing was drawn.`)];
+  return undefined;
+}
 
+function regionOf(camera: Camera): WorldRegion {
+  return visibleRegion(camera, 0) as WorldRegion;
+}
+
+function belowGroup(canvas: CanvasInterface, input: DrawMapLayersInput, region: WorldRegion): Notice[] {
+  const { map, style, camera, visible } = input;
+  const mark = input.onLayer ?? ((): void => {});
   const notices: Notice[] = [];
   const resolve = createPictureResolver(input.images);
   const areas = map.blockedAreas.filter((a) => visible.blockedAreaIds.has(a.id));
   const props = map.props.filter((p) => visible.propIds.has(p.id));
-  const places = map.places.filter((p) => visible.placeIds.has(p.id));
-
   canvas.save();
   applyCameraTransform(canvas, camera);
   mark("ground");
@@ -101,21 +110,79 @@ export function drawMapLayers(canvas: CanvasInterface, input: DrawMapLayersInput
   notices.push(...drawRoadFills(canvas, map, visible.roadIds, camera, style));
   mark("blockedRoadMarks");
   notices.push(...drawBlockedRoadMarks(canvas, map, visible.roadIds, camera, style));
+  canvas.restore();
+  return notices;
+}
+
+function routeOverlay(canvas: CanvasInterface, input: DrawMapLayersInput): Notice[] {
+  const { style, camera, remainingRoute } = input;
+  const mark = input.onLayer ?? ((): void => {});
+  const notices: Notice[] = [];
+  canvas.save();
+  applyCameraTransform(canvas, camera);
   mark("routeLine");
   notices.push(...drawRouteLine(canvas, remainingRoute, camera, style));
   mark("destinationMarker");
   notices.push(...drawDestinationMarker(canvas, remainingRoute, camera, style));
+  canvas.restore();
+  return notices;
+}
+
+function aboveGroup(canvas: CanvasInterface, input: DrawMapLayersInput): Notice[] {
+  const { map, style, camera, visible, destinationPlaceId } = input;
+  const mark = input.onLayer ?? ((): void => {});
+  const notices: Notice[] = [];
+  const places = map.places.filter((p) => visible.placeIds.has(p.id));
+  canvas.save();
+  applyCameraTransform(canvas, camera);
   mark("placeMarkers");
   notices.push(...drawPlaceMarkers(canvas, style, places, camera));
   canvas.restore();
-
   mark("placeLabels");
   notices.push(...drawPlaceLabels(canvas, style, places, camera, destinationPlaceId));
+  return notices;
+}
 
+function playerLayer(canvas: CanvasInterface, input: DrawMapLayersInput): Notice[] {
+  const { style, camera, position } = input;
+  const mark = input.onLayer ?? ((): void => {});
+  const notices: Notice[] = [];
   canvas.save();
   applyCameraTransform(canvas, camera);
   mark("playerMarker");
   notices.push(...drawPlayerMarker(canvas, position, camera, style));
   canvas.restore();
   return notices;
+}
+
+/** Ground, picture, areas, flat props, road outlines and fills, blocked road marks. */
+export function drawBelowGroup(canvas: CanvasInterface, input: DrawMapLayersInput): Notice[] {
+  return cameraProblem(input.camera) ?? belowGroup(canvas, input, regionOf(input.camera));
+}
+
+/** Route line and destination marker. */
+export function drawRouteOverlay(canvas: CanvasInterface, input: DrawMapLayersInput): Notice[] {
+  return cameraProblem(input.camera) ?? routeOverlay(canvas, input);
+}
+
+/** Place markers and place labels. */
+export function drawAboveGroup(canvas: CanvasInterface, input: DrawMapLayersInput): Notice[] {
+  return cameraProblem(input.camera) ?? aboveGroup(canvas, input);
+}
+
+/** The player marker. */
+export function drawPlayerLayer(canvas: CanvasInterface, input: DrawMapLayersInput): Notice[] {
+  return cameraProblem(input.camera) ?? playerLayer(canvas, input);
+}
+
+/** Draws every layer once, in the fixed order. Returns the notices the layers report. */
+export function drawMapLayers(canvas: CanvasInterface, input: DrawMapLayersInput): Notice[] {
+  const problem = cameraProblem(input.camera);
+  if (problem !== undefined) return problem;
+  return [
+    ...belowGroup(canvas, input, regionOf(input.camera)),
+    ...routeOverlay(canvas, input),
+    ...aboveGroup(canvas, input),
+    ...playerLayer(canvas, input),
+  ];
 }

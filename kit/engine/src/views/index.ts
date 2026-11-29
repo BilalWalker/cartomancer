@@ -63,8 +63,17 @@ export {
 export type { TiltedViewDraw, TiltedViewOptions, TiltedViewState } from "./tilted-view.js";
 
 // Draw functions.
-export { drawMapLayers, LAYER_ORDER } from "./draw-map-layers.js";
+export {
+  drawAboveGroup,
+  drawBelowGroup,
+  drawMapLayers,
+  drawPlayerLayer,
+  drawRouteOverlay,
+  LAYER_ORDER,
+} from "./draw-map-layers.js";
 export type { DrawMapLayersInput, LayerName } from "./draw-map-layers.js";
+export { drawMapLayersCached, StillLayerCache } from "./still-layer-cache.js";
+export type { StillKeyInputs } from "./still-layer-cache.js";
 export {
   drawBackgroundPicture,
   drawBlockedAreas,
@@ -171,6 +180,7 @@ export { CanvasAdapter } from "./canvas-adapter.js";
 export type { CanvasLike, Context2DLike, ResizeResult } from "./canvas-adapter.js";
 export type {
   CanvasInterface,
+  CanvasLayer,
   LineCap,
   LineJoin,
   TextAlign,

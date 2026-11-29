@@ -416,6 +416,49 @@ if (!isViewError(mark)) console.log(mark.tickOuter.x, mark.tickOuter.y);
 const notices = drawMapLayers(canvasAdapter, { map, style, camera, visible, position });
 ```
 
+#### `drawBelowGroup`, `drawRouteOverlay`, `drawAboveGroup`, `drawPlayerLayer`
+
+The four parts of `drawMapLayers`, each with its own `save`, camera transform and `restore`,
+drawing the same calls in the same order: `drawBelowGroup` draws `ground` to
+`blockedRoadMarks`, `drawRouteOverlay` draws `routeLine` and `destinationMarker`,
+`drawAboveGroup` draws `placeMarkers` and `placeLabels`, and `drawPlayerLayer` draws
+`playerMarker`. `drawMapLayers` calls the four in this order.
+
+- Inputs: `canvas` and the same `DrawMapLayersInput` as `drawMapLayers`.
+- Outputs: an array of `Notice`.
+- Errors: none are thrown; an unusable camera gives one `Notice` and nothing is drawn.
+
+```ts
+const notices = drawBelowGroup(canvasAdapter, { map, style, camera, visible, position });
+```
+
+#### `drawMapLayersCached`, `StillLayerCache`, `StillKeyInputs`
+
+`drawMapLayersCached` draws the same frame as `drawMapLayers`, but the below group and the
+above group are drawn into two offscreen `CanvasLayer`s and drawn onto the canvas again while
+their key is unchanged. The key is the map version, the style version, the six camera values,
+the pixel ratio and the image signature, plus the destination place for the above group, all
+compared by exact equality. The route line, the destination marker and the player marker are
+drawn directly in every frame. A frame is the below layer, the route line and destination
+marker, the above layer, then the player marker. Each layer is drawn at (0, 0) with its pixel
+size divided by its pixel ratio. A frame drawn from a layer reports the notices stored when
+the layer was built. `StillLayerCache` holds the two layers of one view; `release()` gives them
+back. With `useCache` false, nothing is created or drawn from a layer.
+
+- Inputs: `canvas`, a `DrawMapLayersInput`, a `StillLayerCache`, a `StillKeyInputs`
+  (`mapVersion`, `styleVersion`, `camera`, `pixelRatio`, `imagesSignature`, optional
+  `destinationPlaceId`) and `useCache`.
+- Outputs: an array of `Notice`.
+- Errors: none are thrown. If a layer cannot be made, the group is drawn directly and one
+  `Notice` says "The still-layer cache is off, so the map is drawn directly" with the reason;
+  it is tried again only after the key has changed.
+
+```ts
+const cache = new StillLayerCache();
+const notices = drawMapLayersCached(canvasAdapter, input, cache, keyInputs, true);
+cache.release();
+```
+
 #### `drawGround`, `drawBackgroundPicture`, `drawBlockedAreas`, `drawFlatProps`
 
 Draw the ground colour over a world region, the optional background picture (scale above 0,
@@ -837,7 +880,11 @@ const adapter = new CanvasAdapter(canvas);
 const sized = adapter.resize(300, 200, window.devicePixelRatio);
 ```
 
-#### `CanvasInterface`, `LineCap`, `LineJoin`, `TextAlign`, `TextSize`
+#### `CanvasInterface`, `CanvasLayer`, `LineCap`, `LineJoin`, `TextAlign`, `TextSize`
+
+`getPixelRatio()` returns the pixel ratio in use, and `createLayer(cssWidth, cssHeight)` returns
+an offscreen `CanvasLayer` (its `canvas`, an `image` to pass to `drawImage`, its pixel size and
+ratio, `clear()` and `release()`) or a `ViewError` that says why none was made.
 
 The drawing calls the Views use (`save`, `restore`, `translate`, `rotate`, `scale`, paths,
 `fill`, `stroke`, `clip`, colour, line, alpha, `drawText`, `measureText`, `drawImage`). A test

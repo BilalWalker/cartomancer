@@ -32,7 +32,8 @@ const EXPECTED_VALUES = [
   "blockHeightOf", "blockHeightValue", "contrastRatio", "createCamera", "createLiveRegion",
   "depthOf", "describeCanvas", "drawBackgroundPicture", "drawBlockedAreas", "drawBlockedRoadMarks",
   "drawDestinationMarker", "drawFlatProps", "drawGround", "drawIfDue", "drawMapLayers",
-  "drawOneWayArrows", "drawPlaceLabels", "drawPlaceMarkers", "drawPlayerMarker", "drawRoadFills",
+  "StillLayerCache", "drawAboveGroup", "drawBelowGroup", "drawMapLayersCached", "drawPlayerLayer",
+  "drawRouteOverlay", "drawOneWayArrows", "drawPlaceLabels", "drawPlaceMarkers", "drawPlayerMarker", "drawRoadFills",
   "drawRoadOutlines", "drawRouteLine", "headingUpRotation", "hitTestPlace", "isUsableColor",
   "isViewError", "mountFullMap", "mountMinimap", "mountTiltedView", "northMarkFor", "panCamera",
   "placeLabels", "projectTilted", "resolveStyle", "screenToWorld", "sortByDepth", "unprojectTilted",
@@ -51,7 +52,7 @@ const EXPECTED_TYPES = [
   "MinimapState", "MountHandle", "MountServices", "MountableCanvas", "NorthMark", "PlacedLabel", "Point",
   "Rect", "ResizeResult", "ResolvedStyle", "TextAlign", "TextSize", "TiltedViewDraw", "TiltedViewHandle",
   "TiltedViewMountOptions", "TiltedViewOptions", "TiltedViewState", "ViewDescription", "ViewError",
-  "ViewKind", "ViewNotice", "WorldRegion",
+  "ViewKind", "ViewNotice", "WorldRegion", "CanvasLayer", "StillKeyInputs",
 ];
 
 describe("views public exports", () => {
