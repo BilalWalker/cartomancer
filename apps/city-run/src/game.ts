@@ -97,6 +97,30 @@ export class Game {
     }, NO_SUCH_PLACE_MESSAGE);
   }
 
+  /**
+   * Begin a new run to a new destination from where the car is now. The
+   * car stays in place (stopped). Allowed in any phase. When no place has
+   * a route, the phase becomes `ready` and the message says why.
+   */
+  nextRun(): StartResult {
+    this.result = undefined;
+    this.stepper.reset();
+    this.odometer.reset();
+    this.car = { ...this.car, speed: 0 };
+    this.feed(this.clockMs);
+    return this.beginRun((attempt) =>
+      pickDestination(
+        {
+          places: this.engine.getPlaces(),
+          car: this.car,
+          previousId: this.previousId,
+          rng: this.rng,
+        },
+        attempt,
+      ),
+    );
+  }
+
   /** Reset the car and counters at the start place; false if it is missing. */
   private restartCar(): boolean {
     const place = this.engine.getPlaces().find((p) => p.id === this.startPlaceId);
@@ -213,6 +237,8 @@ export class Game {
       rerouted,
     };
     if (this.result) summary.result = this.result;
+    const noWay = this.destination ? this.engine.getLastNoWayResult() : undefined;
+    if (noWay) summary.message = noWay.message;
     return summary;
   }
 }
