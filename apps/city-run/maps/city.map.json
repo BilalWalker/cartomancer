@@ -1,0 +1,3508 @@
+{
+  "formatVersion": 1,
+  "nodes": [
+    {
+      "id": "n-0-0",
+      "x": 0,
+      "y": 50
+    },
+    {
+      "id": "n-1-0",
+      "x": 100,
+      "y": 50
+    },
+    {
+      "id": "n-2-0",
+      "x": 200,
+      "y": 50
+    },
+    {
+      "id": "n-3-0",
+      "x": 300,
+      "y": 50
+    },
+    {
+      "id": "n-4-0",
+      "x": 400,
+      "y": 50
+    },
+    {
+      "id": "n-5-0",
+      "x": 500,
+      "y": 50
+    },
+    {
+      "id": "n-6-0",
+      "x": 600,
+      "y": 50
+    },
+    {
+      "id": "n-7-0",
+      "x": 700,
+      "y": 50
+    },
+    {
+      "id": "n-8-0",
+      "x": 800,
+      "y": 50
+    },
+    {
+      "id": "n-9-0",
+      "x": 900,
+      "y": 50
+    },
+    {
+      "id": "n-10-0",
+      "x": 1000,
+      "y": 50
+    },
+    {
+      "id": "n-11-0",
+      "x": 1100,
+      "y": 50
+    },
+    {
+      "id": "n-12-0",
+      "x": 1200,
+      "y": 50
+    },
+    {
+      "id": "n-0-1",
+      "x": 0,
+      "y": 150
+    },
+    {
+      "id": "n-1-1",
+      "x": 100,
+      "y": 150
+    },
+    {
+      "id": "n-2-1",
+      "x": 200,
+      "y": 150
+    },
+    {
+      "id": "n-3-1",
+      "x": 300,
+      "y": 150
+    },
+    {
+      "id": "n-4-1",
+      "x": 400,
+      "y": 150
+    },
+    {
+      "id": "n-5-1",
+      "x": 500,
+      "y": 150
+    },
+    {
+      "id": "n-6-1",
+      "x": 600,
+      "y": 150
+    },
+    {
+      "id": "n-7-1",
+      "x": 700,
+      "y": 150
+    },
+    {
+      "id": "n-8-1",
+      "x": 800,
+      "y": 150
+    },
+    {
+      "id": "n-9-1",
+      "x": 900,
+      "y": 150
+    },
+    {
+      "id": "n-10-1",
+      "x": 1000,
+      "y": 150
+    },
+    {
+      "id": "n-11-1",
+      "x": 1100,
+      "y": 150
+    },
+    {
+      "id": "n-12-1",
+      "x": 1200,
+      "y": 150
+    },
+    {
+      "id": "n-0-2",
+      "x": 0,
+      "y": 250
+    },
+    {
+      "id": "n-1-2",
+      "x": 100,
+      "y": 250
+    },
+    {
+      "id": "n-2-2",
+      "x": 200,
+      "y": 250
+    },
+    {
+      "id": "n-3-2",
+      "x": 300,
+      "y": 250
+    },
+    {
+      "id": "n-4-2",
+      "x": 400,
+      "y": 250
+    },
+    {
+      "id": "n-5-2",
+      "x": 500,
+      "y": 250
+    },
+    {
+      "id": "n-6-2",
+      "x": 600,
+      "y": 250
+    },
+    {
+      "id": "n-7-2",
+      "x": 700,
+      "y": 250
+    },
+    {
+      "id": "n-8-2",
+      "x": 800,
+      "y": 250
+    },
+    {
+      "id": "n-9-2",
+      "x": 900,
+      "y": 250
+    },
+    {
+      "id": "n-10-2",
+      "x": 1000,
+      "y": 250
+    },
+    {
+      "id": "n-11-2",
+      "x": 1100,
+      "y": 250
+    },
+    {
+      "id": "n-12-2",
+      "x": 1200,
+      "y": 250
+    },
+    {
+      "id": "n-0-3",
+      "x": 0,
+      "y": 350
+    },
+    {
+      "id": "n-1-3",
+      "x": 100,
+      "y": 350
+    },
+    {
+      "id": "n-2-3",
+      "x": 200,
+      "y": 350
+    },
+    {
+      "id": "n-3-3",
+      "x": 300,
+      "y": 350
+    },
+    {
+      "id": "n-4-3",
+      "x": 400,
+      "y": 350
+    },
+    {
+      "id": "n-5-3",
+      "x": 500,
+      "y": 350
+    },
+    {
+      "id": "n-6-3",
+      "x": 600,
+      "y": 350
+    },
+    {
+      "id": "n-7-3",
+      "x": 700,
+      "y": 350
+    },
+    {
+      "id": "n-8-3",
+      "x": 800,
+      "y": 350
+    },
+    {
+      "id": "n-9-3",
+      "x": 900,
+      "y": 350
+    },
+    {
+      "id": "n-10-3",
+      "x": 1000,
+      "y": 350
+    },
+    {
+      "id": "n-11-3",
+      "x": 1100,
+      "y": 350
+    },
+    {
+      "id": "n-12-3",
+      "x": 1200,
+      "y": 350
+    },
+    {
+      "id": "n-0-4",
+      "x": 0,
+      "y": 450
+    },
+    {
+      "id": "n-1-4",
+      "x": 100,
+      "y": 450
+    },
+    {
+      "id": "n-2-4",
+      "x": 200,
+      "y": 450
+    },
+    {
+      "id": "n-3-4",
+      "x": 300,
+      "y": 450
+    },
+    {
+      "id": "n-4-4",
+      "x": 400,
+      "y": 450
+    },
+    {
+      "id": "n-5-4",
+      "x": 500,
+      "y": 450
+    },
+    {
+      "id": "n-6-4",
+      "x": 600,
+      "y": 450
+    },
+    {
+      "id": "n-7-4",
+      "x": 700,
+      "y": 450
+    },
+    {
+      "id": "n-8-4",
+      "x": 800,
+      "y": 450
+    },
+    {
+      "id": "n-9-4",
+      "x": 900,
+      "y": 450
+    },
+    {
+      "id": "n-10-4",
+      "x": 1000,
+      "y": 450
+    },
+    {
+      "id": "n-11-4",
+      "x": 1100,
+      "y": 450
+    },
+    {
+      "id": "n-12-4",
+      "x": 1200,
+      "y": 450
+    },
+    {
+      "id": "n-0-5",
+      "x": 0,
+      "y": 550
+    },
+    {
+      "id": "n-1-5",
+      "x": 100,
+      "y": 550
+    },
+    {
+      "id": "n-2-5",
+      "x": 200,
+      "y": 550
+    },
+    {
+      "id": "n-3-5",
+      "x": 300,
+      "y": 550
+    },
+    {
+      "id": "n-4-5",
+      "x": 400,
+      "y": 550
+    },
+    {
+      "id": "n-5-5",
+      "x": 500,
+      "y": 550
+    },
+    {
+      "id": "n-6-5",
+      "x": 600,
+      "y": 550
+    },
+    {
+      "id": "n-7-5",
+      "x": 700,
+      "y": 550
+    },
+    {
+      "id": "n-8-5",
+      "x": 800,
+      "y": 550
+    },
+    {
+      "id": "n-9-5",
+      "x": 900,
+      "y": 550
+    },
+    {
+      "id": "n-10-5",
+      "x": 1000,
+      "y": 550
+    },
+    {
+      "id": "n-11-5",
+      "x": 1100,
+      "y": 550
+    },
+    {
+      "id": "n-12-5",
+      "x": 1200,
+      "y": 550
+    },
+    {
+      "id": "n-0-6",
+      "x": 0,
+      "y": 650
+    },
+    {
+      "id": "n-1-6",
+      "x": 100,
+      "y": 650
+    },
+    {
+      "id": "n-2-6",
+      "x": 200,
+      "y": 650
+    },
+    {
+      "id": "n-3-6",
+      "x": 300,
+      "y": 650
+    },
+    {
+      "id": "n-4-6",
+      "x": 400,
+      "y": 650
+    },
+    {
+      "id": "n-5-6",
+      "x": 500,
+      "y": 650
+    },
+    {
+      "id": "n-6-6",
+      "x": 600,
+      "y": 650
+    },
+    {
+      "id": "n-7-6",
+      "x": 700,
+      "y": 650
+    },
+    {
+      "id": "n-8-6",
+      "x": 800,
+      "y": 650
+    },
+    {
+      "id": "n-9-6",
+      "x": 900,
+      "y": 650
+    },
+    {
+      "id": "n-10-6",
+      "x": 1000,
+      "y": 650
+    },
+    {
+      "id": "n-11-6",
+      "x": 1100,
+      "y": 650
+    },
+    {
+      "id": "n-12-6",
+      "x": 1200,
+      "y": 650
+    },
+    {
+      "id": "n-0-7",
+      "x": 0,
+      "y": 750
+    },
+    {
+      "id": "n-1-7",
+      "x": 100,
+      "y": 750
+    },
+    {
+      "id": "n-2-7",
+      "x": 200,
+      "y": 750
+    },
+    {
+      "id": "n-3-7",
+      "x": 300,
+      "y": 750
+    },
+    {
+      "id": "n-4-7",
+      "x": 400,
+      "y": 750
+    },
+    {
+      "id": "n-5-7",
+      "x": 500,
+      "y": 750
+    },
+    {
+      "id": "n-6-7",
+      "x": 600,
+      "y": 750
+    },
+    {
+      "id": "n-7-7",
+      "x": 700,
+      "y": 750
+    },
+    {
+      "id": "n-8-7",
+      "x": 800,
+      "y": 750
+    },
+    {
+      "id": "n-9-7",
+      "x": 900,
+      "y": 750
+    },
+    {
+      "id": "n-10-7",
+      "x": 1000,
+      "y": 750
+    },
+    {
+      "id": "n-11-7",
+      "x": 1100,
+      "y": 750
+    },
+    {
+      "id": "n-12-7",
+      "x": 1200,
+      "y": 750
+    },
+    {
+      "id": "n-0-8",
+      "x": 0,
+      "y": 850
+    },
+    {
+      "id": "n-1-8",
+      "x": 100,
+      "y": 850
+    },
+    {
+      "id": "n-2-8",
+      "x": 200,
+      "y": 850
+    },
+    {
+      "id": "n-3-8",
+      "x": 300,
+      "y": 850
+    },
+    {
+      "id": "n-4-8",
+      "x": 400,
+      "y": 850
+    },
+    {
+      "id": "n-5-8",
+      "x": 500,
+      "y": 850
+    },
+    {
+      "id": "n-6-8",
+      "x": 600,
+      "y": 850
+    },
+    {
+      "id": "n-7-8",
+      "x": 700,
+      "y": 850
+    },
+    {
+      "id": "n-8-8",
+      "x": 800,
+      "y": 850
+    },
+    {
+      "id": "n-9-8",
+      "x": 900,
+      "y": 850
+    },
+    {
+      "id": "n-10-8",
+      "x": 1000,
+      "y": 850
+    },
+    {
+      "id": "n-11-8",
+      "x": 1100,
+      "y": 850
+    },
+    {
+      "id": "n-12-8",
+      "x": 1200,
+      "y": 850
+    }
+  ],
+  "roads": [
+    {
+      "id": "r-n-0-0-n-1-0",
+      "fromNodeId": "n-0-0",
+      "toNodeId": "n-1-0",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-1-0-n-2-0",
+      "fromNodeId": "n-1-0",
+      "toNodeId": "n-2-0",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-2-0-n-3-0",
+      "fromNodeId": "n-2-0",
+      "toNodeId": "n-3-0",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-3-0-n-4-0",
+      "fromNodeId": "n-3-0",
+      "toNodeId": "n-4-0",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-4-0-n-5-0",
+      "fromNodeId": "n-4-0",
+      "toNodeId": "n-5-0",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-5-0-n-6-0",
+      "fromNodeId": "n-5-0",
+      "toNodeId": "n-6-0",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-6-0-n-7-0",
+      "fromNodeId": "n-6-0",
+      "toNodeId": "n-7-0",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-7-0-n-8-0",
+      "fromNodeId": "n-7-0",
+      "toNodeId": "n-8-0",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-8-0-n-9-0",
+      "fromNodeId": "n-8-0",
+      "toNodeId": "n-9-0",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-9-0-n-10-0",
+      "fromNodeId": "n-9-0",
+      "toNodeId": "n-10-0",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-10-0-n-11-0",
+      "fromNodeId": "n-10-0",
+      "toNodeId": "n-11-0",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-11-0-n-12-0",
+      "fromNodeId": "n-11-0",
+      "toNodeId": "n-12-0",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-0-1-n-1-1",
+      "fromNodeId": "n-0-1",
+      "toNodeId": "n-1-1",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-1-1-n-2-1",
+      "fromNodeId": "n-1-1",
+      "toNodeId": "n-2-1",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-2-1-n-3-1",
+      "fromNodeId": "n-2-1",
+      "toNodeId": "n-3-1",
+      "width": 4,
+      "kind": "footpath"
+    },
+    {
+      "id": "r-n-3-1-n-4-1",
+      "fromNodeId": "n-3-1",
+      "toNodeId": "n-4-1",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-4-1-n-5-1",
+      "fromNodeId": "n-4-1",
+      "toNodeId": "n-5-1",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-5-1-n-6-1",
+      "fromNodeId": "n-5-1",
+      "toNodeId": "n-6-1",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-6-1-n-7-1",
+      "fromNodeId": "n-6-1",
+      "toNodeId": "n-7-1",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-7-1-n-8-1",
+      "fromNodeId": "n-7-1",
+      "toNodeId": "n-8-1",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-8-1-n-9-1",
+      "fromNodeId": "n-8-1",
+      "toNodeId": "n-9-1",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-9-1-n-10-1",
+      "fromNodeId": "n-9-1",
+      "toNodeId": "n-10-1",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-10-1-n-11-1",
+      "fromNodeId": "n-10-1",
+      "toNodeId": "n-11-1",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-11-1-n-12-1",
+      "fromNodeId": "n-11-1",
+      "toNodeId": "n-12-1",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-0-2-n-1-2",
+      "fromNodeId": "n-0-2",
+      "toNodeId": "n-1-2",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-1-2-n-2-2",
+      "fromNodeId": "n-1-2",
+      "toNodeId": "n-2-2",
+      "width": 7,
+      "kind": "side",
+      "oneWay": true
+    },
+    {
+      "id": "r-n-2-2-n-3-2",
+      "fromNodeId": "n-2-2",
+      "toNodeId": "n-3-2",
+      "width": 7,
+      "kind": "side",
+      "oneWay": true
+    },
+    {
+      "id": "r-n-3-2-n-4-2",
+      "fromNodeId": "n-3-2",
+      "toNodeId": "n-4-2",
+      "width": 7,
+      "kind": "side",
+      "oneWay": true
+    },
+    {
+      "id": "r-n-4-2-n-5-2",
+      "fromNodeId": "n-4-2",
+      "toNodeId": "n-5-2",
+      "width": 7,
+      "kind": "side",
+      "oneWay": true
+    },
+    {
+      "id": "r-n-5-2-n-6-2",
+      "fromNodeId": "n-5-2",
+      "toNodeId": "n-6-2",
+      "width": 7,
+      "kind": "side",
+      "oneWay": true
+    },
+    {
+      "id": "r-n-6-2-n-7-2",
+      "fromNodeId": "n-6-2",
+      "toNodeId": "n-7-2",
+      "width": 7,
+      "kind": "side",
+      "oneWay": true
+    },
+    {
+      "id": "r-n-7-2-n-8-2",
+      "fromNodeId": "n-7-2",
+      "toNodeId": "n-8-2",
+      "width": 7,
+      "kind": "side",
+      "oneWay": true
+    },
+    {
+      "id": "r-n-8-2-n-9-2",
+      "fromNodeId": "n-8-2",
+      "toNodeId": "n-9-2",
+      "width": 7,
+      "kind": "side",
+      "oneWay": true
+    },
+    {
+      "id": "r-n-9-2-n-10-2",
+      "fromNodeId": "n-9-2",
+      "toNodeId": "n-10-2",
+      "width": 7,
+      "kind": "side",
+      "oneWay": true
+    },
+    {
+      "id": "r-n-10-2-n-11-2",
+      "fromNodeId": "n-10-2",
+      "toNodeId": "n-11-2",
+      "width": 7,
+      "kind": "side",
+      "oneWay": true
+    },
+    {
+      "id": "r-n-11-2-n-12-2",
+      "fromNodeId": "n-11-2",
+      "toNodeId": "n-12-2",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-0-3-n-1-3",
+      "fromNodeId": "n-0-3",
+      "toNodeId": "n-1-3",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-1-3-n-2-3",
+      "fromNodeId": "n-1-3",
+      "toNodeId": "n-2-3",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-2-3-n-3-3",
+      "fromNodeId": "n-2-3",
+      "toNodeId": "n-3-3",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-3-3-n-4-3",
+      "fromNodeId": "n-3-3",
+      "toNodeId": "n-4-3",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-4-3-n-5-3",
+      "fromNodeId": "n-4-3",
+      "toNodeId": "n-5-3",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-5-3-n-6-3",
+      "fromNodeId": "n-5-3",
+      "toNodeId": "n-6-3",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-6-3-n-7-3",
+      "fromNodeId": "n-6-3",
+      "toNodeId": "n-7-3",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-7-3-n-8-3",
+      "fromNodeId": "n-7-3",
+      "toNodeId": "n-8-3",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-8-3-n-9-3",
+      "fromNodeId": "n-8-3",
+      "toNodeId": "n-9-3",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-9-3-n-10-3",
+      "fromNodeId": "n-9-3",
+      "toNodeId": "n-10-3",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-10-3-n-11-3",
+      "fromNodeId": "n-10-3",
+      "toNodeId": "n-11-3",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-11-3-n-12-3",
+      "fromNodeId": "n-11-3",
+      "toNodeId": "n-12-3",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-0-4-n-1-4",
+      "fromNodeId": "n-0-4",
+      "toNodeId": "n-1-4",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-1-4-n-2-4",
+      "fromNodeId": "n-1-4",
+      "toNodeId": "n-2-4",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-2-4-n-3-4",
+      "fromNodeId": "n-2-4",
+      "toNodeId": "n-3-4",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-3-4-n-4-4",
+      "fromNodeId": "n-3-4",
+      "toNodeId": "n-4-4",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-4-4-n-5-4",
+      "fromNodeId": "n-4-4",
+      "toNodeId": "n-5-4",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-5-4-n-6-4",
+      "fromNodeId": "n-5-4",
+      "toNodeId": "n-6-4",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-6-4-n-7-4",
+      "fromNodeId": "n-6-4",
+      "toNodeId": "n-7-4",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-7-4-n-8-4",
+      "fromNodeId": "n-7-4",
+      "toNodeId": "n-8-4",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-8-4-n-9-4",
+      "fromNodeId": "n-8-4",
+      "toNodeId": "n-9-4",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-9-4-n-10-4",
+      "fromNodeId": "n-9-4",
+      "toNodeId": "n-10-4",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-10-4-n-11-4",
+      "fromNodeId": "n-10-4",
+      "toNodeId": "n-11-4",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-11-4-n-12-4",
+      "fromNodeId": "n-11-4",
+      "toNodeId": "n-12-4",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-0-5-n-1-5",
+      "fromNodeId": "n-0-5",
+      "toNodeId": "n-1-5",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-1-5-n-2-5",
+      "fromNodeId": "n-1-5",
+      "toNodeId": "n-2-5",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-2-5-n-3-5",
+      "fromNodeId": "n-2-5",
+      "toNodeId": "n-3-5",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-3-5-n-4-5",
+      "fromNodeId": "n-3-5",
+      "toNodeId": "n-4-5",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-4-5-n-5-5",
+      "fromNodeId": "n-4-5",
+      "toNodeId": "n-5-5",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-5-5-n-6-5",
+      "fromNodeId": "n-5-5",
+      "toNodeId": "n-6-5",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-6-5-n-7-5",
+      "fromNodeId": "n-6-5",
+      "toNodeId": "n-7-5",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-7-5-n-8-5",
+      "fromNodeId": "n-7-5",
+      "toNodeId": "n-8-5",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-8-5-n-9-5",
+      "fromNodeId": "n-8-5",
+      "toNodeId": "n-9-5",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-9-5-n-10-5",
+      "fromNodeId": "n-9-5",
+      "toNodeId": "n-10-5",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-10-5-n-11-5",
+      "fromNodeId": "n-10-5",
+      "toNodeId": "n-11-5",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-11-5-n-12-5",
+      "fromNodeId": "n-11-5",
+      "toNodeId": "n-12-5",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-0-6-n-1-6",
+      "fromNodeId": "n-0-6",
+      "toNodeId": "n-1-6",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-2-6-n-1-6",
+      "fromNodeId": "n-2-6",
+      "toNodeId": "n-1-6",
+      "width": 7,
+      "kind": "side",
+      "oneWay": true
+    },
+    {
+      "id": "r-n-3-6-n-2-6",
+      "fromNodeId": "n-3-6",
+      "toNodeId": "n-2-6",
+      "width": 7,
+      "kind": "side",
+      "oneWay": true
+    },
+    {
+      "id": "r-n-4-6-n-3-6",
+      "fromNodeId": "n-4-6",
+      "toNodeId": "n-3-6",
+      "width": 7,
+      "kind": "side",
+      "oneWay": true
+    },
+    {
+      "id": "r-n-5-6-n-4-6",
+      "fromNodeId": "n-5-6",
+      "toNodeId": "n-4-6",
+      "width": 7,
+      "kind": "side",
+      "oneWay": true
+    },
+    {
+      "id": "r-n-6-6-n-5-6",
+      "fromNodeId": "n-6-6",
+      "toNodeId": "n-5-6",
+      "width": 7,
+      "kind": "side",
+      "oneWay": true
+    },
+    {
+      "id": "r-n-7-6-n-6-6",
+      "fromNodeId": "n-7-6",
+      "toNodeId": "n-6-6",
+      "width": 7,
+      "kind": "side",
+      "oneWay": true
+    },
+    {
+      "id": "r-n-8-6-n-7-6",
+      "fromNodeId": "n-8-6",
+      "toNodeId": "n-7-6",
+      "width": 7,
+      "kind": "side",
+      "oneWay": true
+    },
+    {
+      "id": "r-n-9-6-n-8-6",
+      "fromNodeId": "n-9-6",
+      "toNodeId": "n-8-6",
+      "width": 7,
+      "kind": "side",
+      "oneWay": true
+    },
+    {
+      "id": "r-n-10-6-n-9-6",
+      "fromNodeId": "n-10-6",
+      "toNodeId": "n-9-6",
+      "width": 7,
+      "kind": "side",
+      "oneWay": true
+    },
+    {
+      "id": "r-n-11-6-n-10-6",
+      "fromNodeId": "n-11-6",
+      "toNodeId": "n-10-6",
+      "width": 7,
+      "kind": "side",
+      "oneWay": true
+    },
+    {
+      "id": "r-n-11-6-n-12-6",
+      "fromNodeId": "n-11-6",
+      "toNodeId": "n-12-6",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-0-7-n-1-7",
+      "fromNodeId": "n-0-7",
+      "toNodeId": "n-1-7",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-1-7-n-2-7",
+      "fromNodeId": "n-1-7",
+      "toNodeId": "n-2-7",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-2-7-n-3-7",
+      "fromNodeId": "n-2-7",
+      "toNodeId": "n-3-7",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-3-7-n-4-7",
+      "fromNodeId": "n-3-7",
+      "toNodeId": "n-4-7",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-4-7-n-5-7",
+      "fromNodeId": "n-4-7",
+      "toNodeId": "n-5-7",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-5-7-n-6-7",
+      "fromNodeId": "n-5-7",
+      "toNodeId": "n-6-7",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-6-7-n-7-7",
+      "fromNodeId": "n-6-7",
+      "toNodeId": "n-7-7",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-7-7-n-8-7",
+      "fromNodeId": "n-7-7",
+      "toNodeId": "n-8-7",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-8-7-n-9-7",
+      "fromNodeId": "n-8-7",
+      "toNodeId": "n-9-7",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-9-7-n-10-7",
+      "fromNodeId": "n-9-7",
+      "toNodeId": "n-10-7",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-10-7-n-11-7",
+      "fromNodeId": "n-10-7",
+      "toNodeId": "n-11-7",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-11-7-n-12-7",
+      "fromNodeId": "n-11-7",
+      "toNodeId": "n-12-7",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-0-8-n-1-8",
+      "fromNodeId": "n-0-8",
+      "toNodeId": "n-1-8",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-1-8-n-2-8",
+      "fromNodeId": "n-1-8",
+      "toNodeId": "n-2-8",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-2-8-n-3-8",
+      "fromNodeId": "n-2-8",
+      "toNodeId": "n-3-8",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-3-8-n-4-8",
+      "fromNodeId": "n-3-8",
+      "toNodeId": "n-4-8",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-4-8-n-5-8",
+      "fromNodeId": "n-4-8",
+      "toNodeId": "n-5-8",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-5-8-n-6-8",
+      "fromNodeId": "n-5-8",
+      "toNodeId": "n-6-8",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-6-8-n-7-8",
+      "fromNodeId": "n-6-8",
+      "toNodeId": "n-7-8",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-7-8-n-8-8",
+      "fromNodeId": "n-7-8",
+      "toNodeId": "n-8-8",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-8-8-n-9-8",
+      "fromNodeId": "n-8-8",
+      "toNodeId": "n-9-8",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-9-8-n-10-8",
+      "fromNodeId": "n-9-8",
+      "toNodeId": "n-10-8",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-10-8-n-11-8",
+      "fromNodeId": "n-10-8",
+      "toNodeId": "n-11-8",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-11-8-n-12-8",
+      "fromNodeId": "n-11-8",
+      "toNodeId": "n-12-8",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-0-0-n-0-1",
+      "fromNodeId": "n-0-0",
+      "toNodeId": "n-0-1",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-1-0-n-1-1",
+      "fromNodeId": "n-1-0",
+      "toNodeId": "n-1-1",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-2-0-n-2-1",
+      "fromNodeId": "n-2-0",
+      "toNodeId": "n-2-1",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-3-0-n-3-1",
+      "fromNodeId": "n-3-0",
+      "toNodeId": "n-3-1",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-4-0-n-4-1",
+      "fromNodeId": "n-4-0",
+      "toNodeId": "n-4-1",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-5-0-n-5-1",
+      "fromNodeId": "n-5-0",
+      "toNodeId": "n-5-1",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-6-0-n-6-1",
+      "fromNodeId": "n-6-0",
+      "toNodeId": "n-6-1",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-7-0-n-7-1",
+      "fromNodeId": "n-7-0",
+      "toNodeId": "n-7-1",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-8-0-n-8-1",
+      "fromNodeId": "n-8-0",
+      "toNodeId": "n-8-1",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-9-0-n-9-1",
+      "fromNodeId": "n-9-0",
+      "toNodeId": "n-9-1",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-10-0-n-10-1",
+      "fromNodeId": "n-10-0",
+      "toNodeId": "n-10-1",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-11-0-n-11-1",
+      "fromNodeId": "n-11-0",
+      "toNodeId": "n-11-1",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-12-0-n-12-1",
+      "fromNodeId": "n-12-0",
+      "toNodeId": "n-12-1",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-0-1-n-0-2",
+      "fromNodeId": "n-0-1",
+      "toNodeId": "n-0-2",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-1-1-n-1-2",
+      "fromNodeId": "n-1-1",
+      "toNodeId": "n-1-2",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-2-1-n-2-2",
+      "fromNodeId": "n-2-1",
+      "toNodeId": "n-2-2",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-3-1-n-3-2",
+      "fromNodeId": "n-3-1",
+      "toNodeId": "n-3-2",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-4-1-n-4-2",
+      "fromNodeId": "n-4-1",
+      "toNodeId": "n-4-2",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-5-1-n-5-2",
+      "fromNodeId": "n-5-1",
+      "toNodeId": "n-5-2",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-6-1-n-6-2",
+      "fromNodeId": "n-6-1",
+      "toNodeId": "n-6-2",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-7-1-n-7-2",
+      "fromNodeId": "n-7-1",
+      "toNodeId": "n-7-2",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-8-1-n-8-2",
+      "fromNodeId": "n-8-1",
+      "toNodeId": "n-8-2",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-9-1-n-9-2",
+      "fromNodeId": "n-9-1",
+      "toNodeId": "n-9-2",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-10-1-n-10-2",
+      "fromNodeId": "n-10-1",
+      "toNodeId": "n-10-2",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-11-1-n-11-2",
+      "fromNodeId": "n-11-1",
+      "toNodeId": "n-11-2",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-12-1-n-12-2",
+      "fromNodeId": "n-12-1",
+      "toNodeId": "n-12-2",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-0-2-n-0-3",
+      "fromNodeId": "n-0-2",
+      "toNodeId": "n-0-3",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-1-2-n-1-3",
+      "fromNodeId": "n-1-2",
+      "toNodeId": "n-1-3",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-2-2-n-2-3",
+      "fromNodeId": "n-2-2",
+      "toNodeId": "n-2-3",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-3-2-n-3-3",
+      "fromNodeId": "n-3-2",
+      "toNodeId": "n-3-3",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-4-2-n-4-3",
+      "fromNodeId": "n-4-2",
+      "toNodeId": "n-4-3",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-5-2-n-5-3",
+      "fromNodeId": "n-5-2",
+      "toNodeId": "n-5-3",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-6-2-n-6-3",
+      "fromNodeId": "n-6-2",
+      "toNodeId": "n-6-3",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-7-2-n-7-3",
+      "fromNodeId": "n-7-2",
+      "toNodeId": "n-7-3",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-8-2-n-8-3",
+      "fromNodeId": "n-8-2",
+      "toNodeId": "n-8-3",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-9-2-n-9-3",
+      "fromNodeId": "n-9-2",
+      "toNodeId": "n-9-3",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-10-2-n-10-3",
+      "fromNodeId": "n-10-2",
+      "toNodeId": "n-10-3",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-11-2-n-11-3",
+      "fromNodeId": "n-11-2",
+      "toNodeId": "n-11-3",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-12-2-n-12-3",
+      "fromNodeId": "n-12-2",
+      "toNodeId": "n-12-3",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-0-3-n-0-4",
+      "fromNodeId": "n-0-3",
+      "toNodeId": "n-0-4",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-1-3-n-1-4",
+      "fromNodeId": "n-1-3",
+      "toNodeId": "n-1-4",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-2-3-n-2-4",
+      "fromNodeId": "n-2-3",
+      "toNodeId": "n-2-4",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-3-3-n-3-4",
+      "fromNodeId": "n-3-3",
+      "toNodeId": "n-3-4",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-4-3-n-4-4",
+      "fromNodeId": "n-4-3",
+      "toNodeId": "n-4-4",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-5-3-n-5-4",
+      "fromNodeId": "n-5-3",
+      "toNodeId": "n-5-4",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-6-3-n-6-4",
+      "fromNodeId": "n-6-3",
+      "toNodeId": "n-6-4",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-7-3-n-7-4",
+      "fromNodeId": "n-7-3",
+      "toNodeId": "n-7-4",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-8-3-n-8-4",
+      "fromNodeId": "n-8-3",
+      "toNodeId": "n-8-4",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-9-3-n-9-4",
+      "fromNodeId": "n-9-3",
+      "toNodeId": "n-9-4",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-10-3-n-10-4",
+      "fromNodeId": "n-10-3",
+      "toNodeId": "n-10-4",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-11-3-n-11-4",
+      "fromNodeId": "n-11-3",
+      "toNodeId": "n-11-4",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-12-3-n-12-4",
+      "fromNodeId": "n-12-3",
+      "toNodeId": "n-12-4",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-0-4-n-0-5",
+      "fromNodeId": "n-0-4",
+      "toNodeId": "n-0-5",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-1-4-n-1-5",
+      "fromNodeId": "n-1-4",
+      "toNodeId": "n-1-5",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-2-4-n-2-5",
+      "fromNodeId": "n-2-4",
+      "toNodeId": "n-2-5",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-3-4-n-3-5",
+      "fromNodeId": "n-3-4",
+      "toNodeId": "n-3-5",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-4-4-n-4-5",
+      "fromNodeId": "n-4-4",
+      "toNodeId": "n-4-5",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-5-4-n-5-5",
+      "fromNodeId": "n-5-4",
+      "toNodeId": "n-5-5",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-6-4-n-6-5",
+      "fromNodeId": "n-6-4",
+      "toNodeId": "n-6-5",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-7-4-n-7-5",
+      "fromNodeId": "n-7-4",
+      "toNodeId": "n-7-5",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-8-4-n-8-5",
+      "fromNodeId": "n-8-4",
+      "toNodeId": "n-8-5",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-9-4-n-9-5",
+      "fromNodeId": "n-9-4",
+      "toNodeId": "n-9-5",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-10-4-n-10-5",
+      "fromNodeId": "n-10-4",
+      "toNodeId": "n-10-5",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-11-4-n-11-5",
+      "fromNodeId": "n-11-4",
+      "toNodeId": "n-11-5",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-12-4-n-12-5",
+      "fromNodeId": "n-12-4",
+      "toNodeId": "n-12-5",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-0-5-n-0-6",
+      "fromNodeId": "n-0-5",
+      "toNodeId": "n-0-6",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-1-5-n-1-6",
+      "fromNodeId": "n-1-5",
+      "toNodeId": "n-1-6",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-2-5-n-2-6",
+      "fromNodeId": "n-2-5",
+      "toNodeId": "n-2-6",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-3-5-n-3-6",
+      "fromNodeId": "n-3-5",
+      "toNodeId": "n-3-6",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-4-5-n-4-6",
+      "fromNodeId": "n-4-5",
+      "toNodeId": "n-4-6",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-5-5-n-5-6",
+      "fromNodeId": "n-5-5",
+      "toNodeId": "n-5-6",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-6-5-n-6-6",
+      "fromNodeId": "n-6-5",
+      "toNodeId": "n-6-6",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-7-5-n-7-6",
+      "fromNodeId": "n-7-5",
+      "toNodeId": "n-7-6",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-8-5-n-8-6",
+      "fromNodeId": "n-8-5",
+      "toNodeId": "n-8-6",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-9-5-n-9-6",
+      "fromNodeId": "n-9-5",
+      "toNodeId": "n-9-6",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-10-5-n-10-6",
+      "fromNodeId": "n-10-5",
+      "toNodeId": "n-10-6",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-11-5-n-11-6",
+      "fromNodeId": "n-11-5",
+      "toNodeId": "n-11-6",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-12-5-n-12-6",
+      "fromNodeId": "n-12-5",
+      "toNodeId": "n-12-6",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-0-6-n-0-7",
+      "fromNodeId": "n-0-6",
+      "toNodeId": "n-0-7",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-1-6-n-1-7",
+      "fromNodeId": "n-1-6",
+      "toNodeId": "n-1-7",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-2-6-n-2-7",
+      "fromNodeId": "n-2-6",
+      "toNodeId": "n-2-7",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-3-6-n-3-7",
+      "fromNodeId": "n-3-6",
+      "toNodeId": "n-3-7",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-4-6-n-4-7",
+      "fromNodeId": "n-4-6",
+      "toNodeId": "n-4-7",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-5-6-n-5-7",
+      "fromNodeId": "n-5-6",
+      "toNodeId": "n-5-7",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-6-6-n-6-7",
+      "fromNodeId": "n-6-6",
+      "toNodeId": "n-6-7",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-7-6-n-7-7",
+      "fromNodeId": "n-7-6",
+      "toNodeId": "n-7-7",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-8-6-n-8-7",
+      "fromNodeId": "n-8-6",
+      "toNodeId": "n-8-7",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-9-6-n-9-7",
+      "fromNodeId": "n-9-6",
+      "toNodeId": "n-9-7",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-10-6-n-10-7",
+      "fromNodeId": "n-10-6",
+      "toNodeId": "n-10-7",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-11-6-n-11-7",
+      "fromNodeId": "n-11-6",
+      "toNodeId": "n-11-7",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-12-6-n-12-7",
+      "fromNodeId": "n-12-6",
+      "toNodeId": "n-12-7",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-0-7-n-0-8",
+      "fromNodeId": "n-0-7",
+      "toNodeId": "n-0-8",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-1-7-n-1-8",
+      "fromNodeId": "n-1-7",
+      "toNodeId": "n-1-8",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-2-7-n-2-8",
+      "fromNodeId": "n-2-7",
+      "toNodeId": "n-2-8",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-3-7-n-3-8",
+      "fromNodeId": "n-3-7",
+      "toNodeId": "n-3-8",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-4-7-n-4-8",
+      "fromNodeId": "n-4-7",
+      "toNodeId": "n-4-8",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-5-7-n-5-8",
+      "fromNodeId": "n-5-7",
+      "toNodeId": "n-5-8",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-6-7-n-6-8",
+      "fromNodeId": "n-6-7",
+      "toNodeId": "n-6-8",
+      "width": 10,
+      "kind": "main"
+    },
+    {
+      "id": "r-n-7-7-n-7-8",
+      "fromNodeId": "n-7-7",
+      "toNodeId": "n-7-8",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-8-7-n-8-8",
+      "fromNodeId": "n-8-7",
+      "toNodeId": "n-8-8",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-9-7-n-9-8",
+      "fromNodeId": "n-9-7",
+      "toNodeId": "n-9-8",
+      "width": 4,
+      "kind": "footpath"
+    },
+    {
+      "id": "r-n-10-7-n-10-8",
+      "fromNodeId": "n-10-7",
+      "toNodeId": "n-10-8",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-11-7-n-11-8",
+      "fromNodeId": "n-11-7",
+      "toNodeId": "n-11-8",
+      "width": 7,
+      "kind": "side"
+    },
+    {
+      "id": "r-n-12-7-n-12-8",
+      "fromNodeId": "n-12-7",
+      "toNodeId": "n-12-8",
+      "width": 10,
+      "kind": "main"
+    }
+  ],
+  "places": [
+    {
+      "id": "depot",
+      "name": "Depot Yard",
+      "category": "depot",
+      "x": 606,
+      "y": 458
+    },
+    {
+      "id": "lantern-market",
+      "name": "Lantern Market",
+      "category": "shop",
+      "x": 300,
+      "y": 358
+    },
+    {
+      "id": "copper-kettle",
+      "name": "Copper Kettle",
+      "category": "food",
+      "x": 500,
+      "y": 242
+    },
+    {
+      "id": "moss-library",
+      "name": "Moss Library",
+      "category": "civic",
+      "x": 708,
+      "y": 342
+    },
+    {
+      "id": "willow-green",
+      "name": "Willow Green",
+      "category": "park",
+      "x": 900,
+      "y": 442
+    },
+    {
+      "id": "brindle-bakery",
+      "name": "Brindle Bakery",
+      "category": "food",
+      "x": 400,
+      "y": 658
+    },
+    {
+      "id": "tin-whistle-hall",
+      "name": "Tin Whistle Hall",
+      "category": "civic",
+      "x": 1000,
+      "y": 552
+    },
+    {
+      "id": "fern-court",
+      "name": "Fern Court",
+      "category": "park",
+      "x": 200,
+      "y": 758
+    },
+    {
+      "id": "quill-post",
+      "name": "Quill Post Office",
+      "category": "civic",
+      "x": 1108,
+      "y": 642
+    },
+    {
+      "id": "saffron-stall",
+      "name": "Saffron Stall",
+      "category": "food",
+      "x": 800,
+      "y": 160
+    },
+    {
+      "id": "ember-hardware",
+      "name": "Ember Hardware",
+      "category": "shop",
+      "x": 300,
+      "y": 558
+    },
+    {
+      "id": "pine-hollow",
+      "name": "Pine Hollow",
+      "category": "park",
+      "x": 500,
+      "y": 842
+    },
+    {
+      "id": "clock-hall",
+      "name": "Clock Hall",
+      "category": "civic",
+      "x": 108,
+      "y": 242
+    },
+    {
+      "id": "dandelion-grocery",
+      "name": "Dandelion Grocery",
+      "category": "shop",
+      "x": 900,
+      "y": 758
+    },
+    {
+      "id": "rustic-diner",
+      "name": "Rustic Diner",
+      "category": "food",
+      "x": 1008,
+      "y": 342
+    },
+    {
+      "id": "birch-bend-garden",
+      "name": "Birch Bend Garden",
+      "category": "park",
+      "x": 408,
+      "y": 142
+    }
+  ],
+  "blockedAreas": [
+    {
+      "id": "lake",
+      "kind": "water",
+      "polygon": [
+        {
+          "x": 114,
+          "y": 392
+        },
+        {
+          "x": 150,
+          "y": 384
+        },
+        {
+          "x": 186,
+          "y": 400
+        },
+        {
+          "x": 188,
+          "y": 500
+        },
+        {
+          "x": 150,
+          "y": 516
+        },
+        {
+          "x": 112,
+          "y": 504
+        }
+      ]
+    },
+    {
+      "id": "ridge",
+      "kind": "mountain",
+      "polygon": [
+        {
+          "x": 1020,
+          "y": 80
+        },
+        {
+          "x": 1180,
+          "y": 90
+        },
+        {
+          "x": 1190,
+          "y": 210
+        },
+        {
+          "x": 1090,
+          "y": 230
+        },
+        {
+          "x": 1015,
+          "y": 200
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "id": "building-0-0",
+      "kind": "building",
+      "x": 50,
+      "y": 100,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 0,
+      "blockHeight": 14
+    },
+    {
+      "id": "tree-0-0",
+      "kind": "tree",
+      "x": 82,
+      "y": 132,
+      "width": 12,
+      "height": 12,
+      "rotationDegrees": 0
+    },
+    {
+      "id": "house-1-0",
+      "kind": "house",
+      "x": 150,
+      "y": 100,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 90,
+      "blockHeight": 8
+    },
+    {
+      "id": "house-2-0",
+      "kind": "house",
+      "x": 250,
+      "y": 100,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 0,
+      "blockHeight": 6
+    },
+    {
+      "id": "building-3-0",
+      "kind": "building",
+      "x": 350,
+      "y": 100,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 90,
+      "blockHeight": 14
+    },
+    {
+      "id": "tree-3-0",
+      "kind": "tree",
+      "x": 382,
+      "y": 132,
+      "width": 12,
+      "height": 12,
+      "rotationDegrees": 0
+    },
+    {
+      "id": "building-4-0",
+      "kind": "building",
+      "x": 450,
+      "y": 100,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 0,
+      "blockHeight": 20
+    },
+    {
+      "id": "house-5-0",
+      "kind": "house",
+      "x": 550,
+      "y": 100,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 90,
+      "blockHeight": 8
+    },
+    {
+      "id": "house-6-0",
+      "kind": "house",
+      "x": 650,
+      "y": 100,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 0,
+      "blockHeight": 6
+    },
+    {
+      "id": "tree-6-0",
+      "kind": "tree",
+      "x": 682,
+      "y": 132,
+      "width": 12,
+      "height": 12,
+      "rotationDegrees": 0
+    },
+    {
+      "id": "building-7-0",
+      "kind": "building",
+      "x": 750,
+      "y": 100,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 90,
+      "blockHeight": 20
+    },
+    {
+      "id": "building-8-0",
+      "kind": "building",
+      "x": 850,
+      "y": 100,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 0,
+      "blockHeight": 26
+    },
+    {
+      "id": "house-9-0",
+      "kind": "house",
+      "x": 950,
+      "y": 100,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 90,
+      "blockHeight": 8
+    },
+    {
+      "id": "tree-9-0",
+      "kind": "tree",
+      "x": 982,
+      "y": 132,
+      "width": 12,
+      "height": 12,
+      "rotationDegrees": 0
+    },
+    {
+      "id": "building-0-1",
+      "kind": "building",
+      "x": 50,
+      "y": 200,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 90,
+      "blockHeight": 20
+    },
+    {
+      "id": "building-1-1",
+      "kind": "building",
+      "x": 150,
+      "y": 200,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 0,
+      "blockHeight": 26
+    },
+    {
+      "id": "tree-1-1",
+      "kind": "tree",
+      "x": 182,
+      "y": 232,
+      "width": 12,
+      "height": 12,
+      "rotationDegrees": 0
+    },
+    {
+      "id": "house-2-1",
+      "kind": "house",
+      "x": 250,
+      "y": 200,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 90,
+      "blockHeight": 6
+    },
+    {
+      "id": "house-3-1",
+      "kind": "house",
+      "x": 350,
+      "y": 200,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 0,
+      "blockHeight": 8
+    },
+    {
+      "id": "building-4-1",
+      "kind": "building",
+      "x": 450,
+      "y": 200,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 90,
+      "blockHeight": 26
+    },
+    {
+      "id": "tree-4-1",
+      "kind": "tree",
+      "x": 482,
+      "y": 232,
+      "width": 12,
+      "height": 12,
+      "rotationDegrees": 0
+    },
+    {
+      "id": "building-5-1",
+      "kind": "building",
+      "x": 550,
+      "y": 200,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 0,
+      "blockHeight": 14
+    },
+    {
+      "id": "house-6-1",
+      "kind": "house",
+      "x": 650,
+      "y": 200,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 90,
+      "blockHeight": 6
+    },
+    {
+      "id": "house-7-1",
+      "kind": "house",
+      "x": 750,
+      "y": 200,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 0,
+      "blockHeight": 8
+    },
+    {
+      "id": "tree-7-1",
+      "kind": "tree",
+      "x": 782,
+      "y": 232,
+      "width": 12,
+      "height": 12,
+      "rotationDegrees": 0
+    },
+    {
+      "id": "building-8-1",
+      "kind": "building",
+      "x": 850,
+      "y": 200,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 90,
+      "blockHeight": 14
+    },
+    {
+      "id": "building-9-1",
+      "kind": "building",
+      "x": 950,
+      "y": 200,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 0,
+      "blockHeight": 20
+    },
+    {
+      "id": "house-0-2",
+      "kind": "house",
+      "x": 50,
+      "y": 300,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 0,
+      "blockHeight": 6
+    },
+    {
+      "id": "building-1-2",
+      "kind": "building",
+      "x": 150,
+      "y": 300,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 90,
+      "blockHeight": 14
+    },
+    {
+      "id": "building-2-2",
+      "kind": "building",
+      "x": 250,
+      "y": 300,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 0,
+      "blockHeight": 20
+    },
+    {
+      "id": "tree-2-2",
+      "kind": "tree",
+      "x": 282,
+      "y": 332,
+      "width": 12,
+      "height": 12,
+      "rotationDegrees": 0
+    },
+    {
+      "id": "house-3-2",
+      "kind": "house",
+      "x": 350,
+      "y": 300,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 90,
+      "blockHeight": 8
+    },
+    {
+      "id": "house-4-2",
+      "kind": "house",
+      "x": 450,
+      "y": 300,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 0,
+      "blockHeight": 6
+    },
+    {
+      "id": "building-5-2",
+      "kind": "building",
+      "x": 550,
+      "y": 300,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 90,
+      "blockHeight": 20
+    },
+    {
+      "id": "tree-5-2",
+      "kind": "tree",
+      "x": 582,
+      "y": 332,
+      "width": 12,
+      "height": 12,
+      "rotationDegrees": 0
+    },
+    {
+      "id": "building-6-2",
+      "kind": "building",
+      "x": 650,
+      "y": 300,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 0,
+      "blockHeight": 26
+    },
+    {
+      "id": "house-7-2",
+      "kind": "house",
+      "x": 750,
+      "y": 300,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 90,
+      "blockHeight": 8
+    },
+    {
+      "id": "house-8-2",
+      "kind": "house",
+      "x": 850,
+      "y": 300,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 0,
+      "blockHeight": 6
+    },
+    {
+      "id": "tree-8-2",
+      "kind": "tree",
+      "x": 882,
+      "y": 332,
+      "width": 12,
+      "height": 12,
+      "rotationDegrees": 0
+    },
+    {
+      "id": "building-9-2",
+      "kind": "building",
+      "x": 950,
+      "y": 300,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 90,
+      "blockHeight": 26
+    },
+    {
+      "id": "building-10-2",
+      "kind": "building",
+      "x": 1050,
+      "y": 300,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 0,
+      "blockHeight": 14
+    },
+    {
+      "id": "house-11-2",
+      "kind": "house",
+      "x": 1150,
+      "y": 300,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 90,
+      "blockHeight": 8
+    },
+    {
+      "id": "tree-11-2",
+      "kind": "tree",
+      "x": 1182,
+      "y": 332,
+      "width": 12,
+      "height": 12,
+      "rotationDegrees": 0
+    },
+    {
+      "id": "house-0-3",
+      "kind": "house",
+      "x": 50,
+      "y": 400,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 90,
+      "blockHeight": 6
+    },
+    {
+      "id": "tree-0-3",
+      "kind": "tree",
+      "x": 82,
+      "y": 432,
+      "width": 12,
+      "height": 12,
+      "rotationDegrees": 0
+    },
+    {
+      "id": "building-2-3",
+      "kind": "building",
+      "x": 250,
+      "y": 400,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 90,
+      "blockHeight": 26
+    },
+    {
+      "id": "building-3-3",
+      "kind": "building",
+      "x": 350,
+      "y": 400,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 0,
+      "blockHeight": 14
+    },
+    {
+      "id": "tree-3-3",
+      "kind": "tree",
+      "x": 382,
+      "y": 432,
+      "width": 12,
+      "height": 12,
+      "rotationDegrees": 0
+    },
+    {
+      "id": "house-4-3",
+      "kind": "house",
+      "x": 450,
+      "y": 400,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 90,
+      "blockHeight": 6
+    },
+    {
+      "id": "house-5-3",
+      "kind": "house",
+      "x": 550,
+      "y": 400,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 0,
+      "blockHeight": 8
+    },
+    {
+      "id": "building-6-3",
+      "kind": "building",
+      "x": 650,
+      "y": 400,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 90,
+      "blockHeight": 14
+    },
+    {
+      "id": "tree-6-3",
+      "kind": "tree",
+      "x": 682,
+      "y": 432,
+      "width": 12,
+      "height": 12,
+      "rotationDegrees": 0
+    },
+    {
+      "id": "building-7-3",
+      "kind": "building",
+      "x": 750,
+      "y": 400,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 0,
+      "blockHeight": 20
+    },
+    {
+      "id": "house-8-3",
+      "kind": "house",
+      "x": 850,
+      "y": 400,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 90,
+      "blockHeight": 6
+    },
+    {
+      "id": "house-9-3",
+      "kind": "house",
+      "x": 950,
+      "y": 400,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 0,
+      "blockHeight": 8
+    },
+    {
+      "id": "tree-9-3",
+      "kind": "tree",
+      "x": 982,
+      "y": 432,
+      "width": 12,
+      "height": 12,
+      "rotationDegrees": 0
+    },
+    {
+      "id": "building-10-3",
+      "kind": "building",
+      "x": 1050,
+      "y": 400,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 90,
+      "blockHeight": 20
+    },
+    {
+      "id": "building-11-3",
+      "kind": "building",
+      "x": 1150,
+      "y": 400,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 0,
+      "blockHeight": 26
+    },
+    {
+      "id": "building-0-4",
+      "kind": "building",
+      "x": 50,
+      "y": 500,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 0,
+      "blockHeight": 20
+    },
+    {
+      "id": "house-2-4",
+      "kind": "house",
+      "x": 250,
+      "y": 500,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 0,
+      "blockHeight": 6
+    },
+    {
+      "id": "building-3-4",
+      "kind": "building",
+      "x": 350,
+      "y": 500,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 90,
+      "blockHeight": 20
+    },
+    {
+      "id": "building-4-4",
+      "kind": "building",
+      "x": 450,
+      "y": 500,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 0,
+      "blockHeight": 26
+    },
+    {
+      "id": "tree-4-4",
+      "kind": "tree",
+      "x": 482,
+      "y": 532,
+      "width": 12,
+      "height": 12,
+      "rotationDegrees": 0
+    },
+    {
+      "id": "house-5-4",
+      "kind": "house",
+      "x": 550,
+      "y": 500,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 90,
+      "blockHeight": 8
+    },
+    {
+      "id": "house-6-4",
+      "kind": "house",
+      "x": 650,
+      "y": 500,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 0,
+      "blockHeight": 6
+    },
+    {
+      "id": "building-7-4",
+      "kind": "building",
+      "x": 750,
+      "y": 500,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 90,
+      "blockHeight": 26
+    },
+    {
+      "id": "tree-7-4",
+      "kind": "tree",
+      "x": 782,
+      "y": 532,
+      "width": 12,
+      "height": 12,
+      "rotationDegrees": 0
+    },
+    {
+      "id": "building-8-4",
+      "kind": "building",
+      "x": 850,
+      "y": 500,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 0,
+      "blockHeight": 14
+    },
+    {
+      "id": "house-9-4",
+      "kind": "house",
+      "x": 950,
+      "y": 500,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 90,
+      "blockHeight": 8
+    },
+    {
+      "id": "house-10-4",
+      "kind": "house",
+      "x": 1050,
+      "y": 500,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 0,
+      "blockHeight": 6
+    },
+    {
+      "id": "tree-10-4",
+      "kind": "tree",
+      "x": 1082,
+      "y": 532,
+      "width": 12,
+      "height": 12,
+      "rotationDegrees": 0
+    },
+    {
+      "id": "building-11-4",
+      "kind": "building",
+      "x": 1150,
+      "y": 500,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 90,
+      "blockHeight": 14
+    },
+    {
+      "id": "building-0-5",
+      "kind": "building",
+      "x": 50,
+      "y": 600,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 90,
+      "blockHeight": 26
+    },
+    {
+      "id": "building-1-5",
+      "kind": "building",
+      "x": 150,
+      "y": 600,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 0,
+      "blockHeight": 14
+    },
+    {
+      "id": "house-2-5",
+      "kind": "house",
+      "x": 250,
+      "y": 600,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 90,
+      "blockHeight": 6
+    },
+    {
+      "id": "tree-2-5",
+      "kind": "tree",
+      "x": 282,
+      "y": 632,
+      "width": 12,
+      "height": 12,
+      "rotationDegrees": 0
+    },
+    {
+      "id": "house-3-5",
+      "kind": "house",
+      "x": 350,
+      "y": 600,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 0,
+      "blockHeight": 8
+    },
+    {
+      "id": "building-4-5",
+      "kind": "building",
+      "x": 450,
+      "y": 600,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 90,
+      "blockHeight": 14
+    },
+    {
+      "id": "building-5-5",
+      "kind": "building",
+      "x": 550,
+      "y": 600,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 0,
+      "blockHeight": 20
+    },
+    {
+      "id": "tree-5-5",
+      "kind": "tree",
+      "x": 582,
+      "y": 632,
+      "width": 12,
+      "height": 12,
+      "rotationDegrees": 0
+    },
+    {
+      "id": "house-6-5",
+      "kind": "house",
+      "x": 650,
+      "y": 600,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 90,
+      "blockHeight": 6
+    },
+    {
+      "id": "house-7-5",
+      "kind": "house",
+      "x": 750,
+      "y": 600,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 0,
+      "blockHeight": 8
+    },
+    {
+      "id": "building-8-5",
+      "kind": "building",
+      "x": 850,
+      "y": 600,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 90,
+      "blockHeight": 20
+    },
+    {
+      "id": "tree-8-5",
+      "kind": "tree",
+      "x": 882,
+      "y": 632,
+      "width": 12,
+      "height": 12,
+      "rotationDegrees": 0
+    },
+    {
+      "id": "building-9-5",
+      "kind": "building",
+      "x": 950,
+      "y": 600,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 0,
+      "blockHeight": 26
+    },
+    {
+      "id": "house-10-5",
+      "kind": "house",
+      "x": 1050,
+      "y": 600,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 90,
+      "blockHeight": 6
+    },
+    {
+      "id": "house-11-5",
+      "kind": "house",
+      "x": 1150,
+      "y": 600,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 0,
+      "blockHeight": 8
+    },
+    {
+      "id": "tree-11-5",
+      "kind": "tree",
+      "x": 1182,
+      "y": 632,
+      "width": 12,
+      "height": 12,
+      "rotationDegrees": 0
+    },
+    {
+      "id": "house-0-6",
+      "kind": "house",
+      "x": 50,
+      "y": 700,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 0,
+      "blockHeight": 6
+    },
+    {
+      "id": "tree-0-6",
+      "kind": "tree",
+      "x": 82,
+      "y": 732,
+      "width": 12,
+      "height": 12,
+      "rotationDegrees": 0
+    },
+    {
+      "id": "building-1-6",
+      "kind": "building",
+      "x": 150,
+      "y": 700,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 90,
+      "blockHeight": 20
+    },
+    {
+      "id": "building-2-6",
+      "kind": "building",
+      "x": 250,
+      "y": 700,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 0,
+      "blockHeight": 26
+    },
+    {
+      "id": "house-3-6",
+      "kind": "house",
+      "x": 350,
+      "y": 700,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 90,
+      "blockHeight": 8
+    },
+    {
+      "id": "tree-3-6",
+      "kind": "tree",
+      "x": 382,
+      "y": 732,
+      "width": 12,
+      "height": 12,
+      "rotationDegrees": 0
+    },
+    {
+      "id": "house-4-6",
+      "kind": "house",
+      "x": 450,
+      "y": 700,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 0,
+      "blockHeight": 6
+    },
+    {
+      "id": "building-5-6",
+      "kind": "building",
+      "x": 550,
+      "y": 700,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 90,
+      "blockHeight": 26
+    },
+    {
+      "id": "building-6-6",
+      "kind": "building",
+      "x": 650,
+      "y": 700,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 0,
+      "blockHeight": 14
+    },
+    {
+      "id": "tree-6-6",
+      "kind": "tree",
+      "x": 682,
+      "y": 732,
+      "width": 12,
+      "height": 12,
+      "rotationDegrees": 0
+    },
+    {
+      "id": "house-7-6",
+      "kind": "house",
+      "x": 750,
+      "y": 700,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 90,
+      "blockHeight": 8
+    },
+    {
+      "id": "house-8-6",
+      "kind": "house",
+      "x": 850,
+      "y": 700,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 0,
+      "blockHeight": 6
+    },
+    {
+      "id": "building-9-6",
+      "kind": "building",
+      "x": 950,
+      "y": 700,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 90,
+      "blockHeight": 14
+    },
+    {
+      "id": "tree-9-6",
+      "kind": "tree",
+      "x": 982,
+      "y": 732,
+      "width": 12,
+      "height": 12,
+      "rotationDegrees": 0
+    },
+    {
+      "id": "building-10-6",
+      "kind": "building",
+      "x": 1050,
+      "y": 700,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 0,
+      "blockHeight": 20
+    },
+    {
+      "id": "house-11-6",
+      "kind": "house",
+      "x": 1150,
+      "y": 700,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 90,
+      "blockHeight": 8
+    },
+    {
+      "id": "house-0-7",
+      "kind": "house",
+      "x": 50,
+      "y": 800,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 90,
+      "blockHeight": 6
+    },
+    {
+      "id": "house-1-7",
+      "kind": "house",
+      "x": 150,
+      "y": 800,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 0,
+      "blockHeight": 8
+    },
+    {
+      "id": "tree-1-7",
+      "kind": "tree",
+      "x": 182,
+      "y": 832,
+      "width": 12,
+      "height": 12,
+      "rotationDegrees": 0
+    },
+    {
+      "id": "building-2-7",
+      "kind": "building",
+      "x": 250,
+      "y": 800,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 90,
+      "blockHeight": 14
+    },
+    {
+      "id": "building-3-7",
+      "kind": "building",
+      "x": 350,
+      "y": 800,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 0,
+      "blockHeight": 20
+    },
+    {
+      "id": "house-4-7",
+      "kind": "house",
+      "x": 450,
+      "y": 800,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 90,
+      "blockHeight": 6
+    },
+    {
+      "id": "tree-4-7",
+      "kind": "tree",
+      "x": 482,
+      "y": 832,
+      "width": 12,
+      "height": 12,
+      "rotationDegrees": 0
+    },
+    {
+      "id": "house-5-7",
+      "kind": "house",
+      "x": 550,
+      "y": 800,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 0,
+      "blockHeight": 8
+    },
+    {
+      "id": "building-6-7",
+      "kind": "building",
+      "x": 650,
+      "y": 800,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 90,
+      "blockHeight": 20
+    },
+    {
+      "id": "building-7-7",
+      "kind": "building",
+      "x": 750,
+      "y": 800,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 0,
+      "blockHeight": 26
+    },
+    {
+      "id": "tree-7-7",
+      "kind": "tree",
+      "x": 782,
+      "y": 832,
+      "width": 12,
+      "height": 12,
+      "rotationDegrees": 0
+    },
+    {
+      "id": "house-8-7",
+      "kind": "house",
+      "x": 850,
+      "y": 800,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 90,
+      "blockHeight": 6
+    },
+    {
+      "id": "house-9-7",
+      "kind": "house",
+      "x": 950,
+      "y": 800,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 0,
+      "blockHeight": 8
+    },
+    {
+      "id": "building-10-7",
+      "kind": "building",
+      "x": 1050,
+      "y": 800,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 90,
+      "blockHeight": 26
+    },
+    {
+      "id": "tree-10-7",
+      "kind": "tree",
+      "x": 1082,
+      "y": 832,
+      "width": 12,
+      "height": 12,
+      "rotationDegrees": 0
+    },
+    {
+      "id": "building-11-7",
+      "kind": "building",
+      "x": 1150,
+      "y": 800,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 0,
+      "blockHeight": 14
+    }
+  ],
+  "style": {
+    "colors": {
+      "road.main": "#fbf7ec",
+      "road.side": "#e9e2cf",
+      "road.footpath": "#d6cbb0",
+      "road.corridor": "#dcd3e6",
+      "roadOutline": "#7c7566",
+      "ground": "#dfe8d2",
+      "blockedArea.mountain": "#9b9484",
+      "blockedArea.water": "#8fc1d6",
+      "blockedArea.wall": "#6d6a66",
+      "blockedRoad": "#b3261e",
+      "prop": "#9fb58a",
+      "raisedBlockTop": "#e3b98f",
+      "raisedBlockSide": "#b98a63",
+      "routeLine": "#0b4fb3",
+      "routeLineOutline": "#06285c",
+      "playerMarker": "#d1360f",
+      "destinationMarker": "#7a1fa2",
+      "placeLabelText": "#1f2a2e",
+      "placeLabelBackground": "#fffaf0",
+      "rim": "#3b4a4f",
+      "northMark": "#10303a"
+    },
+    "lineStyles": {
+      "road.main": {
+        "width": 1
+      },
+      "road.side": {
+        "width": 1
+      },
+      "road.footpath": {
+        "width": 1,
+        "dash": [
+          6,
+          4
+        ]
+      },
+      "road.corridor": {
+        "width": 1
+      },
+      "roadOutline": {
+        "width": 2
+      },
+      "blockedRoad": {
+        "width": 2,
+        "dash": [
+          8,
+          5
+        ]
+      },
+      "blockedAreaOutline": {
+        "width": 1.5
+      },
+      "propOutline": {
+        "width": 1
+      },
+      "routeLine": {
+        "width": 6
+      },
+      "routeLineOutline": {
+        "width": 2
+      },
+      "rim": {
+        "width": 3
+      }
+    }
+  }
+}
