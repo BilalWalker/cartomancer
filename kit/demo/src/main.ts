@@ -3,6 +3,8 @@
 // logic is in page.ts.
 
 import { Engine, mountFullMap, mountMinimap, mountTiltedView } from "../../engine/src/index.js";
+import { createBenchProbe } from "./bench-probe.js";
+import type { BenchProbe } from "./bench-probe.js";
 import { createDemo } from "./page.js";
 import { REDUCED_MOTION_QUERY } from "./reduced-motion.js";
 
@@ -20,8 +22,9 @@ const speedInput = element<HTMLInputElement>("speed-input");
 const tiltInput = element<HTMLInputElement>("tilt-input");
 const tiltValue = element<HTMLElement>("tilt-value");
 
+const engine = new Engine();
 const demo = createDemo<HTMLCanvasElement>({
-  engine: new Engine(),
+  engine,
   mounts: { mountMinimap, mountFullMap, mountTiltedView },
   canvases: { minimap, fullMap, tilted },
   status: {
@@ -57,10 +60,16 @@ tiltInput.addEventListener("input", () => {
 document.addEventListener("keydown", (event) => demo.keyDown(event));
 document.addEventListener("keyup", (event) => demo.keyUp(event));
 
-// Test-only hook: the Frame_Benchmark opens the page with "?bench" and needs the
-// Full_Map handle to set the zoom. Without that query nothing is exposed.
+// Test-only hook: the Frame_Benchmark and the Gate open the page with "?bench".
+// The benchmark needs the Full_Map handle to set the zoom; the Gate reads the
+// route state through the probe. Without that query nothing is exposed.
 if (new URLSearchParams(window.location.search).has("bench")) {
-  (window as unknown as { __benchHandles: { fullMap: unknown } }).__benchHandles = { fullMap: demo.fullMap };
+  const probe = createBenchProbe(engine);
+  setInterval(() => probe.poll(), 5);
+  (window as unknown as { __benchHandles: { fullMap: unknown; probe: BenchProbe } }).__benchHandles = {
+    fullMap: demo.fullMap,
+    probe,
+  };
 }
 
 demo.loadChoice(shownMap);
