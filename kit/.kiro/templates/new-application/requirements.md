@@ -27,7 +27,8 @@ The application is built on the kit's engine and does not change the engine. If 
 **User Story:** As <FILL IN: user>, I want <FILL IN: the map the application uses>, so that <FILL IN: reason>.
 
 1. THE application SHALL load the map file `<FILL IN: path of the map file>` with `loadMap` and show the plain error message when the load fails.
-2. <FILL IN: places, categories and blocked areas the map must have.>
+2. THE map style SHALL live inside the map file. THE palette file SHALL feed a map builder, a script or function that writes the palette colours into the style of the map file; the application does not pass a style to the views at run time.
+3. <FILL IN: places, categories and blocked areas the map must have.>
 
 ### Requirement 2: Player movement
 
@@ -56,7 +57,7 @@ The application is built on the kit's engine and does not change the engine. If 
 **User Story:** As <FILL IN: user>, I want to see the map, so that <FILL IN: reason>.
 
 1. THE application SHALL show <FILL IN: minimap, full map, tilted view> on a canvas.
-2. THE application SHALL work at 375 px width and with the keyboard.
+2. THE application SHALL work at 375 px width and with the keyboard (see Requirement 10).
 3. THE application SHALL keep its colours in one palette file: <FILL IN: path of the palette file.>
 
 ### Requirement 6: Checks
@@ -78,3 +79,30 @@ The application is built on the kit's engine and does not change the engine. If 
 3. THE application SHALL compute the score from <FILL IN: time used, steps, or other values.>
 4. WHEN the goal is met or the time is out, THE application SHALL show the result in plain words: <FILL IN: result texts and the score shown.>
 5. THE application logic SHALL NOT read the system clock; time is passed in as a value by the one place that owns the frame loop.
+
+### Requirement 8: Build and hosting
+
+**User Story:** As the author, I want the application to be static files, so that any simple web host can serve it.
+
+1. THE application SHALL build to static files only, with no server code and no account.
+2. THE built files SHALL use relative paths, so the application works from any folder of a host.
+3. WHEN the page has loaded, THE application SHALL make no network request; the map file and all pictures are part of the build.
+4. <FILL IN: the build command and the folder it writes.>
+
+### Requirement 9: Error handling
+
+**User Story:** As <FILL IN: user>, I want to be told in plain words when something goes wrong, so that I know what to do next.
+
+1. WHEN the map file cannot be loaded, THE application SHALL show the plain error message and SHALL NOT show a half-loaded map.
+2. WHEN a view cannot be mounted, THE application SHALL show a plain message and keep the other views working.
+3. WHEN there is no way to the destination, THE application SHALL say so and SHALL NOT draw a route.
+4. <FILL IN: other failures specific to this application and the words shown.>
+
+### Requirement 10: Small screen and keyboard use
+
+**User Story:** As <FILL IN: user>, I want to use the application on a phone and with the keyboard only, so that it works for me wherever I am.
+
+1. THE application SHALL work at 375 px width with no horizontal scrolling.
+2. WHERE the input is touch, THE application SHALL give controls at least 44 px in size.
+3. THE application SHALL offer every action with the keyboard, show a visible focus mark and keep a sensible tab order.
+4. <FILL IN: the keys used and how they are explained to the player.>

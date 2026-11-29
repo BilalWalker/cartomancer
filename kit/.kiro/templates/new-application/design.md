@@ -20,6 +20,7 @@
 
 - File: <FILL IN: path of the map file and how it was made (maker, script, by hand).>
 - Load: `loadMap` with the file text. A failed load keeps the previous map and gives a plain message.
+- Style: the map style lives inside the map file. The palette file feeds a map builder (a script or function) that writes the colours into the style; the views read the style from the loaded map.
 - <FILL IN: places and categories the application uses.>
 
 ## Player movement
@@ -57,6 +58,25 @@
 - Time test: a test that reads every logic file and fails when one uses the system clock.
 - <FILL IN: the application's unit and property tests.>
 - <FILL IN: browser checks, keyboard use, 375 px width, contrast.>
+
+## Build and hosting
+
+- The build writes static files only. The build uses relative paths, so the folder can be placed anywhere on a host.
+- After load there are no network requests: the map file and pictures are bundled. A browser check counts requests.
+- <FILL IN: the build command, the output folder and how to preview it.>
+
+## Error handling
+
+- Map load failure: show the plain message, keep the previous map if there was one, never show a half-loaded map.
+- View failure: a message in plain words; the other views keep working.
+- No way to the destination: say so, draw no route.
+- <FILL IN: other failures and the words shown.>
+
+## Small screen and keyboard use
+
+- Layout works at 375 px width with no horizontal scrolling.
+- Touch controls are at least 44 px; every action has a keyboard way, a visible focus mark and a sensible tab order.
+- <FILL IN: the keys, the focus handling and how the keys are explained on the page.>
 
 ## Not done
 

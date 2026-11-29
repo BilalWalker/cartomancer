@@ -56,6 +56,55 @@ test('every task in tasks.md is a checkbox task, mentions a commit and runs both
   }
 });
 
+for (const name of ['requirements.md', 'design.md']) {
+  for (const part of ['Build and hosting', 'Error handling', 'Small screen and keyboard use']) {
+    test(`${name} has a ${part} part`, () => {
+      assert.match(text(name), new RegExp(`^#+\\s*(?:Requirement \\d+:\\s*)?${part}\\s*$`, 'm'));
+    });
+  }
+  test(`${name} says the map style lives inside the map file and the palette feeds a map builder`, () => {
+    const content = text(name).replace(/\s+/g, ' ');
+    assert.match(content, /map style (?:SHALL )?lives? inside the map file/);
+    assert.match(content, /palette file (?:SHALL )?feeds? a map builder/);
+  });
+}
+
+test('the build and hosting part names static files, relative paths and no network', () => {
+  for (const name of ['requirements.md', 'design.md']) {
+    const content = text(name).replace(/\s+/g, ' ');
+    assert.match(content, /static files/);
+    assert.match(content, /relative paths/);
+    assert.match(content, /no network request/);
+  }
+});
+
+test('the small screen part names 375 px and the keyboard', () => {
+  for (const name of ['requirements.md', 'design.md']) {
+    const content = text(name);
+    assert.match(content, /375 px/);
+    assert.match(content, /keyboard/);
+  }
+});
+
+test('tasks.md has hosting, error, small screen sub-tasks and a hook check inside Views and Checks', () => {
+  const content = text('tasks.md');
+  const views = content.slice(content.search(/^- \[ \] 5\. Views/m), content.search(/^- \[ \] 6\. Checks/m));
+  const checks = content.slice(content.search(/^- \[ \] 6\. Checks/m));
+  assert.match(views, /5\.\d Error handling/);
+  assert.match(views, /5\.\d Small screen and keyboard use/);
+  assert.match(checks, /6\.\d Build and hosting/);
+  assert.match(checks, /6\.\d Hook check:.*kit hook/);
+  assert.match(checks, /hook log/);
+});
+
+test('every sub-task in tasks.md ends with a commit of code and tests together', () => {
+  const subtasks = text('tasks.md').split(/\r?\n/).filter((line) => /^\s+- \d+\.\d+ /.test(line));
+  assert.ok(subtasks.length >= 10);
+  for (const line of subtasks) {
+    assert.match(line, /commit/i, `no commit in: ${line}`);
+  }
+});
+
 for (const name of names) {
   test(`${name} has a Glossary, a Goal and result part and a time line`, () => {
     const content = text(name);
