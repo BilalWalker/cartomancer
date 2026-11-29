@@ -1298,6 +1298,112 @@
         "chatSessionId": "sess_822f2039-fa77-430a-9942-7440c049c6c9",
         "timestamp": 1795702985308
       }
+    ],
+    "28.1 Layer creation in the Canvas_Interface, Recording_Canvas, SafeCanvas, adapter and mount service": [
+      {
+        "executionId": "0815a170-27a2-4562-bcfa-f304e5480995",
+        "chatSessionId": "sess_822f2039-fa77-430a-9942-7440c049c6c9",
+        "timestamp": 1795706405425
+      },
+      {
+        "executionId": "0815a170-27a2-4562-bcfa-f304e5480995",
+        "chatSessionId": "sess_822f2039-fa77-430a-9942-7440c049c6c9",
+        "timestamp": 1795706410436
+      },
+      {
+        "executionId": "0815a170-27a2-4562-bcfa-f304e5480995",
+        "chatSessionId": "sess_822f2039-fa77-430a-9942-7440c049c6c9",
+        "timestamp": 1795706694794
+      }
+    ],
+    "29.1 Split the layer drawing and add the cache with its properties": [
+      {
+        "executionId": "0815a170-27a2-4562-bcfa-f304e5480995",
+        "chatSessionId": "sess_822f2039-fa77-430a-9942-7440c049c6c9",
+        "timestamp": 1795706405542
+      },
+      {
+        "executionId": "0815a170-27a2-4562-bcfa-f304e5480995",
+        "chatSessionId": "sess_822f2039-fa77-430a-9942-7440c049c6c9",
+        "timestamp": 1795706695127
+      },
+      {
+        "executionId": "0815a170-27a2-4562-bcfa-f304e5480995",
+        "chatSessionId": "sess_822f2039-fa77-430a-9942-7440c049c6c9",
+        "timestamp": 1795707125744
+      }
+    ],
+    "29.2 Use the cache in the Full_Map and the Minimap, and document it": [
+      {
+        "executionId": "0815a170-27a2-4562-bcfa-f304e5480995",
+        "chatSessionId": "sess_822f2039-fa77-430a-9942-7440c049c6c9",
+        "timestamp": 1795706405631
+      },
+      {
+        "executionId": "0815a170-27a2-4562-bcfa-f304e5480995",
+        "chatSessionId": "sess_822f2039-fa77-430a-9942-7440c049c6c9",
+        "timestamp": 1795707125980
+      },
+      {
+        "executionId": "0815a170-27a2-4562-bcfa-f304e5480995",
+        "chatSessionId": "sess_822f2039-fa77-430a-9942-7440c049c6c9",
+        "timestamp": 1795707813632
+      }
+    ],
+    "30.1 Run `npm run bench` and report the table": [
+      {
+        "executionId": "0815a170-27a2-4562-bcfa-f304e5480995",
+        "chatSessionId": "sess_822f2039-fa77-430a-9942-7440c049c6c9",
+        "timestamp": 1795706405715
+      },
+      {
+        "executionId": "0815a170-27a2-4562-bcfa-f304e5480995",
+        "chatSessionId": "sess_822f2039-fa77-430a-9942-7440c049c6c9",
+        "timestamp": 1795707813908
+      },
+      {
+        "executionId": "0815a170-27a2-4562-bcfa-f304e5480995",
+        "chatSessionId": "sess_822f2039-fa77-430a-9942-7440c049c6c9",
+        "timestamp": 1795707909941
+      }
+    ],
+    "31. Checkpoint - Still-layer cache recorded": [
+      {
+        "executionId": "0815a170-27a2-4562-bcfa-f304e5480995",
+        "chatSessionId": "sess_822f2039-fa77-430a-9942-7440c049c6c9",
+        "timestamp": 1795706405832
+      },
+      {
+        "executionId": "0815a170-27a2-4562-bcfa-f304e5480995",
+        "chatSessionId": "sess_822f2039-fa77-430a-9942-7440c049c6c9",
+        "timestamp": 1795707910197
+      },
+      {
+        "executionId": "0815a170-27a2-4562-bcfa-f304e5480995",
+        "chatSessionId": "sess_822f2039-fa77-430a-9942-7440c049c6c9",
+        "timestamp": 1795707964467
+      }
+    ],
+    "28. Canvas_Layer operation (Requirement 30, part 1)": [
+      {
+        "executionId": "0815a170-27a2-4562-bcfa-f304e5480995",
+        "chatSessionId": "sess_822f2039-fa77-430a-9942-7440c049c6c9",
+        "timestamp": 1795706694915
+      }
+    ],
+    "29. Still-layer cache in the Full_Map and the Minimap (Requirement 30, part 2)": [
+      {
+        "executionId": "0815a170-27a2-4562-bcfa-f304e5480995",
+        "chatSessionId": "sess_822f2039-fa77-430a-9942-7440c049c6c9",
+        "timestamp": 1795707813808
+      }
+    ],
+    "30. Rerun the frame benchmark and report (Requirement 30, part 3)": [
+      {
+        "executionId": "0815a170-27a2-4562-bcfa-f304e5480995",
+        "chatSessionId": "sess_822f2039-fa77-430a-9942-7440c049c6c9",
+        "timestamp": 1795707910026
+      }
     ]
   }
 }
