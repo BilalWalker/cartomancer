@@ -72,10 +72,4 @@ describe("city layout", () => {
     expect(eastbound.length).toBeGreaterThan(0);
     expect(westbound.length).toBeGreaterThan(0);
   });
-
-  it("starts with no places, areas or props", () => {
-    expect(layout.places).toEqual([]);
-    expect(layout.blockedAreas).toEqual([]);
-    expect(layout.props).toEqual([]);
-  });
 });

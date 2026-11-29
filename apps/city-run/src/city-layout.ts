@@ -1,5 +1,5 @@
 // Data for the invented town: a 13 by 9 grid of nodes with a ring road.
-// Streets carry no names. Places, areas and props are added in task 5.2.
+// Streets carry no names. Places, areas and props sit in blocks between streets.
 import type {
   BlockedAreaData,
   NodeData,
@@ -102,10 +102,115 @@ function buildRoads(): RoadData[] {
   return roads;
 }
 
+/** Id of the place where every run starts. */
+export const DEPOT_ID = "depot";
+
+/** Invented places. Each sits beside a street, within 15 units of its centre. */
+const PLACES: PlaceData[] = [
+  { id: "depot", name: "Depot Yard", category: "depot", x: 606, y: 458 },
+  { id: "lantern-market", name: "Lantern Market", category: "shop", x: 300, y: 358 },
+  { id: "copper-kettle", name: "Copper Kettle", category: "food", x: 500, y: 242 },
+  { id: "moss-library", name: "Moss Library", category: "civic", x: 708, y: 342 },
+  { id: "willow-green", name: "Willow Green", category: "park", x: 900, y: 442 },
+  { id: "brindle-bakery", name: "Brindle Bakery", category: "food", x: 400, y: 658 },
+  { id: "tin-whistle-hall", name: "Tin Whistle Hall", category: "civic", x: 1000, y: 552 },
+  { id: "fern-court", name: "Fern Court", category: "park", x: 200, y: 758 },
+  { id: "quill-post", name: "Quill Post Office", category: "civic", x: 1108, y: 642 },
+  { id: "saffron-stall", name: "Saffron Stall", category: "food", x: 800, y: 160 },
+  { id: "ember-hardware", name: "Ember Hardware", category: "shop", x: 300, y: 558 },
+  { id: "pine-hollow", name: "Pine Hollow", category: "park", x: 500, y: 842 },
+  { id: "clock-hall", name: "Clock Hall", category: "civic", x: 108, y: 242 },
+  { id: "dandelion-grocery", name: "Dandelion Grocery", category: "shop", x: 900, y: 758 },
+  { id: "rustic-diner", name: "Rustic Diner", category: "food", x: 1008, y: 342 },
+  { id: "birch-bend-garden", name: "Birch Bend Garden", category: "park", x: 408, y: 142 },
+];
+
+/**
+ * A lake that cuts the street between columns 1 and 2 on the middle row,
+ * and a ridge in the north-east that closes one crossing. Neither holds a
+ * place, and the ring road stays whole.
+ */
+const BLOCKED_AREAS: BlockedAreaData[] = [
+  {
+    id: "lake",
+    kind: "water",
+    polygon: [
+      { x: 114, y: 392 },
+      { x: 150, y: 384 },
+      { x: 186, y: 400 },
+      { x: 188, y: 500 },
+      { x: 150, y: 516 },
+      { x: 112, y: 504 },
+    ],
+  },
+  {
+    id: "ridge",
+    kind: "mountain",
+    polygon: [
+      { x: 1020, y: 80 },
+      { x: 1180, y: 90 },
+      { x: 1190, y: 210 },
+      { x: 1090, y: 230 },
+      { x: 1015, y: 200 },
+    ],
+  },
+];
+
+/** Blocks (columns 0 to 11, rows 0 to 7) that the lake or ridge touches. */
+const NO_PROP_BLOCKS = new Set<string>(["1-3", "1-4", "10-0", "10-1", "11-0", "11-1"]);
+
+function buildProps(): PropData[] {
+  const props: PropData[] = [];
+  for (let row = 0; row < GRID_ROWS - 1; row += 1) {
+    for (let col = 0; col < GRID_COLUMNS - 1; col += 1) {
+      if (NO_PROP_BLOCKS.has(`${col}-${row}`)) continue;
+      // Centre of the block between four streets.
+      const cx = col * SPACING + SPACING / 2;
+      const cy = MARGIN_Y + row * SPACING + SPACING / 2;
+      const tall = (col * 3 + row * 5) % 4 < 2;
+      if (tall) {
+        props.push({
+          id: `building-${col}-${row}`,
+          kind: "building",
+          x: cx,
+          y: cy,
+          width: 40,
+          height: 34,
+          rotationDegrees: (col + row) % 2 === 0 ? 0 : 90,
+          blockHeight: 14 + ((col + row) % 3) * 6,
+        });
+      } else {
+        props.push({
+          id: `house-${col}-${row}`,
+          kind: "house",
+          x: cx,
+          y: cy,
+          width: 24,
+          height: 20,
+          rotationDegrees: (col + row) % 2 === 0 ? 0 : 90,
+          blockHeight: 6 + (col % 2) * 2,
+        });
+      }
+      if ((col + 2 * row) % 3 === 0) {
+        props.push({
+          id: `tree-${col}-${row}`,
+          kind: "tree",
+          x: cx + 32,
+          y: cy + 32,
+          width: 12,
+          height: 12,
+          rotationDegrees: 0,
+        });
+      }
+    }
+  }
+  return props;
+}
+
 export const layout: CityLayout = {
   nodes: buildNodes(),
   roads: buildRoads(),
-  places: [],
-  blockedAreas: [],
-  props: [],
+  places: PLACES,
+  blockedAreas: BLOCKED_AREAS,
+  props: buildProps(),
 };
