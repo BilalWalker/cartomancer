@@ -1,0 +1,189 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Commit the spec documents": [
+      {
+        "executionId": "0309daea-6023-47e6-a22d-99959d00f5d6",
+        "chatSessionId": "sess_e3eb9545-fb47-435c-9449-035e680c0d06",
+        "timestamp": 1795709205140
+      },
+      {
+        "executionId": "0309daea-6023-47e6-a22d-99959d00f5d6",
+        "chatSessionId": "sess_e3eb9545-fb47-435c-9449-035e680c0d06",
+        "timestamp": 1795709210150
+      },
+      {
+        "executionId": "0309daea-6023-47e6-a22d-99959d00f5d6",
+        "chatSessionId": "sess_e3eb9545-fb47-435c-9449-035e680c0d06",
+        "timestamp": 1795709213800
+      }
+    ],
+    "2.1 Create `kit/package.json` with the script `test:kit` (`node --test scripts/`) and `kit/scripts/steering-facts.ts` with `inlineCodeTokens`, `checkSteering` and `readKnownFacts`.": [
+      {
+        "executionId": "0309daea-6023-47e6-a22d-99959d00f5d6",
+        "chatSessionId": "sess_e3eb9545-fb47-435c-9449-035e680c0d06",
+        "timestamp": 1795709205347
+      },
+      {
+        "executionId": "0309daea-6023-47e6-a22d-99959d00f5d6",
+        "chatSessionId": "sess_e3eb9545-fb47-435c-9449-035e680c0d06",
+        "timestamp": 1795709219771
+      },
+      {
+        "executionId": "0309daea-6023-47e6-a22d-99959d00f5d6",
+        "chatSessionId": "sess_e3eb9545-fb47-435c-9449-035e680c0d06",
+        "timestamp": 1795709317436
+      }
+    ],
+    "2.2 Create `kit/scripts/steering-facts.test.ts` with the broken-text cases (invented name, style key, path, missing key). The test of the real steering files is added in task 3.": [
+      {
+        "executionId": "0309daea-6023-47e6-a22d-99959d00f5d6",
+        "chatSessionId": "sess_e3eb9545-fb47-435c-9449-035e680c0d06",
+        "timestamp": 1795709205461
+      },
+      {
+        "executionId": "0309daea-6023-47e6-a22d-99959d00f5d6",
+        "chatSessionId": "sess_e3eb9545-fb47-435c-9449-035e680c0d06",
+        "timestamp": 1795709317960
+      },
+      {
+        "executionId": "0309daea-6023-47e6-a22d-99959d00f5d6",
+        "chatSessionId": "sess_e3eb9545-fb47-435c-9449-035e680c0d06",
+        "timestamp": 1795709400500
+      }
+    ],
+    "3.1 Create `kit/.kiro/steering/map-file-format.md`, `engine-api.md` and `application-rules.md`, as in the design, with `inclusion: always`.": [
+      {
+        "executionId": "0309daea-6023-47e6-a22d-99959d00f5d6",
+        "chatSessionId": "sess_e3eb9545-fb47-435c-9449-035e680c0d06",
+        "timestamp": 1795709205613
+      },
+      {
+        "executionId": "0309daea-6023-47e6-a22d-99959d00f5d6",
+        "chatSessionId": "sess_e3eb9545-fb47-435c-9449-035e680c0d06",
+        "timestamp": 1795709404458
+      },
+      {
+        "executionId": "0309daea-6023-47e6-a22d-99959d00f5d6",
+        "chatSessionId": "sess_e3eb9545-fb47-435c-9449-035e680c0d06",
+        "timestamp": 1795709495960
+      }
+    ],
+    "3.2 Add to `steering-facts.test.ts` the test that the real steering files pass against the real engine, and that each required topic of Requirement 1 is present.": [
+      {
+        "executionId": "0309daea-6023-47e6-a22d-99959d00f5d6",
+        "chatSessionId": "sess_e3eb9545-fb47-435c-9449-035e680c0d06",
+        "timestamp": 1795709205755
+      },
+      {
+        "executionId": "0309daea-6023-47e6-a22d-99959d00f5d6",
+        "chatSessionId": "sess_e3eb9545-fb47-435c-9449-035e680c0d06",
+        "timestamp": 1795709496040
+      },
+      {
+        "executionId": "0309daea-6023-47e6-a22d-99959d00f5d6",
+        "chatSessionId": "sess_e3eb9545-fb47-435c-9449-035e680c0d06",
+        "timestamp": 1795709568784
+      }
+    ],
+    "4. Spec template": [
+      {
+        "executionId": "0309daea-6023-47e6-a22d-99959d00f5d6",
+        "chatSessionId": "sess_e3eb9545-fb47-435c-9449-035e680c0d06",
+        "timestamp": 1795709205876
+      },
+      {
+        "executionId": "0309daea-6023-47e6-a22d-99959d00f5d6",
+        "chatSessionId": "sess_e3eb9545-fb47-435c-9449-035e680c0d06",
+        "timestamp": 1795709572845
+      },
+      {
+        "executionId": "0309daea-6023-47e6-a22d-99959d00f5d6",
+        "chatSessionId": "sess_e3eb9545-fb47-435c-9449-035e680c0d06",
+        "timestamp": 1795709678536
+      }
+    ],
+    "5. Map file hook": [
+      {
+        "executionId": "0309daea-6023-47e6-a22d-99959d00f5d6",
+        "chatSessionId": "sess_e3eb9545-fb47-435c-9449-035e680c0d06",
+        "timestamp": 1795709206077
+      },
+      {
+        "executionId": "0309daea-6023-47e6-a22d-99959d00f5d6",
+        "chatSessionId": "sess_e3eb9545-fb47-435c-9449-035e680c0d06",
+        "timestamp": 1795709678767
+      },
+      {
+        "executionId": "0309daea-6023-47e6-a22d-99959d00f5d6",
+        "chatSessionId": "sess_e3eb9545-fb47-435c-9449-035e680c0d06",
+        "timestamp": 1795709828177
+      }
+    ],
+    "6. Task hook": [
+      {
+        "executionId": "0309daea-6023-47e6-a22d-99959d00f5d6",
+        "chatSessionId": "sess_e3eb9545-fb47-435c-9449-035e680c0d06",
+        "timestamp": 1795709206212
+      },
+      {
+        "executionId": "0309daea-6023-47e6-a22d-99959d00f5d6",
+        "chatSessionId": "sess_e3eb9545-fb47-435c-9449-035e680c0d06",
+        "timestamp": 1795709828257
+      },
+      {
+        "executionId": "0309daea-6023-47e6-a22d-99959d00f5d6",
+        "chatSessionId": "sess_e3eb9545-fb47-435c-9449-035e680c0d06",
+        "timestamp": 1795709954932
+      }
+    ],
+    "7. Kit README": [
+      {
+        "executionId": "0309daea-6023-47e6-a22d-99959d00f5d6",
+        "chatSessionId": "sess_e3eb9545-fb47-435c-9449-035e680c0d06",
+        "timestamp": 1795709206345
+      },
+      {
+        "executionId": "0309daea-6023-47e6-a22d-99959d00f5d6",
+        "chatSessionId": "sess_e3eb9545-fb47-435c-9449-035e680c0d06",
+        "timestamp": 1795709955262
+      },
+      {
+        "executionId": "0309daea-6023-47e6-a22d-99959d00f5d6",
+        "chatSessionId": "sess_e3eb9545-fb47-435c-9449-035e680c0d06",
+        "timestamp": 1795710062137
+      }
+    ],
+    "8. Checkpoint": [
+      {
+        "executionId": "0309daea-6023-47e6-a22d-99959d00f5d6",
+        "chatSessionId": "sess_e3eb9545-fb47-435c-9449-035e680c0d06",
+        "timestamp": 1795709206565
+      },
+      {
+        "executionId": "0309daea-6023-47e6-a22d-99959d00f5d6",
+        "chatSessionId": "sess_e3eb9545-fb47-435c-9449-035e680c0d06",
+        "timestamp": 1795710062306
+      },
+      {
+        "executionId": "0309daea-6023-47e6-a22d-99959d00f5d6",
+        "chatSessionId": "sess_e3eb9545-fb47-435c-9449-035e680c0d06",
+        "timestamp": 1795710170207
+      }
+    ],
+    "2. Kit scripts folder and the Steering_Facts_Test logic": [
+      {
+        "executionId": "0309daea-6023-47e6-a22d-99959d00f5d6",
+        "chatSessionId": "sess_e3eb9545-fb47-435c-9449-035e680c0d06",
+        "timestamp": 1795709400598
+      }
+    ],
+    "3. Steering files": [
+      {
+        "executionId": "0309daea-6023-47e6-a22d-99959d00f5d6",
+        "chatSessionId": "sess_e3eb9545-fb47-435c-9449-035e680c0d06",
+        "timestamp": 1795709568847
+      }
+    ]
+  }
+}
