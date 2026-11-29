@@ -1,7 +1,44 @@
 // Run with: npm run test:kit
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { describeMapLoad, mapPathFromInput } from './lib.ts';
+import { describeMapLoad, mapPathFromInput, summariseRun } from './lib.ts';
+
+test('summariseRun says in one line how many checks ran when all pass', () => {
+  const r = summariseRun([
+    { name: 'engine', code: 0, output: 'lots\nof\noutput' },
+    { name: 'kit', code: 0, output: '' },
+  ]);
+  assert.equal(r.ok, true);
+  assert.ok(!r.text.includes('\n'));
+  assert.match(r.text, /2 checks ran/);
+});
+
+test('summariseRun names the failed group and keeps only the last 20 lines', () => {
+  const output = Array.from({ length: 50 }, (_, i) => `line ${i + 1}`).join('\n') + '\n';
+  const r = summariseRun([
+    { name: 'engine', code: 0, output: 'fine' },
+    { name: 'kit', code: 1, output },
+  ]);
+  assert.equal(r.ok, false);
+  assert.match(r.text, /group kit/);
+  assert.ok(r.text.includes('line 50'));
+  assert.ok(r.text.includes('line 31'));
+  assert.ok(!r.text.includes('line 30\n') && !r.text.endsWith('line 30'));
+  assert.ok(!r.text.includes('fine'));
+});
+
+test('summariseRun keeps all lines when there are fewer than 20', () => {
+  const r = summariseRun([{ name: 'engine', code: 2, output: 'a\nb' }]);
+  assert.ok(r.text.includes('a\nb'));
+  assert.match(r.text, /group engine/);
+});
+
+test('summariseRun says which command could not be started', () => {
+  const r = summariseRun([{ name: 'kit', code: null, output: 'spawn nope ENOENT', command: 'nope --x' }]);
+  assert.equal(r.ok, false);
+  assert.match(r.text, /"nope --x"/);
+  assert.match(r.text, /could not be started/);
+});
 
 test('mapPathFromInput finds a flat path', () => {
   assert.equal(mapPathFromInput({ file: 'maps/town.map.json' }), 'maps/town.map.json');

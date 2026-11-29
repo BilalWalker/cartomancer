@@ -34,6 +34,13 @@ test('every hook file has a valid trigger and a command that names an existing s
   }
 });
 
+test('the task hook runs after a task and its command names the runner', () => {
+  const hook = readHooks().flatMap((f) => f.hooks).find((h) => h.name === 'kit-tests-after-task');
+  assert.ok(hook, 'kit-tests-after-task hook is missing');
+  assert.equal(hook.trigger, 'PostTaskExec');
+  assert.match(hook.action.command, /after-task\.ts/);
+});
+
 test('the map hook runs on save and matches *.map.json paths only', () => {
   const hook = readHooks().flatMap((f) => f.hooks).find((h) => h.name === 'check-map-file');
   assert.ok(hook, 'check-map-file hook is missing');
