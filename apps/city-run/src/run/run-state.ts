@@ -1,12 +1,15 @@
 /** Run state and timer. Pure: time arrives only through `tick`. */
 
+import { score } from "./score.js";
+
 export type RunPhase = "ready" | "driving" | "paused" | "arrived";
 
-// Task 9.4 extends this with the score and calculates it in `arrive`.
 export interface RunResult {
   elapsedMs: number;
   distanceUnits: number;
   parMs: number;
+  /** Whole number from 0 to 1000, see `score`. */
+  score: number;
 }
 
 function valid(n: number): boolean {
@@ -61,6 +64,7 @@ export class RunState {
       elapsedMs: this._elapsedMs,
       distanceUnits: this._distanceUnits,
       parMs: this._parMs,
+      score: score(this._elapsedMs, this._parMs),
     };
   }
 

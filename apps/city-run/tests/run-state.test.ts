@@ -27,9 +27,16 @@ describe("RunState transitions", () => {
     s.tick(50, 1);
     const r = s.arrive();
     expect(s.phase).toBe("arrived");
-    expect(r).toEqual({ elapsedMs: 150, distanceUnits: 4, parMs: 5000 });
+    expect(r).toEqual({ elapsedMs: 150, distanceUnits: 4, parMs: 5000, score: 1000 });
     s.tick(100, 3);
     expect(s.arrive()).toEqual(r);
+  });
+
+  it("arrive returns the score for the elapsed time against par", () => {
+    const s = new RunState();
+    s.start(1000);
+    s.tick(2000, 10);
+    expect(s.arrive().score).toBe(500);
   });
 
   it("ignores invalid values and no-op transitions", () => {
