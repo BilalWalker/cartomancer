@@ -20,7 +20,7 @@ export const REVERSE_SPEED = 20;
 export const ACCELERATION = 40;
 export const BRAKE_DECEL = 120;
 export const COAST_DECEL = 20;
-/** Degrees per second at full steering (used from the steering task on). */
+/** Degrees per second at full steering. */
 export const TURN_RATE = 120;
 /** 40% of top speed. */
 export const OFF_ROAD_CAP = 24;
@@ -52,12 +52,35 @@ function brake(speed: number, dt: number): number {
   return Math.max(-REVERSE_SPEED, speed - ACCELERATION * dt);
 }
 
+/** Speed at and above which steering has its full effect. */
+const FULL_STEER_SPEED = 15;
+
+/** Turn in degrees for this step. Positive turns right (clockwise). */
+function steerDegrees(controls: Controls, speed: number, dt: number): number {
+  const input = (controls.right ? 1 : 0) - (controls.left ? 1 : 0); // both held: 0
+  if (input === 0 || speed === 0) return 0;
+  const scale = Math.min(1, Math.abs(speed) / FULL_STEER_SPEED);
+  // Moving backwards the input flips sign, as in a real car: with the wheel
+  // turned right the rear swings right, so the heading goes counter-clockwise.
+  const direction = speed < 0 ? -input : input;
+  return direction * TURN_RATE * scale * dt;
+}
+
+/** Heading is kept in [0, 360) whenever steering changes it. */
+function normaliseHeading(degrees: number): number {
+  const h = degrees % 360;
+  return h < 0 ? h + 360 : h;
+}
+
 /**
  * Advance the car by `dtMs` milliseconds. Pure. A non-finite or negative
  * `dtMs` counts as 0. If throttle and brake are both held, brake wins.
  *
- * Only the speed model is done. `surface` is accepted but ignored for now
- * (off-road cap comes later), and steering is not applied yet.
+ * Steering uses the speed AFTER this step's speed update, the same speed
+ * that moves the car, so a car that ends the step at rest does not turn.
+ * The turn is applied before the move, so the new heading is the one the
+ * car drives along in this step. `surface` is accepted but ignored for now
+ * (off-road cap comes later).
  */
 export function stepCar(
   car: Car,
@@ -71,11 +94,14 @@ export function stepCar(
   else if (controls.throttle) speed = accelerate(car.speed, dt);
   else speed = coast(car.speed, dt);
 
-  const rad = (car.headingDegrees * Math.PI) / 180;
+  const turn = steerDegrees(controls, speed, dt);
+  const heading = turn === 0 ? car.headingDegrees : normaliseHeading(car.headingDegrees + turn);
+
+  const rad = (heading * Math.PI) / 180;
   return {
     x: car.x + Math.cos(rad) * speed * dt,
     y: car.y + Math.sin(rad) * speed * dt,
-    headingDegrees: car.headingDegrees,
+    headingDegrees: heading,
     speed,
   };
 }

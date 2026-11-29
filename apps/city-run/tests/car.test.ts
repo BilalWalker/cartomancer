@@ -57,7 +57,60 @@ describe("stepCar speed", () => {
   });
 });
 
+describe("stepCar steering", () => {
+  const RIGHT: Controls = { ...NO_CONTROLS, right: true };
+  const LEFT: Controls = { ...NO_CONTROLS, left: true };
+  const BOTH: Controls = { ...NO_CONTROLS, left: true, right: true };
+  const FAST_RIGHT: Controls = { ...GAS, right: true };
+
+  it("turns right 120 degrees in one second at full speed", () => {
+    expect(stepCar(at(60, 10), FAST_RIGHT, 1000, ROAD).headingDegrees).toBeCloseTo(130);
+  });
+  it("turns half as fast at speed 7.5", () => {
+    // 9.5 coasts to 7.5 over 100 ms; scale 0.5, so 120 * 0.5 * 0.1 = 6.
+    expect(stepCar(at(9.5, 100), RIGHT, 100, ROAD).headingDegrees).toBeCloseTo(106);
+  });
+  it("left lowers the heading", () => {
+    expect(stepCar(at(40, 180), { ...LEFT, throttle: true }, 100, ROAD).headingDegrees).toBeCloseTo(168);
+  });
+  it("keeps the heading in [0, 360)", () => {
+    expect(stepCar(at(40, 5), LEFT, 100, ROAD).headingDegrees).toBeCloseTo(353);
+    expect(stepCar(at(40, 355), RIGHT, 100, ROAD).headingDegrees).toBeCloseTo(7);
+  });
+  it("both keys cancel out", () => {
+    expect(stepCar(at(40, 30), BOTH, 100, ROAD).headingDegrees).toBe(30);
+  });
+  it("does not turn at rest", () => {
+    expect(stepCar(at(0, 30), RIGHT, 1000, ROAD).headingDegrees).toBe(30);
+  });
+  it("flips the steering when reversing", () => {
+    expect(stepCar(at(-20, 180), RIGHT, 100, ROAD).headingDegrees).toBeCloseTo(168);
+    expect(stepCar(at(-20, 180), LEFT, 100, ROAD).headingDegrees).toBeCloseTo(192);
+  });
+});
+
 describe("stepCar properties", () => {
+  // Feature: city-run, Property 5: No turn at rest
+  // **Validates: Requirements 2.5, 2.6**
+  it("leaves the heading unchanged at speed 0 and keeps values finite", () => {
+    fc.assert(
+      fc.property(
+        fc.boolean(),
+        fc.boolean(),
+        fc.double({ min: 0, max: 360, noNaN: true, maxExcluded: true }),
+        fc.integer({ min: 0, max: 100 }),
+        (left, right, heading, dt) => {
+          const next = stepCar(at(0, heading), { ...NO_CONTROLS, left, right }, dt, ROAD);
+          return (
+            next.headingDegrees === heading &&
+            next.speed === 0 &&
+            [next.x, next.y, next.headingDegrees].every(Number.isFinite)
+          );
+        },
+      ),
+    );
+  });
+
   // Feature: city-run, Property 3: Car values stay finite
   // Feature: city-run, Property 4: Speed bounds
   // **Validates: Requirements 2.1, 2.3, 2.9**
