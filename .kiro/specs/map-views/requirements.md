@@ -306,7 +306,7 @@ Out of scope: the kit's `.kiro/` folder (Block C), City Run (Block D), Room Find
 16. WHEN a Prop in the Raised_Kinds has no `blockHeight`, THE Tilted_View SHALL use the Default_Block_Height of the Prop kind as the Block_Height_Value.
 17. WHEN a Prop has a `blockHeight`, THE Tilted_View SHALL use the `blockHeight` as the Block_Height_Value, also for a Prop kind that is not in the Raised_Kinds, in which case the Prop stays flat on the ground as criterion 3 of Requirement 6 states.
 18. THE Tilted_View SHALL use the largest Block_Height of the visible Raised_Blocks for the margin of the Visible_Region in criterion 10.
-19. FOR ALL generated Maps with Props that have a `blockHeight` between 0 and 1,000 world units, THE top face of each Raised_Block drawn on the Recording_Canvas SHALL lie above its footprint on the screen by the Block_Height multiplied by the cosine of the Tilt_Angle within 0.01 CSS pixels divided by Zoom (block-height property).
+19. FOR ALL generated Maps with Props that have a `blockHeight` between 0 and 1,000 world units, THE top face of each Raised_Block whose footprint centre is at the player's screen point, drawn on the Recording_Canvas, SHALL lie above its footprint on the screen by the Block_Height multiplied by Zoom and by the cosine of the Tilt_Angle, within 0.01 CSS pixels (block-height property). Elsewhere on the screen this lift is multiplied by the perspective scale `f / z` of the footprint centre, as criterion 20 and Requirement 26 state.
 20. THE Tilted_View SHALL use the Perspective_Projection of Requirement 26, in which criteria 2 and 19 hold as stated at the screen point of the player and the scale of ground distances and heights changes with the depth of the point everywhere else.
 21. FOR ALL generated Maps, Cameras and Positions, THE Raised_Blocks drawn on the Recording_Canvas SHALL satisfy criterion 11 and every ground point inside the Viewport SHALL satisfy criterion 12 under the Perspective_Projection (Requirement 26 criteria 6 and 7).
 
@@ -398,7 +398,7 @@ Out of scope: the kit's `.kiro/` folder (Block C), City Run (Block D), Room Find
 5. THE Demo_Page SHALL show a dot, the player, that moves with the arrow keys while no Views canvas has keyboard focus, and SHALL feed the Position of the dot and a timestamp in ms to the Engine each frame.
 6. THE Demo_Page SHALL move the dot at a speed from 1 to 200 world units per second that the page sets (default 30), and SHALL set the heading of the dot to the direction of the latest movement.
 7. WHEN a person clicks or taps the Full_Map, THE Demo_Page SHALL set the Destination as Requirement 11 states.
-8. THE Demo_Page SHALL show the Guidance sentence, the distance left in world units, and the plain-worded No_Way_Result message when there is one.
+8. THE Demo_Page SHALL show the Guidance sentence, the distance left in world units, and the plain-worded No_Way_Result message when there is one. The Guidance sentence is shown verbatim as Requirement 28 criterion 1 states and, for a No_Way_Result, holds the reason of the No_Way_Result, so the reason MAY appear in both the guidance line and the line `#status-message`; this repetition is allowed.
 9. THE Demo_Page SHALL show the number of Roads of the loaded Map and the Notices of the Blocked_Roads.
 10. THE Demo_Page SHALL use no real-world map data and SHALL name no existing game or product.
 11. THE Demo_Page SHALL show a place on the page that states in plain words that the page is a demonstration of the Views and not an application.
@@ -512,7 +512,7 @@ Out of scope: the kit's `.kiro/` folder (Block C), City Run (Block D), Room Find
 2. THE Views SHALL draw all visible Blocked_Roads of one line width in CSS pixels as one dashed path.
 3. THE Views SHALL draw the one-way arrowheads of one Road kind in one path per Draw_Pass.
 4. THE Views SHALL keep the draw order of Requirement 5 criterion 2 and Requirement 6 criterion 1 when Roads are drawn as one path per kind.
-5. FOR ALL generated Maps with N Usable_Roads of one kind and one width that are all in the Visible_Set, with N from 1 to 5,000, THE number of paths begun on the Recording_Canvas for the Roads of that kind SHALL be the same for every N (path-count property).
+5. FOR ALL generated Maps with N Usable_Roads of one kind and one drawn width in CSS pixels that are all in the Visible_Set, with N from 1 to 5,000, THE number of paths begun on the Recording_Canvas for the Roads of that kind SHALL be the same for every N (path-count property). On the Tilted_View the drawn width of a Road piece depends on its depth, so one world width gives one drawn width only at one depth; the Tilted_View batches road pieces by kind and by drawn width rounded to 0.5 CSS pixels, and the count of this criterion is taken per kind and per drawn pixel width.
 6. WHEN a View is drawn twice with no change of the Map, the Route, the Position, the Camera, the Viewport or the Style between the two draws, and no Camera is Settling, THE second draw SHALL make zero calls on the Recording_Canvas (unchanged-frame property).
 7. WHEN a View is drawn while a Camera is Settling, THE View SHALL draw the frame, and WHEN the Camera reaches its target, THE View SHALL draw one last frame and then no more frames until a change.
 8. WHEN a Map, Route, Position, Camera, Viewport or Style change happens, THE View SHALL draw a frame no later than the next animation frame.
@@ -625,13 +625,14 @@ Out of scope: the kit's `.kiro/` folder (Block C), City Run (Block D), Room Find
 1. THE Style SHALL have the colour key `northMark`, read by the Minimap for the North_Mark, with its own Default_Style colour and no shared value with `playerMarker` or `rim`.
 2. THE Default_Style colour of `northMark` SHALL give a WCAG contrast ratio of at least 3 to 1 against the Default_Style colour of `playerMarker`.
 3. THE Default_Style colour of `northMark` SHALL differ from the Default_Style colour of `playerMarker` by at least 60 degrees of hue on the HSL hue circle.
-4. THE Minimap SHALL draw the North_Mark as the upright letter `N` in the `northMark` colour, at least 12 CSS pixels high, together with a tick of 6 to 10 CSS pixels that crosses the rim at the screen direction of world north.
+4. THE Minimap SHALL draw the North_Mark as a tick of 6 to 10 CSS pixels that crosses the rim at the screen direction of world north, and WHILE the Minimap rim radius is at least 42 CSS pixels, THE Minimap SHALL also draw the upright letter `N` in the `northMark` colour, at least 12 CSS pixels high.
 5. THE Minimap SHALL draw no triangle and no arrow for the North_Mark, so that the Player_Marker pointer and the North_Mark are told apart by shape.
 6. WHEN the Camera rotates, THE Minimap SHALL move the letter and the tick along the rim with the Map, with the letter upright.
 7. FOR ALL generated Cameras of the Minimap, THE direction from the Viewport centre to the tick SHALL equal the screen direction of the world vector (0, -1) within 0.001 degrees (Requirement 9 criterion 8, north-mark property).
 8. THE Map file format document SHALL list the new default of `northMark` in its colour table, and the test of Requirement 4 criterion 15 SHALL fail while the document differs from `DEFAULT_STYLE`.
-9. THE Default_Suite SHALL test criteria 2 and 3 with a contrast function and a hue function written in test code, and criteria 4 and 5 on the Recording_Canvas.
+9. THE Default_Suite SHALL test criteria 2 and 3 with a contrast function and a hue function written in test code, and criteria 4, 5 and 11 on the Recording_Canvas.
 10. IF a map sets `northMark` to a text that is not a usable colour under Requirement 4 criterion 9, THEN THE Minimap SHALL use the default of criterion 1 and SHALL report the Notice of Requirement 4 criterion 10.
+11. IF the Minimap rim radius is less than 42 CSS pixels, THEN THE Minimap SHALL draw only the tick of criterion 4 and SHALL report one Notice in each drawn frame that states that the minimap is too small to show the letter N.
 
 ### Requirement 28: Demo status text and tilt slider
 
