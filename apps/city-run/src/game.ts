@@ -1,6 +1,6 @@
 // Game core: owns the car, the run state and the timer, and feeds the
 // engine. Pure of DOM and clock: time arrives only through `frame`.
-import type { Engine, PlaceData } from "@kit/index.js";
+import type { Destination, Engine, FullMapSelection, PlaceData } from "@kit/index.js";
 
 import type { Car } from "./driving/car.js";
 import { Odometer } from "./driving/odometer.js";
@@ -20,6 +20,10 @@ export const DEFAULT_START_PLACE = "depot";
 
 export type StartResult =
   | { ok: true; destination: PlaceData }
+  | { ok: false; message: string };
+
+export type ChooseResult =
+  | { ok: true; destination?: PlaceData; routeLengthUnits: number }
   | { ok: false; message: string };
 
 export interface GameDeps {
@@ -59,6 +63,8 @@ export class Game {
   private readonly detector: RerouteDetector;
   private car: Car = { x: 0, y: 0, headingDegrees: 0, speed: 0 };
   private destination: PlaceData | undefined;
+  private activeDestination: Destination | undefined;
+  private overlayPaused = false;
   private previousId: string | undefined;
   private result: RunResult | undefined;
   private clockMs = 0;
@@ -119,6 +125,70 @@ export class Game {
         attempt,
       ),
     );
+  }
+
+  /**
+   * The player picked a destination on the full map. The page passes this
+   * method as the full map's `onSelect`, so the game decides; without
+   * `onSelect` the view would call `engine.setDestination` itself and the
+   * game would not know. On a route: a NEW run starts from where the car
+   * stands (elapsed 0, distance 0, result cleared, new par, any phase). The
+   * car is not moved, but it is stopped (speed 0) so a pick never causes a
+   * surprise start. On no way or bad input: `ok: false` with a plain
+   * message and the previous run is left as it was. The engine drops its
+   * route on a no-way answer, so the previous destination is set again.
+   * Page order after a pick: `chooseDestination`, then `setOverlayOpen(false)`.
+   */
+  chooseDestination(selection: FullMapSelection): ChooseResult {
+    const target: Destination =
+      selection.kind === "place" ? { placeId: selection.placeId } : { point: selection.point };
+    const previous = this.activeDestination;
+    const answer = this.engine.setDestination(target);
+    if (!("parts" in answer)) {
+      if ("reason" in answer) {
+        // The engine replaced its state with the no-way result; undo that.
+        if (previous) this.engine.setDestination(previous);
+        else this.engine.clearDestination();
+        this.detector.reset();
+      }
+      return { ok: false, message: answer.message };
+    }
+    const place =
+      "placeId" in target ? this.engine.getPlaces().find((p) => p.id === target.placeId) : undefined;
+    this.activeDestination = target;
+    this.destination = place;
+    if (place) this.previousId = place.id;
+    this.result = undefined;
+    this.overlayPaused = false;
+    this.stepper.reset();
+    this.odometer.reset();
+    this.car = { ...this.car, speed: 0 };
+    this.detector.reset();
+    this.run.start(parMs(answer.lengthWorldUnits));
+    this.faceRoute();
+    const ok: ChooseResult = { ok: true, routeLengthUnits: answer.lengthWorldUnits };
+    if (place) ok.destination = place;
+    return ok;
+  }
+
+  /**
+   * A full-screen overlay (the full map) opened or closed. Opening pauses a
+   * driving run: the car and the timer stand still while `frame` still
+   * feeds the engine, so views keep drawing. Closing resumes only a run
+   * that this call paused; `ready` and `arrived` stay as they are, and a
+   * run already driving (after a manual pick) is not touched.
+   */
+  setOverlayOpen(open: boolean): void {
+    if (open) {
+      if (this.run.phase !== "driving") return;
+      this.run.pause();
+      this.overlayPaused = true;
+      this.car = { ...this.car, speed: 0 };
+      return;
+    }
+    if (!this.overlayPaused) return;
+    this.overlayPaused = false;
+    this.run.resume();
   }
 
   /** Reset the car and counters at the start place; false if it is missing. */
@@ -200,10 +270,14 @@ export class Game {
     if (!place) {
       this.engine.clearDestination();
       this.destination = undefined;
+      this.activeDestination = undefined;
+      this.overlayPaused = false;
       this.run.reset();
       return { ok: false, message: lastMessage };
     }
     this.destination = place;
+    this.activeDestination = { placeId: place.id };
+    this.overlayPaused = false;
     this.previousId = place.id;
     this.detector.reset();
     this.run.start(parMs(lengthUnits));
