@@ -4,6 +4,7 @@
 
 import type {
   CanvasInterface,
+  CanvasLayer,
   ImageHandle,
   LineCap,
   LineJoin,
@@ -11,7 +12,7 @@ import type {
   TextSize,
 } from "./canvas-interface.js";
 import { skippedDrawing } from "./view-errors.js";
-import type { Notice } from "./view-errors.js";
+import type { Notice, ViewError } from "./view-errors.js";
 
 export class SafeCanvas implements CanvasInterface {
   private readonly inner: CanvasInterface;
@@ -41,6 +42,12 @@ export class SafeCanvas implements CanvasInterface {
     return true;
   }
 
+  getPixelRatio(): number {
+    return this.inner.getPixelRatio();
+  }
+  createLayer(cssWidth: number, cssHeight: number): CanvasLayer | ViewError {
+    return this.inner.createLayer(cssWidth, cssHeight);
+  }
   save(): void {
     this.inner.save();
   }

@@ -78,6 +78,11 @@ export function noContext(): ViewError {
   );
 }
 
+/** No offscreen layer could be made; `reason` is a plain phrase that says why. */
+export function layerNotMade(reason: string): ViewError {
+  return error(`No offscreen layer was made: ${reason}.`, "canvas");
+}
+
 /** The first argument of a Mount_Function is not a canvas element. */
 export function notACanvas(): ViewError {
   return error(

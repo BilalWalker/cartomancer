@@ -47,6 +47,7 @@ function makeFake(withContext = true): Fake {
     fillText: rec("fillText"),
     measureText: (text: string) => ({ width: text.length * 7 }),
     drawImage: rec("drawImage"),
+    clearRect: rec("clearRect"),
   };
   const canvas: CanvasLike = {
     width: 300,

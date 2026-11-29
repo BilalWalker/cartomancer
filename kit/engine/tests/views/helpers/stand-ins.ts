@@ -2,7 +2,7 @@
 // functions run in Node. Each one counts what is added and removed, so a test
 // can check that destroy() leaves nothing behind.
 
-import type { Context2DLike } from "../../../src/views/canvas-adapter.js";
+import type { CanvasLike, Context2DLike } from "../../../src/views/canvas-adapter.js";
 import type { MinimapEngine, MountableCanvas, MountServices } from "../../../src/views/mount.js";
 import type { EngineMap, Position, Route } from "../../../src/types.js";
 import { smallTown } from "./small-town.js";
@@ -41,6 +41,7 @@ export class FakeContext implements Context2DLike {
   measureText(text: string): { width: number } {
     return { width: text.length * 6 };
   }
+  clearRect(): void { this.count(); }
   drawImage(): void {
     this.images++;
     this.count();
@@ -222,8 +223,40 @@ export class FakeEngine implements MinimapEngine {
   }
 }
 
+/** An offscreen canvas stand-in; `released` is true once its size was set to 0 after it was used. */
+export class FakeLayerCanvas implements CanvasLike {
+  width: number;
+  height: number;
+  readonly context = new FakeContext();
+  constructor(width: number, height: number) {
+    this.width = width;
+    this.height = height;
+  }
+  getContext(_id: "2d"): Context2DLike | null {
+    return this.context;
+  }
+  get released(): boolean {
+    return this.width === 0 && this.height === 0;
+  }
+}
+
+/** A layer factory that remembers every offscreen canvas it made. */
+export class FakeLayerFactory {
+  readonly made: FakeLayerCanvas[] = [];
+  create = (pixelWidth: number, pixelHeight: number): CanvasLike => {
+    const canvas = new FakeLayerCanvas(pixelWidth, pixelHeight);
+    this.made.push(canvas);
+    return canvas;
+  };
+  /** Offscreen canvases made and not yet released. */
+  get live(): number {
+    return this.made.filter((c) => !c.released).length;
+  }
+}
+
 /** Everything a mount test needs, wired together. */
 export interface StandIns {
+  layers: FakeLayerFactory;
   scheduler: FakeScheduler;
   observers: FakeResizeObservers;
   motion: FakeMotionQuery;
@@ -237,7 +270,9 @@ export function makeStandIns(options: { reducedMotion?: boolean; pixelRatio?: nu
   const observers = new FakeResizeObservers();
   const motion = new FakeMotionQuery(options.reducedMotion ?? false);
   const ratio = { value: options.pixelRatio ?? 1 };
+  const layers = new FakeLayerFactory();
   return {
+    layers,
     scheduler,
     observers,
     motion,
@@ -248,6 +283,7 @@ export function makeStandIns(options: { reducedMotion?: boolean; pixelRatio?: nu
       createResizeObserver: observers.create,
       matchReducedMotion: motion.query,
       devicePixelRatio: () => ratio.value,
+      createLayerCanvas: layers.create,
     },
   };
 }

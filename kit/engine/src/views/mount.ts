@@ -79,6 +79,12 @@ export interface MountServices {
   };
   /** Device pixels per CSS pixel. */
   devicePixelRatio(): number;
+  /**
+   * Makes an offscreen canvas of a pixel size for a still layer, or returns nothing when it
+   * cannot. Default: a `canvas` element when the host has a document, else an `OffscreenCanvas`,
+   * else none (then the Views draw directly and say so).
+   */
+  createLayerCanvas?(pixelWidth: number, pixelHeight: number): CanvasLike | undefined;
 }
 
 /** Options every Mount_Function takes. */
@@ -222,6 +228,8 @@ interface HostGlobals {
     removeListener?(callback: () => void): void;
   };
   devicePixelRatio?: number;
+  document?: { createElement?: (tag: string) => unknown };
+  OffscreenCanvas?: new (width: number, height: number) => unknown;
 }
 
 const SERVICE_NAMES = [
@@ -230,6 +238,7 @@ const SERVICE_NAMES = [
   "createResizeObserver",
   "matchReducedMotion",
   "devicePixelRatio",
+  "createLayerCanvas",
 ] as const;
 
 /** Fills every service the caller left out from the real globals. */
@@ -289,7 +298,30 @@ function resolveServices(given: unknown): MountServices | ViewError {
     supplied.devicePixelRatio ??
     ((): number => (typeof host.devicePixelRatio === "number" ? host.devicePixelRatio : 1));
 
-  return { requestFrame, cancelFrame, createResizeObserver, matchReducedMotion, devicePixelRatio };
+  let createLayerCanvas = supplied.createLayerCanvas;
+  if (createLayerCanvas === undefined) {
+    if (typeof host.document?.createElement === "function") {
+      createLayerCanvas = (pixelWidth, pixelHeight) => {
+        const element = host.document!.createElement!("canvas") as CanvasLike;
+        element.width = pixelWidth;
+        element.height = pixelHeight;
+        return element;
+      };
+    } else if (typeof host.OffscreenCanvas === "function") {
+      const Offscreen = host.OffscreenCanvas;
+      createLayerCanvas = (pixelWidth, pixelHeight) =>
+        new Offscreen(pixelWidth, pixelHeight) as CanvasLike;
+    }
+  }
+
+  return {
+    requestFrame,
+    cancelFrame,
+    createResizeObserver,
+    matchReducedMotion,
+    devicePixelRatio,
+    ...(createLayerCanvas !== undefined ? { createLayerCanvas } : {}),
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -511,7 +543,13 @@ function mountView<V extends CoreView, P>(
       view = built;
     }
   }
-  const adapter = CanvasAdapter.mount(canvas);
+  const makeLayerCanvas = services.createLayerCanvas;
+  const adapter = CanvasAdapter.mount(
+    canvas,
+    makeLayerCanvas === undefined
+      ? undefined
+      : { createOffscreen: (w, h) => makeLayerCanvas.call(services, w, h) },
+  );
   if (isViewError(adapter)) return adapter;
 
   const report = (notice: Notice): void => {

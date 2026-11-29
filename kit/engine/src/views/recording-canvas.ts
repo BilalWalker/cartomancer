@@ -4,12 +4,14 @@
 
 import type {
   CanvasInterface,
+  CanvasLayer,
   ImageHandle,
   LineCap,
   LineJoin,
   TextAlign,
   TextSize,
 } from "./canvas-interface";
+import { layerNotMade, type ViewError } from "./view-errors";
 
 /** A 2x3 affine matrix [a, b, c, d, e, f]: x' = a*x + c*y + e, y' = b*x + d*y + f. */
 export type Matrix = readonly [number, number, number, number, number, number];
@@ -36,7 +38,20 @@ const IDENTITY: Matrix = [1, 0, 0, 1, 0, 0];
 const CHAR_WIDTH = 8;
 const LINE_HEIGHT = 12;
 
+/** A layer made by a RecordingCanvas: its `canvas` and `image` are the RecordingCanvas that holds its calls. */
+export interface RecordedLayer extends CanvasLayer {
+  canvas: RecordingCanvas;
+  image: RecordingCanvas;
+  /** True after `release()`. */
+  released: boolean;
+}
+
 export class RecordingCanvas implements CanvasInterface {
+  /** How many times `clear()` was called on the layer that this canvas stands for. */
+  clearCount = 0;
+  private layers: RecordedLayer[] = [];
+  private ratio = 1;
+  private layersFail = false;
   private calls: RecordedCall[] = [];
   private pathsBegun = 0;
   private fillColor = "#000000";
@@ -45,6 +60,51 @@ export class RecordingCanvas implements CanvasInterface {
   private globalAlpha = 1;
   private transform: Matrix = IDENTITY;
   private stack: RecordedState[] = [];
+
+  /** Sets the pixel ratio that `getPixelRatio` and `createLayer` use (default 1). */
+  setPixelRatio(ratio: number): void {
+    this.ratio = ratio;
+  }
+
+  /** When true, `createLayer` returns a ViewError. */
+  failLayers(fail: boolean): void {
+    this.layersFail = fail;
+  }
+
+  /** Every layer this canvas made, in order of creation. Their calls are not in `getCalls()`. */
+  getLayers(): readonly RecordedLayer[] {
+    return this.layers;
+  }
+
+  getPixelRatio(): number {
+    return this.ratio;
+  }
+
+  createLayer(cssWidth: number, cssHeight: number): CanvasLayer | ViewError {
+    if (this.layersFail) return layerNotMade("the recording canvas was told to refuse layers");
+    const pixelWidth = Math.round(cssWidth * this.ratio);
+    const pixelHeight = Math.round(cssHeight * this.ratio);
+    const surface = new RecordingCanvas();
+    surface.ratio = this.ratio;
+    const layer: RecordedLayer = {
+      canvas: surface,
+      image: surface,
+      pixelWidth,
+      pixelHeight,
+      pixelRatio: this.ratio,
+      released: false,
+      release: () => {
+        layer.released = true;
+      },
+      clear: () => {
+        surface.calls = [];
+        surface.pathsBegun = 0;
+        surface.clearCount += 1;
+      },
+    };
+    this.layers.push(layer);
+    return layer;
+  }
 
   /** All calls so far, in order. */
   getCalls(): readonly RecordedCall[] {
