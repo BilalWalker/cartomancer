@@ -1,0 +1,51 @@
+---
+inclusion: always
+---
+
+# Engine API
+
+Full reference: `engine/docs/api.md` and `engine/docs/views-api.md`. Every method that takes input returns an `EngineError` with a plain message for bad input and changes nothing.
+
+## Engine
+
+Create with `new Engine(options?)`. Methods:
+
+- `loadMap(text)`: returns a `LoadResult`; a failed load keeps the previous map.
+- `getMap()`, `getMapVersion()`, `getPlaces()`, `getPosition()`, `getBlockedRoads()`.
+- `setDestination(destination)`: a `Destination` is `{ placeId }` or `{ point: { x, y } }`. Returns a `Route`, a `NoWayResult` or an `EngineError`.
+- `clearDestination()`.
+- `feedPosition(position, timestampMs)`: a `Position` is `x`, `y`, `headingDegrees`. Follows the route and reroutes when needed.
+- `configure(options)`: a partial `EngineOptions`: `searchWindow`, `rerouteMargin`, `rerouteDelayMs`, `arrivalRadius`.
+- `getGuidance()`, `getGuidanceSentence()`, `getRoute()`, `getRemainingRoute()`, `getLastNoWayResult()`.
+
+## Views
+
+Each mount function takes a canvas element, an `Engine` and optional options, and returns a handle or a `ViewError`. Mount once; load maps into the engine later. The view reads the engine every animation frame, so an application only feeds positions.
+
+- `mountMinimap(canvas, engine, options?)`: round map that turns with the player. Handle: `setZoom`, `setZoomLimits`, `resize`, `destroy`.
+- `mountFullMap(canvas, engine, options?)`: pan, zoom, click to set a destination. Handle: `pan`, `zoomAt`, `fit`, `follow`, `select`, `selectPlace`, `resize`, `destroy`.
+- `mountTiltedView(canvas, engine, options?)`: buildings as raised blocks. Handle: `setTiltAngle`, `setHeightFactor`, `resize`, `destroy`.
+
+Options common to all: `smoothingDurationMs`, `images`, `services`, `onNotice`, `onGuidance`, `liveRegion`.
+
+## Style keys, colours
+
+The map file sets these in the colors object of its style, as #rgb, #rrggbb or #rrggbbaa. A key not set takes its default.
+
+- `road.main`, `road.side`, `road.footpath`, `road.corridor`
+- `roadOutline`, `ground`
+- `blockedArea.mountain`, `blockedArea.water`, `blockedArea.wall`
+- `blockedRoad`, `prop`, `raisedBlockTop`, `raisedBlockSide`
+- `routeLine`, `routeLineOutline`
+- `playerMarker`, `destinationMarker`
+- `placeLabelText`, `placeLabelBackground`
+- `rim`, `northMark`
+
+## Style keys, lines
+
+The map file sets these in the lineStyles object of its style, each with a width in CSS pixels and an optional dash.
+
+- `road.main`, `road.side`, `road.footpath`, `road.corridor`
+- `roadOutline`, `blockedRoad`, `blockedAreaOutline`, `propOutline`
+- `routeLine`, `routeLineOutline`
+- `rim`

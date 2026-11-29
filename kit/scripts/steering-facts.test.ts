@@ -1,6 +1,7 @@
 // Tests of the pure steering check with small hand-built facts. The check of the
 // real steering files is a later task.
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { checkSteering, inlineCodeTokens, readKnownFacts, type KnownFacts } from './steering-facts.ts';
@@ -76,3 +77,58 @@ test('readKnownFacts reads the real engine style keys', () => {
   assert.ok(facts.pathExists('engine/docs/api.md'));
   assert.equal(facts.pathExists('engine/docs/nothing.md'), false);
 });
+
+// ---- The real steering files, checked against the real kit.
+
+const kitRoot = join(import.meta.dirname, '..');
+const steeringDir = join(kitRoot, '.kiro', 'steering');
+const steeringFiles = readdirSync(steeringDir)
+  .filter((entry) => entry.endsWith('.md'))
+  .sort()
+  .map((entry) => ({ name: entry, text: readFileSync(join(steeringDir, entry), 'utf8') }));
+const allSteering = steeringFiles.map((file) => file.text).join('\n');
+
+test('the real steering files pass the check against the real kit', () => {
+  const problems = checkSteering(steeringFiles, readKnownFacts(kitRoot));
+  assert.deepEqual(problems, [], problems.join('\n'));
+});
+
+test('the three steering files exist', () => {
+  assert.deepEqual(
+    steeringFiles.map((file) => file.name),
+    ['application-rules.md', 'engine-api.md', 'map-file-format.md'],
+  );
+});
+
+test('every steering file has front matter with inclusion: always', () => {
+  for (const file of steeringFiles) {
+    assert.match(file.text, /^---\r?\ninclusion: always\r?\n---/, `${file.name} lacks inclusion: always`);
+  }
+});
+
+const requiredTopics: [string, RegExp[]][] = [
+  [
+    'top-level fields',
+    ['formatVersion', 'nodes', 'roads', 'places', 'blockedAreas', 'props', 'backgroundPicture', 'style'].map(
+      (field) => new RegExp('`' + field + '`'),
+    ),
+  ],
+  ['road kinds', [/`main`/, /`side`/, /`footpath`/, /`corridor`/]],
+  ['blocked area kinds', [/`mountain`/, /`water`/, /`wall`/]],
+  ['refusal of a bad file', [/refused/i, /half-loaded/i]],
+  ['screen convention', [/x grows to the right/i, /y grows down/i, /clockwise/i]],
+  ['Engine API', [/## Engine/, /`loadMap/, /`setDestination/, /`feedPosition/]],
+  ['the three mount functions', [/`mountMinimap/, /`mountFullMap/, /`mountTiltedView/]],
+  ['no system clock', [/no system clock/i]],
+  ['timestamp in milliseconds', [/timestamp in milliseconds/i]],
+  ['never edit the engine', [/never edit the engine/i]],
+  ['script names', [/`test`/, /`test:kit`/, /`dev`/]],
+];
+
+for (const [topic, patterns] of requiredTopics) {
+  test(`the steering files cover: ${topic}`, () => {
+    for (const pattern of patterns) {
+      assert.match(allSteering, pattern, `missing ${pattern} for ${topic}`);
+    }
+  });
+}
