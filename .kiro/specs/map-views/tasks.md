@@ -540,14 +540,14 @@ Each task is small (a few files) and ends with its own commit. A piece of code a
   - Report plainly: the start command and address of the demo page (`npm run dev` in `kit/demo`, `http://localhost:5173/`), real `git status` output, the commit list, test results with time, measured route times, measured frame times (median, 95th percentile, maximum for each View on both the Town_Map and the Large_Generated_Map, with the machine description), the result of the dev tooling audit of task 23.1 with any package left at its version and paths begun per frame, and anything not done or not verified. Do not report credit figures. Do not push. Ensure all tests pass, ask the user if questions arise.
   - _Requirements: 18.7, 19.2, 19.3, 19.4, 19.5, 19.6, 19.7, 19.12, 19.17_
 
-- [ ] 27. Gate (last task)
+- [x] 27. Gate (last task)
   - If the Gate fails, the project stops here: report the failing step plainly and start no further block.
-  - [ ] 27.1 Playwright gate check
+  - [x] 27.1 Playwright gate check
     - Create `kit/demo/bench/gate.spec.ts` and a `gate` script. On the Large_Generated_Map, driven by mouse and keyboard: click a place on the Full_Map and check that the route line is drawn on the three Views; move the player along the route and check that the travelled part disappears and no new route is requested; leave the route by more than the reroute margin for longer than the reroute delay and check that a new route is drawn from the player to the same destination. Report, without a threshold, the number of frames with an interval above 50 ms for each View during these steps. Repeat the same steps at a 375 px wide viewport with touch input, and check there is no horizontal scrolling and each canvas is 300 to 375 px wide. Fail with a plain reason if the map does not load within 30 seconds (stating the time waited) or if the click returns a No_Way_Result (reporting its message).
     - Add a Node test for any pure helper the gate uses (for example the frame-interval counter).
     - Commit subject: `Demo: add Playwright gate check on the large map`
     - _Requirements: 16.1, 16.2, 16.6, 20.1, 20.2, 20.3, 20.4, 20.5, 20.6, 20.9, 20.10_
-  - [ ] 27.2 Run the gate and report
+  - [x] 27.2 Run the gate and report
     - Run `npm run gate` in `kit/demo`. Ask the user to try the same three steps by hand on the Demo_Page and to say what they saw. Update the task status in `tasks.md` and `tasks.meta.json` (if it exists) and commit those two files together with the subject `Specs: record map-views gate result`.
     - Report plainly: real `git status` output, the commit list, the gate result for each step, the frames over 50 ms for each View, and the frame benchmark numbers. If any step failed, say that the Gate failed, name the step, and state that the project stops there. Do not report credit figures. Do not push.
     - _Requirements: 20.7, 20.8_
