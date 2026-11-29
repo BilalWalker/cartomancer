@@ -46,6 +46,17 @@ function mount(
   return { canvas, engine, stand, handle, notices };
 }
 
+/**
+ * The pictures drawn in one frame. The Minimap draws its still layers on
+ * Canvas_Layers (Requirement 30) and draws each layer once onto the canvas,
+ * so the frame is the drawImage calls on the layers plus those on the canvas
+ * that are not a layer.
+ */
+function picturesInOneFrame(canvas: FakeCanvas, stand: StandIns): number {
+  const onLayers = stand.layers.made.reduce((sum, layer) => sum + layer.context.images, 0);
+  return canvas.context.images - stand.layers.made.length + onLayers;
+}
+
 /** Mounts with options that must be refused and returns the error. */
 function refused(
   options: unknown,
@@ -252,7 +263,7 @@ describe("mountMinimap: the frame loop", () => {
     const image = { name: "loaded by the application" };
     const { canvas, stand } = mount({ images: { statue: { image: image as never, width: 10, height: 10 } } });
     stand.scheduler.runFrame(0);
-    expect(canvas.context.images).toBe(1);
+    expect(picturesInOneFrame(canvas, stand)).toBe(1);
   });
 
   it("accepts a function as the images option", () => {
@@ -264,7 +275,7 @@ describe("mountMinimap: the frame loop", () => {
     const { canvas, stand } = mount({ images: lookup });
     stand.scheduler.runFrame(0);
     expect(asked).toContain("statue");
-    expect(canvas.context.images).toBe(1);
+    expect(picturesInOneFrame(canvas, stand)).toBe(1);
   });
 });
 

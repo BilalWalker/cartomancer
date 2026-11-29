@@ -5,6 +5,7 @@ import { RecordingCanvas } from "../../src/views/recording-canvas.js";
 import { asImageHandle } from "../../src/views/image-lookup.js";
 import { isViewError, type ViewError } from "../../src/views/view-errors.js";
 import type { EngineMap } from "../../src/types.js";
+import { expandLayers } from "./helpers/expand-layers.js";
 import { smallTown } from "./helpers/small-town.js";
 
 function make(options: Parameters<typeof FullMap.create>[1] = {}, map: EngineMap = smallTown()): FullMap {
@@ -339,7 +340,8 @@ describe("FullMap draw", () => {
     const view = make({ images: { statue: { image: handle, width: 20, height: 12 } } });
     const canvas = new RecordingCanvas();
     ok(view.draw(canvas, { position }, 0));
-    const images = canvas.findCalls("drawImage");
+    // The still layers are drawn on Canvas_Layers (Requirement 30); read the expanded frame.
+    const images = expandLayers(canvas.getCalls()).filter((c) => c.op === "drawImage");
     expect(images).toHaveLength(1);
     expect(images[0]!.args[0]).toBe(handle);
   });
@@ -351,7 +353,7 @@ describe("FullMap draw", () => {
     view.setImages({ statue: { image: handle, width: 20, height: 12 } });
     const canvas = new RecordingCanvas();
     expect(ok(view.draw(canvas, { position }, 16)).drew).toBe(true);
-    expect(canvas.findCalls("drawImage")).toHaveLength(1);
+    expect(expandLayers(canvas.getCalls()).filter((c) => c.op === "drawImage")).toHaveLength(1);
   });
 
   it("keeps the old map when setMap is given a coordinate that is not finite", () => {

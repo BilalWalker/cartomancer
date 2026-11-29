@@ -9,7 +9,7 @@ import type { Camera, Point } from "./camera.js";
 import { panCamera, screenToWorld, validateCamera, worldToScreen, zoomCamera } from "./camera.js";
 import { HIT_RADIUS_PX, hitTestPlace, type HitPlace } from "./hit-test.js";
 import type { CanvasInterface } from "./canvas-interface.js";
-import { drawMapLayers } from "./draw-map-layers.js";
+import { drawMapLayersCached, StillLayerCache } from "./still-layer-cache.js";
 import { drawIfDue, FrameGate } from "./frame-gate.js";
 import {
   buildImagesSignature,
@@ -197,6 +197,7 @@ export class FullMap {
 
   private readonly gate = new FrameGate();
   private readonly clock = new FrameClock();
+  private readonly cache = new StillLayerCache();
 
   private constructor(
     map: EngineMap,
@@ -572,6 +573,7 @@ export class FullMap {
     const camera = this.camera;
 
     const references = collectPictureReferences(this.map);
+    const imagesSignature = buildImagesSignature(references, this.images);
     const due = drawIfDue(
       this.gate,
       {
@@ -581,12 +583,12 @@ export class FullMap {
         cameraVersion: this.cameraVersion,
         viewportVersion: this.viewportVersion,
         styleVersion: this.styleVersion,
-        imagesSignature: buildImagesSignature(references, this.images),
+        imagesSignature,
         settling: false,
         canvasVisible: true,
       },
       () => {
-        frameNotices.push(...this.paint(canvas, camera, state));
+        frameNotices.push(...this.paint(canvas, camera, state, imagesSignature));
       },
     );
     return { drew: due, notices: frameNotices };
@@ -677,22 +679,40 @@ export class FullMap {
     };
   }
 
-  private paint(canvas: CanvasInterface, camera: Camera, state: FullMapState): Notice[] {
+  /** Releases the still-layer cache. The View can still draw; the layers are made again. */
+  release(): void {
+    this.cache.release();
+  }
+
+  private paint(canvas: CanvasInterface, camera: Camera, state: FullMapState, imagesSignature: string): Notice[] {
     const cameraError = validateCamera(camera);
     if (cameraError) return [notice(`${cameraError.message} Nothing was drawn.`)];
     const region = visibleRegion(camera, 0);
     if (isViewError(region)) return [notice(`${region.message} Nothing was drawn.`)];
     const visible = computeVisibleSet(this.index, region);
-    const notices = drawMapLayers(canvas, {
-      map: this.map,
-      style: this.style,
-      camera,
-      visible,
-      remainingRoute: state.remainingRoute,
-      position: state.position,
-      destinationPlaceId: state.destinationPlaceId,
-      images: this.images,
-    });
+    const notices = drawMapLayersCached(
+      canvas,
+      {
+        map: this.map,
+        style: this.style,
+        camera,
+        visible,
+        remainingRoute: state.remainingRoute,
+        position: state.position,
+        destinationPlaceId: state.destinationPlaceId,
+        images: this.images,
+      },
+      this.cache,
+      {
+        mapVersion: this.mapVersion,
+        styleVersion: this.styleVersion,
+        camera,
+        pixelRatio: canvas.getPixelRatio(),
+        imagesSignature,
+        destinationPlaceId: state.destinationPlaceId,
+      },
+      !this.following,
+    );
     this.drawFocusRing(canvas, camera);
     return notices;
   }

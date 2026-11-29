@@ -283,6 +283,62 @@ const minimap = mountMinimap(canvas, engine, {
 For an object, each entry is checked when the View is mounted. A function is checked only when
 a picture is drawn.
 
+## The still-layer cache
+
+The Minimap and the Full_Map keep the part of the picture that does not change from frame to
+frame (ground, areas, props, roads, place markers and place names) in two offscreen layers, and
+draw those layers again while nothing they show has changed. The moving parts (route line,
+destination marker, player marker, and the focus ring or the rim and the north mark) are drawn
+in every frame. The picture is the same as without the cache; only the cost differs. You do not
+turn it on: a mounted View uses it when the `createLayerCanvas` service gives it a canvas
+(the default does in a browser).
+
+**Layer order.** One painted frame is: the Below layer, the route line and the destination
+marker, the Above layer, the player marker. The Below layer holds ground, background picture,
+blocked areas, flat props, road outlines, road fills and the marks on blocked roads. The Above
+layer holds place markers and place names, which must lie over the route line, so they cannot
+share the layer of the roads. Each layer is drawn at (0, 0) at its pixel size divided by its
+pixel ratio, so one layer pixel is one canvas pixel.
+
+**The Layer_Key.** A layer is reused only while its key is exactly equal (`===`) to the key of
+the frame. The Below key is: the count of maps set, the count of style changes, the camera
+(centre x and y, zoom, rotation, viewport width and height), the pixel ratio, and the picture
+signature (which pictures are loaded). The Above key is the same plus the destination place,
+because the destination place gets the first claim on label space. The position, the heading
+and the route are not in either key. When the key differs, the layer is cleared and drawn again
+in the same frame, so a stale layer is never shown. A resize or a new pixel ratio makes new
+layers of the right size and releases the old ones.
+
+**The canvas operations.** `CanvasInterface.getPixelRatio()` returns the pixel ratio of the
+canvas. `CanvasInterface.createLayer(cssWidth, cssHeight)` returns a `CanvasLayer`
+(`canvas`, `image`, `pixelWidth`, `pixelHeight`, `pixelRatio`, `clear()`, `release()`) of
+`round(css size x ratio)` pixels, or a `ViewError` that says why none was made (no factory, no
+2D context, a size of 0, or more than 16,777,216 pixels). `RecordingCanvas` has the same two
+operations, `setPixelRatio` and `failLayers(true)` for tests.
+
+**The Notice.** If a layer cannot be made, the View draws that part directly in the frame and
+adds one Notice: "The still-layer cache is off, so the map is drawn directly: " and the reason.
+The same key gives no further Notice; a changed key tries again, and a new failure gives the
+Notice again. A frame drawn from a layer reports the same Notices as a direct frame.
+
+**When the cache is not used.** The Minimap draws directly while its camera is settling (it
+follows the player, so the key would change in nearly every frame). The Full_Map draws directly
+while it follows the player. The Tilted_View never uses the cache. A frame drawn directly makes
+no layer call and keeps the layers it has. A frame that is not due makes no call at all.
+
+**Which View gains what.** The Full_Map gains whenever its camera is still: at the fit zoom,
+after a pan or zoom, and in every frame where the player moves but the camera does not. It
+gains nothing while it follows the player. The Minimap gains only in a frame in which neither
+the player nor the heading changed, for example when the route, the destination or the style
+changed while the player stood still. While the player moves it draws directly, as before. With
+reduced motion the Minimap camera jumps and never settles, so with a moving player it rebuilds
+its layers in every frame, which costs a little more than drawing directly. The Tilted_View is
+unchanged.
+
+**Memory.** One layer takes `pixelWidth x pixelHeight x 4` bytes and a View holds two: about
+7.7 MB each at 800 x 600 CSS pixels and a ratio of 2. `destroy()` of a Mount_Handle releases
+both layers; a View used without a mount has `release()` for the same.
+
 ## Services
 
 A mounted View reaches the browser only through the `services` option. Every service that is not
@@ -295,6 +351,7 @@ given uses the real global, so an application normally passes none. Tests pass s
 | `createResizeObserver(callback)` | `ResizeObserver` (without it, size changes are not observed; use `resize()`) |
 | `matchReducedMotion()` | `matchMedia("(prefers-reduced-motion: reduce)")` (without it, motion is not reduced) |
 | `devicePixelRatio()` | `devicePixelRatio` (without it, 1) |
+| `createLayerCanvas(pixelWidth, pixelHeight)` | a new `canvas` element, else `new OffscreenCanvas(w, h)`, else none (without it, the still-layer cache is off and the Views draw directly) |
 
 ## Reference: every other exported function, constant and type
 

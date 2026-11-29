@@ -468,6 +468,8 @@ interface CoreView {
   setMap(map: EngineMap): ViewError | undefined;
   /** Only the Views that smooth their camera have it. */
   setReducedMotion?(reducedMotion: boolean): void;
+  /** Only the Views that use the still-layer cache have it. */
+  release?(): void;
 }
 
 /** What a Mount_Function adds to the core. */
@@ -702,6 +704,11 @@ function mountView<V extends CoreView, P>(
     if (unbind !== undefined) unbind();
     if (undescribe !== undefined) undescribe();
     if (live !== undefined) live.dispose();
+    try {
+      view?.release?.();
+    } catch {
+      // A layer that cannot be released must not stop the teardown.
+    }
     motion = undefined;
     observer = undefined;
     unbind = undefined;

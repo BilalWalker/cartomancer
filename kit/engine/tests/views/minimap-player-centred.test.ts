@@ -5,6 +5,7 @@ import { isViewError } from "../../src/views/view-errors.js";
 import { asImageHandle } from "../../src/views/image-lookup.js";
 import { Minimap } from "../../src/views/minimap.js";
 import { RecordingCanvas } from "../../src/views/recording-canvas.js";
+import { expandLayers } from "./helpers/expand-layers.js";
 import { smallTown } from "./helpers/small-town.js";
 
 function makeMinimap(options: Parameters<typeof Minimap.create>[1] = {}): Minimap {
@@ -60,7 +61,10 @@ describe("Minimap drawing", () => {
     expect(clip).toBeGreaterThan(0);
     expect(calls[clip - 1]!.op).toBe("closePath");
     expect(calls.slice(0, clip).some((c) => c.op === "arc")).toBe(true);
-    const texts = canvas.findCalls("drawText").map((c) => c.args[0]);
+    // The still layers are drawn on Canvas_Layers (Requirement 30); read the expanded frame.
+    const texts = expandLayers(calls)
+      .filter((c) => c.op === "drawText")
+      .map((c) => c.args[0]);
     expect(texts).toContain("Bakery");
     expect(canvas.findCalls("stroke").length).toBeGreaterThan(0);
   });
@@ -81,7 +85,7 @@ describe("Minimap drawing", () => {
     const minimap = makeMinimap({ images: { statue: { image: handle, width: 20, height: 12 } } });
     const canvas = new RecordingCanvas();
     minimap.draw(canvas, { position }, 0);
-    const images = canvas.findCalls("drawImage");
+    const images = expandLayers(canvas.getCalls()).filter((c) => c.op === "drawImage");
     expect(images).toHaveLength(1);
     expect(images[0]!.args[0]).toBe(handle);
   });

@@ -13,6 +13,7 @@ import { DEFAULT_STYLE } from "../../src/views/style.js";
 import { TiltedView } from "../../src/views/tilted-view.js";
 import { isViewError } from "../../src/views/view-errors.js";
 import { townMap, townMapText } from "../../../demo/src/town-map.js";
+import { expandLayers } from "./helpers/expand-layers.js";
 
 function loadTown(): EngineMap {
   const result = parseMap(townMapText);
@@ -43,14 +44,17 @@ function scenario(): Scenario {
 /** Every colour the canvas was asked to fill or stroke with. */
 function coloursUsed(canvas: RecordingCanvas): Set<string> {
   const colours = new Set<string>();
-  for (const call of canvas.getCalls()) {
+  // The Full_Map and the Minimap draw the still layers on Canvas_Layers (Requirement 30).
+  for (const call of expandLayers(canvas.getCalls())) {
     if (call.op === "setFillColor" || call.op === "setStrokeColor") colours.add(call.args[0] as string);
   }
   return colours;
 }
 
 function textsDrawn(canvas: RecordingCanvas): string[] {
-  return canvas.findCalls("drawText").map((c) => c.args[0] as string);
+  return expandLayers(canvas.getCalls())
+    .filter((c) => c.op === "drawText")
+    .map((c) => c.args[0] as string);
 }
 
 describe("Town_Map content", () => {

@@ -8,7 +8,7 @@ import type { EngineMap, Position, Route } from "../types.js";
 import type { Camera, Point } from "./camera.js";
 import { validateCamera } from "./camera.js";
 import type { CanvasInterface } from "./canvas-interface.js";
-import { drawMapLayers } from "./draw-map-layers.js";
+import { drawMapLayersCached, StillLayerCache } from "./still-layer-cache.js";
 import { drawIfDue, FrameGate } from "./frame-gate.js";
 import {
   buildImagesSignature,
@@ -172,6 +172,7 @@ export class Minimap {
 
   private readonly gate = new FrameGate();
   private readonly clock = new FrameClock();
+  private readonly cache = new StillLayerCache();
 
   private constructor(
     map: EngineMap,
@@ -359,6 +360,7 @@ export class Minimap {
     const camera = this.camera;
 
     const references = collectPictureReferences(this.map);
+    const imagesSignature = buildImagesSignature(references, this.images);
     const due = drawIfDue(
       this.gate,
       {
@@ -368,12 +370,12 @@ export class Minimap {
         cameraVersion: this.cameraVersion,
         viewportVersion: this.viewportVersion,
         styleVersion: this.styleVersion,
-        imagesSignature: buildImagesSignature(references, this.images),
+        imagesSignature,
         settling: this.settling,
         canvasVisible: true,
       },
       () => {
-        frameNotices.push(...this.paint(canvas, camera, state));
+        frameNotices.push(...this.paint(canvas, camera, state, imagesSignature, !this.settling));
       },
     );
     return { drew: due, notices: frameNotices };
@@ -392,7 +394,18 @@ export class Minimap {
     }
   }
 
-  private paint(canvas: CanvasInterface, camera: Camera, state: MinimapState): Notice[] {
+  /** Releases the still-layer cache. The View can still draw; the layers are made again. */
+  release(): void {
+    this.cache.release();
+  }
+
+  private paint(
+    canvas: CanvasInterface,
+    camera: Camera,
+    state: MinimapState,
+    imagesSignature: string,
+    useCache: boolean,
+  ): Notice[] {
     if (camera.viewportWidth < MIN_MINIMAP_SIZE_PX || camera.viewportHeight < MIN_MINIMAP_SIZE_PX) {
       return [notice(`The minimap needs at least ${MIN_MINIMAP_SIZE_PX} by ${MIN_MINIMAP_SIZE_PX} CSS pixels, so no circle was drawn.`)];
     }
@@ -408,16 +421,29 @@ export class Minimap {
     canvas.arc(cx, cy, radius, 0, Math.PI * 2);
     canvas.closePath();
     canvas.clip();
-    const notices = drawMapLayers(canvas, {
-      map: this.map,
-      style: this.style,
-      camera,
-      visible,
-      remainingRoute: state.remainingRoute,
-      position: state.position,
-      destinationPlaceId: state.destinationPlaceId,
-      images: this.images,
-    });
+    const notices = drawMapLayersCached(
+      canvas,
+      {
+        map: this.map,
+        style: this.style,
+        camera,
+        visible,
+        remainingRoute: state.remainingRoute,
+        position: state.position,
+        destinationPlaceId: state.destinationPlaceId,
+        images: this.images,
+      },
+      this.cache,
+      {
+        mapVersion: this.mapVersion,
+        styleVersion: this.styleVersion,
+        camera,
+        pixelRatio: canvas.getPixelRatio(),
+        imagesSignature,
+        destinationPlaceId: state.destinationPlaceId,
+      },
+      useCache,
+    );
     canvas.restore();
 
     // The rim and the North_Mark are drawn in screen coordinates, outside the clip.

@@ -17,6 +17,7 @@ import { DEFAULT_STYLE } from "../../src/views/style.js";
 import { TiltedView } from "../../src/views/tilted-view.js";
 import { isViewError } from "../../src/views/view-errors.js";
 import type { VisibleSet } from "../../src/views/visible-set.js";
+import { expandLayers } from "./helpers/expand-layers.js";
 import { smallTown } from "./helpers/small-town.js";
 
 const camera: Camera = {
@@ -263,9 +264,12 @@ describe("picture props on every view", () => {
           canvases.forEach((rec, index) => {
             // On the Tilted_View a picture is drawn in 1 to 43 depth bands, one call per band,
             // so a run of calls with one handle and one prop placement counts as one picture.
-            const images = index === 2 ? pictureRuns(rec) : rec.findCalls("drawImage").length;
+            // The Full_Map and the Minimap draw the still layers on Canvas_Layers (Requirement 30),
+            // so their frame is read with each layer blit replaced by the layer's calls.
+            const frame = index === 2 ? rec.getCalls() : expandLayers(rec.getCalls());
+            const images = index === 2 ? pictureRuns(rec) : frame.filter((c) => c.op === "drawImage").length;
             // The Minimap also draws the letter N of its North_Mark (Requirement 27), which is not a prop.
-            const texts = rec.findCalls("drawText").filter((c) => !(index === 1 && c.args[0] === "N"));
+            const texts = frame.filter((c) => c.op === "drawText" && !(index === 1 && c.args[0] === "N"));
             const drawn = images + texts.length;
             expect(drawn).toBe(props.length);
             for (const call of texts) {
