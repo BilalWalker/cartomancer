@@ -6,6 +6,7 @@
 import type { Position, Route } from "../types.js";
 import type { Camera } from "./camera.js";
 import type { CanvasInterface } from "./canvas-interface.js";
+import { vehicleGeometry, type PlayerMarker } from "./player-marker.js";
 import type { ResolvedStyle } from "./style.js";
 import { notice, outOfRange, type Notice, type ViewError } from "./view-errors.js";
 
@@ -146,6 +147,30 @@ export function drawDestinationMarker(
   return [];
 }
 
+/** A rounded body with a darker wedge on the front, turned to the heading. */
+function drawVehicle(canvas: CanvasInterface, position: Position, camera: Camera, style: ResolvedStyle, size: number): void {
+  const g = vehicleGeometry(position.x, position.y, position.headingDegrees, size);
+  canvas.setFillColor(style.playerMarkerColor);
+  canvas.setStrokeColor(style.routeLineOutlineColor);
+  canvas.setLineWidth(1.5 / camera.zoom);
+  canvas.setLineDash([]);
+  canvas.setLineJoin("round");
+  canvas.beginPath();
+  for (const corner of g.corners) {
+    canvas.arc(corner.centre.x, corner.centre.y, g.cornerRadius, corner.startRadians, corner.startRadians + Math.PI / 2);
+  }
+  canvas.closePath();
+  canvas.fill();
+  canvas.stroke();
+  canvas.setFillColor(style.routeLineOutlineColor);
+  canvas.beginPath();
+  canvas.moveTo(g.wedge[0].x, g.wedge[0].y);
+  canvas.lineTo(g.wedge[1].x, g.wedge[1].y);
+  canvas.lineTo(g.wedge[2].x, g.wedge[2].y);
+  canvas.closePath();
+  canvas.fill();
+}
+
 /**
  * Draws the player marker at the Position: a pointer triangle whose tip
  * shows the heading, `sizePx` across (kept between 10 and 24 CSS pixels).
@@ -157,11 +182,16 @@ export function drawPlayerMarker(
   camera: Camera,
   style: ResolvedStyle,
   sizePx: number = PLAYER_MARKER_DEFAULT_PX,
+  marker: PlayerMarker = "arrow",
 ): Notice[] {
   if (!zoomOk(camera)) return [zoomNotice()];
   const bad = validatePosition(position);
   if (bad !== undefined) return [notice(bad.message)];
   const size = clamp(Number.isFinite(sizePx) ? sizePx : PLAYER_MARKER_DEFAULT_PX, PLAYER_MARKER_MIN_PX, PLAYER_MARKER_MAX_PX) / camera.zoom;
+  if (marker === "vehicle") {
+    drawVehicle(canvas, position, camera, style, size);
+    return [];
+  }
   const heading = (position.headingDegrees * Math.PI) / 180;
   const ux = Math.cos(heading);
   const uy = Math.sin(heading);

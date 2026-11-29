@@ -715,6 +715,7 @@ export class FullMap {
         position: state.position,
         destinationPlaceId: state.destinationPlaceId,
         images: this.images,
+        playerMarker: this.playerMarker,
       },
       this.cache,
       {

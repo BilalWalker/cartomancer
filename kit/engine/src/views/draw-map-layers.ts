@@ -24,6 +24,7 @@ import {
   drawRoadOutlines,
 } from "./layers-roads.js";
 import { drawDestinationMarker, drawPlayerMarker, drawRouteLine } from "./layers-route.js";
+import type { PlayerMarker } from "./player-marker.js";
 import type { ResolvedStyle } from "./style.js";
 import { notice, type Notice } from "./view-errors.js";
 import { visibleRegion, type VisibleSet } from "./visible-set.js";
@@ -58,6 +59,8 @@ export interface DrawMapLayersInput {
   destinationPlaceId?: string;
   /** Loaded pictures for picture props; without it they are drawn as placeholders. */
   images?: ImageLookup;
+  /** The shape drawn for the player. Default "arrow". */
+  playerMarker?: PlayerMarker;
   /** Called just before each layer is drawn; tests use it to split the call log by layer. */
   onLayer?: (layer: LayerName) => void;
 }
@@ -150,7 +153,7 @@ function playerLayer(canvas: CanvasInterface, input: DrawMapLayersInput): Notice
   canvas.save();
   applyCameraTransform(canvas, camera);
   mark("playerMarker");
-  notices.push(...drawPlayerMarker(canvas, position, camera, style));
+  notices.push(...drawPlayerMarker(canvas, position, camera, style, undefined, input.playerMarker));
   canvas.restore();
   return notices;
 }
