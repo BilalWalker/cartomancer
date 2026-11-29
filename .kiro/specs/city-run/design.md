@@ -20,7 +20,7 @@ All logic that is not drawing or DOM is pure: it takes the time step in millisec
 - **Full map pauses the game.** Picking on a map while the car moves is hard, so the car and the timer stop while the overlay is open.
 - **Full map mounted on open, destroyed on close.** A canvas with CSS size 0 cannot be mounted, so the overlay is not mounted while hidden. The Tilted_Main_View and the Minimap are mounted once.
 - **Reroute detection by the engine count.** The engine had no reroute signal, and a route signature cannot reliably tell a replaced route from the same one. K1 adds `Engine.getRerouteCount()` to the kit. The Reroute_Detector is a thin wrapper: it keeps the last count seen and reports a reroute when the count goes up. A count that goes down (reset by `setDestination` or `clearDestination`) is taken as the new baseline, not as a reroute.
-- **Player marker from the kit.** The views drew only a round marker. K2 adds the shared option `playerMarker` (`"arrow"` or `"car"`) to the three mount functions, and City Run passes `"car"`. The application draws no marker of its own.
+- **Player marker from the kit.** The views drew only a round marker. K2 adds the shared option `playerMarker` (`"arrow"` or `"vehicle"`) to the three mount functions, and City Run passes `"vehicle"`. The value is the generic word "vehicle" because the engine's boundary tests scan engine source for the word "car" as an application concept; the application's own word "Car" (the player's vehicle) stays in City Run code. The application draws no marker of its own.
 - **Names in the repository.** Requirement 7.6 stays a statement. The reviewer scans for other products' names from outside, and the repository holds no list of such names, so there is no deny-list file or test.
 - **Test_Probe.** With `?test` in the address, the page sets `window.__cityRun` with read access to the Run_State, the elapsed time, the reroute count (read from `Engine.getRerouteCount()`), the Car (position, heading, speed), and the controls `setAutopilot(on)` and `nudgeOffRoute()`. Without the query nothing is exposed. The demo page uses the same approach with `?bench`.
 - **Score and par.** Par speed is 40 world units per second, below the top speed of 60, so a clean drive scores near 1000 and a slow one falls smoothly.
@@ -69,9 +69,9 @@ scripts/make-map.ts  writes maps/city.map.json (run with vite-node)
 
 ## Views
 
-- `mountTiltedView(mainCanvas, engine, { tiltAngleDegrees: 40, heightFactors: { building: 1.2 }, playerMarker: "car", onNotice })`, once.
-- `mountMinimap(miniCanvas, engine, { zoom: 1.5, playerMarker: "car", onNotice })`, once. Canvas 200 px square on desktop and 130 px at 375 px width, fixed in the top-right corner of the main area.
-- `mountFullMap(overlayCanvas, engine, { onSelect, playerMarker: "car", onNotice, liveRegion })` on open; `handle.destroy()` on close.
+- `mountTiltedView(mainCanvas, engine, { tiltAngleDegrees: 40, heightFactors: { building: 1.2 }, playerMarker: "vehicle", onNotice })`, once.
+- `mountMinimap(miniCanvas, engine, { zoom: 1.5, playerMarker: "vehicle", onNotice })`, once. Canvas 200 px square on desktop and 130 px at 375 px width, fixed in the top-right corner of the main area.
+- `mountFullMap(overlayCanvas, engine, { onSelect, playerMarker: "vehicle", onNotice, liveRegion })` on open; `handle.destroy()` on close.
 - Palette: `src/palette.ts` exports `palette` (map colours by kit style key, line styles, HUD colours). `map-builder.ts` copies the map keys into `style`. `src/theme.ts` sets the HUD keys as CSS custom properties on `document.documentElement`.
 - `onNotice` goes to `Hud.showNotice`. A `ViewError` from a mount goes to `Hud.showError`; the page keeps running with the views that did mount.
 - Resize: a `ResizeObserver`-free path is not needed, since the views observe their canvas; the application also calls `resize()` on `window` resize through the `Views` wrapper in `src/views.ts` (mount and destroy bookkeeping; the file is tested with fake mount functions).
@@ -255,7 +255,7 @@ For any generated map, destination and sequence of positions, `getRerouteCount()
 
 ### Property 18: Player marker option (kit change K2)
 
-For any value given as `playerMarker`, the mount function accepts it exactly when it is `"arrow"` or `"car"`, and returns a `ViewError` naming the option otherwise; for any heading the car marker's front point lies in the heading direction from the marker centre
+For any value given as `playerMarker`, the mount function accepts it exactly when it is `"arrow"` or `"vehicle"`, and returns a `ViewError` naming the option otherwise; for any heading the vehicle marker's front point lies in the heading direction from the marker centre
 
 **Validates: Requirements 11.3, 11.4, 11.5**
 
@@ -287,7 +287,7 @@ The Kit_Hooks live in `kit/.kiro/hooks/` and are written for a `kit/` working fo
 Kit changes touch `kit/engine/` and are the only allowed edits there. Both are decided and are made before any City Run application task. Each has its own tasks, tests, docs and commit, and keeps every existing engine test unchanged.
 
 - **K1: reroute count.** `Engine.getRerouteCount(): number`. Goes up by one each time the engine replaces the route after the player left it. Unchanged while the player is on the route. Reset to 0 by `setDestination` and by `clearDestination`. Engine tests for each rule, an entry in `kit/engine/docs/api.md`, an entry in `kit/.kiro/steering/engine-api.md`, and the steering facts test.
-- **K2: player marker.** One shared option `playerMarker` in `BaseMountOptions` in `kit/engine/src/views/mount.ts`, so `mountTiltedView`, `mountMinimap` and `mountFullMap` all take it. Values `"arrow"` (default, drawing unchanged) and `"car"` (a small rounded body with a clear front, turned to the heading; in the tilted view it also has side faces). Any other value gives a `ViewError` that names the option and the allowed values. Done in four small steps: option plumbing and validation; car shape in the flat views; car shape with side faces in the tilted view; docs (`views-api.md`, steering) and the steering facts test.
+- **K2: player marker.** One shared option `playerMarker` in `BaseMountOptions` in `kit/engine/src/views/mount.ts`, so `mountTiltedView`, `mountMinimap` and `mountFullMap` all take it. Values `"arrow"` (default, drawing unchanged) and `"vehicle"` (a small rounded body with a clear front, turned to the heading; in the tilted view it also has side faces). Any other value gives a `ViewError` that names the option and the allowed values. The value is "vehicle" and not "car" because two existing engine tests scan engine source for the word "car" as an application concept; the engine's boundary tests forbid that word in engine source, so the kit value is the generic "vehicle", and Requirement 11.7 (existing engine tests unchanged) holds. Done in four small steps: option plumbing and validation; vehicle shape in the flat views; vehicle shape with side faces in the tilted view; docs (`views-api.md`, steering) and the steering facts test.
 - **K3 (not decided): point in polygon.** The application has its own. If the second application needs the same, move it to the engine at that time.
 
 ## Template feedback
@@ -307,7 +307,7 @@ What still fell short after the fix:
 
 ## Not done
 
-- No car picture file: the car is the kit's drawn `"car"` marker in the palette colour.
+- No car picture file: the player is the kit's drawn `"vehicle"` marker in the palette colour.
 - No sound, no saved best scores, no traffic, no police, no damage.
 - No second map and no map choice.
 - No touch gestures on the Tilted_Main_View.

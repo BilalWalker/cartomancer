@@ -4,7 +4,7 @@
 
 City Run is a small driving game in `apps/city-run/`. The player drives a car around an invented town with the keyboard (on-screen buttons on a phone). The game gives a destination, the player drives there with the kit's guidance, and arriving ends the run with a time, a distance and a score. This is application 1 of the kit's Skeleton Crew entry (Block D). It is built from the kit's spec template `kit/.kiro/templates/new-application/`, and the write-up will say how that went.
 
-The application uses the kit's engine and views through their public API only. It does not change the engine or the views. Movement, runs, scores and the look are the application's own code. Two kit changes are decided and made first, before any application task: a reroute count on the Engine (K1) and a car-shaped player marker option on the views (K2), both under Requirement 11. The kit's spec template is also fixed first, for the gaps found while writing this spec (Requirement 12). These are the only edits outside `apps/city-run/`.
+The application uses the kit's engine and views through their public API only. It does not change the engine or the views. Movement, runs, scores and the look are the application's own code. Two kit changes are decided and made first, before any application task: a reroute count on the Engine (K1) and a vehicle-shaped player marker option on the views (K2), both under Requirement 11. The kit's spec template is also fixed first, for the gaps found while writing this spec (Requirement 12). These are the only edits outside `apps/city-run/`.
 
 ## Glossary
 
@@ -24,7 +24,7 @@ The application uses the kit's engine and views through their public API only. I
 - **Score**: a whole number from 0 to 1000 computed from the elapsed time and the length of the first route of the Run.
 - **Destination_Picker**: the pure function that picks the next destination place.
 - **Reroute_Detector**: a thin application wrapper that remembers the last value of `Engine.getRerouteCount()` and reports a reroute when the value goes up.
-- **Player_Marker**: the shape the views draw for the player; the kit option `playerMarker` selects `"arrow"` (default) or `"car"`.
+- **Player_Marker**: the shape the views draw for the player; the kit option `playerMarker` selects `"arrow"` (default) or `"vehicle"`.
 - **Kit_Template**: the spec template in `kit/.kiro/templates/new-application/` (`requirements.md`, `design.md`, `tasks.md`).
 - **Tilted_Main_View**: the Tilted_View mounted with `mountTiltedView` on the main canvas.
 - **Minimap**: the minimap mounted with `mountMinimap` on its own canvas.
@@ -141,7 +141,7 @@ The application uses the kit's engine and views through their public API only. I
 8. THE City_Run SHALL pass `onNotice` to every mount and show each notice message in the HUD.
 9. THE City_Run SHALL pass `liveRegion` to the Full_Map.
 10. THE City_Run SHALL use no function of the engine or the views that is not exported by `kit/engine/src/index.ts`.
-11. THE City_Run SHALL pass the option `playerMarker: "car"` to `mountTiltedView`, `mountMinimap` and `mountFullMap`.
+11. THE City_Run SHALL pass the option `playerMarker: "vehicle"` to `mountTiltedView`, `mountMinimap` and `mountFullMap`.
 
 ### Requirement 7: Look
 
@@ -207,11 +207,11 @@ The application uses the kit's engine and views through their public API only. I
 
 1. THE Engine SHALL provide `getRerouteCount()` (K1) that returns a whole number that goes up by one each time the Engine replaces the route after the player left it, stays unchanged while the player is on the route, and is 0 after `setDestination` and after `clearDestination`.
 2. THE K1 change SHALL come with Engine tests for each rule of criterion 1, an entry in `kit/engine/docs/api.md`, an entry in `kit/.kiro/steering/engine-api.md`, a passing steering facts test, and its own commit, made before the City_Run Run logic tasks.
-3. THE mount functions `mountTiltedView`, `mountMinimap` and `mountFullMap` SHALL accept one shared option `playerMarker` (K2) with the values `"arrow"` and `"car"`, where `"arrow"` is the default and keeps the present drawing unchanged.
-4. WHEN `playerMarker` is `"car"`, THE views SHALL draw the player as a small rounded body with a clear front, turned to the heading, and THE Tilted_Main_View SHALL also draw side faces.
-5. IF `playerMarker` is any value other than `"arrow"` or `"car"`, THEN THE mount function SHALL return a `ViewError` with a plain message that names the option and the allowed values.
+3. THE mount functions `mountTiltedView`, `mountMinimap` and `mountFullMap` SHALL accept one shared option `playerMarker` (K2) with the values `"arrow"` and `"vehicle"`, where `"arrow"` is the default and keeps the present drawing unchanged. The value is the generic "vehicle" because the engine's boundary tests forbid the word "car" in engine source.
+4. WHEN `playerMarker` is `"vehicle"`, THE views SHALL draw the player as a small rounded body with a clear front, turned to the heading, and THE Tilted_Main_View SHALL also draw side faces.
+5. IF `playerMarker` is any value other than `"arrow"` or `"vehicle"`, THEN THE mount function SHALL return a `ViewError` with a plain message that names the option and the allowed values.
 6. THE K2 change SHALL come with tests, entries in `kit/engine/docs/views-api.md` and in `kit/.kiro/steering/engine-api.md`, a passing steering facts test, and its own small commits, made before the City_Run view mounting task.
-7. THE Kit_Changes SHALL keep every existing engine test unchanged and passing.
+7. THE Kit_Changes SHALL keep every existing engine test unchanged and passing, including the two engine tests that scan engine source for the word "car" as an application concept.
 8. WHEN a spec amendment is made, THE City_Run SHALL change `requirements.md`, `design.md` and `tasks.md` in one commit.
 9. THE City_Run SHALL name each Kit_Change in the checkpoint report.
 
