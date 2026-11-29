@@ -8,7 +8,8 @@ This plan builds Block B of `docs/brief.md` in TypeScript: the Views (Minimap, F
 2. Groups 13 to 16 hold, in this order: `drawImage` and the image lookup, picture props, the background picture layer, the frame gate image signature, the hex colour rule and the style key tables with their drift test (all in group 13, before any View uses them), then the three Views, the canvas adapter, input binding, accessibility, the mount functions (`mount.ts`, which also carries the smoke test allowlist edit), the public exports and the Views API doc.
 3. Groups 17 and 18 hold the demo page (which uses only the Mount_Functions) and a checkpoint.
 4. Groups 19 to 24 hold the amendments (Requirements 25 to 29 and Requirement 12 criteria 20 and 21): the map version and the waiting mount (group 19), the tilted perspective (group 20), the readable north mark and the small-minimap notice (group 21), the demo status text, one-time mount and tilt slider (group 22), the dev tooling audit (group 23) and a checkpoint that commits the task status files (group 24).
-5. Groups 25 to 27 hold, last, the Playwright frame benchmark, the end-of-block checkpoint and the Gate.
+5. Groups 25 to 27 hold, last of the first plan, the Playwright frame benchmark, the end-of-block checkpoint and the Gate.
+6. Groups 28 to 31 hold the still-layer cache of Requirement 30: the layer operation of the Canvas_Interface (group 28), the cache in the Full_Map and the Minimap (group 29), the rerun of the frame benchmark (group 30) and a checkpoint that commits the task status files (group 31).
 
 The Screen_Convention of the engine core applies everywhere: x grows right, y grows down, a heading is in degrees clockwise from the positive x axis. World north is the negative y direction.
 
@@ -552,7 +553,47 @@ Each task is small (a few files) and ends with its own commit. A piece of code a
     - Report plainly: real `git status` output, the commit list, the gate result for each step, the frames over 50 ms for each View, and the frame benchmark numbers. If any step failed, say that the Gate failed, name the step, and state that the project stops there. Do not report credit figures. Do not push.
     - _Requirements: 20.7, 20.8_
 
+- [ ] 28. Canvas_Layer operation (Requirement 30, part 1)
+  - [ ] 28.1 Layer creation in the Canvas_Interface, Recording_Canvas, SafeCanvas, adapter and mount service
+    - In `kit/engine/src/views/canvas-interface.ts` add `CanvasLayer` (`canvas`, `image`, `pixelWidth`, `pixelHeight`, `pixelRatio`, `release()`, `clear()`) and the two operations `getPixelRatio(): number` and `createLayer(cssWidth, cssHeight): CanvasLayer | ViewError` to `CanvasInterface`. In `recording-canvas.ts` implement them: the layer is a new `RecordingCanvas` with its own call list, `clear()` empties that list and raises `clearCount`, `getLayers()` lists the layers in order of creation, `setPixelRatio(r)` (default 1) and `failLayers(boolean)` for tests. In `draw-safe.ts` pass both operations to the wrapped canvas. In `canvas-adapter.ts` keep the pixel size and ratio of the last `resize`, implement `getPixelRatio()` and `createLayer` through `CanvasAdapter.mount(canvas, { createOffscreen })` (offscreen canvas of the pixel size of the canvas, identity transform, one scale by the ratio, `clear()` with `clearRect`, `release()` sets the size to 0, a View_Error with a plain reason for a missing factory, no context, a size of 0 and an area above 16,777,216 pixels); add `clearRect` to `Context2DLike`. In `mount.ts` add the optional service `createLayerCanvas(pixelWidth, pixelHeight)` to `MountServices` and `SERVICE_NAMES` (default: `document.createElement("canvas")`, else `OffscreenCanvas`, else none) and pass it to `CanvasAdapter.mount`. No View uses the operations yet.
+    - Tests: `tests/views/canvas-layer.test.ts` (Recording_Canvas layer examples, adapter examples with stand-in context and factory for ratios 1, 2, 1.5 and a clamped ratio, the five View_Error cases, `SafeCanvas` pass-through), `tests/views/mount-layer-service.test.ts` (service read from `services`, a non-function value refused like the other services, nothing touched in Node by default, factory passed to the adapter), and a stand-in `createLayerCanvas` in `tests/views/helpers/stand-ins.ts` so the existing mount tests need no edited assertion. The smoke test allowlist stays at exactly three paths; run it to check that no other file names a browser global.
+    - Files: `canvas-interface.ts`, `recording-canvas.ts`, `draw-safe.ts`, `canvas-adapter.ts`, `mount.ts` (all under `kit/engine/src/views/`) and the three test files above. One commit.
+    - Commit subject: `Views: add offscreen layers to the canvas interface`
+    - _Requirements: 30.11, 30.12, 30.13, 30.18_
+
+- [ ] 29. Still-layer cache in the Full_Map and the Minimap (Requirement 30, part 2)
+  - [ ] 29.1 Split the layer drawing and add the cache with its properties
+    - In `kit/engine/src/views/draw-map-layers.ts` split `drawMapLayers` into `drawBelowGroup`, `drawRouteOverlay`, `drawAboveGroup` and `drawPlayerLayer` (same calls in the same order; `drawMapLayers` calls the four, so the direct path and Property 5 are unchanged). Create `still-layer-cache.ts` with `StillLayerCache` and `drawMapLayersCached(canvas, input, cache, keyInputs, useCache)`: two Canvas_Layers (Below_Group and Above_Group), exact-equality keys as in Requirement 30 criterion 2, rebuild in the same frame with `clear()`, stored Notices repeated on a hit, blit at (0, 0) with `pixelWidth / pixelRatio` by `pixelHeight / pixelRatio`, layers replaced when the Viewport size or ratio changes, `release()`, and the direct fallback with one Notice per failed attempt and a retry only after a key change. Export it from `views/index.ts`. The Views do not use it yet.
+    - Tests in `tests/views/still-layer-cache.test.ts` with the helper `tests/views/helpers/expand-layers.ts`: Property 32 (build-once), Property 33 (rebuild-on-change, one case per key input) and Property 34 (cache-equivalence over generated frame sequences against `drawMapLayers`), each as one property-based test with at least 100 cases and the tag `// Feature: map-views, Property N: <title>`; an example for `useCache` false (direct drawing and no layer call), and an example for a refused layer (direct drawing, one Notice).
+    - Files: `draw-map-layers.ts`, `still-layer-cache.ts`, `index.ts` (under `kit/engine/src/views/`), `still-layer-cache.test.ts`, `helpers/expand-layers.ts`. One commit.
+    - Commit subject: `Views: add a still-layer cache for the map layers`
+    - **Property 32: Still layers are built once while the Camera is still**
+    - **Property 33: A change of one key input rebuilds exactly the groups whose key holds it**
+    - **Property 34: A frame drawn from the cache equals the frame drawn directly**
+    - _Requirements: 30.1, 30.2, 30.3, 30.4, 30.5, 30.8, 30.9, 30.10, 30.14, 30.15, 30.18_
+  - [ ] 29.2 Use the cache in the Full_Map and the Minimap, and document it
+    - In `full-map.ts` and `minimap.ts` replace the `drawMapLayers` call in `paint` by `drawMapLayersCached` with the View's own cache, the key inputs (`mapVersion`, `styleVersion`, the Camera, `canvas.getPixelRatio()`, the Image_Signature already computed in `draw`, the destination place), and `useCache` false while the Minimap Camera is Settling or the Full_Map follows the player (Requirement 30 criterion 6). Add `release()` to both Views and call it from `destroy()` in `mount.ts`. The Tilted_View is not changed. Add a section to `kit/engine/docs/views-api.md`: the Layer_Key, the layer order with the two Canvas_Layers, `getPixelRatio` and `createLayer`, the Notice, the cases without cache, and the plain statement of which View gains what.
+    - Tests in `tests/views/still-layer-cache-views.test.ts`: the examples listed in the design under "Examples of the still-layer cache" for the two Views (order of the frame, blit size at ratios 1, 2 and 1.5, live layers every frame, Settling and following draw directly, the Minimap builds in the frame in which it comes to rest, Tilted_View makes no `createLayer` call, equal Notices on build and hit, resize and ratio change replace and release, `destroy()` releases, failure gives one Notice and a retry only after a key change, unchanged frame makes zero calls including layer calls, a hidden canvas creates no layer). Run the existing Views tests unedited, including Properties 5 and 19 and the Frame_Gate examples.
+    - Files: `full-map.ts`, `minimap.ts`, `mount.ts` (under `kit/engine/src/views/`), `kit/engine/docs/views-api.md`, `still-layer-cache-views.test.ts`. Its own commit after 29.1; both are sub-tasks of task 29 and may instead share one commit if they were done together.
+    - Commit subject: `Views: use the still-layer cache in the full map and minimap`
+    - _Requirements: 30.1, 30.5, 30.6, 30.7, 30.9, 30.10, 30.14, 30.15, 30.16, 30.17, 30.18, 30.20_
+
+- [ ] 30. Rerun the frame benchmark and report (Requirement 30, part 3)
+  - [ ] 30.1 Run `npm run bench` and report the table
+    - Run `npm run bench` in `kit/demo` (generous timeout). No code change, unless the benchmark cannot show which draw path ran; then the smallest change that labels it, with its own test and commit `Demo: label the still-layer cache in the frame benchmark`. Report the full table for each View (Minimap, Full_Map at the fit zoom and at 4 px per world unit, Tilted_View) on the Town_Map and on the Large_Generated_Map: median, 95th percentile and maximum of the frame interval and of the draw time, paths begun per frame, and the machine description. Show it next to the numbers before the cache (Large_Generated_Map, Full_Map at the fit zoom: frame interval median 33.30 ms, 95th percentile 33.40 ms; draw median 6.80 ms, 95th percentile 11.40 ms). State whether the 95th percentile of the frame interval of the Full_Map at the fit zoom on the Large_Generated_Map is at most 17 ms; if not, say so with the numbers and name the View that costs the time. The target is not a test threshold. Say that the pixel equality in a browser (Requirement 30.8, at most 1 level per channel) was not tested and was looked at by eye or not.
+    - No commit unless the benchmark code changed.
+    - _Requirements: 30.19_
+
+- [ ] 31. Checkpoint - Still-layer cache recorded
+  - Run `npm run build` and `npm test` in `kit/engine` and in `kit/demo`, each as its own call, with run times. Run `npm run bench` in `kit/engine` (the engine route bench) and report the route time. Run `git status` and `git log --oneline` as separate calls.
+  - Update the task status in `tasks.md` and `tasks.meta.json` and commit those two files together with the subject `Specs: record map-views task status`.
+  - Report plainly: real `git status` output, the commit list, test results with time, the route time, the frame table of task 30.1 with the target result, and anything not done or not verified. Do not report credit figures. Do not push. Ensure all tests pass, ask the user if questions arise.
+  - _Requirements: 30.18, 30.19_
+
 ## Notes
+
+- Groups 28 to 31 follow the commit pace of `.kiro/steering/commit-rules.md` (Blocks C to G): sub-tasks of one parent task may share a commit, sub-tasks of different parent tasks never do, task status files are committed only at the checkpoint (task 31), and every commit builds and passes the default suite with code and its tests together. Where the working rules above say "one task, one commit", this note governs groups 28 to 31.
+- Properties 32, 33 and 34 (Requirement 30) are in task 29.1. The cache tasks come after the Gate (task 27) because they follow a measurement made on the finished page; the Gate task stays the last task of the plan of Requirements 1 to 29 (Requirement 20.7) and is not run again.
 
 - Property tests are required tasks and carry no `*` marker. They are written inside the task of the code they test, so code and tests always land in one commit.
 - Amendment tasks (groups 19 to 24): Properties 26 and 27 are in tasks 19.1 and 19.2, Properties 14 (restated), 28, 29 and 30 in task 20.1, Property 18 (restated) in task 20.3, Properties 23 and 24 (restated) in task 20.4, Properties 13 and 20 (restated) in task 20.5, Property 9 (restated) in task 21.1 and Property 31 in task 22.1. Requirement 29 is a process task (23.1), not a test. Groups 25 to 27 are the former groups 19 to 21, renumbered; they stay last in the order benchmark, end-of-block checkpoint, Gate.
@@ -565,7 +606,7 @@ Each task is small (a few files) and ends with its own commit. A piece of code a
 - Requirement 12 criteria 15 to 18 (defaults, fallback, factor, margin) are examples in task 11.3; criterion 19 is Property 20 in task 13.13.
 - Requirement 4.15 (format document against `DEFAULT_STYLE`) is an example-style drift test in task 13.7, not a property. The demo page start command and address are fixed in task 17.1, written in `kit/demo/README.md` in task 17.7 and reported in tasks 18 and 26.
 - The pure logic stays in groups 1 to 12; groups 13 to 16 hold the three Views, adapter, binding and mount; the demo page (group 17) uses only the Mount_Functions.
-- The Gate task is the last task. The end-of-block checkpoint (task 26) comes before it and reports build, tests and frame times; task 27.2 reports the Gate result.
+- The Gate task is the last task of groups 1 to 27 (groups 28 to 31 follow it). The end-of-block checkpoint (task 26) comes before it and reports build, tests and frame times; task 27.2 reports the Gate result.
 - Task 1.1 is already committed as `e0bdb87` and is marked done.
 - Waves below hold one task each because every task is its own commit on the same branch and later tasks edit files that earlier tasks created.
 
@@ -656,7 +697,11 @@ Each task is small (a few files) and ends with its own commit. A piece of code a
     { "id": 79, "tasks": ["23.1"] },
     { "id": 80, "tasks": ["25.1"] },
     { "id": 81, "tasks": ["27.1"] },
-    { "id": 82, "tasks": ["27.2"] }
+    { "id": 82, "tasks": ["27.2"] },
+    { "id": 83, "tasks": ["28.1"] },
+    { "id": 84, "tasks": ["29.1"] },
+    { "id": 85, "tasks": ["29.2"] },
+    { "id": 86, "tasks": ["30.1"] }
   ]
 }
 ```

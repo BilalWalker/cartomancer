@@ -23,7 +23,7 @@ Out of scope: the kit's `.kiro/` folder (Block C), City Run (Block D), Room Find
 - **Style**: The colours and line styles stored in the map file. The Style holds the two records `colors` and `lineStyles`.
 - **Default_Style**: The built-in colours and line styles of the Views, used for every Style key the map file does not set.
 - **Resolved_Style**: The Style of the Map with every missing key filled from the Default_Style.
-- **Canvas_Interface**: The small set of drawing operations the Views call: save and restore of state, translate, rotate and scale, path building (move, line, arc, close), fill, stroke, set fill colour, set stroke colour, set line width, set line join, set line cap, set line dash, set global alpha, text drawing with a font and alignment, text measuring, clipping to the current path, and drawing of an image (`drawImage`) given an Image_Handle, a destination position and a destination size. The Canvas_Interface contains no operation that is specific to a browser and no operation that loads an image.
+- **Canvas_Interface**: The small set of drawing operations the Views call: save and restore of state, translate, rotate and scale, path building (move, line, arc, close), fill, stroke, set fill colour, set stroke colour, set line width, set line join, set line cap, set line dash, set global alpha, text drawing with a font and alignment, text measuring, clipping to the current path, and drawing of an image (`drawImage`) given an Image_Handle, a destination position and a destination size, and the creation of a Canvas_Layer and the reading of the pixel ratio in use (Requirement 30). The Canvas_Interface contains no operation that is specific to a browser and no operation that loads an image.
 - **Image_Handle**: An opaque value that stands for a loaded picture. The Views pass an Image_Handle to the Canvas_Interface and never read, create or inspect it. Its width and height in image pixels are supplied by the caller together with the handle (see Image_Lookup).
 - **Image_Lookup**: The optional `images` option of a Mount_Function and of a Draw_Function: a lookup from a picture reference (the `ref` of a Background_Picture, or the part of a Prop kind after `picture:` or `upload:`) to an entry that holds an Image_Handle and its width and height in image pixels, each finite and greater than 0.
 - **Picture_Prop**: A Prop whose kind starts with `picture:` or `upload:`.
@@ -78,6 +78,13 @@ Out of scope: the kit's `.kiro/` folder (Block C), City Run (Block D), Room Find
 - **Frame_Benchmark**: The Playwright command, separate from the Default_Suite, that measures the Frame_Time of each View on the Large_Generated_Map in a real browser.
 - **Default_Suite**: The set of tests that runs with the default test command, excluding browser checks.
 - **Gate**: The check of the brief that the Views work on the Large_Generated_Map as a person uses them.
+- **Canvas_Layer**: An offscreen drawing surface that the Canvas_Interface creates (Requirement 30). It has its own Canvas_Interface to draw on, an Image_Handle that `drawImage` can draw onto the canvas, and a size in device pixels equal to the pixel size of the canvas.
+- **Below_Group**: The layers ground, backgroundPicture, blockedAreas, flatProps, roadOutlines, roadFills and blockedRoadMarks of the layer order of Requirement 6 criterion 1, which are drawn below the Route_Line.
+- **Above_Group**: The layers placeMarkers and placeLabels of the layer order, which are drawn above the Route_Line and the Destination_Marker and below the Player_Marker.
+- **Still_Layers**: The Below_Group and the Above_Group.
+- **Live_Layers**: The Route_Line, the Destination_Marker and the Player_Marker, together with the focus ring of the Full_Map and the rim and the North_Mark of the Minimap.
+- **Layer_Key**: The list of values that a Still_Layer depends on, stated in Requirement 30 criterion 2.
+- **Image_Signature**: The text that the Views build from the pictures that the Image_Lookup holds for the picture references of the Map (handle identity and size, or missing), which changes when a looked-up picture arrives, goes away, or changes handle or size.
 
 ## Requirements
 
@@ -467,7 +474,7 @@ Out of scope: the kit's `.kiro/` folder (Block C), City Run (Block D), Room Find
 4. THE Gate SHALL check smoothness by reporting, for the three Views during the steps of criteria 1 to 3, the number of frames whose interval between animation frames is longer than 50 ms, together with the Frame_Benchmark numbers, and SHALL set no pass or fail threshold on those numbers.
 5. THE Gate SHALL be a Playwright check, separate from the Default_Suite, that drives the Demo_Page with mouse and keyboard input, so that the Gate runs the steps of criteria 1 to 3 without a person.
 6. THE Gate SHALL include the same steps at a viewport 375 CSS pixels wide with touch input.
-7. THE Gate task SHALL be the last task of the spec, and SHALL be done by a person who also tries the steps of criteria 1 to 3 by hand on the Demo_Page.
+7. THE Gate task SHALL be the last task of the plan that Requirements 1 to 29 describe (tasks added later for Requirement 30 follow it and do not repeat it), and SHALL be done by a person who also tries the steps of criteria 1 to 3 by hand on the Demo_Page.
 8. IF the steps of criteria 1 to 3 do not work on the Large_Generated_Map, THEN THE checkpoint report SHALL say plainly that the Gate failed and SHALL name the step that failed, and the project SHALL stop there.
 9. IF the Demo_Page does not load the Large_Generated_Map within 30 seconds, THEN THE Gate SHALL fail with a plain-worded reason that states that the map did not load and the time waited.
 10. IF the click in criterion 1 yields a No_Way_Result, THEN THE Gate SHALL report the plain-worded message of the No_Way_Result and SHALL record the step as failed.
@@ -663,3 +670,32 @@ Out of scope: the kit's `.kiro/` folder (Block C), City Run (Block D), Room Find
 3. IF a fix needs a breaking major version and the Default_Suite does not stay green, THEN THE package SHALL be left at its version and SHALL be named, with the advisory and the reason, in the checkpoint report.
 4. THE updates SHALL change only the `devDependencies` and the lock files, and the `dependencies` field of the Engine package SHALL stay empty (Requirement 1 criterion 6).
 5. THE Default_Suite of the Engine and of the Demo_Page SHALL pass after the updates with no test skipped, no time limit raised and no threshold loosened.
+
+### Requirement 30: Still-layer cache
+
+**User Story:** As a player on a large map, I want the parts of the Full_Map and the Minimap that do not change drawn once and then reused, so that the page keeps a high frame rate while the player moves.
+
+Measured before this requirement (Frame_Benchmark of Requirement 18, Large_Generated_Map with 5,000 Roads, Full_Map at the fit zoom): frame interval median 33.30 ms and 95th percentile 33.40 ms, Full_Map draw median 6.80 ms and 95th percentile 11.40 ms.
+
+#### Acceptance Criteria
+
+1. THE Full_Map and THE Minimap SHALL draw the Below_Group and the Above_Group each into its own Canvas_Layer, and SHALL draw each Canvas_Layer onto the canvas with one `drawImage` call in every painted frame to which criterion 6 does not apply, in the order Below_Group, Route_Line, Destination_Marker, Above_Group, Player_Marker, so that the visible layer order of Requirement 6 criterion 1 does not change.
+2. THE Layer_Key of the Below_Group SHALL consist of the Map_Version of the View (the count of Maps the View has set), the style version of the View (the count of Resolved_Style changes), the Camera (centre x, centre y, Zoom, rotation, Viewport width and Viewport height), the Device_Pixel_Ratio in use by the canvas, and the Image_Signature, and THE Layer_Key of the Above_Group SHALL consist of the same values and the identifier of the Destination place, or none.
+3. WHEN a painted frame has a Layer_Key that differs from the Layer_Key of the content of a Canvas_Layer, or the Canvas_Layer has no content, THE View SHALL draw the group of that Canvas_Layer again into the Canvas_Layer in that same frame, before it draws the Canvas_Layer onto the canvas.
+4. WHILE the Layer_Key of a group equals the Layer_Key of the content of its Canvas_Layer, THE View SHALL make no call that draws an item of that group, on the canvas or on the Canvas_Layer, whatever the Position, the heading or the remaining Route do.
+5. THE Full_Map and THE Minimap SHALL draw the Live_Layers directly on the canvas in every painted frame.
+6. WHILE the Camera of the Minimap is Settling or the Full_Map follows the player, THE View SHALL draw both groups directly on the canvas in the layer order of Requirement 6 criterion 1, and SHALL neither create, rebuild nor draw a Canvas_Layer in that frame.
+7. THE Tilted_View SHALL draw every layer directly and SHALL use no Canvas_Layer.
+8. FOR ALL generated Maps, Cameras, Positions and Routes, THE calls recorded on the Recording_Canvas for a frame drawn from Canvas_Layers, after each `drawImage` of a Canvas_Layer is replaced by the calls recorded on that Canvas_Layer, SHALL equal the calls recorded for the same frame drawn directly, in operation, arguments and recorded transform, and THE Notices of the two frames SHALL be equal (cache-equivalence property).
+9. THE View SHALL draw each Canvas_Layer onto the canvas at the position (0, 0) with a destination width and height equal to the device pixel size of the Canvas_Layer divided by the Device_Pixel_Ratio in use, so that one device pixel of the Canvas_Layer is one device pixel of the canvas and no resampling takes place.
+10. WHEN a Canvas_Layer is drawn from its stored content, THE View SHALL report in that frame the Notices that the drawing of its group reported when the content was built.
+11. THE Canvas_Interface SHALL offer an operation that creates a Canvas_Layer for a Viewport size in CSS pixels and returns a Canvas_Layer, or a View_Error that states in plain words why none was made, and an operation that returns the pixel ratio in use, so that the Views code names no browser global and the allowlist of Requirement 19 criterion 19 stays unchanged.
+12. THE Recording_Canvas SHALL implement the operations of criterion 11, SHALL record the calls made on each Canvas_Layer separately from its own calls, and SHALL give a test access to every Canvas_Layer that it created, in order of creation.
+13. THE Canvas_Adapter SHALL create each Canvas_Layer with a device pixel size equal to the pixel size of its canvas and the pixel ratio of its canvas, so that CSS pixel coordinates mean the same on both.
+14. THE Full_Map and THE Minimap SHALL hold at most two Canvas_Layers each, SHALL replace both when the Viewport size or the Device_Pixel_Ratio changes, and SHALL release both when `destroy()` is called.
+15. IF a Canvas_Layer cannot be created, THEN THE View SHALL draw the group directly on the canvas in that frame and SHALL report one Notice in plain words that states that the still-layer cache is off and that the map is drawn directly, and THE View SHALL try again only after its Layer_Key has changed.
+16. WHILE no Map, Route, Position, Camera, Viewport or Style change has happened and no Camera is Settling, THE Views SHALL make zero calls on the Canvas_Interface, including the creation and the drawing of a Canvas_Layer (Requirement 22 criterion 6).
+17. WHILE the canvas is hidden or has a CSS size of 0, THE Views SHALL create no Canvas_Layer.
+18. THE Default_Suite SHALL include, on the Recording_Canvas in Node: a property that over N frames (N from 2 to 60) with a moving Position and a still Camera, the Below_Group and the Above_Group are each built exactly once and every frame draws each Canvas_Layer once (build-once property); a property that a change of exactly one input of the Layer_Key between two painted frames causes exactly one rebuild of each group whose key holds that input in that frame and none in the next frame (rebuild-on-change property); the cache-equivalence property of criterion 8 over generated sequences of frames with changes of every input of the Layer_Key, so that no stale Canvas_Layer is ever drawn; and example tests for criteria 6, 7, 9, 10, 12 to 17.
+19. THE Frame_Benchmark SHALL be run again after the cache is built, and THE report SHALL show the median, 95th percentile and maximum of the frame interval and of the draw time of each View on both maps, together with the numbers measured before this requirement, and SHALL state whether the 95th percentile of the frame interval of the Full_Map at the fit zoom on the Large_Generated_Map is at most 17 ms; this target is reported and is not a threshold of any test.
+20. THE Views_API_Doc SHALL document the Layer_Key, the layer order with the two Canvas_Layers, the two operations of criterion 11, the Notice of criterion 15 and the cases in which the cache is not used (criteria 6 and 7).
