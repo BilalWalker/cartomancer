@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "check-map-file",
+      "description": "When a *.map.json file is saved, load it with the engine and report the road count and the roads left out because they cross a blocked area, or the plain error messages. Read-only. Run from the kit folder. Tests: npm run test:kit in kit.",
+      "trigger": "PostFileSave",
+      "matcher": "\\.map\\.json$",
+      "action": { "type": "command", "command": "npm --prefix engine exec -- vite-node scripts/hooks/check-map.ts" },
+      "timeout": 60
+    }
+  ]
+}
