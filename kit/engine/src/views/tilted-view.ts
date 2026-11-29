@@ -29,6 +29,7 @@ import {
 } from "./layers-route.js";
 import { inspectMap } from "./map-inspect.js";
 import { headingUpRotation } from "./minimap.js";
+import { DEFAULT_PLAYER_MARKER, validatePlayerMarker, type PlayerMarker } from "./player-marker.js";
 import {
   advanceCamera,
   DEFAULT_SMOOTHING_MS,
@@ -91,6 +92,8 @@ export interface TiltedViewOptions {
   reducedMotion?: boolean;
   /** Loaded pictures for picture props. */
   images?: ImageLookup;
+  /** The shape drawn for the player. Default "arrow". */
+  playerMarker?: PlayerMarker;
 }
 
 /** What one frame shows. */
@@ -121,6 +124,7 @@ export class TiltedView {
   private style: ResolvedStyle;
   private notices: Notice[];
   private images: ImageLookup | undefined;
+  private readonly playerMarker: PlayerMarker;
   private width: number;
   private height: number;
   private zoom: number;
@@ -150,8 +154,9 @@ export class TiltedView {
     resolved: ReturnType<typeof resolveStyle>,
     notices: Notice[],
     options: Required<Pick<TiltedViewOptions, "width" | "height" | "zoom" | "smoothingDurationMs" | "reducedMotion">> &
-      Pick<TiltedViewOptions, "images">,
+      Pick<TiltedViewOptions, "images"> & { playerMarker: PlayerMarker },
   ) {
+    this.playerMarker = options.playerMarker;
     this.map = map;
     this.index = buildSpatialIndex(map);
     this.widestRoad = widestRoadOf(map);
@@ -175,6 +180,10 @@ export class TiltedView {
     const durationMs = options.smoothingDurationMs ?? DEFAULT_SMOOTHING_MS;
     const durationError = validateSmoothingDuration(durationMs);
     if (durationError) return durationError;
+    if (options.playerMarker !== undefined) {
+      const markerError = validatePlayerMarker(options.playerMarker);
+      if (markerError) return markerError;
+    }
     const probe = validateCamera({
       centerX: 0,
       centerY: 0,
@@ -194,7 +203,13 @@ export class TiltedView {
       smoothingDurationMs: durationMs,
       reducedMotion: options.reducedMotion ?? false,
       images: options.images,
+      playerMarker: options.playerMarker ?? DEFAULT_PLAYER_MARKER,
     });
+  }
+
+  /** The player marker this view was built with. */
+  getPlayerMarker(): PlayerMarker {
+    return this.playerMarker;
   }
 
   /** The notices found when the map was taken. */

@@ -19,6 +19,7 @@ import {
 import type { InputCommand } from "./input-state-machine.js";
 import { validatePosition } from "./layers-route.js";
 import { inspectMap } from "./map-inspect.js";
+import { DEFAULT_PLAYER_MARKER, validatePlayerMarker, type PlayerMarker } from "./player-marker.js";
 import { FrameClock } from "./smoothing.js";
 import { resolveStyle, type ResolvedStyle } from "./style.js";
 import {
@@ -94,6 +95,8 @@ export interface FullMapOptions {
   height?: number;
   /** Loaded pictures for picture props and the background picture. */
   images?: ImageLookup;
+  /** The shape drawn for the player. Default "arrow". */
+  playerMarker?: PlayerMarker;
 }
 
 /** What one frame shows. */
@@ -176,6 +179,7 @@ export class FullMap {
   private style: ResolvedStyle;
   private notices: Notice[];
   private images: ImageLookup | undefined;
+  private playerMarker: PlayerMarker = DEFAULT_PLAYER_MARKER;
   private engine: DestinationTarget | undefined;
   private onSelect: ((selection: FullMapSelection) => void) | undefined;
   private camera: Camera;
@@ -225,17 +229,27 @@ export class FullMap {
     this.camera = this.fitCamera(this.camera) ?? { ...this.camera, zoom: clamp(1, this.zoomMin, this.zoomMax) };
   }
 
+  /** The player marker this view was built with. */
+  getPlayerMarker(): PlayerMarker {
+    return this.playerMarker;
+  }
+
   /** Builds a Full_Map, or returns a ViewError naming the input that cannot be used. */
   static create(map: EngineMap, options: FullMapOptions = {}): FullMap | ViewError {
     const width = options.width ?? DEFAULT_FULL_MAP_WIDTH_PX;
     const height = options.height ?? DEFAULT_FULL_MAP_HEIGHT_PX;
     const sizeError = checkSize(width, height);
     if (sizeError) return sizeError;
+    if (options.playerMarker !== undefined) {
+      const markerError = validatePlayerMarker(options.playerMarker);
+      if (markerError) return markerError;
+    }
     const inspected = inspectMap(map);
     if (!("notices" in inspected)) return inspected;
     const resolved = resolveStyle(map.style);
     const notices = [...inspected.notices, ...resolved.notices];
     const view = new FullMap(map, resolved, notices, width, height, options.images);
+    view.playerMarker = options.playerMarker ?? DEFAULT_PLAYER_MARKER;
     view.engine = options.engine;
     view.onSelect = options.onSelect;
     return view;

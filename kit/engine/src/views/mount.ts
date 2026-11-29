@@ -34,6 +34,7 @@ import {
   type MinimapState,
 } from "./minimap.js";
 import { validateHeightFactor } from "./block-height.js";
+import { validatePlayerMarker, type PlayerMarker } from "./player-marker.js";
 import { validateSmoothingDuration } from "./smoothing.js";
 import { TiltedView } from "./tilted-view.js";
 import { validateTilt } from "./tilted-projection.js";
@@ -104,6 +105,8 @@ export interface BaseMountOptions {
    * guidance sentence (and, for the Full_Map, the focus announcements).
    */
   liveRegion?: LiveRegionElement;
+  /** The shape drawn for the player: "arrow" or "vehicle". Default "arrow". */
+  playerMarker?: PlayerMarker;
 }
 
 /** Options of `mountMinimap`. */
@@ -401,6 +404,10 @@ function checkBaseOptions(options: BaseMountOptions): ViewError | undefined {
     ) {
       return outOfRange("liveRegion", "an element that can take attributes and text");
     }
+  }
+  if (options.playerMarker !== undefined) {
+    const markerError = validatePlayerMarker(options.playerMarker);
+    if (markerError) return markerError;
   }
   return checkImages(options.images);
 }
@@ -783,6 +790,7 @@ export function mountMinimap(
           height,
           smoothingDurationMs: options?.smoothingDurationMs,
           images: options?.images,
+          playerMarker: options?.playerMarker,
         });
         if (isViewError(minimap)) return minimap;
         const limitsError = minimap.setZoomLimits(plan.min, plan.max);
@@ -860,6 +868,7 @@ export function mountFullMap(
           width,
           height,
           images: options?.images,
+          playerMarker: options?.playerMarker,
         });
         if (isViewError(view)) return view;
         if (plan.min !== undefined || plan.max !== undefined) {
@@ -947,6 +956,7 @@ export function mountTiltedView(
           height,
           smoothingDurationMs: options?.smoothingDurationMs,
           images: options?.images,
+          playerMarker: options?.playerMarker,
         });
         if (isViewError(view)) return view;
         if (plan.tilt !== undefined) {
