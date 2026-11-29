@@ -46,6 +46,7 @@ export interface FrameSummary {
 
 const NO_START_MESSAGE = "The start place is missing from the map.";
 const NO_DESTINATION_MESSAGE = "No place can be reached from here.";
+const NO_SUCH_PLACE_MESSAGE = "That place is not on the map.";
 
 export class Game {
   private readonly engine: Engine;
@@ -72,14 +73,40 @@ export class Game {
 
   /** Put the car at the start place and begin the first run. */
   start(): StartResult {
+    if (!this.restartCar()) return { ok: false, message: NO_START_MESSAGE };
+    return this.beginRun((attempt) =>
+      pickDestination(
+        {
+          places: this.engine.getPlaces(),
+          car: this.car,
+          previousId: this.previousId,
+          rng: this.rng,
+        },
+        attempt,
+      ),
+    );
+  }
+
+  /** Put the car at the start place and begin a run to exactly `placeId`. */
+  startRunTo(placeId: string): StartResult {
+    if (!this.restartCar()) return { ok: false, message: NO_START_MESSAGE };
+    return this.beginRun((attempt) => {
+      const place = this.engine.getPlaces().find((p) => p.id === placeId);
+      if (!place) return undefined;
+      return attempt(place) ? place : undefined;
+    }, NO_SUCH_PLACE_MESSAGE);
+  }
+
+  /** Reset the car and counters at the start place; false if it is missing. */
+  private restartCar(): boolean {
     const place = this.engine.getPlaces().find((p) => p.id === this.startPlaceId);
-    if (!place) return { ok: false, message: NO_START_MESSAGE };
+    if (!place) return false;
     this.car = { x: place.x, y: place.y, headingDegrees: 0, speed: 0 };
     this.result = undefined;
     this.stepper.reset();
     this.odometer.reset();
     this.feed(this.clockMs);
-    return this.beginRun();
+    return true;
   }
 
   /**
@@ -131,26 +158,21 @@ export class Game {
     this.engine.feedPosition({ x, y, headingDegrees }, timestampMs);
   }
 
-  private beginRun(): StartResult {
-    let lastMessage = NO_DESTINATION_MESSAGE;
+  private beginRun(
+    choose: (attempt: (candidate: PlaceData) => boolean) => PlaceData | undefined,
+    defaultMessage: string = NO_DESTINATION_MESSAGE,
+  ): StartResult {
+    let lastMessage = defaultMessage;
     let lengthUnits = 0;
-    const place = pickDestination(
-      {
-        places: this.engine.getPlaces(),
-        car: this.car,
-        previousId: this.previousId,
-        rng: this.rng,
-      },
-      (candidate) => {
-        const answer = this.engine.setDestination({ placeId: candidate.id });
-        if ("parts" in answer) {
-          lengthUnits = answer.lengthWorldUnits;
-          return true;
-        }
-        lastMessage = answer.message;
-        return false;
-      },
-    );
+    const place = choose((candidate) => {
+      const answer = this.engine.setDestination({ placeId: candidate.id });
+      if ("parts" in answer) {
+        lengthUnits = answer.lengthWorldUnits;
+        return true;
+      }
+      lastMessage = answer.message;
+      return false;
+    });
     if (!place) {
       this.engine.clearDestination();
       this.destination = undefined;

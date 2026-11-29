@@ -75,6 +75,31 @@ describe("Game on the city map with the real engine", () => {
     expect(reroutes).toBe(0);
   });
 
+  it("startRunTo begins a run to exactly that place", () => {
+    const game = new Game({ engine: makeEngine(), seed: 1 });
+    const started = game.startRunTo("moss-library");
+    expect(started.ok).toBe(true);
+    if (started.ok) expect(started.destination.id).toBe("moss-library");
+    expect(game.getDestination()?.id).toBe("moss-library");
+    expect(game.getRunPhase()).toBe("driving");
+    expect(game.getCar().speed).toBe(0);
+  });
+
+  it("startRunTo an unknown place fails in words and stays ready", () => {
+    const game = new Game({ engine: makeEngine(), seed: 1 });
+    const started = game.startRunTo("nowhere");
+    expect(started.ok).toBe(false);
+    if (!started.ok) expect(started.message.length).toBeGreaterThan(0);
+    expect(game.getRunPhase()).toBe("ready");
+    expect(game.getDestination()).toBeUndefined();
+  });
+
+  it("startRunTo with a missing start place fails and stays ready", () => {
+    const game = new Game({ engine: makeEngine(), seed: 1, startPlaceId: "nowhere" });
+    expect(game.startRunTo("moss-library").ok).toBe(false);
+    expect(game.getRunPhase()).toBe("ready");
+  });
+
   it("frame in phase ready does not move the car", () => {
     const game = new Game({ engine: makeEngine(), seed: 1 });
     const before = game.getCar();
