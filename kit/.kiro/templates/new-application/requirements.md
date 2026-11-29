@@ -6,6 +6,20 @@
 
 The application is built on the kit's engine and does not change the engine. If the application needs an engine feature that is missing, the kit user reports it to the kit maintainer and does not patch the engine inside the application.
 
+## Glossary
+
+- **Engine**: the kit's map engine; it finds routes and guidance and knows nothing about the application.
+- **Map file**: the JSON file that holds one whole map.
+- **Place**: a named point on the map, such as a shop or a room.
+- **Route**: the chain of usable roads from the player to the destination.
+- **Destination**: the place or point the player wants to reach.
+- **Goal**: what the player has to do to finish, for example reach a place.
+- **Timer**: the time the player has used or has left, counted from time values passed in.
+- **Score**: the number the application gives for how well the goal was met.
+- **Result**: the final outcome shown to the player when the goal ends.
+- **Palette file**: the one file that holds the application's colours.
+- <FILL IN: words that are specific to this application.>
+
 ## Requirements
 
 ### Requirement 1: Map
@@ -49,6 +63,18 @@ The application is built on the kit's engine and does not change the engine. If 
 
 **User Story:** As the author, I want automatic checks, so that the application keeps working.
 
-1. THE application SHALL have tests that run with `npm --prefix engine run test` and `npm run test:kit`, and its own tests: <FILL IN: the application's test command.>
+1. THE application SHALL have tests that run with `npm --prefix <ENGINE_DIR> run test` and `npm run test:kit`, and its own tests: <FILL IN: the application's test command.>
 2. THE application SHALL NOT change any file under the kit's engine folder.
 3. <FILL IN: browser checks, contrast or other checks the application needs.>
+
+`<ENGINE_DIR>` is the path from the folder where you run the command to the kit's engine folder, for example kit/engine.
+
+### Requirement 7: Goal and result
+
+**User Story:** As <FILL IN: user>, I want a clear goal, a timer and a score, so that I know how I am doing and when I am done.
+
+1. THE application SHALL state the goal to the player: <FILL IN: what the player must do.>
+2. THE application SHALL show the timer: <FILL IN: counting up or down, and the limit if any.>
+3. THE application SHALL compute the score from <FILL IN: time used, steps, or other values.>
+4. WHEN the goal is met or the time is out, THE application SHALL show the result in plain words: <FILL IN: result texts and the score shown.>
+5. THE application logic SHALL NOT read the system clock; time is passed in as a value by the one place that owns the frame loop.

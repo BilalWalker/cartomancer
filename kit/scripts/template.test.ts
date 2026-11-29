@@ -51,10 +51,27 @@ test('every task in tasks.md is a checkbox task, mentions a commit and runs both
   assert.equal(blocks.length, 6);
   for (const block of blocks) {
     assert.match(block, /commit/i, `no commit in: ${block}`);
-    assert.ok(block.includes('npm --prefix engine run test'), `engine tests not run in: ${block}`);
+    assert.ok(block.includes('npm --prefix <ENGINE_DIR> run test'), `engine tests not run in: ${block}`);
     assert.ok(block.includes('npm run test:kit'), `kit tests not run in: ${block}`);
   }
 });
+
+for (const name of names) {
+  test(`${name} has a Glossary, a Goal and result part and a time line`, () => {
+    const content = text(name);
+    assert.match(content, /^#+\s*Glossary\s*$/m, `${name} has no Glossary`);
+    if (name === 'tasks.md') {
+      assert.match(content, /Goal and result/, `${name} has no Goal and result sub-task`);
+    } else {
+      assert.match(content, /^#+\s*(?:Requirement \d+:\s*)?Goal and result\s*$/m, `${name} has no Goal and result part`);
+    }
+    assert.match(content, /system clock/, `${name} has no line on time and the system clock`);
+  });
+
+  test(`${name} has no bare --prefix engine`, () => {
+    assert.doesNotMatch(text(name), /--prefix engine\b/);
+  });
+}
 
 test('API names and paths used in the template exist in the kit', () => {
   const files = names.map((name) => ({ name, text: text(name) }));
