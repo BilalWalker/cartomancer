@@ -1,0 +1,196 @@
+// Game core: owns the car, the run state and the timer, and feeds the
+// engine. Pure of DOM and clock: time arrives only through `frame`.
+import type { Engine, PlaceData } from "@kit/index.js";
+
+import type { Car } from "./driving/car.js";
+import { Odometer } from "./driving/odometer.js";
+import { FixedStepper } from "./driving/stepper.js";
+import { driveStep, makeDriveWorld } from "./driving/world-step.js";
+import type { DriveWorld } from "./driving/world-step.js";
+import type { Controls } from "./input/controls.js";
+import { pickDestination } from "./run/picker.js";
+import { createRng } from "./run/rng.js";
+import type { Rng } from "./run/rng.js";
+import { RerouteDetector } from "./run/reroute-detector.js";
+import { RunState } from "./run/run-state.js";
+import type { RunPhase, RunResult } from "./run/run-state.js";
+import { parMs } from "./run/score.js";
+
+export const DEFAULT_START_PLACE = "depot";
+
+export type StartResult =
+  | { ok: true; destination: PlaceData }
+  | { ok: false; message: string };
+
+export interface GameDeps {
+  /** An engine that already has the city map loaded. */
+  engine: Engine;
+  seed: number;
+  startPlaceId?: string;
+}
+
+export interface FrameSummary {
+  phase: RunPhase;
+  car: Car;
+  elapsedMs: number;
+  distanceUnits: number;
+  speed: number;
+  guidanceSentence: string;
+  distanceLeft: number | undefined;
+  destinationName: string | undefined;
+  /** True when the engine replaced the route during this frame. */
+  rerouted: boolean;
+  message?: string;
+  result?: RunResult;
+}
+
+const NO_START_MESSAGE = "The start place is missing from the map.";
+const NO_DESTINATION_MESSAGE = "No place can be reached from here.";
+
+export class Game {
+  private readonly engine: Engine;
+  private readonly world: DriveWorld;
+  private readonly startPlaceId: string;
+  private readonly rng: Rng;
+  private readonly stepper = new FixedStepper();
+  private readonly odometer = new Odometer();
+  private readonly run = new RunState();
+  private readonly detector: RerouteDetector;
+  private car: Car = { x: 0, y: 0, headingDegrees: 0, speed: 0 };
+  private destination: PlaceData | undefined;
+  private previousId: string | undefined;
+  private result: RunResult | undefined;
+  private clockMs = 0;
+
+  constructor(deps: GameDeps) {
+    this.engine = deps.engine;
+    this.world = makeDriveWorld(deps.engine.getMap()!);
+    this.startPlaceId = deps.startPlaceId ?? DEFAULT_START_PLACE;
+    this.rng = createRng(deps.seed);
+    this.detector = new RerouteDetector(deps.engine);
+  }
+
+  /** Put the car at the start place and begin the first run. */
+  start(): StartResult {
+    const place = this.engine.getPlaces().find((p) => p.id === this.startPlaceId);
+    if (!place) return { ok: false, message: NO_START_MESSAGE };
+    this.car = { x: place.x, y: place.y, headingDegrees: 0, speed: 0 };
+    this.result = undefined;
+    this.stepper.reset();
+    this.odometer.reset();
+    this.feed(this.clockMs);
+    return this.beginRun();
+  }
+
+  /**
+   * Advance one frame. `dtMs` is the time since the last frame. `nowMs` is
+   * the frame-loop timestamp for the engine; it must be monotonic (never
+   * lower than the value of an earlier frame). A lower value is raised to
+   * the last one used.
+   */
+  frame(dtMs: number, nowMs: number, controls: Controls): FrameSummary {
+    for (const stepMs of this.stepper.advance(dtMs)) {
+      if (this.run.phase !== "driving") break;
+      this.stepOnce(stepMs, controls);
+    }
+    const stamp = Number.isFinite(nowMs) && nowMs > this.clockMs ? nowMs : this.clockMs;
+    this.feed(stamp);
+    const guidance = this.engine.getGuidance();
+    let rerouted = false;
+    if (this.run.phase === "driving" || this.run.phase === "paused") {
+      rerouted = this.detector.observe();
+      if (guidance.arrived) this.result = this.run.arrive();
+    }
+    return this.summary(rerouted, guidance.distanceLeftWorldUnits);
+  }
+
+  getResult(): RunResult | undefined {
+    return this.result;
+  }
+  getCar(): Car {
+    return this.car;
+  }
+  getRunPhase(): RunPhase {
+    return this.run.phase;
+  }
+  getDestination(): PlaceData | undefined {
+    return this.destination;
+  }
+
+  private stepOnce(stepMs: number, controls: Controls): void {
+    const before = this.car;
+    this.car = driveStep(this.world, before, controls, stepMs);
+    const total = this.odometer.distance;
+    this.odometer.add(before, this.car);
+    this.run.tick(stepMs, this.odometer.distance - total);
+  }
+
+  private feed(timestampMs: number): void {
+    this.clockMs = timestampMs;
+    const { x, y, headingDegrees } = this.car;
+    this.engine.feedPosition({ x, y, headingDegrees }, timestampMs);
+  }
+
+  private beginRun(): StartResult {
+    let lastMessage = NO_DESTINATION_MESSAGE;
+    let lengthUnits = 0;
+    const place = pickDestination(
+      {
+        places: this.engine.getPlaces(),
+        car: this.car,
+        previousId: this.previousId,
+        rng: this.rng,
+      },
+      (candidate) => {
+        const answer = this.engine.setDestination({ placeId: candidate.id });
+        if ("parts" in answer) {
+          lengthUnits = answer.lengthWorldUnits;
+          return true;
+        }
+        lastMessage = answer.message;
+        return false;
+      },
+    );
+    if (!place) {
+      this.engine.clearDestination();
+      this.destination = undefined;
+      this.run.reset();
+      return { ok: false, message: lastMessage };
+    }
+    this.destination = place;
+    this.previousId = place.id;
+    this.detector.reset();
+    this.run.start(parMs(lengthUnits));
+    this.faceRoute();
+    return { ok: true, destination: place };
+  }
+
+  /** Turn the stopped car toward the first part of the route. */
+  private faceRoute(): void {
+    const first = this.engine.getRoute()?.parts[0];
+    if (!first) return;
+    const dx = first.end.x - first.start.x;
+    const dy = first.end.y - first.start.y;
+    if (dx === 0 && dy === 0) return;
+    const headingDegrees = (Math.atan2(dy, dx) * 180) / Math.PI;
+    this.car = { ...this.car, headingDegrees };
+    this.feed(this.clockMs);
+    this.detector.reset();
+  }
+
+  private summary(rerouted: boolean, distanceLeft: number | undefined): FrameSummary {
+    const summary: FrameSummary = {
+      phase: this.run.phase,
+      car: this.car,
+      elapsedMs: this.run.elapsedMs,
+      distanceUnits: this.run.distanceUnits,
+      speed: this.car.speed,
+      guidanceSentence: this.engine.getGuidanceSentence(),
+      distanceLeft,
+      destinationName: this.destination?.name,
+      rerouted,
+    };
+    if (this.result) summary.result = this.result;
+    return summary;
+  }
+}
