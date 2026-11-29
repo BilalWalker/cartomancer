@@ -22,8 +22,11 @@ import {
   validatePosition,
   validateRoute,
 } from "./layers-route.js";
+import { vehicleGeometry, type PlayerMarker } from "./player-marker.js";
 import type { LineStyle, ResolvedStyle } from "./style.js";
 import {
+  depthOf,
+  eyeGroundPoint,
   focalDistanceFor,
   NEAR_CLIP_FRACTION,
   projectTilted,
@@ -514,6 +517,7 @@ export function drawTiltedPlayerMarker(
   style: ResolvedStyle,
   view: TiltedGroundView,
   sizePx: number = PLAYER_MARKER_DEFAULT_PX,
+  marker: PlayerMarker = "arrow",
 ): Notice[] {
   const frame = makeFrame(view);
   if (isViewError(frame)) return [frameNotice(frame, "The player marker")];
@@ -525,6 +529,7 @@ export function drawTiltedPlayerMarker(
       PLAYER_MARKER_MIN_PX,
       PLAYER_MARKER_MAX_PX,
     ) / view.camera.zoom;
+  if (marker === "vehicle") return drawTiltedVehicle(canvas, position, style, view, size);
   const heading = (position.headingDegrees * Math.PI) / 180;
   const ux = Math.cos(heading);
   const uy = Math.sin(heading);
@@ -548,6 +553,97 @@ export function drawTiltedPlayerMarker(
   tracePolygon(canvas, screen);
   canvas.fill();
   canvas.stroke();
+  return [];
+}
+
+/** The raised height of the vehicle marker, as a share of its length. */
+const VEHICLE_HEIGHT_SHARE = 0.35;
+/** Line segments per rounded corner of the vehicle body. */
+const VEHICLE_CORNER_STEPS = 4;
+
+/**
+ * The "vehicle" marker in the tilted view: a small raised rounded body with
+ * the side faces that look towards the eye (farther first), a top face and a
+ * wedge on the front of the top face, turned to the heading. Nothing is drawn,
+ * and one Notice says so, when a corner is too near the viewer to be placed.
+ */
+function drawTiltedVehicle(
+  canvas: CanvasInterface,
+  position: Position,
+  style: ResolvedStyle,
+  view: TiltedGroundView,
+  size: number,
+): Notice[] {
+  const tooNear = [notice("The player marker is too near the viewer to be placed on the screen, so it was not drawn.")];
+  const g = vehicleGeometry(position.x, position.y, position.headingDegrees, size);
+  const body: Point[] = [];
+  for (const corner of g.corners) {
+    for (let k = 0; k <= VEHICLE_CORNER_STEPS; k++) {
+      const angle = corner.startRadians + ((Math.PI / 2) * k) / VEHICLE_CORNER_STEPS;
+      body.push({
+        x: corner.centre.x + Math.cos(angle) * g.cornerRadius,
+        y: corner.centre.y + Math.sin(angle) * g.cornerRadius,
+      });
+    }
+  }
+  const lift = size * VEHICLE_HEIGHT_SHARE;
+  const { camera, tiltAngleDegrees, focalDistancePx } = view;
+  const lens = (p: Point, h: number): Point | undefined => {
+    const s = projectTilted(p, h, tiltAngleDegrees, camera, focalDistancePx);
+    return isViewError(s) || !Number.isFinite(s.x) || !Number.isFinite(s.y) ? undefined : s;
+  };
+  const base: Point[] = [];
+  const top: Point[] = [];
+  for (const p of body) {
+    const b = lens(p, 0);
+    const t = lens(p, lift);
+    if (b === undefined || t === undefined) return tooNear;
+    base.push(b);
+    top.push(t);
+  }
+  const wedge = g.wedge.map((p) => lens(p, lift));
+  if (wedge.some((p) => p === undefined)) return tooNear;
+  const eye = eyeGroundPoint(camera, tiltAngleDegrees, focalDistancePx);
+  if (isViewError(eye)) return [frameNotice(eye, "The player marker")];
+
+  // The outward side of an edge follows from the sign of the body's area.
+  let area = 0;
+  for (let i = 0; i < body.length; i++) {
+    const a = body[i]!;
+    const b = body[(i + 1) % body.length]!;
+    area += a.x * b.y - b.x * a.y;
+  }
+  const side = area >= 0 ? 1 : -1;
+  const faces: { index: number; depth: number }[] = [];
+  for (let i = 0; i < body.length; i++) {
+    const a = body[i]!;
+    const b = body[(i + 1) % body.length]!;
+    const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    if (side * (b.y - a.y) * (eye.x - mid.x) - side * (b.x - a.x) * (eye.y - mid.y) > 0) {
+      const depth = depthOf(mid, camera);
+      faces.push({ index: i, depth: typeof depth === "number" ? depth : 0 });
+    }
+  }
+  faces.sort((a, b) => a.depth - b.depth);
+
+  canvas.setStrokeColor(style.routeLineOutlineColor);
+  canvas.setLineWidth(1.5);
+  canvas.setLineDash([]);
+  canvas.setLineJoin("round");
+  canvas.setFillColor(style.raisedBlockSideColor);
+  for (const face of faces) {
+    const j = (face.index + 1) % body.length;
+    tracePolygon(canvas, [base[face.index]!, base[j]!, top[j]!, top[face.index]!]);
+    canvas.fill();
+    canvas.stroke();
+  }
+  canvas.setFillColor(style.playerMarkerColor);
+  tracePolygon(canvas, top);
+  canvas.fill();
+  canvas.stroke();
+  canvas.setFillColor(style.routeLineOutlineColor);
+  tracePolygon(canvas, wedge as Point[]);
+  canvas.fill();
   return [];
 }
 

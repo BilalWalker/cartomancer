@@ -430,7 +430,7 @@ export class TiltedView {
     notices.push(...this.drawRaisedBlocks(canvas, raised, view));
 
     canvas.save();
-    notices.push(...drawTiltedPlayerMarker(canvas, state.position, this.style, view));
+    notices.push(...drawTiltedPlayerMarker(canvas, state.position, this.style, view, undefined, this.playerMarker));
     canvas.restore();
 
     notices.push(
