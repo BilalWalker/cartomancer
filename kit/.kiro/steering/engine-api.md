@@ -15,8 +15,8 @@ Create with `new Engine(options?)`. Methods:
 - `setDestination(destination)`: a `Destination` is `{ placeId }` or `{ point: { x, y } }`. Returns a `Route`, a `NoWayResult` or an `EngineError`.
 - `clearDestination()`.
 - `feedPosition(position, timestampMs)`: a `Position` is `x`, `y`, `headingDegrees`. Follows the route and reroutes when needed.
-- `configure(options)`: a partial `EngineOptions`: `searchWindow`, `rerouteMargin`, `rerouteDelayMs`, `arrivalRadius`.
-- `getGuidance()`, `getGuidanceSentence()`, `getRoute()`, `getRemainingRoute()`, `getLastNoWayResult()`, `getRerouteCount()` (rises by one each time the route is replaced after the player left it; 0 after `setDestination` or `clearDestination`).
+- `configure(options)`: a partial `EngineOptions`: `searchWindow`, `rerouteMargin`, `rerouteDelayMs`, `arrivalRadius`, `distanceUnitLabel` (text of 1 to 8 characters, written after each distance in the guidance sentence; an invalid value gives an `EngineError` naming it; `new Engine(options)` takes the same options and throws that error).
+- `getGuidance()`, `getGuidanceSentence()` (every sentence starts with a capital letter, as in "Turn right in 92 m" with the label), `getRoute()`, `getRemainingRoute()`, `getLastNoWayResult()`, `getRerouteCount()` (rises by one each time the route is replaced after the player left it; 0 after `setDestination` or `clearDestination`).
 
 ## Views
 

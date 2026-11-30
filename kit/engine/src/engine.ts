@@ -45,6 +45,17 @@ export class Engine {
   /** Routes replaced after the player left the route; reset with each destination. */
   private rerouteCount = 0;
 
+  /**
+   * Optional tuning options, checked like `configure`. Options that are
+   * not valid throw the `EngineError` that `configure` would return.
+   */
+  constructor(options?: Partial<EngineOptions>) {
+    if (options !== undefined) {
+      const error = this.configure(options);
+      if (error) throw error;
+    }
+  }
+
   /** Load map file text. A failed load leaves the previous map in place. */
   loadMap(text: string): LoadResult {
     if (typeof (text as unknown) !== "string") {
@@ -213,10 +224,15 @@ export class Engine {
         return badInput(key, "must be a number that is zero or more");
       }
     }
+    const label = given.distanceUnitLabel;
+    if (label !== undefined && !isUnitLabel(label)) {
+      return badInput("distanceUnitLabel", "must be text of 1 to 8 characters without control characters");
+    }
     for (const key of OPTION_KEYS) {
       const entry = given[key];
       if (entry !== undefined) this.options[key] = entry as number;
     }
+    if (label !== undefined) this.options.distanceUnitLabel = label as string;
     return undefined;
   }
 
@@ -267,7 +283,7 @@ export class Engine {
       const id = this.destination.placeId;
       placeName = this.map.places.find((place) => place.id === id)?.name;
     }
-    return toSentence(this.getGuidance(), this.lastNoWay, placeName);
+    return toSentence(this.getGuidance(), this.lastNoWay, placeName, this.options.distanceUnitLabel);
   }
 
   /** The whole route found for the current destination. */
@@ -287,6 +303,12 @@ export class Engine {
 }
 
 const OPTION_KEYS = ["searchWindow", "rerouteMargin", "rerouteDelayMs", "arrivalRadius"] as const;
+
+function isUnitLabel(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  const length = Array.from(value).length;
+  return length >= 1 && length <= 8 && !/\p{Cc}/u.test(value);
+}
 
 function isFiniteNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);

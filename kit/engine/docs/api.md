@@ -29,7 +29,7 @@ Methods:
 - `configure(options)`: takes a partial `EngineOptions`, returns an `EngineError` or nothing.
 - `clearDestination()`: forgets the destination, the route and any no-way result.
 - `getGuidance()`: returns `Guidance` data for the remaining route.
-- `getGuidanceSentence()`: returns the guidance in plain words.
+- `getGuidanceSentence()`: returns the guidance in plain words. Every sentence starts with a capital letter ("Turn right in 92", "Go straight on for 40", "You have arrived: Bank.", "There is no route."). When the option `distanceUnitLabel` is set, each distance is followed by one space and the label ("Turn right in 92 m").
 - `getRoute()`: returns the whole `Route` or nothing.
 - `getRemainingRoute()`: returns the part of the route not yet travelled, or nothing.
 - `getLastNoWayResult()`: returns the last `NoWayResult` or nothing.
@@ -152,10 +152,11 @@ const map: EngineMap | undefined = "map" in loaded ? loaded.map : undefined;
 
 ### `EngineOptions`
 
-Tuning values: `searchWindow` (default 100), `rerouteMargin` (default 15), `rerouteDelayMs` (default 1000) and `arrivalRadius` (default 10).
+Tuning values: `searchWindow` (default 100), `rerouteMargin` (default 15), `rerouteDelayMs` (default 1000) and `arrivalRadius` (default 10). The text option `distanceUnitLabel` (default none) is a text of 1 to 8 characters without control characters; `getGuidanceSentence()` writes it after each distance. A value that does not fit gives an `EngineError` with the field `distanceUnitLabel` from `configure`, and changes nothing. `new Engine(options)` takes the same partial options and throws that `EngineError` instead. `configure({ distanceUnitLabel: undefined })` leaves the label as it is; once set, it can be replaced but not cleared, except by making a new `Engine`.
 
 ```ts
 engine.configure({ rerouteMargin: 20 });
+engine.configure({ distanceUnitLabel: "m" });
 ```
 
 ### `FormatVersion`

@@ -102,6 +102,12 @@ export interface EngineOptions {
   rerouteDelayMs: number;
   /** Default 10, measured along the remaining route. */
   arrivalRadius: number;
+  /**
+   * Default none. A text of 1 to 8 characters (no control characters)
+   * written after each distance in the guidance sentence, as in
+   * "Turn right in 92 m".
+   */
+  distanceUnitLabel?: string;
 }
 
 /** Follower state: distance along the original route, never decreases. */
