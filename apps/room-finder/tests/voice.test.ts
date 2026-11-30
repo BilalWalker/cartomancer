@@ -1,0 +1,106 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+
+import * as voice from "../src/voice.js";
+
+const SRC_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "src");
+
+function listFiles(dir: string): string[] {
+  const out: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...listFiles(full));
+    else out.push(full);
+  }
+  return out;
+}
+
+function findPhrases(text: string, phrases: readonly string[]): string[] {
+  return phrases.filter((phrase) => text.includes(phrase));
+}
+
+const everyLine: string[] = [
+  voice.pageTitle(),
+  voice.oneFloorLine(),
+  voice.cannotLocateLine(),
+  voice.chooserLabel("start"),
+  voice.chooserLabel("destination"),
+  voice.chooserHelp("start"),
+  voice.chooserHelp("destination"),
+  voice.noMatch(),
+  voice.alreadyThere("A"),
+  voice.noWay("blocked-roads-cut-the-way", "m"),
+  voice.noWay("no-usable-road", "m"),
+  voice.rerouteNotice(),
+  voice.arrived("A"),
+  voice.stepTurn("left", "1 m"),
+  voice.stepTurn("right", "1 m"),
+  voice.stepTurn("turn-back", "1 m"),
+  voice.stepTurn("straight-on", "1 m"),
+  voice.stepArrival("A"),
+  voice.routeLinkCopied(),
+  voice.copyByHand(),
+  voice.unknownPlace("x"),
+  voice.pictureMissing(),
+  voice.mapLoadError(""),
+  voice.mapLoadError("m"),
+  voice.viewError("m"),
+  voice.viewNotice("m"),
+  voice.helpText(),
+];
+
+describe("voice lines", () => {
+  it("every sentence is non-empty", () => {
+    for (const line of everyLine) expect(line.trim().length).toBeGreaterThan(0);
+  });
+
+  it("the chooser labels are the required words", () => {
+    expect(voice.chooserLabel("start")).toBe("I am at");
+    expect(voice.chooserLabel("destination")).toBe("I want to go to");
+  });
+
+  it("the no-way line keeps the engine's reason whole and says what to do", () => {
+    const line = voice.noWay("separate-parts", "The two places are not joined.");
+    expect(line).toContain("The two places are not joined.");
+    expect(line).toContain("Pick another room.");
+  });
+
+  it("the unit label is m", () => {
+    expect(voice.DISTANCE_UNIT_LABEL).toBe("m");
+  });
+
+  it("every phrase in VOICE_PHRASES really occurs in a voice line", () => {
+    const all = everyLine.join("\n");
+    expect(voice.VOICE_PHRASES.length).toBeGreaterThan(10);
+    for (const phrase of voice.VOICE_PHRASES) expect(all).toContain(phrase);
+  });
+});
+
+describe("voice isolation", () => {
+  it("no function of voice.ts takes a Guidance value", () => {
+    const text = readFileSync(join(SRC_DIR, "voice.ts"), "utf8");
+    expect(/\bGuidance\b/.test(text)).toBe(false);
+  });
+
+  it("the scanner finds a phrase in a sample and none in a clean one", () => {
+    expect(findPhrases('const a = "Pick another room.";', voice.VOICE_PHRASES)).toEqual([
+      "Pick another room.",
+    ]);
+    expect(findPhrases("const step = 1;", voice.VOICE_PHRASES)).toEqual([]);
+  });
+
+  it("no source file other than voice.ts contains a voice sentence", () => {
+    const files = listFiles(SRC_DIR);
+    expect(files.length).toBeGreaterThan(1);
+    const offenders: string[] = [];
+    for (const file of files) {
+      const rel = relative(SRC_DIR, file).split("\\").join("/");
+      if (rel === "voice.ts") continue;
+      const found = findPhrases(readFileSync(file, "utf8"), voice.VOICE_PHRASES);
+      if (found.length > 0) offenders.push(`${rel}: ${found.join(" | ")}`);
+    }
+    expect(offenders).toEqual([]);
+  });
+});

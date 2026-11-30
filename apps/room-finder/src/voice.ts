@@ -1,0 +1,161 @@
+// The voice of Room Finder: a calm, slightly dry front desk. Every sentence
+// the page says to the visitor lives here, as pure functions (no clock, no
+// DOM), so the tone can be changed in one file. Each line gives the fact
+// first, then what to do, and keeps a room name or the engine's plain reason
+// whole. The engine's guidance sentence is never passed through this file,
+// and no function here takes a guidance value.
+import type { NoWayReason, Turn } from "@kit/index.js";
+
+/** The unit written after each distance, also given to the engine. */
+export const DISTANCE_UNIT_LABEL = "m";
+
+export type ChooserKind = "start" | "destination";
+
+const MAP_LOAD_FALLBACK = "The floor map could not be loaded.";
+
+// Page.
+
+export function pageTitle(): string {
+  return "Room Finder: clinic floor guide";
+}
+
+export function oneFloorLine(): string {
+  return "This guide covers one floor of the clinic. Other floors are not on it.";
+}
+
+export function cannotLocateLine(): string {
+  return "A browser cannot tell where you are indoors, so you say where you are.";
+}
+
+// Choosing.
+
+export function chooserLabel(which: ChooserKind): string {
+  return which === "start" ? "I am at" : "I want to go to";
+}
+
+export function chooserHelp(which: ChooserKind): string {
+  return which === "start"
+    ? "Type to narrow the list, then pick the room you are standing in or next to."
+    : "Type to narrow the list, then pick the room you are looking for.";
+}
+
+export function noMatch(): string {
+  return "No room matches that text. The earlier choice stands.";
+}
+
+export function alreadyThere(name: string): string {
+  return `You are already at ${name}. No walk needed.`;
+}
+
+/**
+ * `message` is the engine's plain reason and is kept whole. The reason only
+ * picks a short aside; every reason ends with what to do next.
+ */
+export function noWay(reason: NoWayReason, message: string): string {
+  const aside =
+    reason === "blocked-roads-cut-the-way"
+      ? "A closed passage is in the way."
+      : "The front desk sees no walkable way.";
+  return `No route. ${aside} ${message} Pick another room.`;
+}
+
+// Moving and arriving.
+
+export function rerouteNotice(): string {
+  return "You have left the route. A new one is ready from where you stand.";
+}
+
+export function arrived(name: string): string {
+  return `${name} is here. You have arrived.`;
+}
+
+// Steps.
+
+export function stepTurn(turn: Turn, distanceText: string): string {
+  const then =
+    turn === "left"
+      ? "turn left"
+      : turn === "right"
+        ? "turn right"
+        : turn === "turn-back"
+          ? "turn around"
+          : "keep straight on";
+  return `Walk ${distanceText}, then ${then}.`;
+}
+
+export function stepArrival(name: string): string {
+  return `${name} is on your side. You are there.`;
+}
+
+// Route link.
+
+export function routeLinkCopied(): string {
+  return "Link copied. Open it on a phone to see the same route.";
+}
+
+export function copyByHand(): string {
+  return "The link could not be copied. It is selected, so copy it by hand.";
+}
+
+export function unknownPlace(id: string): string {
+  return `The link names "${id}", which is not on this floor. That part was ignored.`;
+}
+
+// Failures and notices.
+
+export function pictureMissing(): string {
+  return "The floor plan picture is missing. Corridors and routes still work.";
+}
+
+export function mapLoadError(message: string): string {
+  const reason = message || MAP_LOAD_FALLBACK;
+  return `The floor map did not open. ${reason} Reload the page to try again.`;
+}
+
+export function viewError(message: string): string {
+  return `The floor view could not start. ${message} The room lists still work.`;
+}
+
+export function viewNotice(message: string): string {
+  return `Front desk note: ${message}`;
+}
+
+// Help.
+
+export function helpText(): string {
+  return "Pick where you are and where you want to go, or tap a room. Arrow keys move you.";
+}
+
+/**
+ * The fixed sentences above. The source scan in `tests/voice.test.ts` fails
+ * when another `src` file contains one of them, and a second test checks that
+ * each one really occurs in a voice line.
+ */
+export const VOICE_PHRASES: readonly string[] = [
+  "Room Finder: clinic floor guide",
+  "This guide covers one floor of the clinic.",
+  "A browser cannot tell where you are indoors",
+  "I want to go to",
+  "Type to narrow the list, then pick the room you are standing in",
+  "Type to narrow the list, then pick the room you are looking for.",
+  "No room matches that text.",
+  "No walk needed.",
+  "A closed passage is in the way.",
+  "The front desk sees no walkable way.",
+  "Pick another room.",
+  "A new one is ready from where you stand.",
+  "You have arrived.",
+  "keep straight on",
+  "turn around",
+  "is on your side. You are there.",
+  "Link copied.",
+  "so copy it by hand.",
+  "which is not on this floor.",
+  "The floor plan picture is missing.",
+  "The floor map did not open.",
+  "The floor map could not be loaded.",
+  "The floor view could not start.",
+  "The room lists still work.",
+  "Front desk note:",
+  "Pick where you are and where you want to go",
+];

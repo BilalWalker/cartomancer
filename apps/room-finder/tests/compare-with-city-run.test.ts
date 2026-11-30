@@ -4,10 +4,21 @@
 import { describe, expect, it } from "vitest";
 import { palette as cityRun } from "../../city-run/src/palette.js";
 import { palette as roomFinder } from "../src/palette.js";
+import { VOICE_PHRASES as cityRunPhrases } from "../../city-run/src/voice.js";
+import { VOICE_PHRASES as roomFinderPhrases } from "../src/voice.js";
 
 function same(a: string, b: string): boolean {
   return a.toLowerCase() === b.toLowerCase();
 }
+
+describe("voice differs from City Run", () => {
+  it("shares no phrase with City Run, including the neutral no-way line", () => {
+    expect(cityRunPhrases).toContain("Dispatch cannot find a way.");
+    const city = new Set(cityRunPhrases.map((p) => p.toLowerCase()));
+    const shared = roomFinderPhrases.filter((p) => city.has(p.toLowerCase()));
+    expect(shared).toEqual([]);
+  });
+});
 
 describe("palette differs from City Run", () => {
   it("uses another page background", () => {
