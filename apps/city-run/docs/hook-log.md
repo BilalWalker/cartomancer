@@ -66,3 +66,34 @@ from the repository root). Neither kit hook is in that folder.
 - Finding: the kit hook is not active here and cannot run from the app
   folder. From `kit/` it passes. It tests the kit, not the app, so the
   app's own tests are run by hand with `npm test`.
+
+## Checkpoint re-check
+
+The hook check of Task 6, done again at the checkpoint.
+
+- Save of `apps/city-run/maps/city.map.json` through the file-edit tool
+  (identical content, so `git status` shows the file unchanged and the
+  builder-output test stays green): the tool result held no hook output.
+  No hook ran on that save.
+- Map check by hand, from `kit/`, with the path file
+  `{"file":"../apps/city-run/maps/city.map.json"}` on stdin, using
+  `cmd /c "npm --prefix engine exec -- vite-node scripts/hooks/check-map.ts < input.json"`
+  (the path file was kept outside `kit/`):
+
+  ```
+  Map file ../apps/city-run/maps/city.map.json loads: 212 roads, 5 roads left out because they cross a blocked area.
+  ```
+
+  Exit code 0.
+- After-task script by hand, from `kit/`, with `node scripts/hooks/after-task.ts`:
+
+  ```
+  Kit tests passed: 2 checks ran (engine, kit).
+  ```
+
+  Exit code 0.
+- Finding: the kit hooks fire when `kit/` is the workspace folder. This
+  app was built with the repository root as the workspace folder, where
+  only the root hooks (`git-guard`, `task-commit-hygiene`) fire, so
+  neither kit hook ran during the build. Both pass when run by hand. The
+  by-hand commands are in the Hooks section of `kit/README.md`.

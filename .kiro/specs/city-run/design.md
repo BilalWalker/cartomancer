@@ -336,9 +336,20 @@ Helped:
 - The task skeleton's "run `npm --prefix engine run test` and `npm run test:kit`, then commit" line is a good default and fed the working rules here.
 - "Do not change the engine; report a gap" gave a clear rule, which became Requirement 11.
 
-What still fell short after the fix:
-- The kit template test counts exactly six top-level tasks, so the new parts (Goal and result, build and hosting, error handling, hook check) sit as sub-tasks inside the six existing tasks and not as tasks of their own.
-- The template has no section for a spec amendment (a kit change found during a build). City Run handles it by hand under Requirement 11.
+What happened during the build (written at the checkpoint, from the commit log and the reviewer's findings):
+- The build made 61 commits with the subject `City Run: ...`, plus the kit changes and spec amendments around them. The rule "a task ends with its own commit, code and tests together" held: every commit built and passed the suite, and the log reads as a list of small steps.
+- The Glossary and the "Goal and result" section were used all the way through: the words (Run, Par, Palette_File, Test_Probe) stayed the same in the requirements, the code and the tests, and the score and timer rules were decided once, before any code.
+- The time line (logic reads no system clock, time is passed in) gave the clock-isolation test and the fixed-step loop.
+- The six parts, the small tasks and the placeholder `<ENGINE_DIR>` needed no change while building.
+
+What still fell short, and whether it is fixed in the kit template (`kit/.kiro/templates/new-application/`, checked at this checkpoint; the template is not changed in this task):
+- Not fixed. The template test counts exactly six top-level tasks, so the newer parts (Goal and result, build and hosting, error handling, hook check) sit as sub-tasks inside the six and not as tasks of their own.
+- Not fixed. The template has no step for a kit change found during a build. K3 (a view mounted on a zero-size canvas gave an error and stayed blank) and K4 (guidance sentence without a capital and without a unit) were found by the reviewer after playing the page, not by a task. City Run handled them by hand: a spec amendment and Task 16, numbered out of order. The template has no place for such tasks and no rule for who decides them.
+- Not fixed. Nothing in the template says to look at the page in a real browser early. Task 6.3 lists browser checks last, after the page is written. The first real browser look found four defects that the Default_Suite and fake services had not shown. Task 16 records the fixes: the zero-size canvas (K3), the lowercase guidance sentence without a unit (K4), the layout of the main view and the touch buttons (Requirement 18), and the Next run button that stayed disarmed after a failure (Requirement 16). The template should order a playable page first, then browser checks, and say what to look at.
+- Not fixed. Nothing in the template covers time in the views: how a view that mounts on a hidden or zero-size element waits, and that an overlay must be mounted when it opens. City Run decided this in the design ("Full map mounted on open, destroyed on close") only after K3 showed the problem.
+- Not fixed. The template does not warn that an application's own property tests can be slow. Two generated-map properties ran too long and Task 16 shortened them (smaller maps, fewer steps per case, `numRuns` unchanged). A line about measuring each test alone and keeping the case size small would have saved that task.
+- Not fixed in the template, fixed in the kit README. The hook check step (6.4) asks whether each kit hook fired, but does not say that the kit hooks fire only when `kit/` is the workspace folder. This app was built with the repository root as the workspace folder, so neither kit hook fired during the build; both pass when run by hand. `kit/README.md` now says this in its Hooks section and gives the by-hand commands. `apps/city-run/docs/hook-log.md` has the log and the checkpoint re-check.
+- Not fixed. The template does not say that a browser check should read state through a test-only probe (`?test`) and what it may expose. City Run designed the Test_Probe itself.
 
 ## Not done
 
