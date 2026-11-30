@@ -20,7 +20,7 @@ body {
 
 body {
   background: var(--hud-page);
-  color: var(--hud-text);
+  color: var(--hud-panel);
   font-family: system-ui, sans-serif;
   font-size: 1rem;
   line-height: 1.4;
@@ -89,6 +89,7 @@ button {
   right: 8px;
   width: 130px;
   height: 130px;
+  border: 2px solid var(--hud-button);
   background: var(--hud-panel);
 }
 
@@ -133,12 +134,12 @@ button {
 
 #hud-message {
   min-height: 1.4em;
-  color: var(--hud-error-text);
 }
 
-#hud-message:not(:empty) {
+#hud-message[data-kind="error"] {
   padding: 4px 8px;
   border-radius: 4px;
+  color: var(--hud-error-text);
   background: var(--hud-error-background);
 }
 
@@ -178,7 +179,7 @@ button {
   gap: 8px;
   padding: 8px;
   background: var(--hud-page);
-  color: var(--hud-text);
+  color: var(--hud-panel);
 }
 
 #full-map {

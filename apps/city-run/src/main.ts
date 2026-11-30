@@ -5,8 +5,10 @@ import { Engine } from "@kit/index.js";
 import cityText from "../maps/city.map.json?raw";
 import { createPage } from "./page.js";
 import { seedFromQuery } from "./seed.js";
+import { applyTheme } from "./theme.js";
 
 if (typeof document !== "undefined") {
+  applyTheme(document.documentElement);
   const seed = seedFromQuery(window.location.search, Date.now() % 2147483647);
   createPage({
     engine: new Engine(),
