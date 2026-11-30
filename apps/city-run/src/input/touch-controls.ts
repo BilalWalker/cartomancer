@@ -1,7 +1,7 @@
 import type { TouchButtonId, TouchState } from "./touch.js";
 
 /** Smallest side of a touch button, in CSS pixels. */
-export const TOUCH_BUTTON_MIN_PX = 44;
+export const TOUCH_BUTTON_MIN_PX = 56;
 
 export interface TouchButtonSpec {
   readonly id: TouchButtonId;
@@ -26,10 +26,15 @@ export const TOUCH_BUTTONS: readonly TouchButtonSpec[] = [
 export const TOUCH_CONTROLS_CSS = `.touch-controls {
   display: flex;
   gap: 8px;
+  opacity: 0.85;
+}
+.touch-controls button:nth-child(3) {
+  margin-left: auto;
 }
 .touch-controls button {
   min-width: ${TOUCH_BUTTON_MIN_PX}px;
   min-height: ${TOUCH_BUTTON_MIN_PX}px;
+  pointer-events: auto;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;

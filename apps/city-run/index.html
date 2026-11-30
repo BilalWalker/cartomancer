@@ -19,6 +19,7 @@
           <p id="result-score"></p>
           <button id="next-run" type="button">Next run</button>
         </section>
+        <div id="touch-controls-slot"></div>
       </section>
       <section id="hud" aria-label="Guidance">
         <p id="hud-guidance" aria-live="polite"></p>
@@ -30,13 +31,16 @@
       </section>
       <nav id="controls" aria-label="Controls">
         <button id="map-button" type="button">Map (M)</button>
-        <div id="touch-controls-slot"></div>
       </nav>
       <section id="help" aria-label="How to play">
         <h2>How to play</h2>
-        <p>
+        <p class="help-keyboard">
           Steer with the arrow keys or W A S D. Space brakes. M opens the map.
           Escape closes it. Enter starts the next run.
+        </p>
+        <p class="help-touch">
+          Hold Left and Right to steer, Gas to speed up, Brake to slow down.
+          Tap Map to choose a destination.
         </p>
       </section>
     </main>

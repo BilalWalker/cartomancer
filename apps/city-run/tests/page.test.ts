@@ -63,6 +63,14 @@ describe("index.html", () => {
     expect(html).not.toContain("data-button");
     expect(tagOf(ELEMENT_IDS.touchControlsSlot)).toContain("<div");
   });
+
+  it("keeps the touch slot inside the main view section, not in the controls nav", () => {
+    const view = /<section id="main-view-section"[\s\S]*?\n      <\/section>/.exec(html)?.[0] ?? "";
+    expect(view).toContain('id="touch-controls-slot"');
+    const nav = /<nav id="controls"[\s\S]*?<\/nav>/.exec(html)?.[0] ?? "";
+    expect(nav).not.toContain("touch-controls-slot");
+    expect(nav).toContain('id="map-button"');
+  });
 });
 
 describe("styles.css", () => {

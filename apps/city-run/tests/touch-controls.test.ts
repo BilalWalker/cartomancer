@@ -160,10 +160,19 @@ describe("bindTouchControls", () => {
 });
 
 describe("TOUCH_CONTROLS_CSS", () => {
-  it("sets a 44 px minimum width and height", () => {
-    expect(TOUCH_BUTTON_MIN_PX).toBe(44);
-    expect(TOUCH_CONTROLS_CSS).toContain("min-width: 44px");
-    expect(TOUCH_CONTROLS_CSS).toContain("min-height: 44px");
+  it("sets a 56 px minimum width and height", () => {
+    expect(TOUCH_BUTTON_MIN_PX).toBe(56);
+    expect(TOUCH_CONTROLS_CSS).toContain("min-width: 56px");
+    expect(TOUCH_CONTROLS_CSS).toContain("min-height: 56px");
+  });
+
+  it("groups Left and Right on the left, Gas and Brake on the right", () => {
+    expect(TOUCH_BUTTONS.map((b) => b.id)).toEqual(["left", "right", "gas", "brake"]);
+    expect(TOUCH_CONTROLS_CSS).toMatch(/button:nth-child\(3\)\s*\{\s*margin-left:\s*auto/);
+  });
+
+  it("is semi-opaque so the road stays visible", () => {
+    expect(TOUCH_CONTROLS_CSS).toMatch(/opacity:\s*0\.\d+/);
   });
 
   it("has the stable selectors and touch rules", () => {

@@ -97,7 +97,7 @@ button {
 /* Small phones: keep the touch buttons on the first screen */
 @media (max-width: 480px) {
   #main-view-section {
-    height: min(40vh, 480px);
+    height: min(56vh, 480px);
   }
 
   #hud {
@@ -176,9 +176,45 @@ button {
   margin-top: 8px;
 }
 
+/* The driving buttons sit over the bottom of the main view. The slot lets
+   taps through; only the buttons catch them. */
 #touch-controls-slot {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
   display: block;
-  max-width: 100%;
+  pointer-events: none;
+}
+
+/* Help: the wording that fits the pointer. Only one is displayed, so a
+   screen reader reads only that one. */
+.help-keyboard {
+  display: none;
+}
+
+.help-touch {
+  display: block;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .help-keyboard {
+    display: block;
+  }
+
+  .help-touch {
+    display: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .help-keyboard {
+    display: none;
+  }
+
+  .help-touch {
+    display: block;
+  }
 }
 
 /* Help */
@@ -225,10 +261,15 @@ button {
 .touch-controls {
   display: flex;
   gap: 8px;
+  opacity: 0.85;
+}
+.touch-controls button:nth-child(3) {
+  margin-left: auto;
 }
 .touch-controls button {
-  min-width: 44px;
-  min-height: 44px;
+  min-width: 56px;
+  min-height: 56px;
+  pointer-events: auto;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -262,25 +303,32 @@ button {
 @media (min-width: 1024px) {
   #game {
     display: grid;
+    height: 100vh;
+    height: 100dvh;
     grid-template-columns: minmax(0, 1fr) 320px;
     grid-template-areas:
       "title title"
       "view hud"
       "view controls"
       "view help";
-    grid-template-rows: auto auto auto 1fr;
+    grid-template-rows: auto auto auto minmax(0, 1fr);
     column-gap: 16px;
     align-items: start;
-    padding: 16px;
+    padding: 8px 16px;
+    overflow: hidden;
   }
 
   .page-title {
     grid-area: title;
+    margin-bottom: 8px;
+    font-size: 1rem;
   }
 
   #main-view-section {
     grid-area: view;
-    height: min(75vh, 720px);
+    align-self: stretch;
+    height: auto;
+    min-height: 0;
   }
 
   #hud {
