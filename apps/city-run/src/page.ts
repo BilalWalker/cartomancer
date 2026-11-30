@@ -16,6 +16,7 @@ import {
   type TouchRootLike,
 } from "./input/touch-controls.js";
 import { loadCity } from "./load-city.js";
+import { classifyNoWayCause, roadSegments } from "./no-way-cause.js";
 import type { ControlsOverride, Page, PageDeps, PageDoc } from "./page-types.js";
 import { Hud, hudElementsFrom } from "./ui/hud.js";
 import type { ElementLike as HudElement } from "./ui/hud.js";
@@ -195,7 +196,19 @@ function arrivalWatcher(
 }
 
 export function createPage(deps: PageDeps): Page {
-  const hud = new Hud(hudElementsFrom({ getElementById: (id) => deps.doc.getElementById(id) as HudElement | null }));
+  const hud = new Hud(
+    hudElementsFrom({ getElementById: (id) => deps.doc.getElementById(id) as HudElement | null }),
+    (reason) => {
+      const map = deps.engine.getMap();
+      if (!map) return "other";
+      return classifyNoWayCause(
+        reason,
+        deps.engine.getBlockedRoads(),
+        map.blockedAreas,
+        roadSegments(map.nodes, map.roads),
+      );
+    },
+  );
   const keyboard = new KeyboardState();
   const touch = new TouchState();
   const unbinders: Array<() => void> = [];

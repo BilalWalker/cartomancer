@@ -19,9 +19,13 @@ export function rerouteNotice(): string {
   return "Wrong turn, no drama. New route found. Keep going.";
 }
 
-/** `engineMessage` is the engine's plain reason; it is kept whole. */
-export function noWay(engineMessage: string): string {
-  return `No way through. The lake disagrees. ${engineMessage} Pick another place on the map.`;
+/**
+ * `engineMessage` is the engine's plain reason; it is kept whole. The lake
+ * is named only when the cause is "lake"; otherwise the line stays neutral.
+ */
+export function noWay(cause: "lake" | "other", engineMessage: string): string {
+  const aside = cause === "lake" ? "The lake disagrees." : "Dispatch cannot find a way.";
+  return `No way through. ${aside} ${engineMessage} Pick another place on the map.`;
 }
 
 export function arrived(name: string): string {
@@ -125,6 +129,7 @@ export const VOICE_PHRASES: readonly string[] = [
   "Wrong turn, no drama.",
   "No way through.",
   "The lake disagrees.",
+  "Dispatch cannot find a way.",
   "Pick another place on the map.",
   "Right on time, give or take.",
   "Dispatch has no other job for you right now.",

@@ -1,6 +1,6 @@
 // Game core: owns the car, the run state and the timer, and feeds the
 // engine. Pure of DOM and clock: time arrives only through `frame`.
-import type { Destination, Engine, FullMapSelection, PlaceData } from "@kit/index.js";
+import type { Destination, Engine, FullMapSelection, NoWayReason, PlaceData } from "@kit/index.js";
 
 import type { Car } from "./driving/car.js";
 import { Odometer } from "./driving/odometer.js";
@@ -46,6 +46,8 @@ export interface FrameSummary {
   /** True when the engine replaced the route during this frame. */
   rerouted: boolean;
   message?: string;
+  /** The engine's reason behind `message`, set together with it. */
+  messageReason?: NoWayReason;
   result?: RunResult;
 }
 
@@ -330,7 +332,10 @@ export class Game {
     };
     if (this.result) summary.result = this.result;
     const noWay = this.destination ? this.engine.getLastNoWayResult() : undefined;
-    if (noWay) summary.message = noWay.message;
+    if (noWay) {
+      summary.message = noWay.message;
+      summary.messageReason = noWay.reason;
+    }
     return summary;
   }
 }

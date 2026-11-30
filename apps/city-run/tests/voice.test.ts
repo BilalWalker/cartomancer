@@ -18,7 +18,8 @@ const nameFunctions: Array<[string, (name: string) => string]> = [
 ];
 
 const messageFunctions: Array<[string, (message: string) => string]> = [
-  ["noWay", voice.noWay],
+  ["noWay (other)", (m) => voice.noWay("other", m)],
+  ["noWay (lake)", (m) => voice.noWay("lake", m)],
   ["nextRunFailed", voice.nextRunFailed],
   ["mapLoadError", voice.mapLoadError],
   ["viewError", voice.viewError],
@@ -87,7 +88,15 @@ describe("voice lines", () => {
   });
 
   it("the no-way line says what to do", () => {
-    expect(voice.noWay("There is no road here.")).toContain("Pick another place on the map.");
+    expect(voice.noWay("lake", "There is no road here.")).toContain("Pick another place on the map.");
+    expect(voice.noWay("other", "There is no road here.")).toContain("Pick another place on the map.");
+  });
+
+  it("names the lake only for the lake cause", () => {
+    expect(voice.noWay("lake", "m")).toContain("The lake disagrees.");
+    const neutral = voice.noWay("other", "m");
+    expect(neutral).not.toContain("lake");
+    expect(neutral).toContain("Dispatch cannot find a way.");
   });
 
   it("the unit label is m", () => {
@@ -105,7 +114,8 @@ describe("voice lines", () => {
     const all = [
       voice.runStart("A"),
       voice.rerouteNotice(),
-      voice.noWay("m"),
+      voice.noWay("lake", "m"),
+      voice.noWay("other", "m"),
       voice.arrived("A"),
       voice.resultTitle("A"),
       voice.nextRunFailed("m"),

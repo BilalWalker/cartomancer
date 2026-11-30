@@ -1,7 +1,10 @@
 // The HUD: writes the frame summary into the page's text elements. Pure of
 // DOM libraries and clock: elements are structural, time is the `dtMs`
 // passed to `update`.
+import type { NoWayReason } from "@kit/index.js";
+
 import type { FrameSummary } from "../game.js";
+import type { NoWayCause } from "../no-way-cause.js";
 import { formatDistance, formatSpeed, formatTime } from "../format.js";
 import { hudDestination, hudDistanceLeft, noWay, rerouteNotice } from "../voice.js";
 import { ELEMENT_IDS } from "./ids.js";
@@ -57,8 +60,23 @@ export class Hud {
   private lastMessage: string | undefined;
   private lastKind: Kind | undefined;
 
-  constructor(elements: HudElements) {
+  private readonly classify: (reason: NoWayReason) => NoWayCause;
+  private readonly causes = new Map<NoWayReason, NoWayCause>();
+
+  /** `classify` tells the lake apart from other causes; default is "other". */
+  constructor(elements: HudElements, classify: (reason: NoWayReason) => NoWayCause = () => "other") {
     this.els = elements;
+    this.classify = classify;
+  }
+
+  private causeOf(reason: NoWayReason | undefined): NoWayCause {
+    if (reason === undefined) return "other";
+    let cause = this.causes.get(reason);
+    if (cause === undefined) {
+      cause = this.classify(reason);
+      this.causes.set(reason, cause);
+    }
+    return cause;
   }
 
   update(summary: FrameSummary, dtMs: number): void {
@@ -68,7 +86,10 @@ export class Hud {
       if (this.notice.remainingMs <= 0) this.notice = undefined;
     }
     if (summary.rerouted) this.showNotice(rerouteNotice());
-    this.noWay = summary.message === undefined ? undefined : noWay(summary.message);
+    this.noWay =
+      summary.message === undefined
+        ? undefined
+        : noWay(this.causeOf(summary.messageReason), summary.message);
 
     if (summary.guidanceSentence !== this.lastGuidance) {
       this.els.guidance.textContent = summary.guidanceSentence;

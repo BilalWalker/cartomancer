@@ -122,11 +122,31 @@ describe("Hud", () => {
     const { els, hud } = setup();
     hud.update(summary({ message: "No way." }), 10000);
     hud.update(summary({ message: "No way." }), 10000);
-    expect(els.message.textContent).toBe(noWay("No way."));
+    expect(els.message.textContent).toBe(noWay("other", "No way."));
     expect(els.message.textContent).toContain("No way.");
     expect(els.message.writes).toBe(1);
     hud.update(summary(), 16);
     expect(els.message.textContent).toBe("");
+  });
+
+  it("passes the classified cause to the no-way line", () => {
+    const { els } = setup();
+    const seen: string[] = [];
+    const hud = new Hud(els, (reason) => {
+      seen.push(reason);
+      return "lake";
+    });
+    const cut = summary({ message: "Cut.", messageReason: "blocked-roads-cut-the-way" });
+    hud.update(cut, 16);
+    hud.update(cut, 16);
+    expect(els.message.textContent).toBe(noWay("lake", "Cut."));
+    expect(seen).toEqual(["blocked-roads-cut-the-way"]);
+  });
+
+  it("does not name the lake when the summary has no reason", () => {
+    const { els, hud } = setup();
+    hud.update(summary({ message: "No way." }), 16);
+    expect(els.message.textContent).not.toContain("lake");
   });
 });
 
