@@ -8,6 +8,8 @@ Room Finder uses the kit's engine and views through their public API only and do
 
 A kit change is allowed only for a real defect found while building, and for one planned export, KE1: the engine exports its two turn helpers `classifyTurn` and `headingOfSegment` so that Room_Finder does not copy them (Requirement 15). One City Run fix rides along as its own task (Requirement 14). The only edits outside `apps/room-finder/` are that City Run fix, its test, the planned export KE1 with its doc lines and test, and any kit defect fix of Requirement 15.
 
+After the checkpoint of the first build, a review of the page found problems in the layout, the distances, the guidance wording and the tests. Requirements 16 to 23 and the amendments to Requirements 1.4, 2.1, 2.2, 9.7, 13.10, 13.11 and 15.5 record that review round (task group 9). The review round changes files only under `apps/room-finder/` and in this spec; it changes nothing under `kit/` and nothing in City Run. This document and the task text refer to real game and product names only in that general phrase and list no such names.
+
 ## Glossary
 
 - **Room_Finder**: the application in `apps/room-finder/`.
@@ -43,6 +45,12 @@ A kit change is allowed only for a real defect found while building, and for one
 - **KE1**: the planned kit change that exports the Turn_Helpers; one commit of its own, not a Kit_Defect.
 - **Compare_Test**: the one file `apps/room-finder/tests/compare-with-city-run.test.ts`, which holds the voice-phrase disjointness test and the palette inequality test.
 - **Template_Notes**: the "Template feedback" section of this spec's `design.md`.
+- **Room_Kind**: the category of a Room, one of `exam`, `service`, `waiting`, `office` and `facilities`.
+- **Kind_Legend**: the small list on the page that shows each Room_Kind with its fill colour and its name.
+- **About_Details**: the small `details` element titled "About this guide" that holds the one-floor line and the cannot-locate line.
+- **View_Note**: any message about the Full_Map that the page shows to the visitor, from `onNotice`, from a `ViewError` or from the page's own resize handling.
+- **Layout_Geometry_Test**: the test file `apps/room-finder/tests/layout-geometry.test.ts` that checks rooms, doors and corridors of the Layout_Data.
+- **Review_Report**: the file `apps/room-finder/docs/review-fix-report.md`.
 
 ## Engine support for indoor use
 
@@ -77,7 +85,7 @@ Not supported, so Room_Finder does not offer it:
 1. THE Room_Finder SHALL load the Map_File with `Engine.loadMap` from a text bundled into the build.
 2. IF `Engine.loadMap` returns errors, THEN THE Room_Finder SHALL show the first error message in plain words through the Voice_Layer and SHALL show no map and no route.
 3. THE Map_File SHALL describe one invented floor with invented room names, no real-world place name, no real address and no real-world map data.
-4. THE Map_File SHALL contain at least 16 Rooms in at least 4 categories, roads of kind `corridor` only, at least one loop of corridors, and at least one blocked area of kind `wall` that crosses one corridor of that loop, so that the Engine leaves that corridor out and routes around it.
+4. THE Map_File SHALL contain at least 16 Rooms covering all five Room_Kinds (`exam`, `service`, `waiting`, `office`, `facilities`), roads of kind `corridor` only, at least one loop of corridors, and at least one blocked area of kind `wall` that crosses one corridor of that loop, so that the Engine leaves that corridor out and routes around it.
 5. THE Map_File SHALL carry a `backgroundPicture` whose `ref` names the Floor_Plan_Picture.
 6. THE Floor_Plan_Picture SHALL be an original picture drawn by the Map_Script from the Layout_Data, showing room outlines, door gaps and room names, so that picture and map cannot differ.
 7. WHEN the Map_File is loaded, THE Engine SHALL be able to route from the entrance to every Room.
@@ -92,8 +100,8 @@ Not supported, so Room_Finder does not offer it:
 
 #### Acceptance Criteria
 
-1. THE Room_Finder SHALL show on the page, from the Voice_Layer, that the guide covers one floor only.
-2. THE Room_Finder SHALL show on the page that a browser cannot find where a person is indoors, and that the visitor says where they are.
+1. THE Room_Finder SHALL show in the About_Details, from the Voice_Layer, that the guide covers one floor only.
+2. THE Room_Finder SHALL show in the About_Details that a browser cannot find where a person is indoors, and that the visitor says where they are.
 3. THE Room_Finder SHALL offer no choice of floor and SHALL NOT change any file under `kit/engine/` to add floors.
 
 ### Requirement 3: Choosing where I am and where I go
@@ -202,7 +210,7 @@ Not supported, so Room_Finder does not offer it:
 4. THE Room_Finder SHALL use a light page with dark text and a flat, north-up floor plan, and SHALL show no car marker, no timer, no score, no speed and no tilted view.
 5. THE Palette_File SHALL share no colour value for page background, route line or text with the City_Run Palette_File, and the Compare_Test SHALL check it.
 6. THE Room_Finder SHALL name no existing game or product in its code, text, documents, Map_File or Floor_Plan_Picture.
-7. THE Room_Finder SHALL draw the room names of the Floor_Plan_Picture and the place labels of the Full_Map without hiding each other's text where the Engine gives a choice.
+7. THE Room_Finder SHALL draw each Room name once on the floor plan, as specified in Requirement 19.
 
 ### Requirement 10: Contrast
 
@@ -261,8 +269,8 @@ Not supported, so Room_Finder does not offer it:
 7. THE E2E_Suite SHALL contain a check that presses real arrow keys and verifies through the Test_Probe that the Visitor_Position changes and that a reroute line appears after the visitor leaves the route.
 8. THE E2E_Suite SHALL contain a check at 375 by 667 that taps a Room on the Full_Map with a real touch and verifies the route and the Step_List.
 9. THE E2E_Suite SHALL contain a check that opens a Route_Link and verifies the route and the Step_List.
-10. THE E2E_Suite SHALL check that the page makes no network request after load, that the 375 pixel layout does not scroll sideways, and that the Full_Map is not blank when its area is first shown.
-11. THE Test_Probe SHALL expose only a read-only snapshot (the Visitor_Position, the Destination, the route length, the Steps as text, the reroute count and the Full_Map camera) and the functions `setPosition(x, y)` and `getPlaces()`, and SHALL NOT be set unless the query `?test` is present.
+10. THE E2E_Suite SHALL check that the page makes no network request after load, that the 375 pixel layout does not scroll sideways, that the Full_Map is not blank when its area is first shown, and that no View_Note is visible after a normal load and after a load in a hidden area that is then shown (Requirement 18).
+11. THE Test_Probe SHALL expose only a read-only snapshot (the Visitor_Position, the Destination, the route length, the Steps as text and the reroute count) and the functions `setPosition(x, y)` and `getPlaces()`, SHALL report no camera, and SHALL NOT be set unless the query `?test` is present.
 12. THE Room_Finder SHALL schedule an early browser look, with a real Chromium window at both sizes and saved screenshots, right after the first build that draws the floor plan, before any polish task, and SHALL record what the look found.
 13. THE Room_Finder tasks SHALL include a task that verifies whether each Kit_Hook fired, records the result in `apps/room-finder/docs/hook-log.md`, and states that the Kit_Hooks fire when `kit/` is the workspace folder and are run by hand otherwise.
 14. THE Room_Finder SHALL read the system clock only in the frame loop module and the page entry module, and a test SHALL fail when another source file uses `Date.now`, `new Date`, `performance.now` or `setTimeout`.
@@ -292,7 +300,7 @@ Not supported, so Room_Finder does not offer it:
 2. WHEN a Kit_Defect is found, THE Room_Finder tasks SHALL fix it in its own commit with its own test, an entry in the matching kit doc and the steering facts test where the API text changes, and SHALL list it in the report as Kit_Defect KD1, KD2 and so on. THE Room_Finder block SHALL reserve two kit commits: one for KE1 and one for a single Kit_Defect fix; a second Kit_Defect SHALL be reported to the user before any further kit change.
 3. IF a need is a missing feature and not a defect, THEN THE Room_Finder SHALL work with the existing API, SHALL record the need in the Template_Notes and the report, and SHALL NOT change the kit; KE1 is the only stated exception and is planned, not a defect.
 4. THE Room_Finder tasks SHALL contain an explicit task, to be marked "not needed" when no Kit_Defect is found, that decides each reported Kit_Defect before the tasks that depend on it.
-5. THE Room_Finder tasks SHALL group the work in at most 8 task groups and at most 40 commits for the whole block, and closely related sub-tasks of one task group MAY share a commit.
+5. THE Room_Finder tasks SHALL group the first build in at most 8 task groups and at most 40 commits, and closely related sub-tasks of one task group MAY share a commit. THE review round (task group 9) SHALL add at most 12 commits in total, counting the spec amendment commit and not counting the earlier commit that marked task 8.3 completed.
 6. THE Room_Finder commit bodies SHALL be wrapped at 72 columns, and each commit SHALL hold a piece of code together with its tests.
 7. THE Room_Finder tasks SHALL give Goal and result (here: route and steps, no timer, no score), build and hosting, error handling, the hook check and the early browser look each an explicit sub-task, because the template test of six top-level tasks left them hidden in City_Run.
 8. THE Template_Notes SHALL answer each lesson City_Run listed as still short: the six-task count, no slot for a kit change found during a build, no early real-browser look, nothing on views mounted in hidden or zero-size areas, nothing on slow property tests, the hook scope (`kit/` workspace folder), and nothing on a test-only probe; for each THE Template_Notes SHALL say whether it helped, what was done in Room_Finder and whether the template still lacks it.
@@ -300,3 +308,124 @@ Not supported, so Room_Finder does not offer it:
 10. THE Room_Finder SHALL list in the checkpoint report the real `git status` output, the commit list, the test results with times, the measured speeds and anything not done or not verified, said plainly, without credit figures.
 11. WHEN a spec amendment is made, THE Room_Finder SHALL change `requirements.md`, `design.md` and `tasks.md` in one commit.
 12. THE Room_Finder commits SHALL be made on the branch `wip/build` only, staged by path, with no attribution lines and no push.
+
+### Requirement 16: No list of real game or product names in the repository
+
+**User Story:** As the owner, I want no list of real game and product names anywhere in the repository, so that an outside scan for such names finds nothing, not even in tests.
+
+#### Acceptance Criteria
+
+1. THE repository SHALL contain no list, word list, regular expression or sentence of real game and product names in any file, including test files, documents, scripts, steering files and specs.
+2. THE Room_Finder SHALL remove the "original names" describe block and its word list from `apps/room-finder/tests/clock-isolation.test.ts`, and the test of real game and product names and its word list from `apps/room-finder/tests/readme.test.ts`, and SHALL keep every other test of those two files unchanged.
+3. THE Room_Finder tasks SHALL include a search of the whole repository (`apps/city-run/`, `kit/`, `scripts`, `.kiro/`, `docs`, `apps/room-finder/`) for further lists of that kind, SHALL remove each list found together with the test that uses it while keeping the other tests of the same file, and SHALL report the findings in the Review_Report.
+4. THE spec documents and task texts SHALL refer to such names only as "real game and product names".
+5. THE Room_Finder SHALL keep the plain statement in Requirement 9.6 that no existing game or product is named, as a rule for authors and a matter for the reviewer, with no automated word list.
+
+### Requirement 17: Page layout with the floor plan first
+
+**User Story:** As a visitor, I want the floor plan to be the main thing on the first screen, so that I see the map before any text.
+
+#### Acceptance Criteria
+
+1. WHILE the window is at least 900 CSS pixels wide, THE Room_Finder SHALL show two columns, with the floor plan large in the left column and the two Choosers, the guidance line and the Step_List in the right column.
+2. WHILE the window is at least 900 CSS pixels wide, THE Room_Finder SHALL keep the floor plan column in view while the right column scrolls.
+3. WHILE the window is at least 900 CSS pixels wide, THE Room_Finder SHALL place the four step buttons, the "Move me here" control and the Route_Link field below the Step_List in the right column, in a compact form.
+4. WHILE the window is 375 CSS pixels wide, THE Room_Finder SHALL show a short heading, then the floor plan at the full width of the page, then the Choosers, then the Step_List.
+5. THE Room_Finder SHALL show one intro line under the heading in place of three.
+6. THE Room_Finder SHALL move the one-floor line and the cannot-locate line into the About_Details, a closed `details` element titled "About this guide".
+7. THE Room_Finder SHALL limit each Chooser list to a height of about five rows and SHALL let the list scroll inside that height.
+8. WHILE the window is 375 CSS pixels wide, THE Room_Finder SHALL show the page without horizontal scrolling and with every control still reachable (Requirement 11.6).
+9. THE E2E_Suite SHALL check at 1280 by 800 that the floor plan sits left of the Choosers and stays inside the window while the right column scrolls, and at 375 by 667 that the floor plan starts above the Choosers and fills the page width.
+
+### Requirement 18: No view note for a view that waits for a size
+
+**User Story:** As a visitor, I want no error message because the map is still waiting for its size, so that a normal page shows no alarm.
+
+#### Acceptance Criteria
+
+1. WHEN the Full_Map canvas has a CSS width or height of 0, THE Room_Finder SHALL show no View_Note, because a view that waits for a size is not an error for the visitor.
+2. WHEN the Full_Map draws, THE Room_Finder SHALL clear every View_Note that is shown.
+3. WHEN the page was loaded in a hidden area and the area is then shown, THE Room_Finder SHALL show the floor plan and no View_Note.
+4. THE E2E_Suite SHALL check that no View_Note is visible after a normal load at 1280 by 800 and at 375 by 667.
+5. THE E2E_Suite SHALL check that no View_Note is visible after the page was loaded hidden and then shown, at both sizes.
+6. IF the mount returns a `ViewError` that is not a wait for a size, THEN THE Room_Finder SHALL still show that error through the Voice_Layer (Requirement 6.5).
+
+### Requirement 19: Room names drawn once
+
+**User Story:** As a visitor, I want each room name shown once and readable, so that the plan is not cluttered with repeated or clipped names.
+
+#### Acceptance Criteria
+
+1. THE Room_Finder SHALL draw each Room name once on the floor plan, either in the Floor_Plan_Picture or as a Full_Map place label, and not in both.
+2. THE Room_Finder SHALL keep the source of room names that stays readable at 375 CSS pixels width, and the implementing task SHALL say in its commit body which source was kept and why.
+3. WHERE the Floor_Plan_Picture carries no room names, THE Floor_Plan_Picture test SHALL check that the picture holds no room name text.
+4. WHERE the Full_Map place labels are not used, THE Room_Finder SHALL still list every Room name in the Choosers as real text.
+5. THE Room_Finder SHALL check in the early-look style browser look of the final task, at 1280 by 800 and at 375 by 667, that no Room name appears twice on the floor plan.
+
+### Requirement 20: Rooms beside corridors, no overlaps
+
+**User Story:** As a visitor, I want rooms drawn beside the corridors with doors on them, so that the plan looks like a real floor and the route reaches a door.
+
+#### Acceptance Criteria
+
+1. THE Layout_Data SHALL place every Room beside a corridor, with the Room's door on that corridor.
+2. THE Layout_Data SHALL place no Room outline on or across a corridor line, so that no Room overlaps a corridor.
+3. THE Layout_Data SHALL place no two Room outlines on top of each other.
+4. THE Layout_Geometry_Test SHALL check criteria 1 to 3 for every Room of the Layout_Data and SHALL name the Room and the rule in its failure message.
+5. FOR ALL Rooms of the Layout_Data, THE nearest point of a corridor to the Room's door SHALL lie within the corridor's half width plus 0.5 m of the door (invariant check over the shipped layout).
+6. THE Nurses Station, Restroom North, Supply Room, Restroom South and Reception SHALL no longer sit on a corridor line.
+7. THE review SHALL treat early-look findings F5 and F6 as closed as far as the Layout_Geometry_Test shows, and the Review_Report SHALL say plainly what the test does not show, including label placement by the kit at 375 pixels.
+
+### Requirement 21: Distances in metres
+
+**User Story:** As a visitor, I want distances in metres that look believable for a clinic floor, so that "walk 12 m" means what it says.
+
+#### Acceptance Criteria
+
+1. THE Layout_Data SHALL be written in metres, with one world unit equal to one metre.
+2. THE Layout_Data SHALL give each main corridor a length of 40 to 60 m and each Room a side length of 3 to 6 m.
+3. THE Room_Finder SHALL set the unit label of the Engine and of the Voice_Layer to "m", in place of "units".
+4. THE Floor_Plan_Picture SHALL be drawn at a size in picture pixels that, with the `scale` of the `backgroundPicture` in metres per picture pixel, covers the same area as the Layout_Data in metres.
+5. THE Room_Finder SHALL set the length of one Position_Step, the branch tolerance of the Position_Step, the arrival radius, the reroute margin where the application sets one, and every snap threshold of the application to values that fit the metre scale.
+6. THE Room_Finder SHALL change no file under `kit/` for the metre scale.
+7. FOR ALL Rooms of the Map_File, THE Map_Builder output SHALL have a `backgroundPicture` `scale` such that picture width in pixels times `scale` equals the floor width in metres within 0.01 m, and the same for the height (invariant check).
+8. THE Default_Suite SHALL check that the guidance sentence for the clinic map ends its distance with " m" and not " units".
+
+### Requirement 22: First guidance line and arrival wording
+
+**User Story:** As a visitor, I want the first guidance line never to tell me to turn before I have walked, and the arrival step to say on which side the room is, so that the words match what I see.
+
+#### Acceptance Criteria
+
+1. WHEN a route is set and the Visitor_Position has not yet moved along it, THE Room_Finder SHALL take the heading fed to the Engine from the first stretch of the route.
+2. THE first Guidance_Sentence of a route SHALL NOT tell the visitor to turn left, to turn right or to turn back before walking, unless the route itself turns at the start.
+3. THE Room_Finder SHALL close early-look finding F9 by criteria 1 and 2.
+4. THE arrival Step SHALL say that the Room "is on your left", "is on your right" or "is ahead", chosen from the heading of the last stretch of the route and the position of the Room, and SHALL NOT use the phrase "is on your side".
+5. THE Room_Finder SHALL handle criteria 1 to 4 in application code only, and the implementing task SHALL record in its commit body which file produces the phrase being replaced.
+6. FOR ALL generated routes, THE side word of the arrival Step SHALL swap between "left" and "right" on the mirrored map and stay "ahead" for "ahead" (metamorphic property, using `mirrorMap`).
+7. FOR ALL generated routes, THE heading taken from the first stretch of the route SHALL equal `headingOfSegment` of the first two points of the route (invariant property).
+
+### Requirement 23: Room kinds with their own fills and a legend
+
+**User Story:** As a visitor, I want each kind of room to have its own colour and a small legend, so that I can tell exam rooms, services, waiting areas, offices and facilities apart at a glance.
+
+#### Acceptance Criteria
+
+1. THE Palette_File SHALL give each Room_Kind its own fill colour, five fills that differ from each other.
+2. THE Floor_Plan_Picture SHALL fill each Room outline with the fill of the Room's Room_Kind.
+3. THE Room_Finder SHALL show the Kind_Legend next to the floor plan, with the fill colour and the name of each Room_Kind.
+4. THE Room_Finder SHALL NOT use colour alone to tell Room_Kinds apart; THE Chooser option text SHALL keep the Room_Kind as text.
+5. THE Palette_File text colours over each Room_Kind fill SHALL have a contrast ratio of at least 4.5 to 1, and a test over every such pair SHALL fail below that bound.
+6. THE Palette_File outline and line colours over each Room_Kind fill SHALL have a contrast ratio of at least 3 to 1, and a test over every such pair SHALL fail below that bound.
+7. THE Palette_File SHALL keep the page background, route line and text values different from those of City_Run (Requirement 9.5).
+
+### Requirement 24: Review round reporting
+
+**User Story:** As the reviewer, I want a report of the review round that lists every test changed on purpose, so that I can check that no test was weakened.
+
+#### Acceptance Criteria
+
+1. THE Room_Finder SHALL limit existing tests to changes made where behaviour changed on purpose, and SHALL skip no test, raise no time limit and loosen no threshold.
+2. THE Review_Report SHALL list each existing test changed on purpose with the reason, the commit list, the Default_Suite and E2E_Suite results with times, anything not done, and two screenshots saved under `apps/room-finder/docs/`, one at 1280 pixels wide and one at 375 pixels wide, taken in a real Chromium window.
+3. THE Review_Report SHALL report no credit figures.
+4. THE review round SHALL end with the final report commit that also holds the task status marks of group 9.

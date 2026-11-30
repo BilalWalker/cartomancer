@@ -15,6 +15,8 @@ Block E builds Room Finder in `apps/room-finder/` from the kit's spec template. 
 
 The design refers to tasks by the ids of this file (early look 4.8, hook check 3.6, voice fix 2.1, Kit_Defect decision 1.4, engine export KE1 1.5, engine confirmations 3.5, 4.6 and 7.3).
 
+Group 9, "Review fixes", is a review round added after the checkpoint (Requirements 16 to 24). It has 8 leaf tasks and 8 commits. With the spec amendment commit that adds it, that is 9 commits, under the limit of 12 for the round (the earlier commit `c13c6ce` that marked task 8.3 completed is not counted), so 3 commits are spare. Groups 1 to 8 stay completed and their status marks are not changed.
+
 ## Working rules
 
 - Each commit holds code and its tests together. Sub-tasks that say "same commit as" share one commit, made when the last of them passes. Sub-tasks of different parent groups never share a commit.
@@ -26,6 +28,11 @@ The design refers to tasks by the ids of this file (early look 4.8, hook check 3
 - Status marks in this file and in `tasks.meta.json` are committed only at the checkpoint (task 8.3). A spec amendment is one commit for all three documents.
 - Shell: one command per call, no chains, no pipes. Files are created and edited with file tools.
 - No task in this plan is optional. Tests belong to the commit of the code they test.
+- Group 9 changes files only under `apps/room-finder/` and in this spec. It changes nothing under `kit/` and nothing in `apps/city-run/` (the repository search of task 9.1 only reads them, and removes a list there only if one is found).
+- Group 9 text and the files it writes refer to real game and product names only as "real game and product names". No word list of such names is written anywhere.
+- In group 9, existing tests change only where behaviour changed on purpose (the list is in the design, "Tests expected to change on purpose"). A test that fails and is not on that list is reported before it is changed. Every existing test that is changed is named with its reason in `docs/review-fix-report.md`.
+- Every group 9 commit builds and passes the Default_Suite. An E2E spec that a commit breaks is changed in that commit and run before the commit with `npm run test:e2e`.
+- Effort limit for the agent that runs group 9: aim for about 90 credits and stop and report at 120. No credit figure is written in any file of the repository.
 
 ## Tasks
 
@@ -148,6 +155,32 @@ The design refers to tasks by the ids of this file (early look 4.8, hook check 3
   - [x] 8.3 Checkpoint report. Run the Default_Suite, the E2E_Suite, `npm --prefix kit/engine run test` and `npm run test:kit` as separate commands, re-run the hook check and add the result to `docs/hook-log.md`, and time each property test alone. Write `apps/room-finder/docs/checkpoint-report.md` with: the real `git status` output, the commit list, test results with times (suite totals and each property test alone), measured speeds (route time and frame time median and 95th percentile), Kit_Defects KD1, KD2 or "none", decisions for the user, and what is not done or not verified, said plainly. No credit figures. Mark finished tasks in this file and in `tasks.meta.json`, and commit the marks with the report. Commit: `Room Finder: add checkpoint report and task status`.
     - _Requirements: 13.2, 13.3, 13.13, 13.15, 15.5, 15.10, 15.12_
 
+- [ ] 9. Review fixes
+  - [ ] 9.1 Remove the lists of real game and product names. In `apps/room-finder/tests/clock-isolation.test.ts` remove the "original names" describe block and its word list. In `apps/room-finder/tests/readme.test.ts` remove the test of real game and product names and its word list. Keep every other test of both files. Search the whole repository (`apps/city-run/`, `apps/room-finder/`, `kit/`, scripts, `.kiro/`, docs) for any other list of that kind, excluding `node_modules` and build output; remove each list found with the test that uses it while keeping the other tests of that file, and write the findings (files searched, files changed, or "none found") in the commit body and keep them for the Review_Report. Check that `requirements.md`, `design.md` and `tasks.md` of this spec name no such names. Run `npm test` in `apps/room-finder/` and, if a City Run file changed, `npm test` in `apps/city-run/`. Commit: `Room Finder: remove word lists of real names from tests`.
+    - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5, 24.1_
+  - [ ] 9.2 Remove the camera from the test probe. In `src/test-probe.ts` remove the `camera` field, the `getCamera` dependency and the `Camera` import; in `src/main.ts` remove the `getCamera` stub; in `tests/test-probe.test.ts` change the key list to position, destination, routeLength, steps and rerouteCount and remove the camera-copy test; update the comment in `e2e/touch.spec.ts` and the README line about the probe camera. Change nothing under `kit/`. Run `npm test`, `npm run typecheck` and the touch E2E spec. Commit: `Room Finder: drop the camera from the test probe`.
+    - _Requirements: 13.11, 24.1_
+  - [ ] 9.3 Write the layout in metres and add the geometry test. Rewrite `src/map/clinic-layout.ts` in metres (one world unit is one metre; floor about 60 by 45 m; main corridors 40 to 60 m; corridor width about 2 m; rooms 3 to 6 m a side) with a room outline and a door point on a corridor for each Room, no Room on or across a corridor, no two Rooms overlapping, all five Room_Kinds present (the five Rooms named in Requirement 20.6 move beside corridors), a closed corridor loop, and the one wall area across one corridor of the loop. Set the picture size in pixels and the `backgroundPicture` `scale` in metres per pixel in `src/map/map-builder.ts` and `scripts/draw-floor-plan.ts` (only as far as needed so the picture still covers the floor; drawing changes come in task 9.4). Set `DISTANCE_UNIT_LABEL` and the Engine `distanceUnitLabel` to "m". Set `STEP_LENGTH_WORLD_UNITS`, `BRANCH_TOLERANCE`, the arrival radius, any reroute margin the app sets and every snap threshold of the app for the metre scale, and write each old and new value in the commit body. Add `tests/layout-geometry.test.ts` (every Room beside a corridor with its door on it, no Room overlaps a corridor, no two Rooms overlap, sizes in the metre ranges, failure message names the Room and the rule). Run `npm run make-map` and commit the regenerated `maps/clinic.map.json` and `assets/clinic-floor-plan.svg`. Update the tests that change on purpose (layout, map, make-map, draw-floor-plan sizes, voice and game unit label, engine-support ids and coordinates, position-step, moving, distance-left, arrival, guidance and step-builder numbers, and the E2E specs that use coordinates, including the tap point in `e2e/touch.spec.ts` and the first-stretch walk in `e2e/frame-time.spec.ts`); run `npm test` and `npm run test:e2e`. If this task grows, split it into two commits and use a spare commit. Commit: `Room Finder: write clinic layout in metres with geometry test`.
+    - **Property 12: Picture scale covers the floor**
+    - **Validates: Requirements 21.4, 21.7**
+    - _Requirements: 1.4, 20.1, 20.2, 20.3, 20.4, 20.5, 20.6, 20.7, 21.1, 21.2, 21.3, 21.4, 21.5, 21.6, 21.7, 21.8, 24.1_
+  - [ ] 9.4 Draw room names once and fill rooms by kind. In `src/palette.ts` add `kindFills` for the five Room_Kinds (five different fills) and `kindPairs` (text over each fill at 4.5 to 1, outline over each fill at 3 to 1), keeping the page background, route line and text values different from City Run's. In `scripts/draw-floor-plan.ts` fill each Room outline by kind and keep each Room name once: look at the options in Chromium at 375 pixels, keep the source that stays readable (names in the picture or the kit's place labels, as in the design), and say in the commit body which was kept and why. Re-run `npm run make-map` and commit the regenerated picture. Update `tests/palette.test.ts` (new colours and contrast pairs), `tests/draw-floor-plan.test.ts` (names once or none, kind fills) and `tests/make-map.test.ts`; `tests/compare-with-city-run.test.ts` stays as it is and passes. Run `npm test`. Commit: `Room Finder: draw room names once and fill rooms by kind`.
+    - _Requirements: 19.1, 19.2, 19.3, 19.4, 23.1, 23.2, 23.5, 23.6, 23.7, 24.1_
+  - [ ] 9.5 Take the start heading from the route and fix the arrival wording. In `src/game.ts` feed the Engine a heading equal to `headingOfSegment` of the first two points of the route when a route is set or replaced and the visitor has not moved along it, so the first guidance line never says to turn before walking unless the route turns at the start. The phrase "is on your side" is produced only in `src/voice.ts` (`stepArrival` and `VOICE_PHRASES`), not in the kit; confirm by one more search and say so in the commit body. Replace it with "is on your left", "is on your right" or "is ahead", chosen in `src/steps/step-builder.ts` from the heading of the last stretch and the Room's position, with the Turn_Helpers. Change nothing under `kit/`. Update the tests that change on purpose (voice, arrival, guidance-page, step-builder, game tests that fed a fixed heading of 0). Run `npm test`. Commit: `Room Finder: head along the route first and name the room side`.
+    - **Property 13: First heading follows the first stretch of the route**
+    - **Validates: Requirements 22.1, 22.7**
+    - **Property 14: Mirroring swaps the side of the arrival Step**
+    - **Validates: Requirements 22.4, 22.6**
+    - _Requirements: 22.1, 22.2, 22.3, 22.4, 22.5, 22.6, 22.7, 24.1_
+  - [ ] 9.6 Lay out the page with the floor plan first and stop the view note. In `index.html`, `src/styles.css` and the page code: two columns from 900 pixels with a sticky floor plan column on the left and the two Choosers, guidance line and Step_List on the right, then the step buttons, "Move me here" and the link field below them, compact; at 375 pixels a short heading, the floor plan at full width, the Choosers and the Step_List; one intro line; the one-floor and cannot-locate lines in a closed "About this guide" `details` element; each Chooser list about five rows high and scrolling. In the floor view module show no View_Note while the canvas waits for a size and clear every View_Note when the view draws; say in the commit body which path produced the "The view is not ready" text. Keep the 48 by 48 pixel touch targets under a coarse pointer and no sideways scroll at 375. Add E2E checks: layout boxes at 1280 by 800 and 375 by 667, and no View_Note visible after a normal load and after a load hidden then shown, at both sizes. Update the tests that change on purpose (accessibility, page-shell, choosing-page, floor-view-resize, errors). Run `npm test` and `npm run test:e2e`. Commit: `Room Finder: two-column page and no view note while waiting`.
+    - _Requirements: 2.1, 2.2, 11.6, 13.10, 17.1, 17.2, 17.3, 17.4, 17.5, 17.6, 17.7, 17.8, 17.9, 18.1, 18.2, 18.3, 18.4, 18.5, 18.6, 24.1_
+  - [ ] 9.7 Show the room kinds in a legend. Add the Kind_Legend under the floor plan (colour swatch from the palette plus the kind name as text, from the Voice_Layer, with the sentences added to `VOICE_PHRASES` and kept disjoint from City Run's) and make sure each Chooser option text carries the kind as a word. Tests: legend lists the five kinds with their palette colours; the option text of every Room contains its kind; contrast of the legend text over its background in the existing computed-style E2E check; the existing scan that no other file hard-codes a Voice_Layer sentence still passes. Run `npm test` and `npm run test:e2e`. Commit: `Room Finder: add room kind legend and kind text check`.
+    - **Property 15: Chooser option text carries the Room kind**
+    - **Validates: Requirements 23.4**
+    - _Requirements: 23.3, 23.4, 23.5, 10.4, 12.5, 24.1_
+  - [ ] 9.8 Final run and review report. Run the Default_Suite, the E2E_Suite, `npm --prefix kit/engine run test` and `npm run test:kit` as separate commands. Open the built page in a real Chromium window at 1280 by 800 and at 375 by 667, look at both screenshots by eye (floor plan first, no view note, each name once, kinds distinguishable, no room on a corridor), and save them as `apps/room-finder/docs/review-fix-1280.png` and `apps/room-finder/docs/review-fix-375.png`. Write `apps/room-finder/docs/review-fix-report.md` with: the real `git status` output, the commit list of the round, test results with times, each existing test changed on purpose with its reason, the repository search findings of task 9.1, the thresholds with old and new values, which name source was kept (task 9.4), whether F5, F6 and F9 are closed and what the tests do not show, the speeds measured again, and anything not done or not verified, said plainly. No credit figures. Mark tasks 9 and 9.1 to 9.8 in this file and in `tasks.meta.json`, and commit the marks with the report and the screenshots. Commit: `Room Finder: add review fix report and task status`.
+    - _Requirements: 19.5, 20.7, 24.1, 24.2, 24.3, 24.4_
+
 ## Notes
 
 - Property tests are written as separate sub-tasks, each annotated with its property number, and share the commit of the code they test.
@@ -155,6 +188,9 @@ The design refers to tasks by the ids of this file (early look 4.8, hook check 3
 - Tasks 1.4, 3.5 and 4.6 are the explicit places where a Kit_Defect can surface. A defect found anywhere else sends the work back to 1.4 before any task that depends on the fix.
 - Task 1.5 is the planned export KE1, a kit change that is not a defect. The two reserved kit commits are KE1 and one Kit_Defect fix.
 - Commit plan, counted per commit: group 1 has 5 (1.1, 1.2, 1.3, the 1.4 log entry, 1.5 KE1), group 2 has 1, group 3 has 5, group 4 has 6, group 5 has 6, group 6 has 5, group 7 has 4, group 8 has 3. That is 35, plus 1 reserved for a Kit_Defect fix, 36 at most, under the limit of 40. The earlier count of 33 left out the 1.4 log commit and KE1 did not exist.
+- Review round commit plan (group 9): 1 spec amendment, 7 build commits (9.1 to 9.7) and 1 final report commit (9.8), 9 in all, under the limit of 12. The commit `c13c6ce` that marked task 8.3 completed is not counted. Three commits are spare, for a split of 9.3 if it grows or for a defect found by the final look.
+- Order in group 9: names lists first (9.1), the probe (9.2), then the layout in metres with its geometry test (9.3), because the picture, map and many tests depend on it; then the drawer and palette (9.4), the heading and arrival wording (9.5), the page layout and view note (9.6), the legend (9.7), and the report (9.8).
+- Group 9 aims for about 90 credits and stops and reports at 120; no credit figure goes into the repository.
 
 ## Task Dependency Graph
 
@@ -206,7 +242,15 @@ The design refers to tasks by the ids of this file (early look 4.8, hook check 3
     { "id": 42, "tasks": ["7.4"] },
     { "id": 43, "tasks": ["8.1"] },
     { "id": 44, "tasks": ["8.2"] },
-    { "id": 45, "tasks": ["8.3"] }
+    { "id": 45, "tasks": ["8.3"] },
+    { "id": 46, "tasks": ["9.1"] },
+    { "id": 47, "tasks": ["9.2"] },
+    { "id": 48, "tasks": ["9.3"] },
+    { "id": 49, "tasks": ["9.4"] },
+    { "id": 50, "tasks": ["9.5"] },
+    { "id": 51, "tasks": ["9.6"] },
+    { "id": 52, "tasks": ["9.7"] },
+    { "id": 53, "tasks": ["9.8"] }
   ]
 }
 ```

@@ -71,8 +71,9 @@ builds its own from `Route.parts`), route options such as step-free, rotating mi
   crossing one corridor of that loop. An entrance Room (id `entrance`) from which every other Room is
   reachable (checked by Property 2, reusing the City_Run "every place reachable" pattern but rooted at
   `entrance` instead of `depot`).
-- Size: roughly 800 by 600 world units, corridor width 6 (an indoor scale, distinct from City_Run's
-  street widths).
+- Size: written in metres since the review round (group 9): one world unit is one metre, main corridors
+  40 to 60 m long, rooms 3 to 6 m a side, corridor width about 2 m. The first build used roughly 800 by
+  600 world units with corridor width 6; see "Review fixes (task group 9)" below.
 
 ```
 src/map/clinic-layout.ts   data only: nodes, corridors, rooms, the one wall area
@@ -125,9 +126,10 @@ scripts/draw-floor-plan.ts writes assets/clinic-floor-plan.svg (vite-node)
      pattern from City_Run's `src/driving/blocked.ts`, moved to a shared helper in `src/geometry-helpers.ts`
      local to Room_Finder, not the engine, since it is one function and not yet needed by both
      applications) is rejected; the position does not move and the heading does not change either.
-  **Step_Length**: `STEP_LENGTH_WORLD_UNITS = 4` (world units), a constant in
-  `src/position/position-step.ts`, chosen as roughly a third of the 6-unit corridor width so a few taps
-  cross a room-sized gap without overshooting a short corridor segment; used identically by the arrow
+  **Step_Length**: `STEP_LENGTH_WORLD_UNITS` (world units, one unit is one metre since group 9; first
+  build: 4 on the 800 by 600 scale, review round: about 1 m, one pace), a constant in
+  `src/position/position-step.ts`, chosen so a few taps cross a room-sized gap without overshooting a
+  short corridor segment; used identically by the arrow
   keys, the four step buttons, and the Test_Probe's `setPosition` path is exempt (it sets a position
   directly for test setup, not through `stepPosition`).
 - `Game.step(direction, nowMs)` calls `stepPosition`, then `Engine.feedPosition(next, headingDegrees, nowMs)`.
@@ -227,12 +229,10 @@ scripts/draw-floor-plan.ts writes assets/clinic-floor-plan.svg (vite-node)
     `road.main`/`road.side` (handled already by the engine's own default style per-kind keys; the
     Palette_File only needs to set them to values distinct from City_Run's, which the same
     Compare_Test checks for `road.corridor` versus City_Run's `road.main`).
-- Room names on the floor plan (drawn into the SVG) and place labels drawn by the Full_Map view can
-  overlap near a room's doorway. The engine's label placement (`LabelPlacement`/`LabelCandidate` in
-  the views export list) already tries to avoid overlapping its own markers; Room_Finder additionally
-  keeps the SVG's room-name text anchored at each room's centre rather than near a doorway, so the two
-  label sources are drawn in different parts of each room and rarely compete (Requirement 9.7 — no
-  engine change needed, a map/picture authoring choice).
+- Room names: the first build drew each name twice, once in the SVG and once as a kit place label,
+  and moved the SVG text near the top wall to keep the two apart. That did not hold (early-look F4),
+  so since the review round each name is drawn once (Requirement 9.7 and 19; see "Review fixes
+  (task group 9)", item "Room names once").
 
 ## Contrast
 
@@ -320,7 +320,7 @@ export interface Step { distanceWorldUnits: number; turn?: Turn; text: string }
 export function buildSteps(route: Route, destinationName: string): Step[]
 
 // src/position/position-step.ts
-export const STEP_LENGTH_WORLD_UNITS = 4
+export const STEP_LENGTH_WORLD_UNITS = 4   // first build; about 1 (metre) after task 9.3
 export type StepDirection = "forward" | "back" | "left" | "right"
 export function stepPosition(
   map: EngineMap,
@@ -454,6 +454,34 @@ non-empty string of at most 120 characters that contains the name.
 
 **Validates: Requirements 12.4**
 
+### Property 12: Picture scale covers the floor
+
+For any floor size in metres and any picture size in pixels that the Map_Builder is given, the
+`backgroundPicture` `scale` times the picture width equals the floor width, and `scale` times the
+picture height equals the floor height, each within 0.01 m.
+
+**Validates: Requirements 21.4, 21.7**
+
+### Property 13: First heading follows the first stretch of the route
+
+For any generated small map, start and destination with a route, the heading that `Game` feeds to the
+Engine before the visitor moves equals `headingOfSegment` of the first two points of the route.
+
+**Validates: Requirements 22.1, 22.7**
+
+### Property 14: Mirroring swaps the side of the arrival Step
+
+For any generated map and route, the arrival Step on the mirrored map names "left" where the original
+names "right" and "right" where it names "left", and keeps "ahead" as "ahead", with the same distance.
+
+**Validates: Requirements 22.4, 22.6**
+
+### Property 15: Chooser option text carries the Room kind
+
+For any Room, the text of its Chooser option contains the Room's name and its Room_Kind as words.
+
+**Validates: Requirements 23.4**
+
 ## Review of redundancy
 
 Properties were checked pairwise for subsumption before finalizing: Property 4 (stays on a corridor,
@@ -550,7 +578,7 @@ differ because Room_Finder has no run/result/score section.
 ## Testing Strategy
 
 - Default_Suite (`npm test` in `apps/room-finder/`, Vitest with fast-check): the properties above
-  (Property 1-11) plus unit tests for `filterRooms` edge cases (whitespace-only query, no matches),
+  (Property 1-15) plus unit tests for `filterRooms` edge cases (whitespace-only query, no matches),
   `stepPosition` at a junction, `buildSteps` on a straight corridor and on a corridor with a single
   turn, `route-link` malformed-fragment examples, the Map_Builder round trip, palette contrast,
   mount-option wiring with fake mount functions, `index.html` landmarks, and the "no file hard-codes a
@@ -572,7 +600,9 @@ differ because Room_Finder has no run/result/score section.
   ArrowKey presses with reroute-line verification via the Test_Probe; a real touch tap on a Room at
   375x667; opening a Route_Link; no network request after load; no sideways scroll at 375; the
   zero-size-canvas-then-shown case (the one engine-support point that needs a real browser, per the
-  table above); contrast of rendered text at both sizes using computed styles.
+  table above); contrast of rendered text at both sizes using computed styles. Added in group 9: no
+  View_Note visible after a normal load and after a hidden-then-shown load, and the two-column and
+  one-column layout boxes at 1280 by 800 and 375 by 667.
 - Measured, not gated: median and 95th percentile frame time of the page (E2E_Suite) and route time on
   `clinic.map.json` (a script analogous to City_Run's `route-time.ts`).
 - No test is skipped, no time limit is raised, no threshold is loosened (Requirement 13.4).
@@ -646,6 +676,152 @@ disagrees." regardless of cause. The fix is entirely in City_Run's application c
   Voice_Fix commit body (Requirement 14.6).
 - This is its own task (task 2.1) with its own commit, changing no file under `kit/` (Requirement 14.3,
   14.6).
+
+## Review fixes (task group 9)
+
+A review of the checkpoint build led to Requirements 16 to 24. The work is task group 9. It changes
+files only under `apps/room-finder/` and in this spec. It changes nothing under `kit/` and nothing in
+City Run. Statements elsewhere in this document that this section replaces are marked in place (the
+map size, the step length, the room-name overlap note, the testing strategy). The Template_Notes below
+are a record of the build and are not rewritten; a short update note closes this section.
+
+### Page layout (Requirement 17)
+
+- `index.html` wraps the floor plan, its Kind_Legend and the right column in one `main` grid. CSS grid
+  with `grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr)` applies from `@media (min-width: 900px)`.
+  The floor plan column uses `position: sticky; top: 8px; align-self: start` so it stays in view while
+  the right column scrolls. Below 900 px the grid is one column in source order: short heading, floor
+  plan at full width, Choosers, guidance line, Step_List, then the compact controls.
+- Right column order: the two Choosers, the guidance line, the Step_List, then the step buttons, the
+  "Move me here" control and the Route_Link field, with small spacing and compact buttons. The coarse
+  pointer rule of 48 by 48 pixel targets (Requirement 11.7) stays and has priority over compactness.
+- One intro line replaces three. The one-floor line and the cannot-locate line stay in the Voice_Layer
+  and are shown inside `<details>` with the summary "About this guide" (closed by default).
+- Each Chooser list gets `max-height` of about five option rows (rows have a fixed minimum height, so
+  the limit is `calc(5 * row height)`) and `overflow-y: auto`. The list stays a real list of buttons.
+- Browser check: bounding boxes at 1280 by 800 (floor plan left of the Choosers, still inside the window
+  after the right column is scrolled) and at 375 by 667 (floor plan above the Choosers, width equal to
+  the page content width, no sideways scroll).
+
+### View note handling (Requirement 18)
+
+The text "The view is not ready: the canvas has a CSS width or height of 0" is a kit message that
+reaches the page through `onNotice` or through a `ViewError` of a resize at size 0. A view that waits
+for a size is not an error for the visitor. The floor view module (the one that owns the resize
+observer and the note element) therefore: (1) does not show a notice or error while the canvas has no
+size, (2) clears every View_Note at the start of each successful draw (a draw callback or the first
+frame after a size arrives), and (3) still shows a real `ViewError` through the Voice_Layer. The
+implementer finds the exact message path first and says in the commit body which of the two sources
+produced the text. Tests: a unit test with a fake canvas of size 0 and then of normal size (no note,
+then still no note; a note set earlier is cleared on draw), and an E2E check at both sizes that no
+note element is visible after a normal load and after a load in a hidden container that is then shown.
+The existing check that the plan is drawn after hide and show (`health.spec.ts`) stays.
+
+### Room names once (Requirement 19)
+
+The decision is made at implementation (task 9.4) and recorded in its commit body. The two candidates:
+(a) keep the names in the Floor_Plan_Picture and have the picture drawer stay the single source, or
+(b) take the names out of the picture and keep the kit's place labels, which have a white background
+and read clearly at 1280 pixels. At 375 pixels the kit drops labels where rooms are close (early-look
+F5), so a picture name is not lost there, but picture text shrinks with the plan. The metre-scale
+layout gives rooms more room relative to labels. The implementer looks at both in Chromium at 375 pixels
+and keeps the one that stays readable; the Chooser lists always carry every name as text. Whichever
+is kept, a drawer test asserts that the picture holds the room names exactly zero times (option b) or
+once each (option a), and the final browser look confirms that no name shows twice.
+
+### Metre-scale layout and thresholds (Requirements 20, 21)
+
+- `src/map/clinic-layout.ts` is rewritten in metres: floor about 60 by 45 m, main corridors 40 to 60 m,
+  corridor width about 2 m, rooms 3 to 6 m a side, each room beside a corridor with its door point on
+  the corridor line. Room positions in the map file stay the door-side points the Engine snaps to; the
+  Layout_Data also carries each room outline (a rectangle) and door point so the geometry test and the
+  drawer read the same data.
+- Room ids and names stay, so the Route_Link, the probe and the engine-support tests keep working
+  where they use ids. Their coordinates change.
+- `backgroundPicture.scale` is metres per picture pixel: the drawer picks the picture size in pixels
+  (for example 20 pixels per metre) and the Map_Builder writes `scale = 1 / pixelsPerMetre`
+  (Property 12). The picture and the map are still written together by `make-map`.
+- Unit label: `DISTANCE_UNIT_LABEL` in `src/voice.ts` and the Engine's `distanceUnitLabel` become "m"
+  again. Commit `430cf3f` had changed both to "units" because the first layout had no metre scale; the
+  reason for that change no longer holds, and the comment in `voice.ts` and the tests that assert
+  "units" change on purpose.
+- Thresholds, each set once in the app and each restated in the commit body with its old and new value:
+  `STEP_LENGTH_WORLD_UNITS` (4 to about 1), `BRANCH_TOLERANCE` in `position-step.ts` (3 to about 0.5),
+  the Engine `arrivalRadius` set by the app, any reroute margin the app sets, and the snap tolerance
+  used by `snapToRoad` calls and by the tap-to-move. These are worked out from the new layout (a room
+  3 m wide, a corridor 2 m wide) and the geometry test; none is chosen to make a test pass.
+- Layout geometry test `tests/layout-geometry.test.ts`: for every Room of the Layout_Data, the outline
+  does not intersect any corridor (a corridor is a segment with its half width), the outline does not
+  overlap another outline, the door lies on a corridor within half width plus 0.5 m, and the room is
+  beside that corridor (the nearest outline edge is parallel and within a small gap of the corridor
+  edge). The failure message names the Room and the rule. This closes F5 and F6 only as far as the test
+  shows; label drops at 375 pixels are the kit's and are looked at in the final browser look.
+
+### Heading from the route and the arrival phrase (Requirement 22)
+
+- Start heading: when a destination is set and the visitor has not moved, `Game` feeds the Engine a
+  position whose heading is `headingOfSegment` of the first two points of the route (the first stretch;
+  `Route.parts[0]`). A position fed on a Chooser choice keeps its place and takes this heading when
+  the route is set or replaced. This is application code in `src/game.ts`; the Engine's guidance
+  sentence is unchanged.
+- Phrase: the search of the repository finds "is on your side" only in `apps/room-finder/src/voice.ts`
+  (`stepArrival` and the matching entry of `VOICE_PHRASES`). It is not in the kit's guidance sentence,
+  so no kit change is needed and none is made. `buildSteps` decides the side from the heading of the
+  last stretch (`headingOfSegment`) and the Room's position, using the Turn_Helpers' `classifyTurn`
+  on the signed angle, and calls `voice.stepArrival(name, side)` with `side` of `"left" | "right" |
+  "ahead"`, giving "is on your left", "is on your right" or "is ahead". The implementer confirms with
+  one more search that no other file produces the old phrase, and says so in the commit body.
+
+### Room kinds, fills and legend (Requirement 23)
+
+- `src/palette.ts` gains `kindFills: Record<RoomKind, string>` for `exam`, `service`, `waiting`, `office`
+  and `facilities`, five different light fills, and `kindPairs` for the contrast tests: text over each
+  fill at 4.5 to 1 and outline over each fill at 3 to 1, using the engine's `contrastRatio`. The page,
+  route-line and text values keep differing from City_Run's (the Compare_Test stays as it is).
+- The picture drawer fills each room outline by kind (task 9.4). The Kind_Legend is a small list in the
+  page (task 9.7): a colour swatch (CSS custom property from the palette) and the kind name as text,
+  placed under the floor plan. Colour is never the only sign: Chooser option text keeps the kind
+  (Property 15; the existing option text already shows the category, which is checked, not assumed).
+- Layout categories: the layout is revised so that the five kinds each have at least one Room
+  (facilities are the restrooms and the supply room; Requirement 1.4).
+
+### Test probe (Requirement 13.11)
+
+The kit's `FullMapHandle` has no camera getter, so the probe's `camera` field was always `null`. The
+probe now reports no camera. `src/test-probe.ts` loses the `camera` field, the `getCamera` dependency
+and the `Camera` import; `src/main.ts` loses its `getCamera` stub; the touch check keeps working out its
+tap point by itself, as it already does. No kit change.
+
+### Tests expected to change on purpose
+
+Each of these is changed only where behaviour changed on purpose, and each is listed with its reason
+in the Review_Report. No test is skipped, no limit raised, no threshold loosened.
+
+| Test file | Why it changes |
+| --- | --- |
+| `tests/clock-isolation.test.ts` | The "original names" block and its word list are removed (Requirement 16). The clock tests stay. |
+| `tests/readme.test.ts` | The test of real game and product names and its list are removed. The script-mention test stays. |
+| `tests/voice.test.ts`, `tests/game.test.ts`, `tests/engine-support.test.ts` | The unit label is "m" again; tests that asserted "units", " units" or no metre claim assert "m". Engine-support tests that use ids or coordinates of the old layout (for example the 200 long direct corridor, the 300 distance left, the 40 arrival radius, 5-unit steps) use the new layout. |
+| `tests/clinic-map.test.ts`, `tests/make-map.test.ts` | Floor size, counts, categories (five kinds) and positions of the new layout; the written files differ from the old ones. |
+| `tests/draw-floor-plan.test.ts` | Picture size and scale, the room-name rule (once or none), kind fills. |
+| `tests/palette.test.ts` | New colours: kind fills and `kindPairs` contrast at 4.5 to 1 and 3 to 1. `tests/compare-with-city-run.test.ts` stays as it is and must pass. |
+| `tests/test-probe.test.ts` | The `camera` key and the camera-copy test are removed; the key list becomes position, destination, routeLength, steps, rerouteCount. |
+| `tests/position-step.test.ts`, `tests/position-step.property.test.ts`, `tests/game-moving.test.ts`, `tests/distance-left.property.test.ts`, `tests/moving-page.test.ts` | Step length, branch tolerance and coordinates in metres. The properties stay universal; only sizes and constants move. |
+| `tests/arrival.test.ts`, `tests/guidance-page.test.ts`, `tests/step-builder.test.ts`, `tests/step-builder.property.test.ts` | The arrival Step wording ("is on your left", "is on your right" or "is ahead"), the first guidance line without a turn, and metre distances. |
+| `tests/accessibility.test.ts`, `tests/page-shell.test.ts`, `tests/choosing-page.test.ts` | One intro line, the About_Details element, the new column order, the Chooser list height, the Kind_Legend. |
+| `tests/floor-view-resize.test.ts`, `tests/errors.test.ts` | No View_Note while the canvas waits for a size, notes cleared on draw. |
+| `e2e/touch.spec.ts` | Tap coordinates are worked out from the layout and the fit rules; both change with the new layout and page layout, and the comment about the probe camera changes. |
+| `e2e/load.spec.ts`, `e2e/chooser.spec.ts`, `e2e/moving.spec.ts`, `e2e/link.spec.ts`, `e2e/health.spec.ts`, `e2e/frame-time.spec.ts` | Only where they use room ids, coordinates, distances in text, or selectors of the old layout (for example the walk of the first stretch in `frame-time.spec.ts`); `health.spec.ts` gains the View_Note checks. |
+
+If a test not listed here fails, the implementer treats it as a possible real fault and reports it
+before changing it.
+
+### Template_Notes update after the review round
+
+The review round answers the three gaps of lessons 2, 3 and 7 (late kit gap, repairs after the look,
+the dead probe field) in the application only: F5 and F6 by the layout and the geometry test (F5 only
+as far as the test shows), F9 by the heading from the route, and the probe camera by removing the
+field. The proposals to the kit maintainer stand unchanged.
 
 ## Template feedback
 
