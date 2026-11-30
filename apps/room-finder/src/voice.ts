@@ -101,6 +101,10 @@ export function copyByHand(): string {
   return "The link could not be copied. It is selected, so copy it by hand.";
 }
 
+export function routeLinkIncomplete(): string {
+  return "The link does not name both a start and a destination. Pick them from the lists.";
+}
+
 export function unknownPlace(id: string): string {
   return `The link names "${id}", which is not on this floor. That part was ignored.`;
 }
@@ -156,6 +160,7 @@ export const VOICE_PHRASES: readonly string[] = [
   "is on your side. You are there.",
   "Link copied.",
   "so copy it by hand.",
+  "The link does not name both a start and a destination.",
   "which is not on this floor.",
   "The floor plan picture is missing.",
   "The floor map did not open.",

@@ -44,6 +44,7 @@ const everyLine: string[] = [
   voice.stepArrival("A"),
   voice.routeLinkCopied(),
   voice.copyByHand(),
+  voice.routeLinkIncomplete(),
   voice.unknownPlace("x"),
   voice.pictureMissing(),
   voice.mapLoadError(""),
