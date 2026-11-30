@@ -2,6 +2,8 @@
 // and the browser globals; everything else gets them injected.
 import clinicText from "../maps/clinic.map.json?raw";
 import floorPlanUrl from "../assets/clinic-floor-plan.svg?url";
+import type { ChooserDocument, ChooserNode } from "./chooser/chooser-view.js";
+import { wireChoosing } from "./choosing-page.js";
 import { createFrameLoop } from "./frame-loop.js";
 import { mountFloorView } from "./floor-view.js";
 import { Game } from "./game.js";
@@ -15,7 +17,7 @@ if (typeof document !== "undefined") {
   applyTheme(document.documentElement);
   fillShell(document);
   const game = new Game({ mapText: clinicText });
-  const started = game.start();
+  const started = game.start(performance.now());
   if (!started.ok) {
     showPageError(document, started.message);
   } else {
@@ -23,8 +25,18 @@ if (typeof document !== "undefined") {
     const container = document.getElementById("map-container") as HTMLElement;
     const liveRegion = document.getElementById("live-region") as HTMLElement;
     const engine = game.getEngine();
+    const choosing = wireChoosing({
+      // Real elements fit the small Chooser node shape; the cast says so.
+      doc: document as unknown as ChooserDocument,
+      game,
+      choosers: document.getElementById("choosers") as unknown as ChooserNode,
+      stepList: document.getElementById("step-list") as unknown as ChooserNode,
+      liveRegion,
+      nowMs: () => performance.now(),
+    });
     if (engine !== undefined) {
       void mountFloorView({
+        onSelect: choosing.onSelect,
         engine,
         canvas,
         liveRegion,

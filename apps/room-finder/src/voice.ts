@@ -63,6 +63,37 @@ export function noWay(reason: NoWayReason, message: string): string {
   return `No route. ${aside} ${message} Pick another room.`;
 }
 
+export function startSetTo(name: string): string {
+  return `Starting from ${name}.`;
+}
+
+export function destinationSetTo(name: string): string {
+  return `Heading to ${name}.`;
+}
+
+/** A tap on bare floor was moved to the nearest corridor point; say where. */
+export function startSnapped(x: number, y: number): string {
+  return `Starting from the corridor point nearest your tap, at ${Math.round(x)}, ${Math.round(y)}.`;
+}
+
+export function destinationSnapped(x: number, y: number): string {
+  return `Heading to the corridor point nearest your tap, at ${Math.round(x)}, ${Math.round(y)}.`;
+}
+
+/** The name used for a destination that is a tapped spot, not a Room. */
+export function tappedSpotName(): string {
+  return "the spot you tapped";
+}
+
+export function tapNotOnFloor(): string {
+  return "That spot is not near a corridor. Tap closer to a corridor or pick a room.";
+}
+
+/** The engine refused the request; its message is kept whole. */
+export function routeProblem(message: string): string {
+  return `The route could not be set. ${message}`;
+}
+
 // Moving and arriving.
 
 export function rerouteNotice(): string {
@@ -150,6 +181,10 @@ export const VOICE_PHRASES: readonly string[] = [
   "1 room matches.",
   " rooms match.",
   "No walk needed.",
+  "Starting from the corridor point nearest your tap",
+  "Heading to the corridor point nearest your tap",
+  "That spot is not near a corridor.",
+  "The route could not be set.",
   "A closed passage is in the way.",
   "The front desk sees no walkable way.",
   "Pick another room.",

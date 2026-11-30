@@ -22,7 +22,7 @@ export interface FloorViewDeps {
   show: (text: string) => void;
   /** Calls the callback whenever the canvas container changes size. */
   watchResize: (callback: () => void) => void;
-  /** Receives a Full_Map selection; a stub until the Choosers are wired. */
+  /** Receives a Full_Map selection; the page passes `Game.applySelection` here. */
   onSelect?: (selection: FullMapSelection) => void;
   /** The kit mount function; replaced by a fake in tests. */
   mount?: typeof mountFullMap;

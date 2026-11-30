@@ -48,6 +48,11 @@ export interface ChooserView {
   getQuery(): string;
   /** The id of the last Room picked, or undefined before any pick. */
   getChosen(): string | undefined;
+  /**
+   * Show a Room as the chosen one without calling `onChoose`, for a choice
+   * made elsewhere (a default, or a tap on the map). Undefined clears it.
+   */
+  setChosen(roomId: string | undefined): void;
 }
 
 export function createChooserView(options: ChooserViewOptions): ChooserView {
@@ -125,5 +130,9 @@ export function createChooserView(options: ChooserViewOptions): ChooserView {
     setQuery,
     getQuery: () => query,
     getChosen: () => chosen,
+    setChosen(roomId) {
+      chosen = roomId;
+      render(filterRooms(rooms, query));
+    },
   };
 }
