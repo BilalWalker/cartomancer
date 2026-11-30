@@ -68,7 +68,7 @@ export const palette: Palette = {
     button: "#1d5a6c",
     errorText: "#7a1d14",
     errorBackground: "#fbe9e5",
-    focusRing: "#0b4fb3",
+    focusRing: "#4a90c8",
     page: "#2b3a3f",
   },
 };

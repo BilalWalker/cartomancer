@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { Views } from "../src/views.js";
+import { TILT_ANGLE_DEGREES, Views } from "../src/views.js";
 
 interface Call {
   options: Record<string, unknown>;
@@ -50,7 +50,7 @@ describe("Views", () => {
     expect(s.mountTiltedView).toHaveBeenCalledTimes(1);
     expect(s.mountMinimap).toHaveBeenCalledTimes(1);
     expect(s.calls.tilted[0]!.options).toMatchObject({
-      tiltAngleDegrees: 40,
+      tiltAngleDegrees: TILT_ANGLE_DEGREES,
       heightFactors: { building: 1.2 },
       playerMarker: "vehicle",
     });

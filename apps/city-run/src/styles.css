@@ -110,6 +110,13 @@ button {
   }
 }
 
+/* The kit sets its own inline outline colour on the full map canvas while it
+   has focus. !important lets the palette's focus ring colour win. */
+#full-map:focus,
+#full-map:focus-visible {
+  outline-color: var(--hud-focus-ring) !important;
+}
+
 /* Result panel, centred over the view */
 #result {
   position: absolute;

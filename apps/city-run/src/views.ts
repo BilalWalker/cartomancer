@@ -17,6 +17,9 @@ import {
 } from "@kit/index.js";
 import type { Engine, FullMapHandle, FullMapSelection } from "@kit/index.js";
 
+/** Tilt of the driving view. The kit allows 20 to 70 degrees. */
+export const TILT_ANGLE_DEGREES = 50;
+
 /** The kit mount functions, injected so tests can use fakes. */
 export interface Mounts {
   mountTiltedView: typeof mountTiltedView;
@@ -82,7 +85,7 @@ export class Views {
     const { engine, canvases, hud } = this.options;
 
     const tilted = this.mounts.mountTiltedView(canvases.main, engine, {
-      tiltAngleDegrees: 40,
+      tiltAngleDegrees: TILT_ANGLE_DEGREES,
       heightFactors: { building: 1.2 },
       playerMarker: "vehicle",
       onNotice: this.onNotice,
