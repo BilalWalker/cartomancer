@@ -8,6 +8,11 @@ export default defineConfig({
       "@kit": fileURLToPath(new URL("../../kit/engine/src", import.meta.url)),
     },
   },
+  build: {
+    // Every asset is written as a file, so the floor plan picture is never
+    // hidden inside a data: URL.
+    assetsInlineLimit: 0,
+  },
   server: {
     port: 5175,
     strictPort: true,
