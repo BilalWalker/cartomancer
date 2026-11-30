@@ -284,6 +284,22 @@ export class Game {
   }
 
   /**
+   * Put the visitor at (x, y) and feed it to the engine at once, keeping
+   * the heading. No Position_Step is taken. Used by the Test_Probe for test
+   * setup; `nowMs` comes from the caller.
+   */
+  placeAt(x: number, y: number, nowMs: number): MoveOutcome {
+    if (!this.started) return this.quiet();
+    const heading = this.engine.getPosition()?.headingDegrees ?? CHOSEN_HEADING_DEGREES;
+    const before = this.engine.getPosition();
+    const moved =
+      Number.isFinite(x) && Number.isFinite(y) && (before === undefined || before.x !== x || before.y !== y);
+    const leftRoom = moved && this.startRoomId !== undefined;
+    if (moved) this.startRoomId = undefined;
+    return this.feed({ x, y, headingDegrees: heading }, nowMs, leftRoom);
+  }
+
+  /**
    * Feed the current position again at `nowMs`, so the engine's reroute
    * delay can pass while the visitor stands still off the route.
    */

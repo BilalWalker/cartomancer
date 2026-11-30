@@ -16,6 +16,7 @@ import { WORLD_HEIGHT, WORLD_WIDTH } from "./map/clinic-layout.js";
 import { decodePicture } from "./picture.js";
 import { clearPageError, describeMapCanvas, fillShell, showPageError } from "./page-shell.js";
 import "./styles.css";
+import { installTestProbe } from "./test-probe.js";
 import { applyTheme } from "./theme.js";
 
 if (typeof document !== "undefined") {
@@ -88,6 +89,20 @@ if (typeof document !== "undefined") {
         watchResize: (callback) => new ResizeObserver(() => callback()).observe(container),
       }).then(() => describeMapCanvas(document));
     }
+    installTestProbe(
+      window as unknown as { __roomFinder?: unknown },
+      {
+        game,
+        // The kit's FullMapHandle has no camera getter (only the FullMap
+        // class does), so the snapshot camera stays null. Template_Notes.
+        getCamera: () => undefined,
+        nowMs: () => performance.now(),
+        onMoved: (outcome) => {
+          if (outcome.changed) choosing.show(outcome);
+        },
+      },
+      window.location.search,
+    );
     createFrameLoop({
       requestFrame: (callback) => window.requestAnimationFrame(() => callback()),
       cancelFrame: (handle) => window.cancelAnimationFrame(handle),
