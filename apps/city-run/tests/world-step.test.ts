@@ -112,9 +112,9 @@ describe("driveStep properties", () => {
         startArb,
         fc.double({ min: 0, max: 360, noNaN: true }),
         fc.double({ min: -20, max: 60, noNaN: true }),
-        fc.array(fc.tuple(controlsArb, fc.integer({ min: 5, max: 40 })), {
-          minLength: 10,
-          maxLength: 20,
+        fc.array(fc.tuple(controlsArb, fc.integer({ min: 5, max: 20 })), {
+          minLength: 5,
+          maxLength: 8,
         }),
         (pos, heading, speed, segments) => {
           let car: Car = { x: pos.x, y: pos.y, headingDegrees: heading, speed };

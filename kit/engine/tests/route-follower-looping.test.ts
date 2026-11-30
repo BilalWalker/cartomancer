@@ -59,10 +59,12 @@ function checkCase(c: LoopingRouteCase, useDefaultWindow: boolean): number {
     expect(result.remaining.lengthWorldUnits).toBeCloseTo(total - progress, 5);
 
     // Every untravelled stretch is still on the remaining route.
+    // (The worst distance is taken over all samples and asserted once: same check, one expect call.)
+    let worstOff = distanceToRoute(result.remaining.parts, pointAt(c.route, total));
     for (let d = progress; d < total; d += SAMPLE_STEP) {
-      expect(distanceToRoute(result.remaining.parts, pointAt(c.route, d))).toBeLessThanOrEqual(1e-5);
+      worstOff = Math.max(worstOff, distanceToRoute(result.remaining.parts, pointAt(c.route, d)));
     }
-    expect(distanceToRoute(result.remaining.parts, pointAt(c.route, total))).toBeLessThanOrEqual(1e-5);
+    expect(worstOff).toBeLessThanOrEqual(1e-5);
 
     // Did a stretch beyond the window lie closer than the stretch at progress?
     const atProgress = Math.hypot(
