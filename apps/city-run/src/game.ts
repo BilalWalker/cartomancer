@@ -223,6 +223,20 @@ export class Game {
     return this.summary(rerouted, guidance.distanceLeftWorldUnits);
   }
 
+  /**
+   * Put the car at a position, stopped, and tell the engine. For tests and
+   * the Test_Probe only (moving the car off the route): the run, the timer
+   * and the distance counter go on as they are, and the engine decides on
+   * a reroute from the following frames. Non-finite numbers are ignored.
+   */
+  placeCar(x: number, y: number, headingDegrees: number): boolean {
+    if (![x, y, headingDegrees].every(Number.isFinite)) return false;
+    this.car = { x, y, headingDegrees, speed: 0 };
+    this.stepper.reset();
+    this.feed(this.clockMs);
+    return true;
+  }
+
   getResult(): RunResult | undefined {
     return this.result;
   }
@@ -231,6 +245,12 @@ export class Game {
   }
   getRunPhase(): RunPhase {
     return this.run.phase;
+  }
+  getElapsedMs(): number {
+    return this.run.elapsedMs;
+  }
+  getDistanceUnits(): number {
+    return this.run.distanceUnits;
   }
   getDestination(): PlaceData | undefined {
     return this.destination;
