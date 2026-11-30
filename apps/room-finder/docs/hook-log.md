@@ -57,3 +57,28 @@ of `kit/README.md`.
   Exit code 0. It tests the kit, not Room Finder; Room Finder's own tests
   run with `npm test` in `apps/room-finder/`.
 - Failures: none.
+
+## Re-check at the checkpoint (task 8.3)
+
+Date: 2026-11-27. Same situation as above: the root hooks are the ones
+Kiro loads for this workspace, so neither kit hook fired, and both were
+run by hand with the commands from the Hooks section of `kit/README.md`,
+from `kit/`.
+
+- `check-map-file`, by hand, with the path file
+  `.work/room-finder-hook-input.json` on stdin:
+
+  ```
+  cmd /c "npm --prefix engine exec -- vite-node scripts/hooks/check-map.ts < ../.work/room-finder-hook-input.json"
+  ```
+
+  Output: `Map file ../apps/room-finder/maps/clinic.map.json loads: 13 roads, 1 road left out because it crosses a blocked area.`
+  Exit code 0.
+- `kit-tests-after-task`, by hand:
+
+  ```
+  node scripts/hooks/after-task.ts
+  ```
+
+  Output: `Kit tests passed: 2 checks ran (engine, kit).` Exit code 0.
+- Failures: none. The result equals the one of task 3.6.

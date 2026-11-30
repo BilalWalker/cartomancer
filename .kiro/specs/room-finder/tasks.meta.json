@@ -1,0 +1,848 @@
+{
+  "pbtResults": {
+    "3.2 Write property test for the map round trip.": {
+      "status": "passed",
+      "lastRunTimestamp": 1795764414819
+    },
+    "5.2 Write property test for the chooser filter.": {
+      "status": "passed",
+      "lastRunTimestamp": 1795765968469
+    },
+    "5.8 Write property test for the position step.": {
+      "status": "passed",
+      "lastRunTimestamp": 1795766304432
+    },
+    "5.14 Write property test for distance left along the route.": {
+      "status": "passed",
+      "lastRunTimestamp": 1795767075268
+    }
+  },
+  "executionHistory": {
+    "1.1 Create `apps/room-finder/` with `package.json` (scripts `dev`, `build`, `test`, `test:e2e`, `typecheck`, `make-map`), `tsconfig.json` (strict, alias `@kit`), `vite.config.ts` (relative base, alias), `vitest.config.ts`, `index.html` (title only), `docs/kit-defects.md` (empty log with the heading \"No Kit_Defect found so far\") and a smoke test that imports `Engine` through `@kit/index.js` and loads a tiny map. Commit: `Room Finder: add project scaffold with engine alias`.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763704977
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763722752
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763853159
+      }
+    ],
+    "1.2 Add `src/palette.ts` (map colours by kit style key, line styles including `road.corridor`, `routeLine`, `blockedRoad` with a dash, page colours, `textPairs` and `linePairs`) and `tests/palette.test.ts`: every colour is a valid hex, every map key is a kit style key, every text pair is at least 4.5 to 1 using the engine's `contrastRatio`, every line pair is at least 3 to 1, route line width is more than 1.5 times the corridor width, and blocked road has a non-empty dash. Also create the Compare_Test `tests/compare-with-city-run.test.ts` with the palette half: page background, route line, text and `road.corridor` values differ from City Run's palette. The file starts with a comment saying that a City Run change to its voice or palette can break it, and that the fix is to update the Room Finder side to stay different and never to loosen the test. Task 4.1 adds the voice half to the same file. Commit: `Room Finder: add palette file with contrast tests`.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763705080
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763859508
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763936897
+      }
+    ],
+    "1.3 Add `tests/clock-isolation.test.ts`: reads every file under `src/` and fails when a file other than `frame-loop.ts` and `main.ts` uses `Date.now`, `new Date`, `performance.now` or `setTimeout`. Add a second test that no file under `src/` names an existing game or product (a short word list kept in the test, nothing in the UI). Commit: `Room Finder: add clock isolation test`.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763705194
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763943230
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795764008777
+      }
+    ],
+    "1.4 Kit_Defect decision (conditional). Review `docs/kit-defects.md` and anything found so far. If no Kit_Defect is reported, write \"not needed\" with the date of the check in `docs/kit-defects.md` and make no kit change. If one is reported, decide it before the tasks that depend on it: fix it in its own commit with its own test, an entry in the matching kit doc and the steering facts test where API text changes, run `npm --prefix kit/engine run test` and `npm run test:kit` first, and list it as KD1, KD2 in the report. A missing feature is not a defect: record it in the Template_Notes and change no kit file. This task is run again at the start of any later task that finds a defect. Commit: `Room Finder: record kit defect decision` when the log changes, plus one `Engine: ...` commit for a defect (1 reserved; a second defect is reported to the user before any further kit change).": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763705274
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795764014579
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795764052940
+      }
+    ],
+    "1.5 Export classifyTurn and headingOfSegment from the engine (kit change KE1, planned, not a defect). In `kit/engine/src/index.ts` add `export { headingOfSegment, classifyTurn } from \"./geometry.js\"` (signatures as in `geometry.ts`: `headingOfSegment(a: Point, b: Point): number`, `classifyTurn(delta: number): Turn`; no behaviour change, `signedAngleDifference` is not exported). Add one line for each in `kit/engine/docs/api.md` and in `kit/.kiro/steering/engine-api.md`, and update the steering facts test where it checks the API text. Add `kit/engine/tests/turn-helpers-export.test.ts`: both names are exported from the index, `headingOfSegment` gives 0, 90, 180 and -90 for the four axis directions, and `classifyTurn` gives the same result as today at 0, 30, 31, 150, 151, 180 and the negatives. Run `npm --prefix kit/engine run test` and, in `kit/`, `npm run test:kit` as separate commands first. Uses one of the two reserved kit commits and comes before the Step_Builder task (5.3). Commit: `Engine: export turn helpers`.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763705350
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795764059232
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795764144790
+      }
+    ],
+    "2.1 In `apps/city-run/` add `src/no-way-cause.ts` with `classifyNoWayCause(reason, blockedRoads, blockedAreas, roads)` returning `\"lake\"` only when the reason is `blocked-roads-cut-the-way` and every road left out is crossed by an area of kind `water` only. Change `noWay` in `src/voice.ts` to take the cause and the engine message: the lake line only for `\"lake\"`, otherwise a neutral line that keeps the engine message and does not name the lake. Add the neutral line to `VOICE_PHRASES`. Add the reason to `FrameSummary` in `src/game.ts` and pass the cause from `src/ui/hud.ts`. Change no file under `kit/`. Tests: one per `NoWayReason` value, and left-out roads by a lake, by a mountain, by both, and by a wall; the lake sentence must not appear except in the lake-only case. Change only tests that asserted the old text and name each in the commit body. Run `npm test` in `apps/city-run/`. Commit: `City Run: say lake only when the lake blocks the way`.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763705428
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795764151187
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795764293395
+      }
+    ],
+    "3.1 Add `src/map/clinic-layout.ts` (one floor of about 800 by 600 world units; corridors of kind `corridor` only, width 6; at least one loop; at least 16 Rooms in at least 4 categories; an `entrance` Room; one `wall` area crossing one corridor of the loop; a `backgroundPicture` reference) and `src/map/map-builder.ts` with `buildMap(layout, palette)` writing `style.colors` and `style.lineStyles` from the palette with kit keys only. Tests: counts, unique ids, every corridor joins existing nodes, every Room within a small distance of a corridor by `snapToRoad`, `loadMap` accepts the result. Same commit as 3.2. Commit: `Room Finder: add clinic layout and map builder`.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763705509
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795764301398
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795764449851
+      }
+    ],
+    "3.2 Write property test for the map round trip.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763705593
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795764301708
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795764450120
+      }
+    ],
+    "3.3 Add `scripts/draw-floor-plan.ts` that builds the SVG text from the Layout_Data (room outlines, door gaps, room names anchored at room centres, colours from the palette) as a pure function `drawFloorPlan(layout, palette): string`, with tests that it is deterministic, contains every Room name once, contains no script or external reference, and that its size matches the map bounds. Commit: `Room Finder: add floor plan drawer`.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763705665
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795764454648
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795764584288
+      }
+    ],
+    "3.4 Add `scripts/make-map.ts` (run by `npm run make-map`) that writes `maps/clinic.map.json` and `assets/clinic-floor-plan.svg`, and `tests/make-map.test.ts` that fails when either file differs from the builder or drawer output. Run the script and commit the generated files with it. Commit: `Room Finder: write clinic map and floor plan from layout`.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763705743
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795764588855
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795764653613
+      }
+    ],
+    "3.5 Engine-support confirmation tests, first part (design table points 1 to 3), in `tests/engine-support.test.ts` against the real `clinic.map.json`: the written style carries `road.corridor`; `setDestination` from `entrance` returns a route to every Room (the Property 2 example check); a Room made unreachable in a test copy gives a `NoWayResult` with a reason and a plain message; `getBlockedRoads()` lists the corridor crossed by the wall and the route goes around it. Mark each point \"confirmed\" or \"not confirmed\" in `docs/engine-support.md`, and send anything not confirmed to task 1.4. Commit: `Room Finder: confirm engine support for corridors and walls`.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763705813
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795764658784
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795764738601
+      }
+    ],
+    "3.6 Hook check. With the map file now saved, check whether `check-map-file` and `kit-tests-after-task` fired, and run each by hand with the fallback command from `kit/README.md` when they did not. Record the result for each hook, the date and the command in `apps/room-finder/docs/hook-log.md`, and state that the Kit_Hooks fire when `kit/` is the workspace folder and are run by hand otherwise. Commit: `Room Finder: record kit hook check`.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763705890
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795764743546
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795764820339
+      }
+    ],
+    "4.1 Add `src/voice.ts` with the pure functions and `VOICE_PHRASES` listed in the design (page title, one-floor line, cannot-locate line, Chooser labels and help, no-match, already-there, no-way, reroute, arrival, Step sentences, link lines, unknown place, picture missing, map load error, view error, view notice, help text) in a calm front-desk voice. Tests: no function takes a `Guidance` value, every sentence is non-empty, and a source scan that no other file under `src/` hard-codes a phrase. Extend `tests/compare-with-city-run.test.ts` (created in task 1.2 with the palette half) with the voice half: no phrase of Room Finder's `VOICE_PHRASES` equals one of City Run's `VOICE_PHRASES` (including the neutral no-way line from task 2.1); keep its top comment as it is. Same commit as 4.2. Commit: `Room Finder: add voice layer with scans`.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763705964
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795764827161
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795764946393
+      }
+    ],
+    "4.2 Write property test for voice lines.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763706029
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795764827557
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795764946900
+      }
+    ],
+    "4.3 Add `src/game.ts` core: `Game` builds the `Engine` with `distanceUnitLabel: \"m\"`, loads the bundled map text, returns the first error through `voice.mapLoadError` and builds nothing else when the load fails, and exposes the Rooms. Tests with the real map and with broken map texts (bad JSON, wrong version): plain message, no half-loaded state. Commit: `Room Finder: add game core with map load errors`.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763706110
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795764951737
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795765034223
+      }
+    ],
+    "4.4 Add the page shell: `index.html` landmarks (header, Choosers, Step_List, map), `lang`, title, `src/theme.ts` (palette to CSS custom properties), `src/styles.css`, `src/frame-loop.ts`, `src/main.ts`, and the one-floor and cannot-locate lines from the voice layer. Tests: `index.html` landmarks and lang, theme sets every custom property, the page text comes from the voice layer. Commit: `Room Finder: add page shell, theme and frame loop`.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763706187
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795765039226
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795765150862
+      }
+    ],
+    "4.5 Mount the Full_Map once with `mountFullMap` (`playerMarker: \"arrow\"`, `onNotice`, `liveRegion`, `images`, `onSelect` stub), decode the floor plan picture before the first frame, call `fit()` after load, and call `resize()` from a `ResizeObserver` on the canvas container. A decode failure shows `voice.pictureMissing()` and keeps the corridors working; a `ViewError` shows `voice.viewError`. Same commit as 4.6. Commit: `Room Finder: mount floor plan view with picture and resize`.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763706260
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795765157508
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795765539857
+      }
+    ],
+    "4.6 Engine-support confirmation tests, second part (design table points 4 to 7), in `tests/engine-support.test.ts`: the mount options passed to a fake `mountFullMap`; a missing picture gives a notice and the route still works; `getGuidance`, `getGuidanceSentence`, `distanceUnitLabel`, `arrivalRadius` and `getRerouteCount()` behave as the design table says on the clinic map. Update `docs/engine-support.md` with each point marked; the zero-size canvas point (7) stays \"pending browser check\" until task 7.3. Send anything not confirmed to task 1.4.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763706331
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795765158294
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795765541146
+      }
+    ],
+    "4.7 Build and hosting. Check `vite build` writes static files with relative paths and no server needed; add `tests/build.test.ts` that builds into a temporary folder and asserts relative asset paths, the floor plan picture in the output and no absolute URL; add `playwright.config.ts` (Chromium, `vite preview`) and `e2e/helpers.ts`. Document `npm run build` and `npm run test:e2e` in a short `README.md` stub. Commit: `Room Finder: add static build check and Playwright config`.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763706410
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795765546067
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795765631768
+      }
+    ],
+    "4.8 Early real-browser look. On the first build that draws the floor plan, open the built page in a real Chromium window at 1280 by 800 and at 375 by 667, save screenshots to `apps/room-finder/docs/early-look/`, and record what the look found in `apps/room-finder/docs/early-look.md`: readability of room names against the picture, label overlaps, the floor plan fitted on open, the canvas shown after being hidden, touch target sizes, and anything that looks wrong. Fix nothing here beyond what blocks the look; list each finding with the task that will handle it. This task comes before any polish task. Commit: `Room Finder: record early browser look with screenshots`.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763706481
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795765637101
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795765846146
+      }
+    ],
+    "5.1 Add `src/chooser/chooser.ts` (`filterRooms`) and `src/chooser/chooser-view.ts` (labelled search input, list of real buttons, match count to the Live_Region, keeps the last valid choice on no match). Unit tests: empty and whitespace queries, no match, order stable. Same commit as 5.2. Commit: `Room Finder: add chooser filter and view`.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763706560
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795765854367
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795765997449
+      }
+    ],
+    "5.2 Write property test for the chooser filter.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763706639
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795765854647
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795765997682
+      }
+    ],
+    "5.3 Add `src/steps/step-builder.ts` (`buildSteps(route, destinationName)` from `Route.parts` only, straight parts joined, one Step per turn, arrival Step last, all text from the voice layer). It imports `headingOfSegment` and `classifyTurn` from `@kit/index.js` (exported by KE1, task 1.5) and keeps no copy; the signed heading change between two parts is normalised to (-180, 180] inside the file. Unit tests: straight corridor, one turn, a turn-back, no route gives no Steps. Same commit as 5.4 to 5.6. Commit: `Room Finder: add step builder with properties`.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763706712
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795766003126
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795766111533
+      }
+    ],
+    "5.4 Write property test for step distances.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763706790
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795766003713
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795766112099
+      }
+    ],
+    "5.5 Write property test for step count.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763706876
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795766004495
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795766112907
+      }
+    ],
+    "5.6 Write property test for mirroring.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763706944
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795766004917
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795766113394
+      }
+    ],
+    "5.7 Add `src/geometry-helpers.ts` (point in polygon) and `src/position/position-step.ts` (`stepPosition`, `STEP_LENGTH_WORLD_UNITS = 4`): moves along the corridor graph, picks the corridor closest to the heading at a junction, turns in place when no branch exists, refuses a step into a blocked area. Unit tests at a junction, at a dead end and at the wall. Same commit as 5.8. Commit: `Room Finder: add position step with invariant test`.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763707091
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795766118270
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795766341348
+      }
+    ],
+    "5.8 Write property test for the position step.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763707311
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795766118787
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795766341741
+      }
+    ],
+    "5.9 Add `src/link/route-link.ts` (`buildRouteLink`, `parseRouteLink`) with fragment `#from=..&to=..` and plain error values. Unit tests: malformed fragments, empty values, escaped characters. Same commit as 5.10 and 5.11. Commit: `Room Finder: add route link with properties`.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763707485
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795766346424
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795766458240
+      }
+    ],
+    "5.10 Write property test for the link round trip.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763707679
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795766347156
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795766459021
+      }
+    ],
+    "5.11 Write property test for link parsing.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763707940
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795766347575
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795766459579
+      }
+    ],
+    "5.12 Wire choosing into `Game` and the page: `chooseStart` (sets and feeds the position), `chooseDestination` (calls `setDestination`, builds Steps), `applySelection` from the Full_Map `onSelect` for the last used Chooser (default Destination), snapped-point announcement, same-Room line, `NoWayResult` through `voice.noWay` with no route and no Steps. Tests with the real map and a fake mount: each path, and that a failed route clears older Steps. Commit: `Room Finder: wire choosers and map selection into game`.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763708217
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795766468264
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795766715062
+      }
+    ],
+    "5.13 Wire moving and the link into `Game` and the page: `step(direction, nowMs)` with the four buttons and arrow keys on one path, \"move me here\" tap placement, `src/run-link/reroute-detector.ts` over `getRerouteCount()`, `applyRouteLink` with unknown place handling, `history.replaceState` in `main.ts`, clipboard copy with the by-hand fallback. Same commit as 5.14. Commit: `Room Finder: wire moving, rerouting and route link`.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763708427
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795766720188
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795767107840
+      }
+    ],
+    "5.14 Write property test for distance left along the route.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763708681
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795766720908
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795767108461
+      }
+    ],
+    "6.1 Guidance and Step_List display: guidance sentence and distance left in one text block, passed unchanged from the engine; ordered list of real text Steps; politely announced changes in the Live_Region; Steps replaced on reroute or a new Destination with an announcement. Tests with a fake DOM page: text, order, replacement, announcement. Commit: `Room Finder: show guidance and step list`.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763708884
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795767113572
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795767290163
+      }
+    ],
+    "6.2 Goal and result. The goal is a route and Steps, and the result is arrival or a plain reason why not. On `arrived`, show `voice.arrived(name)` and mark the last Step done; show no timer, score, speed, car marker or result panel. Tests: arrival line with the Room name, last Step marked, and a source and DOM check that no timer, score or speed element exists. Commit: `Room Finder: add arrival result and no-game check`.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763709088
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795767295144
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795767505004
+      }
+    ],
+    "6.3 Error handling. Gather every failure path behind one test file `tests/errors.test.ts`: map load error, `NoWayResult`, `ViewError`, missing picture, unknown place in a link, clipboard failure, an `EngineError` from `feedPosition` (shown once per message, no crash). Each case asserts the plain voice-layer message, that nothing wrong is drawn, and that the Choosers and Step_List keep working. Fix any gap found in the same commit. Commit: `Room Finder: cover error handling paths with tests`.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763709304
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795767510175
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795767647871
+      }
+    ],
+    "6.4 Keyboard, screen reader and small screen: visible focus rings, tab order equal to reading order, canvas accessible name and text alternative pointing to the Step_List, help text with keys and taps, 48 by 48 pixel targets under a coarse pointer, layout without sideways scroll at 375 pixels, clear-route button. Tests: DOM and CSS checks on the built page text and styles. Fix the findings of the early look that belong here. Commit: `Room Finder: add keyboard, focus and small screen layout`.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763709498
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795767652804
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795768326332
+      }
+    ],
+    "6.5 Add `src/test-probe.ts` exposing `window.__roomFinder` only when the query has `?test`: a read-only snapshot (position, destination, route length, Steps as text, reroute count, camera), `setPosition(x, y)` and `getPlaces()`. Tests: not set without `?test`, snapshot is read-only, only the listed members exist. Commit: `Room Finder: add test probe behind query flag`.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763709668
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795768331364
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795768461322
+      }
+    ],
+    "7.1 E2E specs for load and Choosers: first load and first route at 1280 by 800 with the real keyboard; typing in a Chooser, picking a Room with the keyboard alone, and checking the Step_List and route through the probe. Commit: `Room Finder: add browser checks for load and chooser`.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763709875
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795768466995
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795768594371
+      }
+    ],
+    "7.2 E2E specs for moving: real arrow keys change the position through the probe and a reroute line appears after leaving the route; at 375 by 667 a real touch on a Room on the Full_Map gives the route and Steps; opening a Route_Link gives the route and Steps. Commit: `Room Finder: add browser checks for moving, touch and link`.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763710095
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795768599616
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795768822571
+      }
+    ],
+    "7.3 E2E specs for page health: no network request after load, no sideways scroll at 375, the Full_Map not blank when its area is first shown after being hidden (confirms design table point 7, updated in `docs/engine-support.md`), and computed-style text contrast of at least 4.5 to 1 at both sizes. Commit: `Room Finder: add browser checks for layout, contrast and network`.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763710305
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795768827941
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795769037279
+      }
+    ],
+    "7.4 Speed. Add `scripts/route-time.ts` (route time on `clinic.map.json`) and an E2E spec that measures median and 95th percentile frame time of the page; both write JSON under `test-results/` and set no threshold. Commit: `Room Finder: measure route time and frame time`.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763710543
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795769042558
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795769211966
+      }
+    ],
+    "8.1 Template_Notes. Update the \"Template feedback\" section of `design.md` with what actually happened for each of the seven City Run lessons (six-task count, no slot for a kit change, no early browser look, hidden or zero-size views, slow property tests, hook scope, test-only probe): whether the template helped, what Room Finder did, whether the template still lacks it. Propose template changes only; change no template file. Commit this as one spec amendment of `requirements.md`, `design.md` and `tasks.md` together if more than one document changes. Commit: `Spec: record template notes for room finder`.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763710712
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795769217638
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795769312134
+      }
+    ],
+    "8.2 Write `apps/room-finder/README.md`: what it is, how to run, build and test, the one-floor and no-location limits, how the map was made (written by `make-map` from hand-written Layout_Data, traced over a picture the team drew), and where the logs and screenshots are. No existing game or product named. Test: README mentions each script in `package.json`. Commit: `Room Finder: add README`.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763710907
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795769317454
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795769394008
+      }
+    ],
+    "8.3 Checkpoint report. Run the Default_Suite, the E2E_Suite, `npm --prefix kit/engine run test` and `npm run test:kit` as separate commands, re-run the hook check and add the result to `docs/hook-log.md`, and time each property test alone. Write `apps/room-finder/docs/checkpoint-report.md` with: the real `git status` output, the commit list, test results with times (suite totals and each property test alone), measured speeds (route time and frame time median and 95th percentile), Kit_Defects KD1, KD2 or \"none\", decisions for the user, and what is not done or not verified, said plainly. No credit figures. Mark finished tasks in this file and in `tasks.meta.json`, and commit the marks with the report. Commit: `Room Finder: add checkpoint report and task status`.": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795763711133
+      },
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795769402606
+      }
+    ],
+    "1. Scaffold, palette, clock test, Kit_Defect decision and engine export KE1": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795764145090
+      }
+    ],
+    "2. City Run voice fix": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795764293717
+      }
+    ],
+    "3. Map and floor plan": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795764820668
+      }
+    ],
+    "4. Voice, game core, floor plan view and early look": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795765846339
+      }
+    ],
+    "5. Choosing, moving, steps and link": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795767108698
+      }
+    ],
+    "6. Guidance, goal and result, error handling, keyboard and small screen": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795768461674
+      }
+    ],
+    "7. Browser checks and speed": [
+      {
+        "executionId": "46276fff-d84c-4f3c-8d19-aaacc29ba6c1",
+        "chatSessionId": "sess_699a9597-b856-4554-81ff-ab4744866bbf",
+        "timestamp": 1795769212303
+      }
+    ]
+  }
+}
