@@ -110,9 +110,6 @@ describe("Property 20: turn classification follows the signed angle bands", () =
   }
 
   it("classifies the normalised change of two headings by the bands", () => {
-    const seen = new Set<string>();
-    let boundaryCases = 0;
-    let wrapCases = 0;
     fc.assert(
       fc.property(
         fc.integer({ min: -360, max: 360 }),
@@ -125,16 +122,33 @@ describe("Property 20: turn classification follows the signed angle bands", () =
           expect(delta).toBeCloseTo(change, 9);
           const cls = classifyTurn(delta);
           expect(cls).toBe(expectedClass(change));
-          seen.add(cls);
-          if (Math.abs(change) === 30 || Math.abs(change) === 150) boundaryCases++;
-          if (after > 180 || after < -180) wrapCases++;
         },
       ),
       { numRuns: 500 },
     );
-    expect([...seen].sort()).toEqual(["left", "right", "straight-on", "turn-back"]);
-    expect(boundaryCases).toBeGreaterThan(0);
-    expect(wrapCases).toBeGreaterThan(0);
+  });
+
+  // Fixed examples: coverage of every class and of the wrap-around is certain.
+  it("gives each of the four classes for fixed changes", () => {
+    for (const [change, cls] of [
+      [0, "straight-on"],
+      [90, "right"],
+      [-90, "left"],
+      [170, "turn-back"],
+    ] as const) {
+      expect(classifyTurn(signedAngleDifference(10, 10 + change))).toBe(cls);
+    }
+  });
+
+  it("wraps headings beyond plus or minus 180 degrees", () => {
+    // 170 to 190 is a change of +20 (straight on); 170 to 260 is +90 (right).
+    expect(signedAngleDifference(170, 190)).toBeCloseTo(20, 9);
+    expect(classifyTurn(signedAngleDifference(170, 260))).toBe("right");
+    // -170 to -260 is -90 (left).
+    expect(signedAngleDifference(-170, -260)).toBeCloseTo(-90, 9);
+    expect(classifyTurn(signedAngleDifference(-170, -260))).toBe("left");
+    // 350 to -350 is +20 (straight on) across two wraps.
+    expect(signedAngleDifference(350, -350)).toBeCloseTo(20, 9);
   });
 
   it("hits both band edges exactly, with both signs", () => {
