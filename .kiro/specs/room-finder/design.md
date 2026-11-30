@@ -1,0 +1,723 @@
+# Design Document
+
+## Overview
+
+Room Finder is a static page built with Vite and TypeScript (strict) in `apps/room-finder/`. One
+`Engine` from the kit holds the map, the Visitor_Position and the Destination. The application adds
+two Choosers, a Step_Builder that turns `Route.parts` into plain-word Steps, a Route_Link, a Voice_Layer
+in a calm front-desk tone, and a flat north-up look that shares no colour with City_Run. It uses the
+engine and the views only through `kit/engine/src/index.ts`. The application itself does not change
+the engine; the one planned kit change is KE1, which exports the engine's two turn helpers (see "Kit
+changes"). See "Engine support for indoor use" below for what is relied on and what each point costs
+to confirm. There is no car, no timer and no score: the goal and result are "route found, Steps shown,
+or a plain reason why not."
+
+The page has one canvas: the Full_Map, mounted once with `mountFullMap`. Around it sit two Choosers
+("I am at", "I want to go to"), the Step_List as real text, the guidance line, the Route_Link controls,
+the position-step buttons, and the help text. All logic that is not drawing or DOM is pure: it takes
+time in milliseconds as an argument and runs in Node. Only `src/frame-loop.ts` and `src/main.ts` read
+the clock.
+
+## Glossary
+
+Terms follow `requirements.md`. Additional design-only names:
+
+- **Step_Builder module**: `src/steps/step-builder.ts`, the pure function `buildSteps`.
+- **Turn_Helpers, KE1**: the engine's `headingOfSegment` and `classifyTurn`, exported from `kit/engine/src/index.ts` by the planned kit change KE1 (task 1.5); the Step_Builder imports them.
+- **Compare_Test**: `apps/room-finder/tests/compare-with-city-run.test.ts`, the one file that reaches into City_Run (palette inequality and voice-phrase disjointness).
+- **Position_Step module**: `src/position/position-step.ts`, the pure function `stepPosition`.
+- **Route_Link module**: `src/link/route-link.ts`, `buildRouteLink` and `parseRouteLink`.
+- **Chooser module**: `src/chooser/chooser.ts`, the pure filter `filterRooms`, and `src/chooser/chooser-view.ts` for the DOM.
+- **Map_Builder**: `src/map/map-builder.ts`, `buildMap(layout, palette): MapFile`, following City_Run's shape.
+- **Layout_Data module**: `src/map/clinic-layout.ts`.
+- **Floor plan drawer**: `scripts/draw-floor-plan.ts`, builds the Floor_Plan_Picture SVG from the Layout_Data.
+
+## Engine support for indoor use
+
+Repeated from `requirements.md` and checked against `kit/engine/src/types.ts`,
+`kit/engine/docs/views-api.md`, and the kit steering files, with each point marked by how Room_Finder
+confirms it in its own tests. None of these require an engine change; see "Kit changes" below (the only
+planned change is the export KE1; defects are triaged by Requirement 15).
+
+| # | Point | Confirmed by a Room_Finder test? |
+| --- | --- | --- |
+| 1 | `RoadKind` includes `"corridor"`; style key `road.corridor` exists in `DEFAULT_STYLE` and the style key tables (`kit/engine/src/views/style.ts`). | Not yet checked — confirmed in task 3.5 (test asserts the written style carries `"road.corridor"`; the Map_Builder itself is task 3.1). |
+| 2 | Places have `id`, `name`, `category`, `x`, `y`; `setDestination({ placeId })` and `setDestination({ point })` both exist on `Engine`. | Not yet checked — confirmed in task 3.5 (every Room reachable) and task 5.12 (Chooser selection calls `setDestination`). |
+| 3 | `BlockedAreaKind` is `"mountain" \| "water" \| "wall"`; a blocked road is left out of `usableRoadIds`, reported by `Engine.getBlockedRoads()`, and `setDestination` returns a `NoWayResult` with a `reason` and a `message` when no route exists. | Not yet checked — confirmed in task 3.5 (a `wall` crosses one corridor of the loop; `getBlockedRoads()` lists it; a deliberately unreachable Room gives `NoWayResult`). |
+| 4 | `MapFile.backgroundPicture` is `{ ref, scale, opacity }`; views draw it only when given an `images` lookup, never load it themselves; a missing picture gives a `Notice`, not an error (`checkBackgroundPicture` in `kit/engine/src/views/layers-areas.ts`). | Not yet checked — confirmed in tasks 4.5 and 4.6 (image load, and a test that removes the lookup entry and checks the page keeps the route and Rooms working). |
+| 5 | `mountFullMap` offers north-up pan/zoom/fit, click-or-tap selection via `onSelect`, keyboard input on the canvas, a `liveRegion` option, and `playerMarker: "arrow"` (`kit/engine/src/views/full-map.ts`, `mount.ts`). | Not yet checked — confirmed in task 4.6 (mount options test) and the E2E_Suite (group 7, keyboard and touch selection). |
+| 6 | Guidance (`getGuidance`, `getGuidanceSentence`) reports distance left, next turn, arrival; `distanceUnitLabel` and `arrivalRadius` are `EngineOptions`; rerouting uses a margin and delay and `getRerouteCount()`. | Not yet checked — confirmed in task 4.6 (engine behaviour on the clinic map), task 6.1 (guidance display tests) and task 5.13 (reroute test using `getRerouteCount()`). |
+| 7 | A view mounted on a canvas of CSS size 0 returns a handle and no error, and starts drawing once the size is 1 to 16384 each way, without a new mount (K3, documented in `views-api.md` "A canvas with no size yet"). | Not yet checked — confirmed in the E2E_Suite (task 7.3; looked at early in 4.8), the only point that needs a real browser rather than a fake canvas, because it depends on layout reflow of a hidden element becoming visible. |
+
+Not supported, and Room_Finder does not offer it (repeated from requirements, no table needed): more
+than one floor, locating a person indoors, a full per-turn route list from the engine (Room_Finder
+builds its own from `Route.parts`), route options such as step-free, rotating minimap and tilted view.
+
+## Map
+
+- File: `apps/room-finder/maps/clinic.map.json`, written by `scripts/make-map.ts` from
+  `src/map/clinic-layout.ts`, `src/map/map-builder.ts` and `src/palette.ts`, mirroring City_Run's
+  `city-layout.ts` / `map-builder.ts` split.
+- Floor plan picture: `scripts/draw-floor-plan.ts` reads the same `clinic-layout.ts` and writes
+  `apps/room-finder/assets/clinic-floor-plan.svg`, an original SVG showing room outlines, door gaps
+  and room names, built from the same node/room data as the map, so the two cannot drift apart. The
+  Map_Script (`scripts/make-map.ts`) calls both the Map_Builder and the floor plan drawer and fails
+  the `npm run make-map` command if either disagrees with its generator (Requirement 1.9 test).
+- Load: `Engine.loadMap` with text bundled via `import clinicText from "../maps/clinic.map.json?raw"`.
+  A failed load shows the first `EngineError` message through the Voice_Layer and renders nothing
+  else (no Choosers populated, no Full_Map mount attempted).
+- Content: at least 16 Rooms across at least 4 categories (for example `exam`, `office`, `waiting`,
+  `service`), roads of kind `corridor` only, at least one loop of corridors, one `wall` blocked area
+  crossing one corridor of that loop. An entrance Room (id `entrance`) from which every other Room is
+  reachable (checked by Property 2, reusing the City_Run "every place reachable" pattern but rooted at
+  `entrance` instead of `depot`).
+- Size: roughly 800 by 600 world units, corridor width 6 (an indoor scale, distinct from City_Run's
+  street widths).
+
+```
+src/map/clinic-layout.ts   data only: nodes, corridors, rooms, the one wall area
+src/map/map-builder.ts     buildMap(layout, palette): MapFile  (style from palette.ts)
+scripts/make-map.ts        writes maps/clinic.map.json (vite-node)
+scripts/draw-floor-plan.ts writes assets/clinic-floor-plan.svg (vite-node)
+```
+
+## Choosing where I am and where I go
+
+- `src/chooser/chooser.ts`: pure function `filterRooms(rooms: PlaceData[], query: string): PlaceData[]`
+  — case-insensitive substring match against `name` or `category`; empty query returns all Rooms in
+  file order (no re-sorting, so order is stable and testable).
+- `src/chooser/chooser-view.ts`: wires a labelled `<input>` and a `<ul>` of real `<button>` options to
+  `filterRooms`, announces the match count in the Live_Region (Requirement 3.2), and calls `onChoose`
+  with the Room id. Two instances are built for "I am at" and "I want to go to"; each keeps its own
+  query and last valid choice so a no-match keeps the previous choice (Requirement 3.3).
+- The "I am at" Chooser sets the Visitor_Position via `Engine.feedPosition` immediately (Requirement
+  3.4) and does not touch the Destination. The "I want to go to" Chooser calls `Engine.setDestination`
+  and triggers the Step_Builder (Requirement 3.5).
+- `mountFullMap`'s `onSelect` hands `{ kind: "place", placeId }` or `{ kind: "point", point }` to
+  `Game.applySelection(selection)`, which applies it to whichever Chooser was last focused/used, or to
+  the Destination Chooser when neither was used yet (`src/game.ts`, a `"start" | "destination" | undefined`
+  field `lastUsedChooser`). A `{ kind: "point", ... }` selection is the Engine's own `snapToRoad` result
+  (the view already snapped it before calling `onSelect`); the Live_Region is told which point was used
+  by reading the resulting Visitor_Position/Destination back, not by a separate snap call.
+- Same Room for start and destination: `Game.applySelection`/`Game.chooseDestination` short-circuits
+  when the two Room ids are equal, shows the Voice_Layer "already there" line, and makes no
+  `setDestination` call (Requirement 3.9).
+- `NoWayResult`: shown through `voice.noWay(result.reason, result.message)` (see "City Run voice fix
+  design" below for why the reason is threaded through), route and Steps are cleared.
+
+## Moving the position
+
+- `src/position/position-step.ts`: pure function
+  `stepPosition(map: EngineMap, position: Position, direction: "forward" | "back" | "left" | "right", stepLengthWorldUnits: number): Position`.
+  A Position_Step is not a raw screen-direction offset; it keeps the Visitor_Position usable by
+  snapping along the corridor graph:
+  1. Snap the current position to its road with `snapToRoad` (already exported by the engine).
+  2. "Forward"/"back" move `stepLengthWorldUnits` further along or against the road's direction,
+     clamped to the road's two end nodes; at a node with more than one corridor, forward continues
+     onto the corridor whose heading is closest to the current heading (keeps movement predictable
+     without a full menu of choices at junctions).
+  3. "Left"/"right" turn the heading by 90 degrees from the current heading, then take one step of
+     `stepLengthWorldUnits` along the nearest corridor in that new heading direction if one starts
+     within a small snap tolerance of the current point (a corridor "branch" at that spot); otherwise
+     the Position_Step is a heading change only (no translation), so the visitor can turn in place at
+     a junction without being thrown into a wall.
+  4. A step that would land inside a `BlockedAreaData` polygon (reusing the point-in-polygon test
+     pattern from City_Run's `src/driving/blocked.ts`, moved to a shared helper in `src/geometry-helpers.ts`
+     local to Room_Finder, not the engine, since it is one function and not yet needed by both
+     applications) is rejected; the position does not move and the heading does not change either.
+  **Step_Length**: `STEP_LENGTH_WORLD_UNITS = 4` (world units), a constant in
+  `src/position/position-step.ts`, chosen as roughly a third of the 6-unit corridor width so a few taps
+  cross a room-sized gap without overshooting a short corridor segment; used identically by the arrow
+  keys, the four step buttons, and the Test_Probe's `setPosition` path is exempt (it sets a position
+  directly for test setup, not through `stepPosition`).
+- `Game.step(direction, nowMs)` calls `stepPosition`, then `Engine.feedPosition(next, headingDegrees, nowMs)`.
+  moving only along usable corridors and never inside a blocked area (Property 7).
+- Arrow keys and the four buttons ("Step forward", "Step back", "Step left", "Step right") call the
+  same `Game.step`, so there is exactly one code path for all five input methods.
+- Tap-to-move ("move me here" control on): the Full_Map's `onSelect` point is fed directly to
+  `Engine.feedPosition` (no `stepPosition` involved — a tap is a direct placement, not a step).
+- Reroute line: `src/run-link/reroute-detector.ts` (a direct copy of City_Run's `RerouteDetector`
+  pattern using `Engine.getRerouteCount()`, reused as its own small module since it is a five-line
+  wrapper and duplicating it avoids a cross-application dependency; promoting it to the engine is
+  recorded as a possible future need in Template_Notes, not a Kit_Defect since it is adequately
+  served by application code).
+
+## Steps in plain words
+
+- `src/steps/step-builder.ts`: `buildSteps(route: Route, destinationName: string): Step[]`.
+  - Walks `route.parts` computing the heading of each part with the engine's `headingOfSegment(a, b)`
+    and classifies each signed heading change with the engine's `classifyTurn(delta)` (thresholds 30
+    and 150 degrees, result `Turn`), both imported from `@kit/index.js`. They live in
+    `kit/engine/src/geometry.ts` and are exported from `src/index.ts` by the planned kit change KE1
+    (task 1.5, see "Kit changes"), so Room_Finder keeps no copy, and the Step_List agrees with what the
+    engine's own `NextTurn` reports by construction. The signed change between two headings is the
+    difference normalised to (-180, 180]; `signedAngleDifference` is not exported and is not part of
+    KE1, so `step-builder.ts` does this one-line normalisation itself.
+  - Accumulates the walking distance of consecutive `"straight-on"` parts into one running total;
+    on a `"left" | "right" | "turn-back"` part boundary, emits one `Step` carrying the accumulated
+    distance *before* that turn and the turn direction, then resets the accumulator.
+  - Appends a final arrival `Step` built from `voice.stepArrival(destinationName)`.
+  - Each `Step` is `{ distanceWorldUnits: number; turn?: Turn; text: string }`, with `text` always
+    produced by a Voice_Layer function (`voice.stepTurn(turn, distanceText)` or `voice.stepArrival(name)`),
+    never assembled inline in `step-builder.ts` (Requirement 7.3).
+  - Reads no clock, no DOM: pure data in, pure data out (Requirement 7.10).
+
+## Link to the same route
+
+- `src/link/route-link.ts`:
+  - `buildRouteLink(origin: string, fromPlaceId: string, toPlaceId: string): string` returns
+    `` `${origin}#from=${encodeURIComponent(fromPlaceId)}&to=${encodeURIComponent(toPlaceId)}` ``.
+  - `parseRouteLink(fragment: string): { from: string; to: string } | { error: string }` parses a
+    `#from=..&to=..` fragment with `URLSearchParams` over the part after `#`, returning a plain error
+    string (never throwing) when `from` or `to` is missing or empty (Requirement 8.8).
+  - Format reasons: a flat `#from=X&to=Y` fragment needs no router, is one line to construct and parse,
+    is readable when pasted into a message, and keeps the page a single static document (no server
+    redirect, consistent with Requirement 11.10's "no server"). Place ids are used, not names, so the
+    link is stable under a Room rename and short.
+- `Game.applyRouteLink(fragment)` calls `parseRouteLink`, then resolves each id against
+  `Engine.getPlaces()`; an id not found triggers `voice.unknownPlace(id)` and that half of the pair is
+  dropped (Requirement 8.4) rather than guessing a nearest Room.
+- `history.replaceState` (not `pushState`) is used whenever the fragment is rewritten after a Chooser
+  change, so each Start_Spot/Destination change does not grow browser history (Requirement 8.5). This
+  call sits in `src/main.ts` (the DOM/clock-reading boundary), fed the new fragment string computed
+  by the pure `buildRouteLink`.
+- Clipboard: `navigator.clipboard.writeText` is tried; on rejection or absence the read-only `<input>`
+  showing the link is selected (`.select()`) and `voice.copyByHand()` is shown (Requirement 8.6).
+
+## Floor plan view
+
+- `mountFullMap(canvas, engine, { onSelect, onNotice, liveRegion, images, playerMarker: "arrow" })`,
+  mounted once in `src/game.ts` at startup, matching City_Run's "mount once, keep for the page's life"
+  rule — there is no overlay to open/close here, since the Full_Map is the only view.
+- `images`: `{ [floorPlanRef]: { image, width, height } }`, built in `src/main.ts` by loading the SVG
+  into an `Image`, awaiting `decode()`, and passing the lookup into the mount call before the first
+  `requestAnimationFrame` (Requirement 6.2). A decode failure gives `voice.pictureMissing()` and an
+  empty `images` lookup — the mount still succeeds and the corridors/Rooms/route keep working, per the
+  engine's own "missing picture is a notice" rule (Requirement 6.3).
+- Resize: `ResizeObserver` on the canvas's container (not the window) calls `handle.resize()`, covering
+  both a window resize and the canvas's container becoming visible after being hidden or zero-size
+  (Requirement 6.6, 6.7); this is the one point of the engine-support table that needs the E2E_Suite
+  rather than a fake canvas, since jsdom/Vitest does not reflow a hidden element becoming visible the
+  way a real browser does.
+- `onNotice`/`liveRegion` are the same two options City_Run uses; every notice text passes through
+  `voice.viewNotice(message)` before display (Requirement 6.4). A `ViewError` returned by the mount
+  call itself goes through `voice.viewError(message)`, and the Choosers/Step_List stay usable
+  (Requirement 6.5 — they do not depend on the mount having succeeded).
+- `fit()` is called right after the first successful map load so the whole floor shows on open
+  (Requirement 6.8).
+
+## Look, palette and differences from City Run
+
+- `src/palette.ts` exports `palette: Palette` with the same shape as City_Run's
+  (`colors`, `lineStyles` keyed by kit style keys, plus a page-colour record — here named `page` instead
+  of `hud`, since there is no HUD). `src/theme.ts` sets the `page` colours as CSS custom properties,
+  same pattern as City_Run's `theme.ts`.
+- Differences from City_Run, each a deliberate choice against Requirement 9:
+  - Light page, dark text (City_Run: dark page `page: "#2b3a3f"`; Room_Finder's page background and
+    City_Run's page background, route line and text colours are distinct values — enforced by the
+    Compare_Test (`tests/compare-with-city-run.test.ts`), which imports both palette modules and
+    compares route line, page background and primary text hex values for inequality, satisfying
+    Requirement 9.5 directly rather than by inspection. The file is created in task 1.2 with this
+    half and extended in task 4.1 with the voice half.)
+  - `playerMarker: "arrow"` (no `"vehicle"`); no tilted view, no minimap — one Full_Map only.
+  - No car picture, no timer readout, no score, no speed readout, no result panel with a "Next run"
+    button — Room_Finder's only "result" state is "arrived" shown via `voice.arrived(name)` and the
+    Step_List's last Step marked done.
+  - Corridor line style, not street styles: `road.corridor` dash/width differ visibly from City_Run's
+    `road.main`/`road.side` (handled already by the engine's own default style per-kind keys; the
+    Palette_File only needs to set them to values distinct from City_Run's, which the same
+    Compare_Test checks for `road.corridor` versus City_Run's `road.main`).
+- Room names on the floor plan (drawn into the SVG) and place labels drawn by the Full_Map view can
+  overlap near a room's doorway. The engine's label placement (`LabelPlacement`/`LabelCandidate` in
+  the views export list) already tries to avoid overlapping its own markers; Room_Finder additionally
+  keeps the SVG's room-name text anchored at each room's centre rather than near a doorway, so the two
+  label sources are drawn in different parts of each room and rarely compete (Requirement 9.7 — no
+  engine change needed, a map/picture authoring choice).
+
+## Contrast
+
+- `src/palette.ts` also exports `textPairs: { text: string; background: string }[]` and
+  `linePairs: { line: string; background: string }[]`, mirroring City_Run's `hudPairs` but covering
+  both page text-on-background (4.5:1, Requirement 10.1) and focus-ring/border/route-line-on-background
+  (3:1, Requirement 10.2) pairs.
+- `src/palette.test.ts` computes `contrastRatio` for every listed pair (the engine already exports
+  `contrastRatio` from `kit/engine/src/views/index.ts` per the views export list, so Room_Finder reuses
+  it rather than re-implementing WCAG contrast maths) and fails below the matching bound.
+- The blocked (`wall`-crossed) corridor is drawn with the engine's existing `blockedRoadStyle` dash
+  (already dashed by default); the route line uses a materially larger `routeLineStyle.widthPx` than
+  ordinary corridors so the two are told apart by shape as well as colour (Requirement 10.3) — a unit
+  test asserts `palette.lineStyles.routeLine.width > palette.lineStyles["road.corridor"].width * 1.5`
+  and that `blockedRoad` carries a non-empty `dash`.
+
+## Voice
+
+- `src/voice.ts`: pure functions, no clock, no DOM, following City_Run's `voice.ts` shape exactly
+  (one function per sentence, a `VOICE_PHRASES` list, a source-scan test). Functions include (names
+  chosen to match Requirement 12.1's list): `pageTitle()`, `oneFloorLine()`, `cannotLocateLine()`,
+  `chooserLabel(which)`, `chooserHelp(which)`, `noMatch()`, `alreadyThere(name)`, `noWay(reason, message)`,
+  `rerouteNotice()`, `arrived(name)`, `stepTurn(turn, distanceText)`, `stepArrival(name)`,
+  `routeLinkCopied()`, `copyByHand()`, `unknownPlace(id)`, `pictureMissing()`, `mapLoadError(message)`,
+  `viewError(message)`, `viewNotice(message)`, `helpText()`.
+- One file structure, mirroring `apps/city-run/src/voice.ts`: a small set of fixed phrase fragments at
+  the top (`DISTANCE_UNIT_LABEL`, fallback texts), the sentence functions grouped by area (map/load,
+  choosing, moving, steps, link, help, labels), then the exported `VOICE_PHRASES: readonly string[]`
+  array used by two tests: (a) the existing-style "no other `src` file hard-codes a sentence" scan
+  (Requirement 12.5, in the voice test file) and (b) a disjointness test asserting no string in
+  Room_Finder's `VOICE_PHRASES` equals a string in City_Run's `VOICE_PHRASES` (Requirement 12.6).
+  Test (b) lives in the Compare_Test (`tests/compare-with-city-run.test.ts`) next to the palette
+  inequality test, so the whole file is the one place Room_Finder's test suite reaches outside
+  `apps/room-finder/`. A comment at the top of that file says that a City_Run change to its voice or
+  palette can break it, and that the fix is to update the Room_Finder side to stay different, never to
+  loosen the test. Task 1.2 creates the file with the palette half; task 4.1 adds the voice half.
+- The Guidance_Sentence (`Engine.getGuidanceSentence`) is displayed as returned and never passed
+  through any `voice.ts` function (Requirement 12.3, 5.5) — enforced by a lint-level convention plus
+  a unit test that `voice.ts`'s exported function set contains no function taking a `Guidance` value.
+
+## Architecture
+
+```
+index.html
+src/main.ts              reads the clock and the DOM; builds the Game and the Page
+src/frame-loop.ts        requestFrame + now injected; calls game.frame(nowMs)
+src/game.ts              Game: engine, chooser state, route link, reroute detector
+src/map/                 clinic-layout.ts, map-builder.ts
+src/chooser/             chooser.ts (filterRooms), chooser-view.ts
+src/steps/               step-builder.ts (imports the engine's turn helpers)
+src/position/            position-step.ts
+src/link/                route-link.ts
+src/geometry-helpers.ts  point-in-polygon helper shared by position-step
+src/voice.ts  src/theme.ts  src/palette.ts
+src/test-probe.ts        window.__roomFinder, only with ?test
+src/ui/                  page.ts, step-list-view.ts, help.ts, live-region.ts
+maps/clinic.map.json
+assets/clinic-floor-plan.svg
+scripts/make-map.ts  scripts/draw-floor-plan.ts
+tests/                   Vitest (compare-with-city-run.test.ts is the only file that imports City_Run)
+e2e/                      Playwright specs
+docs/hook-log.md
+```
+
+Data flows one way each frame: `frame-loop` gives `nowMs` to `Game.frame`. `Game` reads no per-frame
+input of its own (there is no continuous driving loop; Choosers, buttons and keys call `Game` methods
+directly on user action), feeds the Visitor_Position to the engine only on a Position_Step or a tap,
+and the Full_Map view reads the engine on its own schedule via `requestAnimationFrame`. The Step_List
+and guidance line re-render whenever `Game`'s route changes (an explicit `onRouteChange` callback, not
+a poll).
+
+## Components and Interfaces
+
+```ts
+// src/chooser/chooser.ts
+export function filterRooms(rooms: PlaceData[], query: string): PlaceData[]
+
+// kit/engine/src/index.ts (added by KE1, task 1.5; signatures as in geometry.ts, no behaviour change)
+export { headingOfSegment, classifyTurn } from "./geometry.js"
+//   headingOfSegment(a: Point, b: Point): number   degrees, 0 is right, 90 is down
+//   classifyTurn(delta: number): Turn              "straight-on" up to 30, "turn-back" beyond 150
+
+// src/steps/step-builder.ts  (imports headingOfSegment and classifyTurn from "@kit/index.js")
+export interface Step { distanceWorldUnits: number; turn?: Turn; text: string }
+export function buildSteps(route: Route, destinationName: string): Step[]
+
+// src/position/position-step.ts
+export const STEP_LENGTH_WORLD_UNITS = 4
+export type StepDirection = "forward" | "back" | "left" | "right"
+export function stepPosition(
+  map: EngineMap,
+  position: Position,
+  direction: StepDirection,
+  stepLengthWorldUnits: number,
+): Position
+
+// src/link/route-link.ts
+export function buildRouteLink(origin: string, fromPlaceId: string, toPlaceId: string): string
+export function parseRouteLink(fragment: string): { from: string; to: string } | { error: string }
+
+// src/game.ts
+export class Game {
+  constructor(deps: { engine: Engine; mapText: string })
+  start(): StartResult
+  chooseStart(selection: RoomSelection): void
+  chooseDestination(selection: RoomSelection): ChooseResult
+  applySelection(selection: FullMapSelection): void
+  step(direction: StepDirection, nowMs: number): void
+  applyRouteLink(fragment: string): void
+  currentRouteLink(origin: string): string | undefined
+  frame(nowMs: number): FrameSummary
+}
+```
+
+`FrameSummary` holds the Step_List, the guidance sentence, the distance left, `rerouted`, and the
+message to show, if any — the Room_Finder analogue of City_Run's `FrameSummary`, without phase, car,
+elapsed, distance (odometer) or speed.
+
+## Data Models
+
+- `Step`, `StepDirection` as above.
+- `ClinicLayout`: `{ nodes, roads, places, blockedAreas, props }` using the kit's data types, same
+  shape as City_Run's `CityLayout`.
+- `Palette`: `{ colors: Record<string,string>, lineStyles: Record<string,{width:number,dash?:number[]}>, page: Record<string,string> }`.
+- `RoomSelection`: `{ placeId: string }` (a Chooser always resolves to a known Room id; a Full_Map tap
+  snapped to a bare point is handled separately as `FullMapSelection` with `kind: "point"`).
+
+## Correctness Properties
+
+*A property is a characteristic or behavior that should hold true across all valid executions of a
+system — essentially, a formal statement about what the system should do. Properties serve as the
+bridge between human-readable specifications and machine-verifiable correctness guarantees.*
+
+Each property below is written to run alone in under 1 second with `numRuns` of at least 100, using
+small generated maps/rooms/sequences (a handful of nodes/rooms, short step sequences), following the
+same sizing discipline City_Run's own sub-task 16.1 (in its spec) had to retrofit — Room_Finder applies it from the start.
+
+### Property 1: Map round trip
+
+For any Layout_Data the Map_Builder is given, `Engine.loadMap(JSON.stringify(buildMap(layout, palette)))`
+succeeds and `getMap()` equals the built map plus its derived fields.
+
+**Validates: Requirements 1.10**
+
+### Property 2: Every Room reachable from the entrance
+
+For the clinic map (a fixed map, not a generated one — this property is checked once as an example
+over the real `clinic.map.json`, since reachability-from-entrance is a property of one specific map,
+not a universal law over all maps), `setDestination` from `entrance` returns a `Route` for every Room.
+
+**Validates: Requirements 1.7**
+
+(Classified as an example/integration-style check against the shipped map rather than a `for all maps`
+property, since Requirement 1.7 is about this map, not about Layout_Data in general.)
+
+### Property 3: Chooser filter is a case-insensitive substring match
+
+For any list of Rooms and any query string, `filterRooms` returns exactly the Rooms whose name or
+category contains the query, ignoring case, and returns every Room for an empty query.
+
+**Validates: Requirements 3.2**
+
+### Property 4: Position_Step stays on a usable corridor and outside every blocked area
+
+For any clinic-shaped small map, any starting position on a usable corridor, and any sequence of
+Position_Steps, the resulting position after each step is finite, lies on a usable corridor (within
+floating-point tolerance of `snapToRoad`'s own distance), and is outside every blocked area polygon.
+
+**Validates: Requirements 4.2, 4.7**
+
+### Property 5: Distance left never rises while on the route
+
+For any generated small map, destination and sequence of Position_Steps taken along the route's own
+geometry, `Engine.getGuidance().distanceLeftWorldUnits` never increases from one fed position to the
+next.
+
+**Validates: Requirements 4.8**
+
+### Property 6: Step_List distance sums to the route length
+
+For any generated route, the sum of `buildSteps(route, name).map(s => s.distanceWorldUnits)` equals
+`route.lengthWorldUnits` within 0.01 world units.
+
+**Validates: Requirements 7.7**
+
+### Property 7: Step_List length is bounded by turns plus one
+
+For any generated route, `buildSteps(route, name).length` is at most the number of `"left" | "right" |
+"turn-back"` part-boundaries in the route plus one (the arrival Step).
+
+**Validates: Requirements 7.8**
+
+### Property 8: Mirroring a map swaps left Steps for right Steps
+
+For any generated map and route, building Steps from the route on `mirrorMap(map)`'s mirrored
+equivalent route swaps every `"left"` Step for `"right"` and every `"right"` for `"left"`, and changes
+no distance and no `"turn-back"` or arrival Step.
+
+**Validates: Requirements 7.9**
+
+### Property 9: Route_Link round trip
+
+For any pair of place ids drawn from the clinic map's Room ids, `parseRouteLink(buildRouteLink(origin,
+from, to).split("#")[1])` returns `{ from, to }` equal to the original pair.
+
+**Validates: Requirements 8.7**
+
+### Property 10: Route_Link parsing never throws
+
+For any text, `parseRouteLink(text)` returns either a `{ from, to }` pair or a `{ error }` value, and
+never throws.
+
+**Validates: Requirements 8.8**
+
+### Property 11: Voice_Layer lines carry the name and stay short
+
+For any generated Room name, every Voice_Layer function that takes a name as its argument returns a
+non-empty string of at most 120 characters that contains the name.
+
+**Validates: Requirements 12.4**
+
+## Review of redundancy
+
+Properties were checked pairwise for subsumption before finalizing: Property 4 (stays on a corridor,
+outside blocked areas) is not merged with Property 5 (distance never rises), since one is an invariant
+over arbitrary step sequences and the other is specific to following a route — neither implies the
+other. Property 6 (distance sum) and Property 7 (Step count bound) both constrain `buildSteps` but
+check unrelated facts (a sum versus a count) and are kept separate per the "attributes on new nodes"
+non-redundancy guidance. Property 9 (link round trip) and Property 10 (link never throws) are kept
+separate because Property 10 must also hold for inputs for which Property 9's round trip does not
+apply (malformed text).
+
+## Error Handling
+
+- Map load error (`LoadResult` with `errors`): first `EngineError.message` shown via
+  `voice.mapLoadError(message)`; no map rendered, no Choosers populated, no Full_Map mount attempted
+  (Requirement 1.2).
+- `NoWayResult` from `setDestination`: `voice.noWay(result.reason, result.message)` (see City Run voice
+  fix design below for the shared reason-classification helper); no route drawn, no Steps shown
+  (Requirement 3.8).
+- `ViewError` from `mountFullMap`: `voice.viewError(message)`; Choosers and Step_List keep working
+  (Requirement 6.5).
+- Missing floor-plan picture (decode failure or a notice from `checkBackgroundPicture`):
+  `voice.pictureMissing()`; corridors, Rooms, route keep working (Requirement 6.3).
+- Unknown place id in a Route_Link: `voice.unknownPlace(id)`; the other half of the pair (if valid) is
+  still applied; no route drawn when either half is missing (Requirement 8.4).
+- Clipboard unavailable or rejected: the read-only link field is selected, `voice.copyByHand()` shown
+  (Requirement 8.6).
+- `EngineError` from `feedPosition` (should not occur given `stepPosition`'s own clamping, but is
+  handled defensively as City_Run does): shown once per distinct message via `voice.viewError`-style
+  wrapper, no crash.
+
+## Early real-browser look
+
+Scheduled as its own task (task 4.8, immediately after the Full_Map is first mounted with the clinic
+map in task 4.5 and the build check in 4.7, and before the Choosers, Step_Builder, Route_Link, and the
+polish tasks of group 6 and the contrast checks) — not left to the end as
+City_Run's template-driven plan did. At that point the page can already show the floor plan and
+pan/zoom; this is enough to look at in a real Chromium window at 1280x800 and 375x667, with
+screenshots saved to `apps/room-finder/docs/early-look/`. The task records what the look found
+(readability of room names against the picture, the zero-size-canvas wait behavior of Requirement 6.7
+confirmed live, touch target sizes) in its own note `apps/room-finder/docs/early-look.md`, separate
+from `docs/hook-log.md` (the hook check, task 3.6, has its own file). This mirrors the lesson City_Run's
+Template_Notes flagged as unaddressed by the template (see Template_Notes below).
+
+## Voice file structure
+
+```
+src/voice.ts
+  // constants
+  export const DISTANCE_UNIT_LABEL = "m";
+  const MAP_LOAD_FALLBACK = "...";
+
+  // map / load
+  export function mapLoadError(message: string): string
+  export function pictureMissing(): string
+
+  // one floor / cannot locate
+  export function oneFloorLine(): string
+  export function cannotLocateLine(): string
+
+  // choosing
+  export function chooserLabel(which: "start" | "destination"): string
+  export function chooserHelp(which: "start" | "destination"): string
+  export function noMatch(): string
+  export function alreadyThere(name: string): string
+  export function noWay(reason: NoWayReason, message: string): string
+
+  // moving
+  export function rerouteNotice(): string
+  export function arrived(name: string): string
+
+  // steps
+  export function stepTurn(turn: Turn, distanceText: string): string
+  export function stepArrival(name: string): string
+
+  // link
+  export function routeLinkCopied(): string
+  export function copyByHand(): string
+  export function unknownPlace(placeId: string): string
+
+  // views / help
+  export function viewError(message: string): string
+  export function viewNotice(message: string): string
+  export function pageTitle(): string
+  export function helpText(): string
+
+  export const VOICE_PHRASES: readonly string[] = [ ... ];
+```
+
+This grouping mirrors City_Run's `voice.ts` (run/route lines, failures, help, labels, then
+`VOICE_PHRASES`) so a reader of both files recognizes the shape immediately, while the group names
+differ because Room_Finder has no run/result/score section.
+
+## Testing Strategy
+
+- Default_Suite (`npm test` in `apps/room-finder/`, Vitest with fast-check): the properties above
+  (Property 1-11) plus unit tests for `filterRooms` edge cases (whitespace-only query, no matches),
+  `stepPosition` at a junction, `buildSteps` on a straight corridor and on a corridor with a single
+  turn, `route-link` malformed-fragment examples, the Map_Builder round trip, palette contrast,
+  mount-option wiring with fake mount functions, `index.html` landmarks, and the "no file hard-codes a
+  voice sentence" scan. The Compare_Test (`tests/compare-with-city-run.test.ts`) holds both
+  cross-application checks, the voice-phrase disjointness test and the palette inequality test, with a
+  comment at its top saying that a City_Run change to voice or palette can break it and that the fix
+  is to update the Room_Finder side, never to loosen the test. Target runtime under 20 seconds,
+  limit 60 (Requirement 13.2).
+- Kit-side test (KE1, in `kit/engine/tests/`): `headingOfSegment` and `classifyTurn` are exported from
+  the index and behave as today.
+- Each property test is timed alone and reported (Requirement 13.3); case sizes (map node/room counts,
+  step-sequence lengths) are kept small from the start rather than retrofitted, learning from City_Run's
+  sub-task 16.1 (in its spec).
+- Kit tests before each commit touching `kit/`: `npm --prefix kit/engine run test` and
+  `npm run test:kit` in `kit/` (`kit/` is touched only by KE1, task 1.5, and by one Kit_Defect fix if
+  one is found; the City Run voice fix touches `apps/city-run/` only).
+- E2E_Suite (`npm run test:e2e`, Playwright, Chromium, against `vite preview`): load and first route at
+  1280x800; keyboard-only Chooser search and selection with Step_List/route verification; real
+  ArrowKey presses with reroute-line verification via the Test_Probe; a real touch tap on a Room at
+  375x667; opening a Route_Link; no network request after load; no sideways scroll at 375; the
+  zero-size-canvas-then-shown case (the one engine-support point that needs a real browser, per the
+  table above); contrast of rendered text at both sizes using computed styles.
+- Measured, not gated: median and 95th percentile frame time of the page (E2E_Suite) and route time on
+  `clinic.map.json` (a script analogous to City_Run's `route-time.ts`).
+- No test is skipped, no time limit is raised, no threshold is loosened (Requirement 13.4).
+
+## Kit Hooks
+
+As in City_Run: `kit/.kiro/hooks/` fires only when `kit/` is the workspace folder. Task 3.6 (right after
+the first map save in 3.4) records in `apps/room-finder/docs/hook-log.md` whether each hook fired, with
+the by-hand fallback command from `kit/README.md` when it does not, and the checkpoint task 8.3
+re-runs the check (Requirement 13.13).
+
+## Kit changes
+
+One kit change is planned, **KE1** (task 1.5), a planned export and not a defect. The engine's
+`index.ts` exports `headingOfSegment` and `classifyTurn` from `geometry.ts`, so the Step_Builder uses
+the engine's own turn rules and Room_Finder keeps no copy. KE1 is one kit commit, `Engine: export turn
+helpers`, holding: the export (no behaviour change); one line each in `kit/engine/docs/api.md` and in
+the API-rules steering file `kit/.kiro/steering/engine-api.md`; and a test in `kit/engine/tests/`
+that both functions are exported from the index and give the same results as today (headings of the
+four axis directions, and the 30 and 150 degree boundaries of `classifyTurn`). The steering facts test
+is updated where it checks the API text. Before the commit, `npm --prefix kit/engine run test` and
+`npm run test:kit` in `kit/` run as separate commands. `signedAngleDifference` stays unexported and
+is not part of KE1.
+
+Two kit commits are reserved for the block: KE1, and one for a Kit_Defect. A Kit_Defect found while
+building is fixed in its own task, its own commit, with its own test, a doc entry, and the steering
+facts test, and is listed as KD1 in the checkpoint report (Requirement 15.2); a second defect is
+reported to the user before any further kit change. A missing feature that is not a defect (for
+example `getRerouteCount`-style helpers for a non-driving application, or promoting the point in
+polygon helper) is recorded in Template_Notes and the report, and the kit is not changed (Requirement
+15.3). Task 1.4 is the explicit "decide reported Kit_Defects" task, marked "not needed" if none
+surface before it runs (Requirement 15.4); it runs before task 1.5 and before any task that depends
+on a defect fix.
+
+## City Run voice fix design
+
+Requirement 14 fixes `apps/city-run/src/voice.ts`'s `noWay` function, which today always says "The lake
+disagrees." regardless of cause. The fix is entirely in City_Run's application code; no file under
+`kit/` changes.
+
+- **Cause classification**: a new small function `src/no-way-cause.ts` (in `apps/city-run/src/`) —
+  `classifyNoWayCause(reason: NoWayReason, blockedRoads: { roadId: string }[], blockedAreas: BlockedAreaData[], roads: RoadData[]): "lake" | "other"`.
+  - Returns `"other"` immediately unless `reason === "blocked-roads-cut-the-way"` (Requirement 14.1's
+    first condition).
+  - Otherwise, for each `roadId` the engine's `Engine.getBlockedRoads()` lists, finds the
+    `BlockedAreaData` whose polygon caused that road to be excluded. The engine does not report *which*
+    blocked area excluded a given road directly in `getBlockedRoads()`'s return shape (it returns
+    `{ roadId, notices }`), so City_Run re-derives the area by testing, for each blocked area in
+    `engine.getMap()!.blockedAreas`, whether the named road's geometry crosses that area's polygon —
+    reusing the same `segmentCrossesPolygon`-equivalent test City_Run's own `src/driving/blocked.ts`
+    already has for the car, applied here to road endpoints instead of the car's position. (This
+    mirrors, in application code, the private test the engine's own `classifyBlockedRoads` runs
+    internally; it is not re-exported, so City_Run writes a short local copy rather than depending on
+    an internal module path — recorded as a possible future export in Room_Finder's Template_Notes
+    only if Room_Finder independently needs it, which it does not since Room_Finder has no lake joke.)
+  - Returns `"lake"` only when every blocked road from `getBlockedRoads()` is excluded by an area of
+    kind `"water"`; returns `"other"` as soon as one excluded road is crossed by a `"mountain"` or
+    `"wall"` area, or by a mix (Requirement 14.1, 14.2).
+- **Voice change**: `voice.noWay(cause: "lake" | "other", engineMessage: string): string` — when
+  `cause === "lake"`, keeps today's text; otherwise returns a neutral line that still carries
+  `engineMessage` verbatim but drops "The lake disagrees." (Requirement 14.2). `VOICE_PHRASES` gains the
+  neutral line's fixed fragment (Requirement 14.5).
+- **Call site**: `src/ui/hud.ts`'s existing `this.noWay = summary.message === undefined ? undefined :
+  noWay(summary.message)` becomes `noWay(classifyNoWayCause(...), summary.message)`; `Game`'s
+  `FrameSummary` gains the `NoWayResult.reason` alongside its existing `message` so `hud.ts` has what
+  it needs without calling the engine itself (keeping `hud.ts`'s existing "no engine import" shape).
+- **Tests**: one test per `NoWayReason` value (five total) and three geometry cases (excluded road by
+  water only, by mountain only, by both) — eight cases confirming the lake line appears only in the
+  water-only case under the `blocked-roads-cut-the-way` reason (Requirement 14.4). The existing voice
+  tests asserting the old unconditional lake text are the only ones changed, and are named in the
+  Voice_Fix commit body (Requirement 14.6).
+- This is its own task (task 2.1) with its own commit, changing no file under `kit/` (Requirement 14.3,
+  14.6).
+
+## Template feedback
+
+### Template_Notes
+
+Each lesson City_Run's `design.md` "Template feedback" section listed as still short, answered in
+turn (Requirement 15.8):
+
+1. **The six-task count.** *Helped?* No — the template test (`kit/scripts/template.test.ts`) still
+   counts exactly six top-level tasks, so Room_Finder's tasks.md (see `tasks.md`, 8 groups) necessarily
+   diverges from the template's own task skeleton rather than extending it; the template's task
+   skeleton is used as a checklist of content, not copied verbatim task-for-task. *What was done in
+   Room_Finder:* Goal and result (route/steps, no timer/score), build and hosting, error handling, the
+   hook check and the early browser look are each given an explicit task of their own, per Requirement
+   15.7, intentionally exceeding six. *Still lacks it:* Yes — the template's hard-coded six-task count
+   is unchanged in this block (Requirement 15.9 forbids changing the template here); it is proposed
+   above as a template change the kit maintainer should consider (allow more top-level tasks, or stop
+   asserting an exact count and assert a minimum set of named parts instead).
+2. **No slot for a kit change found during a build.** *Helped?* No. *What was done:* task 1.4 is an
+   explicit "decide reported Kit_Defects" task before any task that might depend on one, marked "not
+   needed" if none surface (Requirement 15.4), and task 1.5 (KE1) is a planned slot for a kit change
+   that is an export and not a defect: the engine exports `classifyTurn` and `headingOfSegment`
+   instead of Room_Finder copying them. Two kit commits were reserved up front, one for KE1 and one
+   for a defect. This answers the gap in the application's own tasks.md rather than the template.
+   *Still lacks it:* Yes — the template itself has no such slot; proposed template addition: a task
+   "0. Kit changes" with two parts, a planned list of kit changes (each its own commit with doc lines
+   and a test) and a defect triage with the same "not needed" escape hatch.
+3. **No early real-browser look.** *Helped?* No. *What was done:* task 4.8 is the early browser look,
+   placed right after the Full_Map first draws the floor plan and before the Choosers, the
+   Step_Builder and the polish tasks (see "Early real-browser look" above) — directly addressing what
+   City_Run only discovered after the fact in its own sub-task 16. *Still lacks it:* Yes — the
+   template's task skeleton still lists browser checks last (its sub-task 6.3); proposed addition: a
+   note after the Views task recommending an early look once anything draws, separate from the final
+   browser checks of sub-task 6.3.
+4. **Nothing on views mounted in hidden or zero-size areas.** *Helped?* No. *What was done:* the
+   engine-support table above calls out K3's zero-size-wait behavior explicitly and routes its
+   confirmation to the E2E_Suite rather than a fake-canvas unit test, and the Full_Map's `ResizeObserver`
+   is attached to the canvas's container specifically to catch "became visible" as well as "was
+   resized" (see "Floor plan view" above). *Still lacks it:* Yes — the template's Views section has no
+   line about this; proposed addition: one sentence noting that a canvas inside a toggled or
+   initially-hidden element needs its own resize/visibility handling, with a pointer to the engine's
+   "canvas with no size yet" behavior.
+5. **Nothing on slow property tests.** *Helped?* No. *What was done:* Room_Finder's Correctness
+   Properties section states up front that case sizes are kept small from the start (small maps, short
+   step sequences), and each property test is timed alone and reported per Requirement 13.3, rather
+   than discovered as a problem after the fact as in City_Run's sub-task 16.1. *Still lacks it:* Yes —
+   proposed addition to the template's Checks section: "keep generated map/route sizes small; time each
+   property test alone before relying on the default suite's total time."
+6. **The hook scope (`kit/` workspace folder).** *Helped?* Partially — `kit/README.md` already states
+   this fact (added during City_Run's sub-task 16), so Room_Finder's hook-check task (3.6) can cite it
+   directly rather than rediscovering it. *What was done:* the hook-check task records the same
+   by-hand fallback. *Still lacks it:* The template itself (as opposed to `kit/README.md`) still has no
+   line about workspace-folder scope; proposed addition: a one-line pointer from the template's hook
+   check sub-task to `kit/README.md`'s Hooks section.
+7. **Nothing on a test-only probe.** *Helped?* No. *What was done:* `src/test-probe.ts` follows
+   City_Run's `?test` convention directly, with its exposed shape specified exactly in Requirement
+   13.11, designed up front rather than invented ad hoc. *Still lacks it:* Yes — the template has no
+   mention of a `?test`-gated probe or what it may safely expose; proposed addition: a short note in
+   the template's Checks section describing the `?test` query convention, the rule that it must not be
+   set without the query, and a short list of what a probe may expose (read-only state plus a small
+   number of test-setup setters).
+
+The template is not changed in this block (Requirement 15.9); each "still lacks it" above is a proposal
+for the kit maintainer, not an edit made here.
+
+## Not done
+
+- No second floor, no floor choice, no stairs or lift.
+- No sound, no saved visit history.
+- No maker-made map for this block: `clinic.map.json` is written by `scripts/make-map.ts` from
+  hand-written Layout_Data, and the Floor_Plan_Picture is traced over that same data by
+  `scripts/draw-floor-plan.ts` — redone in the maker once it exists, per Requirement 1.11.
+- No promotion of the point-in-polygon helper or of `signedAngleDifference` to the engine in this
+  block; recorded above as possible future needs, not defects. (`classifyTurn` and `headingOfSegment`
+  are exported by the planned kit change KE1, task 1.5, so they are not on this list.)
