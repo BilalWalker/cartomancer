@@ -1,0 +1,105 @@
+/**
+ * The one file that holds every colour of Room Finder.
+ *
+ * `colors` and `lineStyles` use the kit's map style keys; the map builder
+ * copies them into the map file. `page` holds the page colours; they are set
+ * as CSS custom properties at start. Swap the values here to change the look.
+ * Light page, dark text, flat shapes.
+ */
+
+export interface PaletteLineStyle {
+  width: number;
+  dash?: number[];
+}
+
+export interface Palette {
+  colors: Record<string, string>;
+  lineStyles: Record<string, PaletteLineStyle>;
+  page: Record<string, string>;
+}
+
+/** Two colours, as hex values, that are drawn one on the other. */
+export interface ColorPair {
+  text: string;
+  background: string;
+}
+
+export interface LinePair {
+  line: string;
+  background: string;
+}
+
+export const palette: Palette = {
+  colors: {
+    "road.main": "#ffffff",
+    "road.side": "#ffffff",
+    "road.footpath": "#ffffff",
+    "road.corridor": "#ffffff",
+    roadOutline: "#5f6b73",
+    ground: "#efece4",
+    "blockedArea.mountain": "#b8b2a4",
+    "blockedArea.water": "#b9d3dc",
+    "blockedArea.wall": "#4d4d4d",
+    blockedRoad: "#a8200f",
+    prop: "#c9d2cc",
+    raisedBlockTop: "#e4e0d5",
+    raisedBlockSide: "#c4bfb0",
+    routeLine: "#00695c",
+    routeLineOutline: "#00332c",
+    playerMarker: "#b00020",
+    destinationMarker: "#6a3d00",
+    placeLabelText: "#161616",
+    placeLabelBackground: "#ffffff",
+    rim: "#4d4d4d",
+    northMark: "#161616",
+  },
+  lineStyles: {
+    "road.main": { width: 4 },
+    "road.side": { width: 4 },
+    "road.footpath": { width: 4 },
+    "road.corridor": { width: 4 },
+    roadOutline: { width: 1.5 },
+    blockedRoad: { width: 3, dash: [5, 4] },
+    blockedAreaOutline: { width: 1.5 },
+    propOutline: { width: 1 },
+    routeLine: { width: 7 },
+    routeLineOutline: { width: 1.5 },
+    rim: { width: 2 },
+  },
+  page: {
+    text: "#161616",
+    textMuted: "#4a4a4a",
+    panel: "#ffffff",
+    buttonText: "#ffffff",
+    button: "#0b5c52",
+    errorText: "#8a1c12",
+    errorBackground: "#fdecea",
+    focusRing: "#8a4b00",
+    page: "#f7f5ef",
+  },
+};
+
+/** Every text and background pair that must keep a contrast of 4.5 to 1. */
+export const textPairs: readonly ColorPair[] = [
+  { text: palette.page.text!, background: palette.page.page! },
+  { text: palette.page.text!, background: palette.page.panel! },
+  { text: palette.page.textMuted!, background: palette.page.page! },
+  { text: palette.page.textMuted!, background: palette.page.panel! },
+  { text: palette.page.buttonText!, background: palette.page.button! },
+  { text: palette.page.errorText!, background: palette.page.errorBackground! },
+  { text: palette.colors.placeLabelText!, background: palette.colors.placeLabelBackground! },
+];
+
+/** Every line and background pair that must keep a contrast of 3 to 1. */
+export const linePairs: readonly LinePair[] = [
+  { line: palette.page.focusRing!, background: palette.page.page! },
+  { line: palette.page.focusRing!, background: palette.page.panel! },
+  { line: palette.page.button!, background: palette.page.page! },
+  { line: palette.colors.routeLine!, background: palette.colors.ground! },
+  { line: palette.colors.routeLine!, background: palette.colors["road.corridor"]! },
+  { line: palette.colors.roadOutline!, background: palette.colors.ground! },
+  { line: palette.colors.blockedRoad!, background: palette.colors.ground! },
+  { line: palette.colors.blockedRoad!, background: palette.colors["road.corridor"]! },
+  { line: palette.colors.playerMarker!, background: palette.colors.ground! },
+  { line: palette.colors.destinationMarker!, background: palette.colors.ground! },
+];
