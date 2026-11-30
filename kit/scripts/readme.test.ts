@@ -6,6 +6,13 @@ import { test } from 'node:test';
 
 const kitRoot = join(import.meta.dirname, '..');
 
+test('README.md explains the hooks and how to run them by hand', () => {
+  const text = readFileSync(join(kitRoot, 'README.md'), 'utf8');
+  for (const phrase of ['check-map-file', 'kit-tests-after-task', 'workspace folder', 'check-map.ts', 'after-task.ts']) {
+    assert.ok(text.includes(phrase), `README.md does not mention: ${phrase}`);
+  }
+});
+
 test('every path in backticks in README.md exists', () => {
   const text = readFileSync(join(kitRoot, 'README.md'), 'utf8').replace(/```[\s\S]*?```/g, '');
   const paths = [...text.matchAll(/`([^`\s]+)`/g)]
