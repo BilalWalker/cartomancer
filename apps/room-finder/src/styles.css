@@ -54,6 +54,112 @@ section {
   margin: 0 0 12px;
 }
 
+/* Text for screen readers only; it stays in the page for aria-describedby. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Controls. The DOM order is the reading order and the tab order; nothing
+   here reorders it. Chosen state is shown by weight and underline as well as
+   colour. */
+button,
+input {
+  font: inherit;
+  max-width: 100%;
+}
+
+button {
+  padding: 6px 12px;
+  color: var(--page-button-text);
+  background: var(--page-button);
+  border: 2px solid var(--page-button);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+button[aria-pressed="true"] {
+  font-weight: bold;
+  text-decoration: underline;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+input {
+  min-width: 0;
+  padding: 6px 8px;
+  color: var(--page-text);
+  background: var(--page-panel);
+  border: 2px solid var(--page-text-muted);
+  border-radius: 4px;
+}
+
+input[type="search"],
+input[type="text"] {
+  width: 100%;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+}
+
+#choosers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
+}
+
+#clear-route-box {
+  grid-column: 1 / -1;
+}
+
+#choosers ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 4px;
+  list-style: none;
+  /* A long list scrolls inside its own box, so the plan is not pushed far
+     down a phone. The buttons in it take focus, so the keyboard reaches it. */
+  max-height: 12rem;
+  overflow-y: auto;
+  border: 1px solid var(--page-text-muted);
+}
+
+#position-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+
+#link-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+#link-controls label {
+  flex: 1 1 100%;
+}
+
+#link-controls input {
+  flex: 1 1 200px;
+}
+
 #step-list {
   margin: 0;
   padding-left: 1.5rem;
@@ -63,10 +169,12 @@ section {
   font-weight: bold;
 }
 
+/* The box has the shape of the floor (800 by 600), so fitting the plan
+   leaves no empty bands. It is never taller than 75% of the window height. */
 #map-container {
-  width: 100%;
-  height: 60vh;
-  min-height: 240px;
+  width: min(100%, calc(75vh * 4 / 3));
+  aspect-ratio: 4 / 3;
+  margin: 0 auto;
   background: var(--page-panel);
 }
 
@@ -79,4 +187,13 @@ section {
 :focus-visible {
   outline: 3px solid var(--page-focus-ring);
   outline-offset: 2px;
+}
+
+/* Touch: every button and field is at least 48 by 48 CSS pixels. */
+@media (pointer: coarse) {
+  button,
+  input {
+    min-width: 48px;
+    min-height: 48px;
+  }
 }

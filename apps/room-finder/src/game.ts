@@ -19,6 +19,7 @@ import {
   moveProblem,
   noWay,
   rerouteNotice,
+  routeCleared,
   routeProblem,
   startSetTo,
   startSnapped,
@@ -241,6 +242,18 @@ export class Game {
     this.destinationRoomId = undefined;
     this.destinationPoint = { x: selection.point.x, y: selection.point.y };
     return this.plan(destinationSnapped(snapped.x, snapped.y));
+  }
+
+  /**
+   * Forget the destination, the route and the Steps. The position and the
+   * start Room stay, so a new destination can be chosen at once.
+   */
+  clearRoute(): ChoiceOutcome {
+    this.engine.clearDestination();
+    this.destinationRoomId = undefined;
+    this.destinationPoint = undefined;
+    this.rerouteDetector.reset();
+    return this.noRoute(routeCleared());
   }
 
   /** Turn the "move me here" control on or off. */

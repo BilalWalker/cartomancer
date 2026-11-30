@@ -12,7 +12,7 @@ import type {
 } from "./chooser/chooser-view.js";
 import type { ChoiceOutcome, Game } from "./game.js";
 import type { GuidanceDisplay } from "./guidance-page.js";
-import { stepsReplaced } from "./voice.js";
+import { clearRouteLabel, stepsReplaced } from "./voice.js";
 
 export interface ChoosingPageOptions {
   doc: ChooserDocument;
@@ -76,7 +76,17 @@ export function wireChoosing(options: ChoosingPageOptions): ChoosingPage {
 
   const startBox = doc.createElement("div");
   const destinationBox = doc.createElement("div");
-  choosers.append(startBox, destinationBox);
+  // The clear button comes after both Choosers, so the tab order follows the
+  // reading order: start, destination, clear.
+  const clearBox = doc.createElement("div");
+  clearBox.id = "clear-route-box";
+  const clearButton = doc.createElement("button");
+  clearButton.type = "button";
+  clearButton.id = "clear-route";
+  clearButton.textContent = clearRouteLabel();
+  clearButton.addEventListener("click", () => show(game.clearRoute()));
+  clearBox.append(clearButton);
+  choosers.append(startBox, destinationBox, clearBox);
 
   const startChooser = createChooserView({
     doc,

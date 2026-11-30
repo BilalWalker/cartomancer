@@ -1,10 +1,19 @@
 // Fills the static landmarks of index.html with text from the voice layer.
 // Pure of globals: the caller passes the document.
-import { cannotLocateLine, oneFloorLine, pageTitle } from "./voice.js";
+import {
+  cannotLocateLine,
+  helpText,
+  mapAlternative,
+  mapName,
+  oneFloorLine,
+  pageTitle,
+  regionLabel,
+} from "./voice.js";
 
 export interface ShellElement {
   textContent: string | null;
   hidden?: boolean;
+  setAttribute?(name: string, value: string): void;
 }
 
 export interface ShellDocument {
@@ -17,8 +26,20 @@ export const SHELL_IDS = {
   title: "page-title",
   oneFloor: "one-floor-line",
   cannotLocate: "cannot-locate-line",
+  helpText: "help-text",
+  mapAlternative: "map-alternative",
   error: "page-error",
 } as const;
+
+/** The regions that get an accessible name, with their element ids. */
+export const REGION_IDS = {
+  choosers: "choosers",
+  steps: "step-list-region",
+  map: "map-region",
+} as const;
+
+/** The canvas id. */
+export const CANVAS_ID = "map-canvas";
 
 export function fillShell(doc: ShellDocument): void {
   doc.title = pageTitle();
@@ -29,6 +50,24 @@ export function fillShell(doc: ShellDocument): void {
   set(SHELL_IDS.title, pageTitle());
   set(SHELL_IDS.oneFloor, oneFloorLine());
   set(SHELL_IDS.cannotLocate, cannotLocateLine());
+  set(SHELL_IDS.helpText, helpText());
+  set(SHELL_IDS.mapAlternative, mapAlternative());
+  for (const region of Object.keys(REGION_IDS) as (keyof typeof REGION_IDS)[]) {
+    doc.getElementById(REGION_IDS[region])?.setAttribute?.("aria-label", regionLabel(region));
+  }
+  describeMapCanvas(doc);
+}
+
+/**
+ * Give the canvas its accessible name and point its description at the text
+ * alternative (which names the Step_List) and at the help text with the keys.
+ * The kit sets its own name when the view is mounted, so the page calls this
+ * again after the mount.
+ */
+export function describeMapCanvas(doc: ShellDocument): void {
+  const canvas = doc.getElementById(CANVAS_ID);
+  canvas?.setAttribute?.("aria-label", mapName());
+  canvas?.setAttribute?.("aria-describedby", `${SHELL_IDS.mapAlternative} ${SHELL_IDS.helpText}`);
 }
 
 /** Take the message out of the alert landmark again. */

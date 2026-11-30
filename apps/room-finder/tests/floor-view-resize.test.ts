@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
 import { mountFloorView } from "../src/floor-view.js";
 import { Game } from "../src/game.js";
 import { clearPageError, SHELL_IDS, showPageError, type ShellElement } from "../src/page-shell.js";
-import { pictureMissing, viewError } from "../src/voice.js";
+import { pictureMissing, viewError, viewNotice } from "../src/voice.js";
 
 const clinicText = readFileSync(
   fileURLToPath(new URL("../maps/clinic.map.json", import.meta.url)),
@@ -99,6 +99,46 @@ describe("floor view resize while hidden", () => {
     s.state.onResize();
     expect(s.shown).toEqual([pictureMissing()]);
     expect(s.cleared()).toBe(0);
+  });
+});
+
+describe("kit notices while hidden", () => {
+  function noticeSetup() {
+    const game = new Game({ mapText: clinicText });
+    game.start(0);
+    const state = { sized: true };
+    const shown: string[] = [];
+    let onNotice: (notice: { message: string }) => void = () => {};
+    const mount = ((_canvas: unknown, _engine: unknown, options: Record<string, unknown>) => {
+      onNotice = options["onNotice"] as typeof onNotice;
+      return { fit: () => undefined, resize: () => undefined };
+    }) as unknown as typeof mountFullMap;
+    const ready = mountFloorView({
+      engine: game.getEngine()!,
+      canvas: {} as HTMLCanvasElement,
+      liveRegion: {} as HTMLElement,
+      loadPicture: () => Promise.resolve(pictureEntry),
+      show: (text) => shown.push(text),
+      hasSize: () => state.sized,
+      watchResize: () => undefined,
+      mount,
+    });
+    return { state, shown, ready, notice: (message: string) => onNotice({ message }) };
+  }
+
+  it("shows no notice while the canvas has no size", async () => {
+    const s = noticeSetup();
+    await s.ready;
+    s.state.sized = false;
+    s.notice('The size "cssWidth" must be a number from 1 to 16384 CSS pixels.');
+    expect(s.shown).toEqual([]);
+  });
+
+  it("still shows a notice while the canvas has a size", async () => {
+    const s = noticeSetup();
+    await s.ready;
+    s.notice("Zoom was kept inside its limit.");
+    expect(s.shown).toEqual([viewNotice("Zoom was kept inside its limit.")]);
   });
 });
 

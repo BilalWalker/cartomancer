@@ -61,7 +61,12 @@ export async function mountFloorView(deps: FloorViewDeps): Promise<FloorView> {
 
   const result = mount(deps.canvas, deps.engine, {
     playerMarker: "arrow",
-    onNotice: (notice) => deps.show(viewNotice(notice.message)),
+    onNotice: (notice) => {
+      // A hidden canvas has no size and the kit says so; nobody can see the
+      // view then, and the message would stay on the page after it returns.
+      if (deps.hasSize !== undefined && !deps.hasSize()) return;
+      deps.show(viewNotice(notice.message));
+    },
     liveRegion: deps.liveRegion,
     images,
     onSelect: deps.onSelect ?? (() => {}),

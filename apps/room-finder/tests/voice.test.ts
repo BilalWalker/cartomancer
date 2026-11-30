@@ -73,6 +73,13 @@ const everyLine: string[] = [
   voice.viewError("m"),
   voice.viewNotice("m"),
   voice.helpText(),
+  voice.mapName(),
+  voice.mapAlternative(),
+  voice.regionLabel("choosers"),
+  voice.regionLabel("steps"),
+  voice.regionLabel("map"),
+  voice.clearRouteLabel(),
+  voice.routeCleared(),
 ];
 
 describe("voice lines", () => {

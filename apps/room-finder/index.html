@@ -10,6 +10,7 @@
       <h1 id="page-title"></h1>
       <p id="one-floor-line"></p>
       <p id="cannot-locate-line"></p>
+      <p id="help-text"></p>
     </header>
     <main id="page-main">
       <p id="page-error" role="alert" hidden></p>
@@ -21,11 +22,13 @@
       <section id="position-controls"></section>
       <section id="link-controls"></section>
       <section id="map-region">
+        <p id="map-alternative" class="visually-hidden"></p>
         <div id="map-container">
           <canvas id="map-canvas"></canvas>
         </div>
       </section>
       <p id="live-region" role="status" aria-live="polite"></p>
+      <p id="view-live-region" class="visually-hidden"></p>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

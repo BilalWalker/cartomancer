@@ -43,6 +43,33 @@ Each finding has the task that should handle it.
 | F12 | **Text contrast, by eye only.** Heading and body text are dark on the page background and read clearly. The muted line "A browser cannot tell where you are indoors..." is grey on the page background and reads more weakly in the screenshots. I measured no ratio here. The Palette_File tests already assert 4.5 to 1 for text pairs. | both | 7.3 (computed-style contrast) |
 | F13 | **Canvas has no visible heading or label on the page**, and no controls are present (Choosers, Step_List, buttons). The page is only a header, two lines, the canvas and one status line. Expected at this stage. | both | 5.x, 6.1, 6.4 |
 
+## Status after task 6.4
+
+Checked again in real Chromium (1280 by 800 and 375 by 667, touch) on the built page.
+
+| # | Status |
+|---|--------|
+| F1 | Fixed earlier (task 5.x): the page opens at the entrance and the plan is drawn. |
+| F2 | Fixed. The floor view skips the resize and the kit notices while the canvas has no size, and clears its own resize error. After hide and show no banner is left. |
+| F3 | Seen again: the plan draws after hide and show. The spec check stays with task 7.3. |
+| F4 | Fixed. Room names in the picture now sit near the top wall, clear of the kit's dot and label. The names are still shown twice (picture and kit label); they no longer cover each other. |
+| F5 | **Left open.** Label placement is the kit's; at 375 some labels are still dropped where rooms are close. Needs a layout change in `clinic-layout.ts` (more space in the top and bottom rows) and its own task. |
+| F6 | **Left open.** Rooms sit on corridor lines in the Layout_Data. A fix moves room positions, the picture and the map together; not small. |
+| F7 | Fixed. The map box has the 4 to 3 shape of the floor (800 by 600): 800 by 600 at 1280, 351 by 263 at 375, no empty bands. |
+| F8 | Fixed. The engine has no scale option and its guidance sentence must stay unchanged, so the unit label is now "units" and no metre length is claimed. |
+| F9 | Not touched. The start heading is a fixed 0 (facing right), so the first line can say "Turn left". Still with task 5.13 / the owner. |
+| F10 | Measured: at 375 with a coarse pointer no button or field is under 48 by 48. At 1280 (fine pointer) fields are 40 high, as intended. |
+| F11 | No sideways scroll at 375 or 1280 (scrollWidth equals the window width). Asserted later in 7.3. |
+| F12, F13 | Contrast ratios are checked in 7.3. Choosers, Step_List, buttons and help text are now on the page. |
+
+Found in this look and fixed in 6.4: the kit wrote its guidance sentence into the page's
+Live_Region and replaced the page's own lines ("Heading to ...", "Route cleared."). The kit view now has its own
+hidden live region. Not changed: with this the kit's sentence and the guidance block can both be read out.
+
+Not changed: the two room lists have 16 buttons each in the tab order, so a keyboard user passes
+many stops before the position controls. The lists now scroll inside a box of bounded height so the plan is not pushed
+far down a phone.
+
 ## Things that looked right
 
 - The route line (dark teal, thick) is clearly visible on the pale plan at both sizes.

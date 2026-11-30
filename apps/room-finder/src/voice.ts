@@ -218,7 +218,34 @@ export function viewNotice(message: string): string {
 // Help.
 
 export function helpText(): string {
-  return "Pick where you are and where you want to go, or tap a room. Arrow keys move you.";
+  return "Pick where you are and where you want to go, or tap a room. Arrow keys move you or, on the plan, pan it.";
+}
+
+// Map, regions and clearing.
+
+/** The accessible name of the floor plan canvas. */
+export function mapName(): string {
+  return "Clinic floor plan";
+}
+
+/** The short text alternative of the canvas; it points to the Step_List. */
+export function mapAlternative(): string {
+  return "A drawing of the clinic floor with your route on it. The same route is written out in the step list.";
+}
+
+export type Region = "choosers" | "steps" | "map";
+
+/** The accessible names of the page regions. */
+export function regionLabel(region: Region): string {
+  return region === "choosers" ? "Choose rooms" : region === "steps" ? "Steps to follow" : "Floor plan";
+}
+
+export function clearRouteLabel(): string {
+  return "Clear route";
+}
+
+export function routeCleared(): string {
+  return "Route cleared. Pick a room to go to for a new one.";
 }
 
 /**
@@ -272,4 +299,11 @@ export const VOICE_PHRASES: readonly string[] = [
   "The room lists still work.",
   "Front desk note:",
   "Pick where you are and where you want to go",
+  "on the plan, pan it.",
+  "Clinic floor plan",
+  "The same route is written out in the step list.",
+  "Choose rooms",
+  "Steps to follow",
+  "Clear route",
+  "Route cleared.",
 ];

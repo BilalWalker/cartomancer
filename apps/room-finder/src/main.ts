@@ -14,7 +14,7 @@ import type { LinkPage } from "./link-page.js";
 import { wireMoving } from "./moving-page.js";
 import { WORLD_HEIGHT, WORLD_WIDTH } from "./map/clinic-layout.js";
 import { decodePicture } from "./picture.js";
-import { clearPageError, fillShell, showPageError } from "./page-shell.js";
+import { clearPageError, describeMapCanvas, fillShell, showPageError } from "./page-shell.js";
 import "./styles.css";
 import { applyTheme } from "./theme.js";
 
@@ -78,13 +78,15 @@ if (typeof document !== "undefined") {
         onSelect: choosing.onSelect,
         engine,
         canvas,
-        liveRegion,
+        // The kit writes its own guidance sentence here, so it never replaces
+        // the page's own lines in the Live_Region above.
+        liveRegion: document.getElementById("view-live-region") as HTMLElement,
         loadPicture: () => decodePicture(floorPlanUrl, WORLD_WIDTH, WORLD_HEIGHT),
         show: (text) => showPageError(document, text),
         hasSize: () => canvas.clientWidth > 0 && canvas.clientHeight > 0,
         clear: () => clearPageError(document),
         watchResize: (callback) => new ResizeObserver(() => callback()).observe(container),
-      });
+      }).then(() => describeMapCanvas(document));
     }
     createFrameLoop({
       requestFrame: (callback) => window.requestAnimationFrame(() => callback()),

@@ -112,6 +112,51 @@ describe("choosers on the page", () => {
   });
 });
 
+describe("clear route button", () => {
+  const clearButton = (choosers: FakeNode): FakeNode =>
+    choosers.find("button").find((b) => b.id === "clear-route")!;
+
+  it("is a real button with the voice label, after both Choosers", () => {
+    const { choosers } = setup();
+    const button = clearButton(choosers);
+    expect(button.tag).toBe("button");
+    expect(button.type).toBe("button");
+    expect(button.textContent).toBe(voice.clearRouteLabel());
+    const order = choosers.children.map((c) => c.id);
+    expect(order[order.length - 1]).toBe("clear-route-box");
+    expect(choosers.children[2]!.find("button")).toEqual([button]);
+  });
+
+  it("clears the route, the Steps and the chosen destination, and says so", () => {
+    const { choosers, buttonFor, stepList, liveRegion, game } = setup();
+    buttonFor("destination", "waiting-north").fire("click");
+    expect(stepList.find("li").length).toBeGreaterThan(0);
+    clearButton(choosers).fire("click");
+    expect(stepList.find("li")).toHaveLength(0);
+    expect(liveRegion.textContent).toBe(voice.routeCleared());
+    expect(game.getEngine()!.getRoute()).toBeUndefined();
+    expect(game.getDestinationRoomId()).toBeUndefined();
+    expect(game.getSteps()).toEqual([]);
+    expect(buttonFor("destination", "waiting-north").attributes.get("aria-pressed")).toBe("false");
+  });
+
+  it("keeps the position and lets a new destination be chosen", () => {
+    const { choosers, buttonFor, stepList, game } = setup();
+    buttonFor("destination", "waiting-north").fire("click");
+    clearButton(choosers).fire("click");
+    expect(game.getStartRoomId()).toBe("entrance");
+    buttonFor("destination", "pharmacy").fire("click");
+    expect(stepList.find("li").length).toBeGreaterThan(0);
+  });
+
+  it("is harmless with no route", () => {
+    const { choosers, stepList, liveRegion } = setup();
+    clearButton(choosers).fire("click");
+    expect(stepList.find("li")).toHaveLength(0);
+    expect(liveRegion.textContent).toBe(voice.routeCleared());
+  });
+});
+
 describe("Full_Map selection through a fake mount", () => {
   async function mountWith(page: ReturnType<typeof setup>["page"], game: Game) {
     let captured: ((selection: FullMapSelection) => void) | undefined;
