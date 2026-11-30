@@ -3,9 +3,11 @@
 // shipped map, not a generated property.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { Engine } from "@kit/index.js";
-import type { NoWayResult, Route } from "@kit/index.js";
-import { ENTRANCE_ID } from "../src/map/clinic-layout.js";
+import { Engine, asImageHandle, drawBackgroundPicture } from "@kit/index.js";
+import type { ImageEntry, NoWayResult, Route, ViewError, mountFullMap } from "@kit/index.js";
+import { mountFloorView } from "../src/floor-view.js";
+import { ENTRANCE_ID, FLOOR_PLAN_REF } from "../src/map/clinic-layout.js";
+import { pictureMissing, viewError, viewNotice } from "../src/voice.js";
 
 const clinicText = readFileSync(new URL("../maps/clinic.map.json", import.meta.url), "utf8");
 
@@ -103,5 +105,261 @@ describe("engine support point 3: blocked roads and no-way results", () => {
       // The direct corridor is 200 long; going round is longer.
       expect(result.lengthWorldUnits).toBeGreaterThan(200);
     }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Second part: design table points 4 to 7 (task 4.6). Point 7 needs a real
+// browser and stays "pending browser check" until task 7.3.
+// ---------------------------------------------------------------------------
+
+type MountFn = typeof mountFullMap;
+
+interface FakeMount {
+  mount: MountFn;
+  calls: { canvas: unknown; engine: unknown; options: Record<string, unknown> }[];
+  log: string[];
+  handle: { fit(): undefined; resize(): undefined; destroy(): void };
+  resizeCount: () => number;
+  fitCount: () => number;
+}
+
+function fakeMount(log: string[], result?: ViewError): FakeMount {
+  const calls: FakeMount["calls"] = [];
+  let fits = 0;
+  let resizes = 0;
+  const handle = {
+    fit: (): undefined => {
+      fits += 1;
+      log.push("fit");
+      return undefined;
+    },
+    resize: (): undefined => {
+      resizes += 1;
+      log.push("resize");
+      return undefined;
+    },
+    destroy: (): void => {},
+  };
+  const mount = ((canvas: unknown, engine: unknown, options: Record<string, unknown>) => {
+    calls.push({ canvas, engine, options });
+    log.push("mount");
+    return result ?? handle;
+  }) as unknown as MountFn;
+  return { mount, calls, log, handle, resizeCount: () => resizes, fitCount: () => fits };
+}
+
+const fakeCanvas = { id: "canvas" } as unknown as HTMLCanvasElement;
+const fakeLive = { id: "live" } as unknown as HTMLElement;
+const pictureEntry: ImageEntry = { image: asImageHandle({ id: "picture" }), width: 800, height: 600 };
+
+describe("engine support point 5: mount options passed to mountFullMap", () => {
+  it("decodes the picture first, mounts once with the listed options, fits, then watches resize", async () => {
+    const log: string[] = [];
+    const fake = fakeMount(log);
+    const engine = engineFor(clinicText, entrance);
+    const shown: string[] = [];
+    let resizeCallback: (() => void) | undefined;
+    const view = await mountFloorView({
+      engine,
+      canvas: fakeCanvas,
+      liveRegion: fakeLive,
+      loadPicture: async () => {
+        log.push("decode");
+        return pictureEntry;
+      },
+      show: (text) => shown.push(text),
+      watchResize: (callback) => {
+        log.push("watch");
+        resizeCallback = callback;
+      },
+      mount: fake.mount,
+    });
+    expect(log).toEqual(["decode", "mount", "fit", "watch"]);
+    expect(fake.calls).toHaveLength(1);
+    const call = fake.calls[0]!;
+    expect(call.canvas).toBe(fakeCanvas);
+    expect(call.engine).toBe(engine);
+    expect(call.options["playerMarker"]).toBe("arrow");
+    expect(call.options["liveRegion"]).toBe(fakeLive);
+    expect(typeof call.options["onNotice"]).toBe("function");
+    expect(typeof call.options["onSelect"]).toBe("function");
+    expect(call.options["images"]).toEqual({ [FLOOR_PLAN_REF]: pictureEntry });
+    expect(view.pictureLoaded).toBe(true);
+    expect(shown).toEqual([]);
+
+    resizeCallback!();
+    expect(fake.resizeCount()).toBe(1);
+    expect(fake.fitCount()).toBe(1);
+  });
+
+  it("sends every kit notice through voice.viewNotice", async () => {
+    const fake = fakeMount([]);
+    const shown: string[] = [];
+    await mountFloorView({
+      engine: engineFor(clinicText, entrance),
+      canvas: fakeCanvas,
+      liveRegion: fakeLive,
+      loadPicture: async () => pictureEntry,
+      show: (text) => shown.push(text),
+      watchResize: () => {},
+      mount: fake.mount,
+    });
+    const onNotice = fake.calls[0]!.options["onNotice"] as (n: { message: string }) => void;
+    onNotice({ message: "Zoom was kept inside its limit." });
+    expect(shown).toEqual([viewNotice("Zoom was kept inside its limit.")]);
+  });
+
+  it("shows voice.viewError for a ViewError and returns no handle", async () => {
+    const fake = fakeMount([], { message: "The canvas already has a view.", field: "canvas" });
+    const shown: string[] = [];
+    let watched = false;
+    const view = await mountFloorView({
+      engine: engineFor(clinicText, entrance),
+      canvas: fakeCanvas,
+      liveRegion: fakeLive,
+      loadPicture: async () => pictureEntry,
+      show: (text) => shown.push(text),
+      watchResize: () => {
+        watched = true;
+      },
+      mount: fake.mount,
+    });
+    expect(view.handle).toBeUndefined();
+    expect(shown).toEqual([viewError("The canvas already has a view.")]);
+    expect(watched).toBe(false);
+  });
+});
+
+describe("engine support point 4: a missing floor plan picture", () => {
+  it("shows voice.pictureMissing, still mounts, and the route still works", async () => {
+    const fake = fakeMount([]);
+    const engine = engineFor(clinicText, entrance);
+    const shown: string[] = [];
+    const view = await mountFloorView({
+      engine,
+      canvas: fakeCanvas,
+      liveRegion: fakeLive,
+      loadPicture: async () => {
+        throw new Error("decode failed");
+      },
+      show: (text) => shown.push(text),
+      watchResize: () => {},
+      mount: fake.mount,
+    });
+    expect(shown).toEqual([pictureMissing()]);
+    expect(view.pictureLoaded).toBe(false);
+    expect(view.handle).toBeDefined();
+    expect(fake.calls[0]!.options["images"]).toEqual({});
+    const result = engine.setDestination({ placeId: "pharmacy" });
+    expect(isRoute(result)).toBe(true);
+  });
+
+  it("the kit reports a notice naming the picture when the lookup has no entry", () => {
+    const map = new Engine();
+    expect("errors" in map.loadMap(clinicText)).toBe(false);
+    const background = map.getMap()!.backgroundPicture;
+    expect(background?.ref).toBe(FLOOR_PLAN_REF);
+    const missing = (): { missing: undefined } => ({ missing: undefined });
+    const region = { minX: 0, minY: 0, maxX: 800, maxY: 600 };
+    const notices = drawBackgroundPicture({} as never, background, missing, region);
+    expect(notices).toHaveLength(1);
+    expect(notices[0]!.message).toContain(FLOOR_PLAN_REF);
+    expect(notices[0]!.message).toContain("missing");
+  });
+});
+
+describe("engine support point 6: guidance and options on the clinic map", () => {
+  const pharmacyRoadPoint = { x: 650, y: 500 };
+
+  /**
+   * Walks from the door up to the south corridor and then east, in steps of
+   * 5 world units, and returns a function that keeps walking east to `x`.
+   * The engine follows steps, not jumps.
+   */
+  function southCorridorWalker(engine: Engine): (x: number) => void {
+    let t = 100;
+    for (let y = 555; y > 500; y -= 5) engine.feedPosition({ x: 400, y, headingDegrees: -90 }, (t += 100));
+    let px = 400;
+    return (x) => {
+      for (px += 5; px <= x; px += 5) engine.feedPosition({ x: px, y: 500, headingDegrees: 0 }, (t += 100));
+      px -= 5;
+    };
+  }
+
+  it("is inactive with no destination", () => {
+    const engine = engineFor(clinicText, entrance);
+    expect(engine.getGuidance().active).toBe(false);
+    expect(engine.getRerouteCount()).toBe(0);
+  });
+
+  it("gives distance left and the unit label in the sentence", () => {
+    const engine = new Engine({ distanceUnitLabel: "m" });
+    expect("errors" in engine.loadMap(clinicText)).toBe(false);
+    engine.feedPosition({ x: entrance.x, y: entrance.y, headingDegrees: -90 }, 0);
+    expect(isRoute(engine.setDestination({ placeId: "pharmacy" }))).toBe(true);
+    const guidance = engine.getGuidance();
+    expect(guidance.active).toBe(true);
+    expect(guidance.distanceLeftWorldUnits).toBeGreaterThan(300);
+    expect(guidance.arrived).not.toBe(true);
+    const sentence = engine.getGuidanceSentence();
+    expect(sentence).toMatch(/\d+ m\b/);
+    const bare = engineFor(clinicText, entrance);
+    bare.setDestination({ placeId: "pharmacy" });
+    expect(bare.getGuidanceSentence()).not.toMatch(/\d+ m\b/);
+  });
+
+  it("reports arrival within the default arrival radius of 10 and not outside it", () => {
+    const engine = engineFor(clinicText, entrance);
+    engine.setDestination({ placeId: "pharmacy" });
+    const walkTo = southCorridorWalker(engine);
+    walkTo(pharmacyRoadPoint.x - 25);
+    expect(engine.getGuidance().arrived).not.toBe(true);
+    walkTo(pharmacyRoadPoint.x - 5);
+    const guidance = engine.getGuidance();
+    expect(guidance.arrived).toBe(true);
+    expect(engine.getGuidanceSentence().toLowerCase()).toContain("arrived");
+  });
+
+  it("takes arrivalRadius as an engine option", () => {
+    const engine = new Engine({ arrivalRadius: 40 });
+    expect("errors" in engine.loadMap(clinicText)).toBe(false);
+    engine.feedPosition({ x: entrance.x, y: entrance.y, headingDegrees: 0 }, 0);
+    engine.setDestination({ placeId: "pharmacy" });
+    southCorridorWalker(engine)(pharmacyRoadPoint.x - 25);
+    expect(engine.getGuidance().arrived).toBe(true);
+  });
+
+  it("counts a reroute once after the player leaves the route for the delay", () => {
+    const engine = engineFor(clinicText, entrance);
+    engine.setDestination({ placeId: "pharmacy" });
+    expect(engine.getRerouteCount()).toBe(0);
+    engine.feedPosition({ x: 100, y: 300, headingDegrees: 0 }, 1000);
+    engine.feedPosition({ x: 100, y: 300, headingDegrees: 0 }, 2500);
+    expect(engine.getRerouteCount()).toBe(1);
+    const route = engine.getRoute();
+    expect(route).toBeDefined();
+    expect(route!.parts[0]!.start.x).toBeCloseTo(100, 5);
+    expect(route!.parts[0]!.start.y).toBeCloseTo(300, 5);
+    engine.setDestination({ placeId: "reception" });
+    expect(engine.getRerouteCount()).toBe(0);
+  });
+
+  it("does not reroute for a position on the route", () => {
+    const engine = engineFor(clinicText, entrance);
+    engine.setDestination({ placeId: "pharmacy" });
+    for (let t = 0; t < 5; t += 1) {
+      engine.feedPosition({ x: 400 + t * 40, y: 500, headingDegrees: 0 }, 1000 * (t + 1));
+    }
+    expect(engine.getRerouteCount()).toBe(0);
+  });
+});
+
+describe("engine support point 7: a view on a zero-size canvas", () => {
+  it("is pending browser check (task 7.3); no fake canvas can show layout reflow", () => {
+    const row = readFileSync(new URL("../docs/engine-support.md", import.meta.url), "utf8")
+      .split("\n")
+      .find((line) => line.startsWith("| 7 |"));
+    expect(row).toContain("pending browser check");
   });
 });
