@@ -826,6 +826,16 @@
         "executionId": "f214e6ad-ea56-4d11-bb7c-45cb6927b320",
         "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
         "timestamp": 1795711782825
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795756333387
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795756486461
       }
     ],
     "12.2 Add `src/test-probe.ts` (`window.__cityRun` only with `?test`: phase, elapsed, reroute count from `Engine.getRerouteCount()`, car position, heading and speed, `setAutopilot`, `nudgeOffRoute`) and a Node test that without the query nothing is set. Commit: `City Run: add test probe behind query`.": [
@@ -833,6 +843,16 @@
         "executionId": "f214e6ad-ea56-4d11-bb7c-45cb6927b320",
         "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
         "timestamp": 1795711782977
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795756492532
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795756704963
       }
     ],
     "12.3 Add `e2e/run-desktop.spec.ts`: at 1280 by 800, give the destination, autopilot along the route, nudge off the route, see the reroute message and the reroute count rise, arrive, see the result with time, distance and score. Commit: `City Run: check a full run on desktop`.": [
@@ -840,6 +860,16 @@
         "executionId": "f214e6ad-ea56-4d11-bb7c-45cb6927b320",
         "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
         "timestamp": 1795711783140
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795756711191
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795756874908
       }
     ],
     "12.4 Add `e2e/drive-keys.spec.ts` as its own spec with no autopilot: at 1280 by 800 with `?test`, hold the real keys with `page.keyboard.down(\"ArrowUp\")` and `page.keyboard.down(\"ArrowLeft\")`, and read the Car state from the Test_Probe before and after: the position changed and the heading changed. Release the keys, the speed falls. Arrow keys do not scroll the page. Commit: `City Run: check driving and turning with real keys`.": [
@@ -847,6 +877,16 @@
         "executionId": "f214e6ad-ea56-4d11-bb7c-45cb6927b320",
         "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
         "timestamp": 1795711783311
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795756881465
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795757063594
       }
     ],
     "12.5 Add `e2e/run-phone.spec.ts`: at 375 by 667 with touch, play one full run with the autopilot as in 12.3. Commit: `City Run: check a full run on a phone size`.": [
@@ -854,6 +894,16 @@
         "executionId": "f214e6ad-ea56-4d11-bb7c-45cb6927b320",
         "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
         "timestamp": 1795711783454
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795757069617
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795757254398
       }
     ],
     "12.6 Add `e2e/press-gas.spec.ts` as its own spec with no autopilot: at 375 by 667 with `?test`, press the on-screen \"Gas\" button with a real pointer press (pointer down on the button, hold, read the Car state from the Test_Probe, release): the position changed and the speed went up. Commit: `City Run: check the on-screen gas button with a real press`.": [
@@ -868,6 +918,16 @@
         "executionId": "f214e6ad-ea56-4d11-bb7c-45cb6927b320",
         "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
         "timestamp": 1795711783861
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795757473153
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795757708353
       }
     ],
     "12.8 Add `e2e/layout.spec.ts`: at 375 wide the page has no horizontal scroll and the main view, minimap, HUD and touch buttons are inside the window; at 1280 the three views and the HUD are visible. Commit: `City Run: check page layout at two sizes`.": [
@@ -882,6 +942,16 @@
         "executionId": "f214e6ad-ea56-4d11-bb7c-45cb6927b320",
         "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
         "timestamp": 1795711784215
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795758176649
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795758433147
       }
     ],
     "13.1 Add `e2e/frame-time.spec.ts`: ten seconds of autopilot driving at each window size, record median and 95th percentile frame time from `requestAnimationFrame` gaps, write them to `test-results/frame-time.json` and print them. No threshold. Commit: `City Run: measure frame time of the page`.": [
@@ -889,6 +959,16 @@
         "executionId": "f214e6ad-ea56-4d11-bb7c-45cb6927b320",
         "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
         "timestamp": 1795711784403
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795758440025
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795758676424
       }
     ],
     "13.2 Add `scripts/route-time.ts` that loads the city map and times 200 `setDestination` calls between places, prints median and maximum, plus a test that the script's pure summary function is right. Commit: `City Run: measure route time on the city map`.": [
@@ -896,6 +976,16 @@
         "executionId": "f214e6ad-ea56-4d11-bb7c-45cb6927b320",
         "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
         "timestamp": 1795711784576
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795758682207
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795758798363
       }
     ],
     "14.1 Add `apps/city-run/README.md`: how to run, build, test, the controls, the `?test` query, how the map was made (script), the hook result summary and a link to the template notes. Add a test that every npm script named in the README exists in `package.json`. Commit: `City Run: add README`.": [
@@ -903,6 +993,16 @@
         "executionId": "f214e6ad-ea56-4d11-bb7c-45cb6927b320",
         "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
         "timestamp": 1795711784746
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795758804176
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795758929522
       }
     ],
     "15.1 Run `npm --prefix kit/engine run test`, `npm run test:kit` in `kit/`, `npm test` in `apps/city-run/` and `npm run test:e2e`, each on its own, with times. Rerun `scripts/route-time.ts` and the frame-time check. Search the repository for existing game and product names (reviewer's list, kept outside the repository) and for network calls. Fill in the \"Template feedback\" section of `design.md` with what happened during the build and run the hook check of Task 6 again, appending to `docs/hook-log.md`. Commit: `City Run: update hook log and template notes`.": [
@@ -917,6 +1017,11 @@
         "executionId": "f214e6ad-ea56-4d11-bb7c-45cb6927b320",
         "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
         "timestamp": 1795711785140
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795759309317
       }
     ],
     "15.3 Report: real `git status` output, the commit list, test results with times, measured speeds (frame time, route time), what is not done or not verified, which maps were made how, and every Kit_Change (K1, K2) and the template fix. Do not report credit figures. Stop and wait for the reviewer.": [
@@ -1037,6 +1142,220 @@
         "executionId": "f214e6ad-ea56-4d11-bb7c-45cb6927b320",
         "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
         "timestamp": 1795720344557
+      }
+    ],
+    "16.1 Time `kit/engine/tests/route-follower-looping.test.ts` (Property 15) and `apps/city-run/tests/world-step.test.ts` (Property 6) alone and note the times (each about 4 s today and a timeout at 5 s on a busy machine). Make each run in under 1 s alone, by smaller generated cases or less work per case. Do not raise any timeout, keep `numRuns` at 100 or more and keep every assertion. The engine test edit is a test-speed change, not a weakening; say so in the commit body and the report. Commit: `Tests: speed up two slow property tests`.": [
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795754650091
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795754664125
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795754872508
+      }
+    ],
+    "16.2 Find the cause of the Property 20 failure in `kit/engine/tests/guidance-turn.test.ts` (failed twice in 12 busy runs, 85 ms, not a timeout). First capture the failure message: add a temporary test file (not committed) that runs the property over many fast-check seeds with `fc.assert(..., { seed })` in a loop, run it, and keep the seed and message. If the three coverage assertions after `fc.assert` can fail by chance, replace them with fixed examples that cover each case with certainty and keep the property and its `numRuns`. If the cause is another, fix that cause. Delete the temporary file. Commit: `Engine tests: make guidance turn coverage certain`.": [
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795754650391
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795754879752
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795755011290
+      }
+    ],
+    "16.3 Kit change K3: a mount on a Zero_Size_Canvas waits without an error and starts drawing when the size becomes usable (resize observer or the next frame reading the size); a non-zero size outside 1 to 16384 still gives the `ViewError`. Read `kit/engine/src/views/mount.ts` first. Tests with the fake services (zero size at mount then a usable size; each mount function; a property over sizes). The existing test that expects a `ViewError` for CSS size 0 is changed deliberately to expect the wait: that is a behaviour change decided by the reviewer, and the report names the test. Update `kit/engine/docs/views-api.md` and the steering `engine-api.md` where it lists mount errors; run `npm run test:kit`. Commit: `Views: wait on zero-size canvas instead of failing`.": [
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795754650674
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795755018043
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795755297378
+      }
+    ],
+    "16.4 Kit change K4: `distanceUnitLabel` in `EngineOptions` (default none, validated 1 to 8 characters, `EngineError` naming the option otherwise), used in `toSentence` and `Engine.getGuidanceSentence` (\"Turn right in 92 m\"), and every guidance sentence starts with a capital letter, also by default. Read `kit/engine/src/guidance-text.ts` first. Tests: property on sentence form with and without the label, examples, invalid option. Existing tests that assert a lowercase start change deliberately and only there; name them in the report. Update `kit/engine/docs/api.md` and the steering `engine-api.md`; run `npm run test:kit`. Commit: `Engine: capitalise guidance sentence, add unit label option`.": [
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795754651051
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795755303466
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795755478720
+      }
+    ],
+    "16.5 Result_Panel re-arm: after a failed next run the panel arms itself again, keeps the failure message and the focus on \"Next run\", and a later press or Enter tries again. Tests on a stub DOM and in `Game` with a layout that has no reachable place, then a reachable one. Commit: `City Run: re-arm Next run after a failed next run`.": [
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795754651351
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795755484168
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795755601005
+      }
+    ],
+    "16.6 Add `src/voice.ts` (run start, reroute notice, no way, arrival, result title, next-run failure, map load error, view error and notice wrappers, help texts) in a dry, friendly dispatcher voice, for example \"No way through. The lake disagrees.\" Move every player-facing application sentence there (HUD, result panel, load error path, views wrapper, help module); the engine's guidance sentence stays plain. Set `distanceUnitLabel: \"m\"` where the Engine is made. Tests: each function returns non-empty text, includes the key fact (a property over generated destination names), no line is longer than 100 characters, and no other `src` file hard-codes a voice sentence (for example the reroute notice constant comes from `voice.ts`). Update deliberately the existing tests that assert old texts and name them in the report: `hud.test.ts`, `help.test.ts`, `load-city.test.ts`, `game-next-run.test.ts`, the result panel test, the views test, and any test that asserts a guidance sentence in lowercase or without \"m\". Commit: `City Run: add voice layer for player-facing text`.": [
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795754651549
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795755607918
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795755964900
+      }
+    ],
+    "16.7 Layout: on desktop the main view fills the window height; at 375 px the Driving_Buttons sit over the bottom of the main view, \"Left\" and \"Right\" on the left, \"Gas\" and \"Brake\" on the right, each at least 56 px (the 44 px minimum in `TOUCH_CONTROLS_CSS` becomes 56 and the test that asserts 44 changes with it, named in the report). WHILE `(pointer: coarse)`, the help text reads \"Hold Left and Right to steer, Gas to speed up, Brake to slow down. Tap Map to choose a destination.\" from `voice.ts`; keyboard wording stays for fine pointers. Keep Tab order and accessible names. Tests: `layout-css.test.ts` and the touch controls test for sizes, grouping and media rules, the help test for both wordings. Commit: `City Run: place driving buttons over the view, fill height`.": [
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795754651740
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795755973510
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795756200788
+      }
+    ],
+    "16.8 Extend or create `kit/README.md`: the Kit_Hooks fire when `kit/` is the workspace folder; how to run both by hand from another folder, with the commands from `apps/city-run/docs/hook-log.md` (the `cmd /c \"npm --prefix engine exec -- vite-node scripts/hooks/check-map.ts < input.json\"` form and `node scripts/hooks/after-task.ts` from `kit/`) and an example for a map in `apps/city-run/`. Add a test in `kit/scripts` that the README names `check-map-file`, `kit-tests-after-task` and \"workspace folder\". If the README exists, check what its tests cover and do not weaken them. Run `npm run test:kit`. Commit: `Kit: explain hooks and how to run them by hand`.": [
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795754651896
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795756207210
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795756324671
+      }
+    ],
+    "16. Review fixes": [
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795756324768
+      }
+    ],
+    "12.6 Add `e2e/press-gas.spec.ts` as its own spec with no autopilot: at 375 by 667 with `?test`, press the on-screen \"Gas\" button with a real pointer press in a `hasTouch` context (`page.touchscreen` or real pointer events through `page.mouse` on the button's centre: pointer down, hold, read the Car state from the Test_Probe, release): the position changed and the speed went up. No autopilot, and the spec stays separate from the layout check. Commit: `City Run: check the on-screen gas button with a real press`.": [
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795757260607
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795757467061
+      }
+    ],
+    "12.8 Add `e2e/layout.spec.ts`: at 375 wide the page has no horizontal scroll and the main view, minimap, HUD and touch buttons are inside the window; the four buttons lie over the bottom of the main view, \"Left\" and \"Right\" on the left half and \"Gas\" and \"Brake\" on the right half, each at least 56 by 56 px; at 1280 the three views and the HUD are visible and the main view height fills the window (no empty space below it). Commit: `City Run: check page layout at two sizes`.": [
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795757714881
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795758170829
+      }
+    ],
+    "12. Browser checks": [
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795758433264
+      }
+    ],
+    "13. Speed": [
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795758798433
+      }
+    ],
+    "14. Documents": [
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795758929635
+      }
+    ],
+    "15.1 Run `npm --prefix kit/engine run test`, `npm run test:kit` in `kit/`, `npm test` in `apps/city-run/` and `npm run test:e2e`, each on its own, with times. Rerun `scripts/route-time.ts` and the frame-time check. Search the repository for existing game and product names (reviewer's list, kept outside the repository) and for network calls. Fill in the \"Template feedback\" section of `design.md` with what happened during the build and run the hook check of Task 6 again, appending to `docs/hook-log.md`. Report the hook README finding (the hooks fire when `kit/` is the workspace folder, and the by-hand commands in `kit/README.md`) and list the kit changes K1 to K4 with the existing tests changed for K3 and K4 and the two test edits of 16.1 and 16.2. Commit: `City Run: update hook log and template notes`.": [
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795758936951
+      },
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795759303041
+      }
+    ],
+    "15.3 Report: real `git status` output, the commit list, test results with times, measured speeds (frame time, route time), what is not done or not verified, which maps were made how, and every Kit_Change (K1, K2, K3, K4), the template fix and the Task 16 test edits. Do not report credit figures. Stop and wait for the reviewer.": [
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795759315908
+      }
+    ],
+    "15. Checkpoint": [
+      {
+        "executionId": "21f3388c-b4cd-4233-9441-757ef6de1f16",
+        "chatSessionId": "sess_3faf071b-2107-49e2-8d91-7d3a94bf13f7",
+        "timestamp": 1795759316032
       }
     ]
   }
