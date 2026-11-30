@@ -90,7 +90,24 @@ button {
   width: 130px;
   height: 130px;
   border: 2px solid var(--hud-button);
+  border-radius: 50%;
   background: var(--hud-panel);
+}
+
+/* Small phones: keep the touch buttons on the first screen */
+@media (max-width: 480px) {
+  #main-view-section {
+    height: min(40vh, 480px);
+  }
+
+  #hud {
+    margin-top: 6px;
+    padding: 6px 8px;
+  }
+
+  #hud-guidance {
+    font-size: 1rem;
+  }
 }
 
 /* Result panel, centred over the view */
