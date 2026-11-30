@@ -15,6 +15,7 @@ import { RerouteDetector } from "./run/reroute-detector.js";
 import { RunState } from "./run/run-state.js";
 import type { RunPhase, RunResult } from "./run/run-state.js";
 import { parMs } from "./run/score.js";
+import { noReachablePlace, noStartPlace, noSuchPlace } from "./voice.js";
 
 export const DEFAULT_START_PLACE = "depot";
 
@@ -48,9 +49,6 @@ export interface FrameSummary {
   result?: RunResult;
 }
 
-const NO_START_MESSAGE = "The start place is missing from the map.";
-const NO_DESTINATION_MESSAGE = "No place can be reached from here.";
-const NO_SUCH_PLACE_MESSAGE = "That place is not on the map.";
 
 export class Game {
   private readonly engine: Engine;
@@ -79,7 +77,7 @@ export class Game {
 
   /** Put the car at the start place and begin the first run. */
   start(): StartResult {
-    if (!this.restartCar()) return { ok: false, message: NO_START_MESSAGE };
+    if (!this.restartCar()) return { ok: false, message: noStartPlace() };
     return this.beginRun((attempt) =>
       pickDestination(
         {
@@ -95,12 +93,12 @@ export class Game {
 
   /** Put the car at the start place and begin a run to exactly `placeId`. */
   startRunTo(placeId: string): StartResult {
-    if (!this.restartCar()) return { ok: false, message: NO_START_MESSAGE };
+    if (!this.restartCar()) return { ok: false, message: noStartPlace() };
     return this.beginRun((attempt) => {
       const place = this.engine.getPlaces().find((p) => p.id === placeId);
       if (!place) return undefined;
       return attempt(place) ? place : undefined;
-    }, NO_SUCH_PLACE_MESSAGE);
+    }, noSuchPlace());
   }
 
   /**
@@ -254,7 +252,7 @@ export class Game {
 
   private beginRun(
     choose: (attempt: (candidate: PlaceData) => boolean) => PlaceData | undefined,
-    defaultMessage: string = NO_DESTINATION_MESSAGE,
+    defaultMessage: string = noReachablePlace(),
   ): StartResult {
     let lastMessage = defaultMessage;
     let lengthUnits = 0;

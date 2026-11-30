@@ -1,11 +1,11 @@
-// The short driving help. index.html shows the same words in its #help
-// section; tests/help.test.ts fails when the two differ.
+// The short driving help. The words come from the voice layer. index.html
+// shows the keyboard wording in its #help section; tests/help.test.ts fails
+// when the two differ.
+import { helpKeyboard, helpTitle } from "../voice.js";
 
-export const HELP_TITLE = "How to play";
+export const HELP_TITLE = helpTitle();
 
-export const HELP_TEXT =
-  "Steer with the arrow keys or W A S D. Space brakes. M opens the map. " +
-  "Escape closes it. Enter starts the next run.";
+export const HELP_TEXT = helpKeyboard();
 
 export function helpText(): string {
   return HELP_TEXT;

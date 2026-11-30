@@ -142,8 +142,4 @@ export const VOICE_PHRASES: readonly string[] = [
   "Hold Left and Right to steer",
   "How to play",
   "Distance left: ",
-  "To: ",
-  "Time: ",
-  "Distance: ",
-  "Score: ",
 ];

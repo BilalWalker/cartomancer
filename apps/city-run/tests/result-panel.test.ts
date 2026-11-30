@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ResultPanel, resultPanelElementsFrom } from "../src/ui/result-panel.js";
 import { ELEMENT_IDS } from "../src/ui/ids.js";
+import { resultDistance, resultScore, resultTime, resultTitle } from "../src/voice.js";
 
 const result = { elapsedMs: 83_400, distanceUnits: 1234.4, parMs: 90_000, score: 777 };
 
@@ -29,10 +30,10 @@ describe("ResultPanel", () => {
   it("show fills texts, un-hides and focuses the button", () => {
     const s = setup();
     s.panel.show(result, "Bank");
-    expect(s.els.title.textContent).toBe("Arrived at Bank");
-    expect(s.els.time.textContent).toBe("Time: 1:23.4");
-    expect(s.els.distance.textContent).toBe("Distance: 1234 m");
-    expect(s.els.score.textContent).toBe("Score: 777");
+    expect(s.els.title.textContent).toBe(resultTitle("Bank"));
+    expect(s.els.time.textContent).toBe(resultTime("1:23.4"));
+    expect(s.els.distance.textContent).toBe(resultDistance("1234 m"));
+    expect(s.els.score.textContent).toBe(resultScore(777));
     expect(s.els.root.hidden).toBe(false);
     expect(s.panel.isVisible()).toBe(true);
     expect(s.focused()).toBe(1);
@@ -41,7 +42,7 @@ describe("ResultPanel", () => {
   it("uses a plain title without a name", () => {
     const s = setup();
     s.panel.show(result);
-    expect(s.els.title.textContent).toBe("You have arrived");
+    expect(s.els.title.textContent).toBe(resultTitle());
   });
 
   it("hide re-hides", () => {
@@ -99,7 +100,7 @@ describe("ResultPanel", () => {
     expect(s.nexts()).toBe(1);
     s.panel.rearm();
     expect(s.panel.isVisible()).toBe(true);
-    expect(s.els.title.textContent).toBe("Arrived at Bank");
+    expect(s.els.title.textContent).toBe(resultTitle("Bank"));
     s.click();
     expect(s.nexts()).toBe(2);
   });

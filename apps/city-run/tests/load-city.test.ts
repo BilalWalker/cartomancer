@@ -3,9 +3,17 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { Engine } from "@kit/index.js";
 import { loadCity } from "../src/load-city.js";
+import { mapLoadError } from "../src/voice.js";
 
 const mapPath = fileURLToPath(new URL("../maps/city.map.json", import.meta.url));
 const cityText = readFileSync(mapPath, "utf8");
+
+/** The engine's own first error message for `text`. */
+function engineMessage(text: string): string {
+  const result = new Engine().loadMap(text);
+  if (!("errors" in result)) throw new Error("expected the engine to refuse this text");
+  return result.errors[0]?.message ?? "";
+}
 
 describe("loadCity", () => {
   it("loads the real city map", () => {
@@ -19,7 +27,7 @@ describe("loadCity", () => {
     const engine = new Engine();
     const result = loadCity(engine, "{ not json");
     expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.message.length).toBeGreaterThan(0);
+    if (!result.ok) expect(result.message).toBe(mapLoadError(engineMessage("{ not json")));
     expect(engine.getMap()).toBeUndefined();
   });
 
@@ -28,7 +36,11 @@ describe("loadCity", () => {
     const broken = JSON.stringify({ ...JSON.parse(cityText), formatVersion: 999 });
     const result = loadCity(engine, broken);
     expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.message.length).toBeGreaterThan(0);
+    if (!result.ok) {
+      expect(engineMessage(broken).length).toBeGreaterThan(0);
+      expect(result.message).toBe(mapLoadError(engineMessage(broken)));
+      expect(result.message).toContain("Reload the page");
+    }
     expect(engine.getMap()).toBeUndefined();
     expect(engine.getMapVersion()).toBe(0);
   });

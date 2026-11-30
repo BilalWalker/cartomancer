@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { HELP_TEXT, HELP_TITLE, helpText } from "../src/ui/help.js";
+import { helpKeyboard, helpTitle } from "../src/voice.js";
 
 const html = readFileSync(fileURLToPath(new URL("../index.html", import.meta.url)), "utf8");
 
@@ -20,8 +21,13 @@ describe("help text", () => {
     }
   });
 
+  it("comes from the voice layer", () => {
+    expect(HELP_TEXT).toBe(helpKeyboard());
+    expect(HELP_TITLE).toBe(helpTitle());
+  });
+
   it("is the same text as the #help section of index.html", () => {
-    expect(helpSectionText()).toBe(HELP_TEXT);
-    expect(html).toContain(`<h2>${HELP_TITLE}</h2>`);
+    expect(helpSectionText()).toBe(helpKeyboard());
+    expect(html).toContain(`<h2>${helpTitle()}</h2>`);
   });
 });

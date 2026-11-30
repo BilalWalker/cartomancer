@@ -23,6 +23,7 @@ import { ELEMENT_IDS } from "./ui/ids.js";
 import { MapOverlay, mapOverlayElementsFrom } from "./ui/map-overlay.js";
 import { ResultPanel, resultPanelElementsFrom } from "./ui/result-panel.js";
 import { Views } from "./views.js";
+import { arrived, nextRunFailed, pickFailed, runStart, startFailed } from "./voice.js";
 
 export type { ControlsOverride, Page, PageDeps, PageDoc, PageWindow } from "./page-types.js";
 
@@ -71,8 +72,9 @@ function buildPanel(shared: Shared, game: Game): ResultPanel {
     if (answer.ok) {
       panel.hide();
       hud.clearMessage();
+      hud.showNotice(runStart(answer.destination.name));
     } else {
-      hud.showError(answer.message);
+      hud.showError(nextRunFailed(answer.message));
       panel.rearm();
     }
   });
@@ -99,11 +101,12 @@ function wireGame(shared: Shared): Running {
     onSelect: (selection) => {
       const answer = game.chooseDestination(selection);
       if (!answer.ok) {
-        hud.showNotice(answer.message);
+        hud.showNotice(pickFailed(answer.message));
         return;
       }
       panel.hide();
       hud.clearMessage();
+      if (answer.destination) hud.showNotice(runStart(answer.destination.name));
       // Close after the view's own handler has returned.
       queueTask(() => overlay?.close());
     },
@@ -131,7 +134,8 @@ function wireGame(shared: Shared): Running {
   unbinders.push(bindResize(shared, views));
 
   const started = game.start();
-  if (!started.ok) hud.showError(started.message);
+  if (started.ok) hud.showNotice(runStart(started.destination.name));
+  else hud.showError(startFailed(started.message));
   views.mountStatic();
 
   return {
@@ -173,7 +177,10 @@ function bindResize(shared: Shared, views: Views): () => void {
 }
 
 /** Show the result panel once per arrival. */
-function arrivalWatcher(panel: ResultPanel): (summary: ReturnType<Game["frame"]>) => void {
+function arrivalWatcher(
+  panel: ResultPanel,
+  hud: Hud,
+): (summary: ReturnType<Game["frame"]>) => void {
   let shown = false;
   return (summary) => {
     if (summary.phase !== "arrived") {
@@ -182,6 +189,7 @@ function arrivalWatcher(panel: ResultPanel): (summary: ReturnType<Game["frame"]>
     }
     if (shown || !summary.result) return;
     shown = true;
+    if (summary.destinationName) hud.showNotice(arrived(summary.destinationName));
     panel.show(summary.result, summary.destinationName);
   };
 }
@@ -204,7 +212,7 @@ export function createPage(deps: PageDeps): Page {
   else hud.showError(loaded.message);
 
   let override: ControlsOverride | undefined;
-  const watch = running ? arrivalWatcher(running.panel) : undefined;
+  const watch = running ? arrivalWatcher(running.panel, hud) : undefined;
 
   const readControls = (): Controls => {
     if (!running || running.overlay.isOpen()) return NO_CONTROLS;

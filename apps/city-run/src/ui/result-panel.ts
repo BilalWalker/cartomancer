@@ -3,6 +3,7 @@
 // listeners.
 import type { RunResult } from "../run/run-state.js";
 import { formatDistance, formatTime } from "../format.js";
+import { resultDistance, resultScore, resultTime, resultTitle } from "../voice.js";
 import { ELEMENT_IDS } from "./ids.js";
 
 export interface TextLike {
@@ -69,12 +70,10 @@ export class ResultPanel {
   }
 
   show(result: RunResult, destinationName?: string): void {
-    this.els.title.textContent = destinationName
-      ? `Arrived at ${destinationName}`
-      : "You have arrived";
-    this.els.time.textContent = `Time: ${formatTime(result.elapsedMs)}`;
-    this.els.distance.textContent = `Distance: ${formatDistance(result.distanceUnits)}`;
-    this.els.score.textContent = `Score: ${result.score}`;
+    this.els.title.textContent = resultTitle(destinationName);
+    this.els.time.textContent = resultTime(formatTime(result.elapsedMs));
+    this.els.distance.textContent = resultDistance(formatDistance(result.distanceUnits));
+    this.els.score.textContent = resultScore(result.score);
     this.els.root.hidden = false;
     this.visible = true;
     this.armed = true;

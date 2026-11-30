@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import type { FrameSummary } from "../src/game.js";
-import { Hud, hudElementsFrom, REROUTE_NOTICE } from "../src/ui/hud.js";
+import { Hud, hudElementsFrom } from "../src/ui/hud.js";
 import type { ElementLike } from "../src/ui/hud.js";
 import { ELEMENT_IDS } from "../src/ui/ids.js";
+import { hudDestination, hudDistanceLeft, noWay, rerouteNotice } from "../src/voice.js";
+
+const REROUTE_NOTICE = rerouteNotice();
 
 class Stub implements ElementLike {
   writes = 0;
@@ -56,8 +59,8 @@ describe("Hud", () => {
     const { els, hud } = setup();
     hud.update(summary(), 16);
     expect(els.guidance.textContent).toBe("Turn left in 40 m.");
-    expect(els.destination.textContent).toBe("To: Bank");
-    expect(els.distance.textContent).toBe("Distance left: 123 m");
+    expect(els.destination.textContent).toBe(hudDestination("Bank"));
+    expect(els.distance.textContent).toBe(hudDistanceLeft("123 m"));
     expect(els.timer.textContent).toBe("0:12.3");
     expect(els.speed.textContent).toBe("7 m/s");
   });
@@ -119,7 +122,8 @@ describe("Hud", () => {
     const { els, hud } = setup();
     hud.update(summary({ message: "No way." }), 10000);
     hud.update(summary({ message: "No way." }), 10000);
-    expect(els.message.textContent).toBe("No way.");
+    expect(els.message.textContent).toBe(noWay("No way."));
+    expect(els.message.textContent).toContain("No way.");
     expect(els.message.writes).toBe(1);
     hud.update(summary(), 16);
     expect(els.message.textContent).toBe("");

@@ -17,6 +17,8 @@ import {
 } from "@kit/index.js";
 import type { Engine, FullMapHandle, FullMapSelection } from "@kit/index.js";
 
+import { viewError, viewNotice } from "./voice.js";
+
 /** Tilt of the driving view. The kit allows 20 to 70 degrees. */
 export const TILT_ANGLE_DEGREES = 50;
 
@@ -75,7 +77,7 @@ export class Views {
   }
 
   private readonly onNotice = (notice: { message: string }): void => {
-    this.options.hud.showNotice(notice.message);
+    this.options.hud.showNotice(viewNotice(notice.message));
   };
 
   /** Mounts the tilted view and the minimap, once. */
@@ -91,7 +93,7 @@ export class Views {
       onNotice: this.onNotice,
     });
     const tiltedMessage = messageOf(tilted);
-    if (tiltedMessage !== undefined) hud.showError(tiltedMessage);
+    if (tiltedMessage !== undefined) hud.showError(viewError(tiltedMessage));
     else this.tilted = tilted as Handle;
 
     const minimap = this.mounts.mountMinimap(canvases.mini, engine, {
@@ -100,7 +102,7 @@ export class Views {
       onNotice: this.onNotice,
     });
     const miniMessage = messageOf(minimap);
-    if (miniMessage !== undefined) hud.showError(miniMessage);
+    if (miniMessage !== undefined) hud.showError(viewError(miniMessage));
     else this.minimap = minimap as Handle;
   }
 
@@ -120,7 +122,7 @@ export class Views {
     });
     const message = messageOf(result);
     if (message !== undefined) {
-      hud.showError(message);
+      hud.showError(viewError(message));
       return false;
     }
     this.fullMap = result as FullMapHandle;
@@ -143,7 +145,7 @@ export class Views {
     for (const handle of [this.tilted, this.minimap, this.fullMap]) {
       if (handle === undefined) continue;
       const message = messageOf(handle.resize());
-      if (message !== undefined) this.options.hud.showError(message);
+      if (message !== undefined) this.options.hud.showError(viewError(message));
     }
   }
 

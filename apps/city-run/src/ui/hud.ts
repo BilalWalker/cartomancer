@@ -3,6 +3,7 @@
 // passed to `update`.
 import type { FrameSummary } from "../game.js";
 import { formatDistance, formatSpeed, formatTime } from "../format.js";
+import { hudDestination, hudDistanceLeft, noWay, rerouteNotice } from "../voice.js";
 import { ELEMENT_IDS } from "./ids.js";
 
 export interface ElementLike {
@@ -21,7 +22,6 @@ export interface HudElements {
 }
 
 export const NOTICE_MS = 4000;
-export const REROUTE_NOTICE = "You left the route. A new route was found.";
 
 /** Resolve the HUD elements by id; throws a plain Error naming a missing id. */
 export function hudElementsFrom(doc: {
@@ -67,19 +67,19 @@ export class Hud {
       this.notice.remainingMs -= dt;
       if (this.notice.remainingMs <= 0) this.notice = undefined;
     }
-    if (summary.rerouted) this.showNotice(REROUTE_NOTICE);
-    this.noWay = summary.message;
+    if (summary.rerouted) this.showNotice(rerouteNotice());
+    this.noWay = summary.message === undefined ? undefined : noWay(summary.message);
 
     if (summary.guidanceSentence !== this.lastGuidance) {
       this.els.guidance.textContent = summary.guidanceSentence;
       this.lastGuidance = summary.guidanceSentence;
     }
-    this.write("destination", summary.destinationName ? `To: ${summary.destinationName}` : "");
+    this.write("destination", summary.destinationName ? hudDestination(summary.destinationName) : "");
     this.write(
       "distance",
       summary.distanceLeft === undefined
         ? ""
-        : `Distance left: ${formatDistance(summary.distanceLeft)}`,
+        : hudDistanceLeft(formatDistance(summary.distanceLeft)),
     );
     this.write("timer", formatTime(summary.elapsedMs));
     this.write("speed", formatSpeed(summary.speed));

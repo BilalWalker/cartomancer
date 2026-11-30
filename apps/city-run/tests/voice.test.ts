@@ -127,6 +127,7 @@ describe("voice lines", () => {
       voice.resultDistance("1"),
       voice.resultScore(1),
     ].join("\n");
+    expect(voice.VOICE_PHRASES.length).toBeGreaterThan(10);
     for (const phrase of voice.VOICE_PHRASES) expect(all).toContain(phrase);
   });
 });

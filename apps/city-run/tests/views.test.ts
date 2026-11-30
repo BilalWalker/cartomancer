@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { TILT_ANGLE_DEGREES, Views } from "../src/views.js";
+import { viewError, viewNotice } from "../src/voice.js";
 
 interface Call {
   options: Record<string, unknown>;
@@ -79,14 +80,14 @@ describe("Views", () => {
   it("shows a tilted mount error and still mounts the minimap", () => {
     const s = setup(["tilted"]);
     s.views.mountStatic();
-    expect(s.hud.showError).toHaveBeenCalledWith("tilted failed");
+    expect(s.hud.showError).toHaveBeenCalledWith(viewError("tilted failed"));
     expect(s.mountMinimap).toHaveBeenCalledTimes(1);
   });
 
   it("leaves the full map closed when its mount fails", () => {
     const s = setup(["full"]);
     expect(s.views.openFullMap(overlay)).toBe(false);
-    expect(s.hud.showError).toHaveBeenCalledWith("full failed");
+    expect(s.hud.showError).toHaveBeenCalledWith(viewError("full failed"));
     expect(s.views.isFullMapOpen()).toBe(false);
   });
 
@@ -109,14 +110,15 @@ describe("Views", () => {
     s.views.mountStatic();
     s.handles.mini[0]!.resize.mockReturnValue({ message: "too small" });
     s.views.resizeAll();
-    expect(s.hud.showError).toHaveBeenCalledWith("too small");
+    expect(s.hud.showError).toHaveBeenCalledWith(viewError("too small"));
   });
 
   it("forwards notice messages to the HUD", () => {
     const s = setup();
     s.views.mountStatic();
     (s.calls.tilted[0]!.options.onNotice as (n: { message: string }) => void)({ message: "hello" });
-    expect(s.hud.showNotice).toHaveBeenCalledWith("hello");
+    expect(s.hud.showNotice).toHaveBeenCalledWith(viewNotice("hello"));
+    expect(viewNotice("hello")).toContain("hello");
   });
 
   it("destroys everything", () => {

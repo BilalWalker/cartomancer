@@ -6,6 +6,7 @@ import { autopilotControls } from "../src/autopilot.js";
 import { createPage } from "../src/page.js";
 import type { PageDeps } from "../src/page.js";
 import { ELEMENT_IDS } from "../src/ui/ids.js";
+import { nextRunFailed, runStart } from "../src/voice.js";
 
 const CITY = readFileSync(fileURLToPath(new URL("../maps/city.map.json", import.meta.url)), "utf8");
 
@@ -114,7 +115,7 @@ describe("createPage: failed next run", () => {
     s.doc.activeElement = new El(s.doc);
     expect(s.enter().prevented).toBe(true);
     expect(calls).toBe(1);
-    expect(s.el(ELEMENT_IDS.hudMessage).textContent).toBe("No other place has a way.");
+    expect(s.el(ELEMENT_IDS.hudMessage).textContent).toBe(nextRunFailed("No other place has a way."));
     expect(s.el(ELEMENT_IDS.hudMessage).attrs.get("data-kind")).toBe("error");
     expect(s.el(ELEMENT_IDS.result).hidden).toBe(false);
     expect(s.doc.activeElement).toBe(s.el(ELEMENT_IDS.nextRun));
@@ -125,7 +126,8 @@ describe("createPage: failed next run", () => {
     expect(calls).toBe(2);
     expect(s.el(ELEMENT_IDS.result).hidden).toBe(true);
     expect(game.getRunPhase()).toBe("driving");
-    expect(s.el(ELEMENT_IDS.hudMessage).textContent).toBe("");
+    expect(s.el(ELEMENT_IDS.hudMessage).textContent).toBe(runStart(game.getDestination()!.name));
+    expect(s.el(ELEMENT_IDS.hudMessage).attrs.has("data-kind")).toBe(false);
 
     // A click then Enter after the success still calls nextRun only once.
     s.el(ELEMENT_IDS.nextRun).fire("click");
