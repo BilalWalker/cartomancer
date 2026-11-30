@@ -8,6 +8,7 @@ import { createFrameLoop } from "./frame-loop.js";
 import { mountFloorView } from "./floor-view.js";
 import type { ControlDocument, ControlNode } from "./control-dom.js";
 import { Game } from "./game.js";
+import { wireGuidance } from "./guidance-page.js";
 import { wireLinkControls } from "./link-page.js";
 import type { LinkPage } from "./link-page.js";
 import { wireMoving } from "./moving-page.js";
@@ -37,7 +38,12 @@ if (typeof document !== "undefined") {
       window.history.replaceState(null, "", link ?? pageAddress());
     };
     let linkPage: LinkPage | undefined;
+    const guidance = wireGuidance({
+      game,
+      container: document.getElementById("guidance") as HTMLElement,
+    });
     const choosing = wireChoosing({
+      guidance,
       onChange: syncLink,
       // Real elements fit the small Chooser node shape; the cast says so.
       doc: document as unknown as ChooserDocument,
@@ -84,6 +90,7 @@ if (typeof document !== "undefined") {
       onFrame: (_dtMs, nowMs) => {
         const outcome = game.frame(nowMs);
         if (outcome.changed) choosing.show(outcome);
+        guidance.refresh();
       },
     }).start();
   }

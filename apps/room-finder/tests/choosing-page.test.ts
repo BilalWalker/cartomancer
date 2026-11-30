@@ -89,7 +89,9 @@ describe("choosers on the page", () => {
     const items = stepList.find("li");
     expect(items.length).toBe(game.getSteps().length);
     expect(items.map((i) => i.textContent)).toEqual(game.getSteps().map((s) => s.text));
-    expect(liveRegion.textContent).toBe(voice.destinationSetTo("North Waiting Area"));
+    expect(liveRegion.textContent).toBe(
+      `${voice.destinationSetTo("North Waiting Area")} ${voice.stepsReplaced(items.length)}`,
+    );
   });
 
   it("picking a start moves the position and replaces the Steps", () => {
@@ -151,6 +153,8 @@ describe("Full_Map selection through a fake mount", () => {
     const { page, game, liveRegion } = setup();
     const onSelect = await mountWith(page, game);
     onSelect({ kind: "point", point: { x: 250, y: 90 } });
-    expect(liveRegion.textContent).toBe(voice.destinationSnapped(250, 100));
+    expect(liveRegion.textContent).toBe(
+      `${voice.destinationSnapped(250, 100)} ${voice.stepsReplaced(game.getSteps().length)}`,
+    );
   });
 });

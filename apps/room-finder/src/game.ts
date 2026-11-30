@@ -148,6 +148,18 @@ export class Game {
     return this.steps;
   }
 
+  /** The engine's guidance sentence, unchanged (never passed through the voice layer). */
+  getGuidanceSentence(): string {
+    return this.engine.getGuidanceSentence();
+  }
+
+  /** The whole distance left along the route, or undefined with no route or on arrival. */
+  getDistanceLeft(): number | undefined {
+    const guidance = this.engine.getGuidance();
+    if (!guidance.active || guidance.arrived === true) return undefined;
+    return guidance.distanceLeftWorldUnits;
+  }
+
   /** The Chooser used last, or undefined before either was used. */
   getLastUsedChooser(): ChooserKind | undefined {
     return this.lastUsedChooser;

@@ -122,6 +122,20 @@ export function stepArrival(name: string): string {
   return `${name} is on your side. You are there.`;
 }
 
+// Distance line and Step_List announcement.
+
+/** The distance left, written after the engine's own guidance sentence. */
+export function distanceLeftLine(distance: number): string {
+  return `${distance} ${DISTANCE_UNIT_LABEL} left to walk.`;
+}
+
+/** Said in the Live_Region when the Step_List is replaced by a new one. */
+export function stepsReplaced(count: number): string {
+  return count === 1
+    ? "The step list was replaced and now has 1 step."
+    : `The step list was replaced and now has ${count} steps.`;
+}
+
 // Position controls.
 
 export type MoveDirection = "forward" | "back" | "left" | "right";
@@ -226,6 +240,8 @@ export const VOICE_PHRASES: readonly string[] = [
   "keep straight on",
   "turn around",
   "is on your side. You are there.",
+  " left to walk.",
+  "The step list was replaced and now has ",
   "Step forward",
   "Step back",
   "Step left",

@@ -11,6 +11,8 @@ import type {
   ChooserView,
 } from "./chooser/chooser-view.js";
 import type { ChoiceOutcome, Game } from "./game.js";
+import type { GuidanceDisplay } from "./guidance-page.js";
+import { stepsReplaced } from "./voice.js";
 
 export interface ChoosingPageOptions {
   doc: ChooserDocument;
@@ -24,6 +26,8 @@ export interface ChoosingPageOptions {
   nowMs: () => number;
   /** Called after every outcome is shown (the page keeps the link in step). */
   onChange?: () => void;
+  /** The guidance block, refreshed after every outcome. */
+  guidance?: GuidanceDisplay;
 }
 
 export interface ChoosingPage {
@@ -36,19 +40,35 @@ export interface ChoosingPage {
 }
 
 export function wireChoosing(options: ChoosingPageOptions): ChoosingPage {
-  const { doc, game, choosers, stepList, liveRegion, nowMs, onChange } = options;
+  const { doc, game, choosers, stepList, liveRegion, nowMs, onChange, guidance } = options;
   const rooms = game.getRooms();
 
+  // The Steps now on the page, as text, to tell a replacement from a repeat.
+  let shownSteps: string[] = [];
+
   function show(outcome: ChoiceOutcome): void {
-    stepList.replaceChildren(
-      ...outcome.steps.map((step) => {
-        const item = doc.createElement("li");
-        item.textContent = step.text;
-        return item;
-      }),
-    );
-    // An empty line (a silent change) leaves the Live_Region as it was.
-    if (outcome.message !== "") liveRegion.textContent = outcome.message;
+    const texts = outcome.steps.map((step) => step.text);
+    const replaced =
+      texts.length !== shownSteps.length || texts.some((text, index) => text !== shownSteps[index]);
+    if (replaced) {
+      shownSteps = texts;
+      stepList.replaceChildren(
+        ...texts.map((text) => {
+          const item = doc.createElement("li");
+          item.textContent = text;
+          return item;
+        }),
+      );
+    }
+    // An empty line (a silent change) leaves the Live_Region as it was. A new
+    // set of Steps is announced after the line; no Steps is said by the line.
+    if (outcome.message !== "") {
+      liveRegion.textContent =
+        replaced && texts.length > 0
+          ? `${outcome.message} ${stepsReplaced(texts.length)}`
+          : outcome.message;
+    }
+    guidance?.refresh();
     startChooser.setChosen(game.getStartRoomId());
     destinationChooser.setChosen(game.getDestinationRoomId());
     onChange?.();
