@@ -1,0 +1,151 @@
+// The full-map overlay: opens on M or the map button, closes on Escape or
+// the Close button, moves focus in and gives it back, and keeps Tab inside
+// while open. Structural elements, no clock, no global listeners.
+//
+// Driving keys are NOT handled here. Contract (Req 3.3): while the overlay
+// is open the keyboard binding is inactive, so main.ts wires
+// `bindKeyboard(window, state, () => !overlay.isOpen())`.
+import { ELEMENT_IDS } from "./ids.js";
+
+export interface Focusable {
+  focus(): void;
+}
+
+export interface ClickTarget extends Focusable {
+  addEventListener(type: "click", listener: () => void): void;
+  removeEventListener(type: "click", listener: () => void): void;
+}
+
+export interface MapOverlayElements {
+  overlay: { hidden: boolean; contains(node: unknown): boolean };
+  canvas: Focusable;
+  closeButton: ClickTarget;
+  openButton: ClickTarget;
+  doc: { activeElement: unknown };
+  /**
+   * The page runs game.setOverlayOpen(true), then views.openFullMap(canvas).
+   * Returns whether the full map mounted.
+   */
+  onOpen: () => boolean;
+  /** The page runs views.closeFullMap(), then game.setOverlayOpen(false). */
+  onClose: () => void;
+}
+
+/** Resolve the overlay elements by id; throws a plain Error naming a missing id. */
+export function mapOverlayElementsFrom(
+  doc: { getElementById(id: string): unknown; activeElement: unknown },
+  handlers: { onOpen: () => boolean; onClose: () => void },
+): MapOverlayElements {
+  const need = <T>(id: string): T => {
+    const found = doc.getElementById(id);
+    if (!found) throw new Error(`The page is missing the element "${id}".`);
+    return found as T;
+  };
+  return {
+    overlay: need(ELEMENT_IDS.mapOverlay),
+    canvas: need(ELEMENT_IDS.fullMap),
+    closeButton: need(ELEMENT_IDS.mapClose),
+    openButton: need(ELEMENT_IDS.mapButton),
+    doc,
+    onOpen: handlers.onOpen,
+    onClose: handlers.onClose,
+  };
+}
+
+export class MapOverlay {
+  private readonly els: MapOverlayElements;
+  private opened = false;
+  private opener: unknown = null;
+  private readonly openListener = (): void => {
+    this.open();
+  };
+  private readonly closeListener = (): void => this.close();
+
+  constructor(elements: MapOverlayElements) {
+    this.els = elements;
+    this.els.openButton.addEventListener("click", this.openListener);
+    this.els.closeButton.addEventListener("click", this.closeListener);
+  }
+
+  isOpen(): boolean {
+    return this.opened;
+  }
+
+  /** Returns true when the overlay is open afterwards. */
+  open(): boolean {
+    if (this.opened) return true;
+    this.opener = this.els.doc.activeElement;
+    // Un-hide FIRST: the full map needs a nonzero canvas size to mount.
+    this.els.overlay.hidden = false;
+    if (!this.els.onOpen()) {
+      this.els.overlay.hidden = true;
+      this.restoreFocus();
+      return false;
+    }
+    this.opened = true;
+    this.els.canvas.focus();
+    return true;
+  }
+
+  close(): void {
+    if (!this.opened) return;
+    this.opened = false;
+    this.els.onClose();
+    this.els.overlay.hidden = true;
+    this.restoreFocus();
+  }
+
+  /** Returns true when the key was consumed. */
+  handleKey(
+    code: string,
+    event: { preventDefault(): void; shiftKey?: boolean },
+  ): boolean {
+    if (!this.opened) {
+      if (code !== "KeyM") return false;
+      event.preventDefault();
+      this.open();
+      return true;
+    }
+    if (code === "Escape") {
+      event.preventDefault();
+      this.close();
+      return true;
+    }
+    if (code === "Tab") return this.trapTab(event);
+    return false;
+  }
+
+  dispose(): void {
+    this.els.openButton.removeEventListener("click", this.openListener);
+    this.els.closeButton.removeEventListener("click", this.closeListener);
+  }
+
+  private trapTab(event: {
+    preventDefault(): void;
+    shiftKey?: boolean;
+  }): boolean {
+    const active = this.els.doc.activeElement;
+    const inside = this.els.overlay.contains(active);
+    if (event.shiftKey) {
+      if (!inside || active === this.els.canvas) {
+        event.preventDefault();
+        this.els.closeButton.focus();
+        return true;
+      }
+      return false;
+    }
+    if (!inside || active === this.els.closeButton) {
+      event.preventDefault();
+      this.els.canvas.focus();
+      return true;
+    }
+    return false;
+  }
+
+  private restoreFocus(): void {
+    const o = this.opener as Partial<Focusable> | null;
+    if (o && typeof o.focus === "function") o.focus();
+    else this.els.openButton.focus();
+    this.opener = null;
+  }
+}
