@@ -73,6 +73,7 @@ function buildPanel(shared: Shared, game: Game): ResultPanel {
       hud.clearMessage();
     } else {
       hud.showError(answer.message);
+      panel.rearm();
     }
   });
   return panel;

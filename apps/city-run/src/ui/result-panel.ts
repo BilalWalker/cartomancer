@@ -91,6 +91,17 @@ export class ResultPanel {
     return this.visible;
   }
 
+  /**
+   * Arm the visible panel again after a failed next run: texts stay, the
+   * panel stays visible and the Next button gets the focus back. Does
+   * nothing when the panel is hidden.
+   */
+  rearm(): void {
+    if (!this.visible) return;
+    this.armed = true;
+    this.els.nextButton.focus();
+  }
+
   /** Returns true when the key was Enter and the panel is visible. */
   handleKey(code: string): boolean {
     if (!this.visible || code !== "Enter") return false;

@@ -91,6 +91,52 @@ describe("ResultPanel", () => {
     expect(s.nexts()).toBe(2);
   });
 
+  it("rearm after a failed attempt lets a second click trigger onNext again", () => {
+    const s = setup();
+    s.panel.show(result, "Bank");
+    s.click();
+    s.click();
+    expect(s.nexts()).toBe(1);
+    s.panel.rearm();
+    expect(s.panel.isVisible()).toBe(true);
+    expect(s.els.title.textContent).toBe("Arrived at Bank");
+    s.click();
+    expect(s.nexts()).toBe(2);
+  });
+
+  it("rearm focuses the button again and Enter works afterwards", () => {
+    const s = setup();
+    s.panel.show(result);
+    s.click();
+    const before = s.focused();
+    s.panel.rearm();
+    expect(s.focused()).toBe(before + 1);
+    expect(s.panel.handleKey("Enter")).toBe(true);
+    expect(s.nexts()).toBe(2);
+  });
+
+  it("rearm on a hidden panel does nothing", () => {
+    const s = setup();
+    s.panel.show(result);
+    s.panel.hide();
+    const before = s.focused();
+    s.panel.rearm();
+    expect(s.focused()).toBe(before);
+    expect(s.els.root.hidden).toBe(true);
+    s.click();
+    expect(s.nexts()).toBe(0);
+  });
+
+  it("after a success (hide) a click then Enter still fires once", () => {
+    const s = setup();
+    s.panel.show(result);
+    s.click();
+    s.panel.hide();
+    s.click();
+    s.panel.handleKey("Enter");
+    expect(s.nexts()).toBe(1);
+  });
+
   it("dispose removes the click listener", () => {
     const s = setup();
     s.panel.dispose();
