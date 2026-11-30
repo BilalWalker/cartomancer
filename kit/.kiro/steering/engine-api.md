@@ -18,6 +18,11 @@ Create with `new Engine(options?)`. Methods:
 - `configure(options)`: a partial `EngineOptions`: `searchWindow`, `rerouteMargin`, `rerouteDelayMs`, `arrivalRadius`, `distanceUnitLabel` (text of 1 to 8 characters, written after each distance in the guidance sentence; an invalid value gives an `EngineError` naming it; `new Engine(options)` takes the same options and throws that error).
 - `getGuidance()`, `getGuidanceSentence()` (every sentence starts with a capital letter, as in "Turn right in 92 m" with the label), `getRoute()`, `getRemainingRoute()`, `getLastNoWayResult()`, `getRerouteCount()` (rises by one each time the route is replaced after the player left it; 0 after `setDestination` or `clearDestination`).
 
+## Helpers
+
+- `headingOfSegment(a, b)`: heading in degrees of the segment from point `a` to point `b` (0 is right, 90 is down).
+- `classifyTurn(delta)`: a signed heading change in degrees becomes a `Turn` (`"left"`, `"right"`, `"straight-on"` or `"turn-back"`).
+
 ## Views
 
 Each mount function takes a canvas element, an `Engine` and optional options, and returns a handle or a `ViewError`. Mount once; load maps into the engine later. The view reads the engine every animation frame, so an application only feeds positions. A canvas with a CSS width or height of 0 at mount is not an error: the view waits, draws nothing and starts when the size is 1 to 16384 each way. Any other size outside that range is a `ViewError`.

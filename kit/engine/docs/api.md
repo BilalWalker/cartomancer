@@ -63,6 +63,28 @@ const snapped = snapToRoad(map, { x: 3, y: 4 });
 if (isNoUsableRoad(snapped)) console.log(snapped.message);
 ```
 
+### `headingOfSegment`
+
+Gives the heading of the segment from `a` to `b` in degrees, 0 is right and 90 is down (y grows down).
+
+- Inputs: two points `a` and `b`, each `{ x, y }`.
+- Outputs: a number in (-180, 180].
+
+```ts
+headingOfSegment({ x: 0, y: 0 }, { x: 0, y: 5 }); // 90
+```
+
+### `classifyTurn`
+
+Classifies a signed heading change in degrees: up to 30 is straight on, beyond 150 is turn back, otherwise left or right.
+
+- Inputs: `delta` (number, degrees).
+- Outputs: a `Turn`.
+
+```ts
+classifyTurn(90); // "right"
+```
+
 ### `mirrorHeading`
 
 Mirrors a heading left to right.

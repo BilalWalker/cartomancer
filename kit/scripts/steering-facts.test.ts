@@ -118,6 +118,7 @@ const requiredTopics: [string, RegExp[]][] = [
   ['refusal of a bad file', [/refused/i, /half-loaded/i]],
   ['screen convention', [/x grows to the right/i, /y grows down/i, /clockwise/i]],
   ['Engine API', [/## Engine/, /`loadMap/, /`setDestination/, /`feedPosition/]],
+  ['the turn helpers', [/`headingOfSegment\(/, /`classifyTurn\(/]],
   ['the three mount functions', [/`mountMinimap/, /`mountFullMap/, /`mountTiltedView/]],
   ['no system clock', [/no system clock/i]],
   ['timestamp in milliseconds', [/timestamp in milliseconds/i]],
