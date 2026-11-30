@@ -78,6 +78,8 @@ export class Game {
   /** True while the "move me here" control is on. */
   private placeMode = false;
   private readonly rerouteDetector: RerouteDetector;
+  /** The engine message of the last refused position, to tell it once. */
+  private lastMoveProblem: string | undefined;
 
   constructor(deps: GameDeps) {
     this.engine = deps.engine ?? new Engine({ distanceUnitLabel: DISTANCE_UNIT_LABEL });
@@ -104,6 +106,7 @@ export class Game {
     this.lastUsedChooser = undefined;
     this.linkFromId = undefined;
     this.placeMode = false;
+    this.lastMoveProblem = undefined;
     const result = this.engine.loadMap(this.mapText);
     if ("errors" in result) {
       return { ok: false, message: mapLoadError(result.errors[0]?.message ?? "") };
@@ -324,6 +327,10 @@ export class Game {
   private feed(position: Position, nowMs: number, leftRoom: boolean): MoveOutcome {
     const error = this.engine.feedPosition(position, nowMs);
     if (error !== undefined) {
+      // The page feeds the position every frame, so the same refusal can
+      // repeat; each message is told once until a position is accepted.
+      if (error.message === this.lastMoveProblem) return this.quiet();
+      this.lastMoveProblem = error.message;
       return {
         message: moveProblem(error.message),
         steps: this.steps,
@@ -331,6 +338,7 @@ export class Game {
         changed: true,
       };
     }
+    this.lastMoveProblem = undefined;
     if (!this.rerouteDetector.observe()) {
       return { ...this.quiet(), changed: leftRoom };
     }
