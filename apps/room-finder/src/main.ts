@@ -41,6 +41,7 @@ if (typeof document !== "undefined") {
     const guidance = wireGuidance({
       game,
       container: document.getElementById("guidance") as HTMLElement,
+      stepList: document.getElementById("step-list") as HTMLElement,
     });
     const choosing = wireChoosing({
       guidance,

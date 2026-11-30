@@ -160,6 +160,17 @@ export class Game {
     return guidance.distanceLeftWorldUnits;
   }
 
+  /**
+   * The name of the Room (or tapped spot) the visitor has arrived at, or
+   * undefined while they are still on the way or there is no route. The
+   * engine decides arrival; this only names the destination.
+   */
+  getArrivalName(): string | undefined {
+    const guidance = this.engine.getGuidance();
+    if (!guidance.active || guidance.arrived !== true) return undefined;
+    return this.destinationName();
+  }
+
   /** The Chooser used last, or undefined before either was used. */
   getLastUsedChooser(): ChooserKind | undefined {
     return this.lastUsedChooser;

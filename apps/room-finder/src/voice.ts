@@ -104,6 +104,11 @@ export function arrived(name: string): string {
   return `${name} is here. You have arrived.`;
 }
 
+/** Written after the last Step once the visitor has arrived (text, not colour). */
+export function stepDoneMark(): string {
+  return "(done)";
+}
+
 // Steps.
 
 export function stepTurn(turn: Turn, distanceText: string): string {

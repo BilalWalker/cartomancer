@@ -44,6 +44,7 @@ const everyLine: string[] = [
   voice.noWay("no-usable-road", "m"),
   voice.rerouteNotice(),
   voice.arrived("A"),
+  voice.stepDoneMark(),
   voice.stepTurn("left", "1 m"),
   voice.stepTurn("right", "1 m"),
   voice.stepTurn("turn-back", "1 m"),
