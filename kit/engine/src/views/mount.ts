@@ -39,6 +39,8 @@ import { validateSmoothingDuration } from "./smoothing.js";
 import { TiltedView } from "./tilted-view.js";
 import { validateTilt } from "./tilted-projection.js";
 import {
+  badSize,
+  viewNotReady,
   badImagesEntry,
   badImagesOption,
   badOptions,
@@ -56,6 +58,25 @@ import {
   type ViewError,
 } from "./view-errors.js";
 import type { EngineMap, Position, Route } from "../types.js";
+
+/** The CSS size range a canvas must lie in, each way, to be drawn on. */
+const CSS_SIZE_MIN = 1;
+const CSS_SIZE_MAX = 16384;
+
+/** How a CSS size reads: usable, zero in at least one direction (wait), or invalid. */
+type SizeState = { kind: "usable" } | { kind: "zero" } | { kind: "bad"; error: ViewError };
+
+function classifySize(width: number, height: number): SizeState {
+  const sides: Array<[string, number]> = [
+    ["viewport width", width],
+    ["viewport height", height],
+  ];
+  for (const [name, value] of sides) {
+    const usable = Number.isFinite(value) && value >= CSS_SIZE_MIN && value <= CSS_SIZE_MAX;
+    if (!usable && value !== 0) return { kind: "bad", error: badSize(name, CSS_SIZE_MIN, CSS_SIZE_MAX) };
+  }
+  return width === 0 || height === 0 ? { kind: "zero" } : { kind: "usable" };
+}
 
 /** The query for the reduced-motion setting of the host. */
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
@@ -496,8 +517,10 @@ interface ViewSpec<V extends CoreView, P> {
 }
 
 interface MountCore<V, P> {
-  /** The View, or undefined while no map has been loaded. */
+  /** The View, or undefined while no map has been loaded or the canvas has not had a usable size. */
   getView(): V | undefined;
+  /** True while the canvas has never had a usable size (a CSS width or height of 0 at mount). */
+  isWaiting(): boolean;
   isDestroyed(): boolean;
   destroy(): void;
   /** Reads the CSS size of the canvas again and resizes the View. */
@@ -540,9 +563,15 @@ function mountView<V extends CoreView, P>(
   // 2. Build the View (when a map is already loaded) and the adapter. Nothing
   // on the canvas has changed yet. With no map yet (Map_Version 0) the View is
   // built by the Frame_Loop at the frame that sees the first map.
+  // A CSS width or height of 0 is not an error: the mount waits (no drawing, no
+  // notice) until the size is usable. Any other size outside 1 to 16384 is.
   const cssWidth = canvas.clientWidth;
   const cssHeight = canvas.clientHeight;
-  let handledVersion = reader.getMapVersion();
+  const startSize = classifySize(cssWidth, cssHeight);
+  if (startSize.kind === "bad") return startSize.error;
+  let waiting = startSize.kind === "zero";
+  // While waiting, the View is built by the Frame_Loop (as for a first map) once the size is usable.
+  let handledVersion = waiting ? 0 : reader.getMapVersion();
   let view: V | undefined;
   if (handledVersion > 0) {
     const map = reader.getMap();
@@ -572,7 +601,9 @@ function mountView<V extends CoreView, P>(
   // 3. Set the canvas size, then register side effects.
   const previousPixelWidth = canvas.width;
   const previousPixelHeight = canvas.height;
-  const sized = adapter.resize(cssWidth, cssHeight, services.devicePixelRatio());
+  const sized = waiting
+    ? { notices: [] as Notice[] }
+    : adapter.resize(cssWidth, cssHeight, services.devicePixelRatio());
   if (isViewError(sized)) return sized;
 
   let isDestroyed = false;
@@ -597,9 +628,22 @@ function mountView<V extends CoreView, P>(
     if (motion !== undefined) view?.setReducedMotion?.(motion.matches);
   };
 
+  /** True after a frame found the size unusable on a ready View; the next usable frame re-reads it. */
+  let suspended = false;
+
   const applySize = (): ViewError | undefined => {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
+    if (waiting) {
+      const state = classifySize(width, height);
+      if (state.kind === "zero") return undefined;
+      if (state.kind === "bad") return state.error;
+      const first = adapter.resize(width, height, services.devicePixelRatio());
+      if (isViewError(first)) return first;
+      waiting = false;
+      for (const notice of first.notices) report(notice);
+      return undefined;
+    }
     const result = adapter.resize(width, height, services.devicePixelRatio());
     if (isViewError(result)) return result;
     const error = view?.resize(width, height);
@@ -652,8 +696,32 @@ function mountView<V extends CoreView, P>(
     for (const notice of view.getNotices()) report(notice);
   };
 
+  /**
+   * Reads the CSS size on every frame. False means: draw nothing this frame, silently. While waiting,
+   * the first usable size starts the View; after a spell of 0 the next usable size is applied again.
+   */
+  const sizeUsable = (): boolean => {
+    if (classifySize(canvas.clientWidth, canvas.clientHeight).kind !== "usable") {
+      if (!waiting) suspended = true;
+      return false;
+    }
+    if (!waiting && !suspended) return true;
+    suspended = false;
+    const error = applySize();
+    if (error) {
+      if (error.message !== lastProblem) {
+        lastProblem = error.message;
+        report({ message: error.message });
+      }
+      suspended = !waiting;
+      return false;
+    }
+    return !waiting;
+  };
+
   const runFrame = (timestampMs: number): void => {
-    checkMapVersion();
+    const usable = sizeUsable();
+    if (usable) checkMapVersion();
     const position = reader.getPosition();
     const remainingRoute = reader.getRemainingRoute();
     const sentence = reader.getGuidanceSentence();
@@ -666,7 +734,7 @@ function mountView<V extends CoreView, P>(
         // A failing callback of the application must not stop the view.
       }
     }
-    if (position === undefined || view === undefined) return;
+    if (!usable || position === undefined || view === undefined) return;
     const destination = remainingRoute?.destination;
     const state: MinimapState = {
       position,
@@ -750,6 +818,7 @@ function mountView<V extends CoreView, P>(
 
   return {
     getView: () => view,
+    isWaiting: () => waiting,
     isDestroyed: () => isDestroyed,
     destroy(): void {
       if (isDestroyed) return;
@@ -902,7 +971,8 @@ export function mountFullMap(
   const withView = <R>(control: string, run: (view: FullMap) => R): R | ViewError => {
     if (isDestroyed()) return destroyed();
     const view = getView();
-    return view === undefined ? noMapYet(control) : run(view);
+    if (view !== undefined) return run(view);
+    return core.isWaiting() ? viewNotReady(control) : noMapYet(control);
   };
 
   const change = (result: FullMapChange | ViewError): ViewError | undefined => {

@@ -107,6 +107,14 @@ export function noMapYet(control: string): ViewError {
   );
 }
 
+/** A control was used while the canvas has no usable size yet. The control is named. */
+export function viewNotReady(control: string): ViewError {
+  return error(
+    `The view is not ready: the canvas has a CSS width or height of 0, so ${control} has nothing to act on yet. It starts when the canvas gets a size.`,
+    "canvas",
+  );
+}
+
 /** The options argument is not an object. */
 export function badOptions(): ViewError {
   return error(

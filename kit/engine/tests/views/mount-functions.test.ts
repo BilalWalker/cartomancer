@@ -545,8 +545,9 @@ describe("mountMinimap: refused input leaves nothing behind", () => {
     expectNothingLeft(canvas, stand);
   });
 
-  it("refuses a canvas with a CSS size of 0 and leaves its pixel size alone", () => {
-    for (const [w, h] of [[0, 100], [100, 0], [Number.NaN, 100]]) {
+  it("refuses a canvas with a CSS size that is not a number in range and leaves its pixel size alone", () => {
+    // A size of 0 is no longer refused: the mount waits (see zero-size-wait.test.ts).
+    for (const [w, h] of [[Number.NaN, 100], [100, 20000], [-5, 100]]) {
       const canvas = new FakeCanvas(w, h);
       const stand = makeStandIns();
       const { error } = refused({}, { canvas, stand });

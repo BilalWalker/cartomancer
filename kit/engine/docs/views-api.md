@@ -52,7 +52,8 @@ Puts a Minimap on a canvas: a round map that stays centred on the player and tur
 heading points up the screen, with the route line, the markers and the place names.
 
 - Inputs: `mountMinimap(canvas, engine, options?)`.
-  - `canvas`: a canvas element with a 2D context and a CSS size of 1 to 16384 pixels each way.
+  - `canvas`: a canvas element with a 2D context. Its CSS size should be 1 to 16384 pixels each
+    way; a size of 0 in either direction makes the mount wait (see "A canvas with no size yet").
     A canvas can hold one View at a time.
   - `engine`: an `Engine`, with or without a map loaded (it must offer `getMapVersion`,
     `getMap`, `getPosition`, `getRemainingRoute` and `getGuidanceSentence`).
@@ -63,8 +64,9 @@ heading points up the screen, with the route line, the markers and the place nam
   duration outside its range; a minimum zoom that is not below the maximum; a first zoom
   outside the zoom limits; an `images` option that is not an object or a function, or an
   `images` entry with a width or height that is not above 0; a canvas that already has a View;
-  a canvas without 2D drawing or with a CSS size of 0; a `services` entry that is not a
-  function; a host without animation frames.
+  a canvas without 2D drawing or with a CSS width or height that is not 0 and not a number from
+  1 to 16384; a `services` entry that is not a function; a host without animation frames.
+  A CSS size of 0 is not an error.
 
 ```ts
 import { Engine } from "./index.js";
@@ -254,6 +256,29 @@ their notices go to `onNotice`.
 
 After `destroy()` every control returns a `ViewError` that says the view has been destroyed.
 
+## A canvas with no size yet
+
+A canvas whose CSS width or height is 0 at mount (for example inside a hidden panel) returns a
+normal handle from any of the three mount functions. Until the size is usable, the View draws
+nothing, reports no Notice and leaves the pixel size of the canvas alone. It starts without a new
+mount call as soon as both sides are 1 to 16384, found by the resize observer or, without one, by
+the size read on every animation frame. The first map is then read and drawn at that frame.
+While waiting:
+
+- `resize()` re-reads the size and returns nothing when it is still 0; a size that is not 0 and
+  outside the range is returned as a `ViewError`.
+- Controls that need the View (`pan`, `zoomAt`, `fit`, `follow`, `select`, `selectPlace`) return
+  a `ViewError` that says the view is not ready. Settings that can be held (`setZoom`,
+  `setZoomLimits`, `setTiltAngle`, `setHeightFactor`) are checked and kept for the View, as
+  before the first map.
+- `destroy()` cancels the frame request and removes the observer and listeners.
+
+A View that has been drawing and whose canvas later gets a size of 0 keeps its last state. It
+skips drawing, with no error, while the size is 0 or otherwise unusable, and resumes when the
+size is usable again; it applies the new size then, even without a resize observer. (When the
+resize observer reports the size 0, the existing Notice that the size is kept is still given
+once.) The size is read on every frame.
+
 ## The View_Errors of mounting
 
 | Situation | The message names |
@@ -268,7 +293,8 @@ After `destroy()` every control returns a `ViewError` that says the view has bee
 | `images` entry without a usable size | `images` and the picture reference |
 | canvas already mounted | `canvas` and "already has a view" |
 | canvas without 2D drawing | the canvas |
-| CSS size outside 1 to 16384 pixels | the size |
+| CSS width or height that is not 0 and outside 1 to 16384 pixels (a size of 0 waits, no error) | the size, "viewport width" or "viewport height", and the range |
+| a control used while the canvas has no size yet | "not ready" and the control |
 | `services` entry that is not a function | `services` and the service |
 | a service failed while mounting | `services` |
 | a control used after `destroy()` | "destroyed" |
