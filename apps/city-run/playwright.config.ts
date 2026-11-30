@@ -15,6 +15,8 @@ export default defineConfig({
   projects: [
     {
       name: "desktop",
+      testMatch:
+        /.*(load|run-desktop|drive-keys|map-keyboard|layout|no-network|frame-time)\.spec\.ts/,
       use: {
         browserName: "chromium",
         viewport: { width: 1280, height: 800 },
@@ -22,6 +24,7 @@ export default defineConfig({
     },
     {
       name: "phone",
+      testMatch: /.*(load|run-phone|press-gas|layout|frame-time)\.spec\.ts/,
       use: {
         browserName: "chromium",
         viewport: { width: 375, height: 667 },
