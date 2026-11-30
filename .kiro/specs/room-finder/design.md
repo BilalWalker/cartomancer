@@ -651,65 +651,93 @@ disagrees." regardless of cause. The fix is entirely in City_Run's application c
 
 ### Template_Notes
 
-Each lesson City_Run's `design.md` "Template feedback" section listed as still short, answered in
-turn (Requirement 15.8):
+This section was written after the build (task 8.1) from the git log on `wip/build`, the logs in
+`apps/room-finder/docs/` (`kit-defects.md`, `hook-log.md`, `early-look.md`, `engine-support.md`) and the
+checks run during the build. Each lesson that City_Run's `design.md` listed as still short is answered
+in turn (Requirement 15.8): did the template help, what Room_Finder did, and whether the template
+still lacks it. No template file under `kit/.kiro/templates/` was changed (Requirement 15.9); every
+"Still lacks it" is a proposal for the kit maintainer.
 
-1. **The six-task count.** *Helped?* No — the template test (`kit/scripts/template.test.ts`) still
-   counts exactly six top-level tasks, so Room_Finder's tasks.md (see `tasks.md`, 8 groups) necessarily
-   diverges from the template's own task skeleton rather than extending it; the template's task
-   skeleton is used as a checklist of content, not copied verbatim task-for-task. *What was done in
-   Room_Finder:* Goal and result (route/steps, no timer/score), build and hosting, error handling, the
-   hook check and the early browser look are each given an explicit task of their own, per Requirement
-   15.7, intentionally exceeding six. *Still lacks it:* Yes — the template's hard-coded six-task count
-   is unchanged in this block (Requirement 15.9 forbids changing the template here); it is proposed
-   above as a template change the kit maintainer should consider (allow more top-level tasks, or stop
-   asserting an exact count and assert a minimum set of named parts instead).
-2. **No slot for a kit change found during a build.** *Helped?* No. *What was done:* task 1.4 is an
-   explicit "decide reported Kit_Defects" task before any task that might depend on one, marked "not
-   needed" if none surface (Requirement 15.4), and task 1.5 (KE1) is a planned slot for a kit change
-   that is an export and not a defect: the engine exports `classifyTurn` and `headingOfSegment`
-   instead of Room_Finder copying them. Two kit commits were reserved up front, one for KE1 and one
-   for a defect. This answers the gap in the application's own tasks.md rather than the template.
-   *Still lacks it:* Yes — the template itself has no such slot; proposed template addition: a task
-   "0. Kit changes" with two parts, a planned list of kit changes (each its own commit with doc lines
-   and a test) and a defect triage with the same "not needed" escape hatch.
-3. **No early real-browser look.** *Helped?* No. *What was done:* task 4.8 is the early browser look,
-   placed right after the Full_Map first draws the floor plan and before the Choosers, the
-   Step_Builder and the polish tasks (see "Early real-browser look" above) — directly addressing what
-   City_Run only discovered after the fact in its own sub-task 16. *Still lacks it:* Yes — the
-   template's task skeleton still lists browser checks last (its sub-task 6.3); proposed addition: a
-   note after the Views task recommending an early look once anything draws, separate from the final
-   browser checks of sub-task 6.3.
-4. **Nothing on views mounted in hidden or zero-size areas.** *Helped?* No. *What was done:* the
-   engine-support table above calls out K3's zero-size-wait behavior explicitly and routes its
-   confirmation to the E2E_Suite rather than a fake-canvas unit test, and the Full_Map's `ResizeObserver`
-   is attached to the canvas's container specifically to catch "became visible" as well as "was
-   resized" (see "Floor plan view" above). *Still lacks it:* Yes — the template's Views section has no
-   line about this; proposed addition: one sentence noting that a canvas inside a toggled or
-   initially-hidden element needs its own resize/visibility handling, with a pointer to the engine's
-   "canvas with no size yet" behavior.
-5. **Nothing on slow property tests.** *Helped?* No. *What was done:* Room_Finder's Correctness
-   Properties section states up front that case sizes are kept small from the start (small maps, short
-   step sequences), and each property test is timed alone and reported per Requirement 13.3, rather
-   than discovered as a problem after the fact as in City_Run's sub-task 16.1. *Still lacks it:* Yes —
-   proposed addition to the template's Checks section: "keep generated map/route sizes small; time each
-   property test alone before relying on the default suite's total time."
-6. **The hook scope (`kit/` workspace folder).** *Helped?* Partially — `kit/README.md` already states
-   this fact (added during City_Run's sub-task 16), so Room_Finder's hook-check task (3.6) can cite it
-   directly rather than rediscovering it. *What was done:* the hook-check task records the same
-   by-hand fallback. *Still lacks it:* The template itself (as opposed to `kit/README.md`) still has no
-   line about workspace-folder scope; proposed addition: a one-line pointer from the template's hook
-   check sub-task to `kit/README.md`'s Hooks section.
-7. **Nothing on a test-only probe.** *Helped?* No. *What was done:* `src/test-probe.ts` follows
-   City_Run's `?test` convention directly, with its exposed shape specified exactly in Requirement
-   13.11, designed up front rather than invented ad hoc. *Still lacks it:* Yes — the template has no
-   mention of a `?test`-gated probe or what it may safely expose; proposed addition: a short note in
-   the template's Checks section describing the `?test` query convention, the rule that it must not be
-   set without the query, and a short list of what a probe may expose (read-only state plus a small
-   number of test-setup setters).
+1. **The six-task count.** *Helped?* No. The template's test still asserts exactly six top-level
+   tasks. Room_Finder's `tasks.md` has 8 top-level groups and about 54 task lines, far above six, so
+   the template's skeleton was used only as a checklist of content. The count was not a small overrun:
+   most task lines are sub-tasks that the commit rules force (code and its tests in one commit, one
+   commit per logical change). *What Room_Finder did:* gave goal and result, build and hosting, error
+   handling, the hook check and the early look a task each (Requirement 15.7). *Still lacks it:* yes.
+   Proposal: replace the exact count with a list of named parts the tasks must cover, with no upper
+   limit, and say plainly that a real application will have tens of task lines.
+2. **No slot for a kit change found during a build.** *Helped?* No. *What Room_Finder did:* task 1.4
+   (decide reported Kit_Defects) and task 1.5 (planned kit change KE1). Outcome: no Kit_Defect was
+   found (`docs/kit-defects.md`, task 1.4 "not needed"). KE1 (`f993199 Engine: export turn helpers`)
+   was a missing feature that the spec planned in advance, not a defect. One real gap showed up that
+   no task covered: the test probe's `camera` is always `null` because `FullMapHandle` has no camera
+   getter, so Requirement 13.11 is only partly met (see lesson 7). That is a missing kit feature
+   found late, and it is reported here, not fixed. *Still lacks it:* yes. Proposal: a task "0. Kit
+   changes" with a planned list (each its own commit with doc line and test), a defect triage with a
+   "not needed" outcome, and a third line for "kit features found missing late", so such a gap gets
+   a decision instead of being left in a probe field.
+3. **No early real-browser look.** *Helped?* No. *What Room_Finder did:* task 4.8 looked at the first
+   build that drew the floor plan, in real Chromium at 1280 by 800 and 375 by 667 (`docs/early-look.md`).
+   It was worth it. It found a blank canvas on open (no position fed yet), room names shown twice and
+   clipped, a hidden-then-shown error banner that stayed on screen, a wrong unit ("460 m" on a clinic
+   floor), rooms sitting on corridor lines, label overlaps and a doubtful start heading. *Outcome,
+   said plainly:* `tasks.md` had no tasks for layout fixes. Only the app-code findings (F1, F2, F4, F7,
+   F8) were fixed, inside tasks 5.x and 6.4. Three stay open: F5 (label overlaps, still dropped labels at
+   375), F6 (rooms on corridor lines) and F9 (start heading, so the first line can say "Turn left").
+   F5 and F6 need changes to the Layout_Data, the picture and the map together, and tasks 3.1 and 3.3
+   were already finished. The look found the problems but the plan had nowhere to put the repair.
+   *Still lacks it:* yes, and the look is now only half of the lesson. Proposal: after the Views
+   task, an early-look task plus a reserved, initially empty "fixes from the look" task (layout, art,
+   spacing, with the rule that its findings are turned into tasks or listed as open at once), and a
+   note that data and picture tasks finished earlier may need reopening.
+4. **Nothing on views mounted in hidden or zero-size areas.** *Helped?* No. *What Room_Finder did:* the
+   early look found the failure (F2): a size-0 resize was treated as a fatal start error and the banner
+   stayed after the view recovered. It was fixed in 6.4 (the floor view skips resize while the
+   container has no size and clears its own message). Task 7.3 then checked it in a real browser and
+   the check passed: after `display: none` and show again, the canvas has a non-zero size and more
+   than 500 painted pixels at both sizes (`e2e/health.spec.ts`). The kit view itself handled the
+   zero-size canvas; the app wrapper around it did not. *Still lacks it:* yes. Proposal: one line in
+   the Views task saying that the application's own resize and error handling must survive a
+   container that is hidden and shown, and that a real-browser check covers it.
+5. **Nothing on slow property tests.** *Helped?* No, but this lesson did not bite. Room_Finder kept
+   generated sizes small from the start, and every property test ran well under 1 s when run alone.
+   The template gave no help and none was needed here. *Still lacks it:* yes. Proposal: a line in the
+   Checks section, "keep generated sizes small; time each property test alone", as a cheap habit. It
+   was not proved useful by this build, only not harmful.
+6. **The hook scope (`kit/` workspace folder).** *Helped?* Partly: `kit/README.md` already says the
+   Kit_Hooks fire only when `kit/` is the workspace folder, and `kit/README.md` gives a by-hand
+   command. *What happened:* the repository root was the workspace folder, so neither Kit_Hook fired
+   (`docs/hook-log.md`, task 3.6, 2026-11-27). Both were run by hand and passed (`check-map-file` loaded
+   the map; `kit-tests-after-task` reported two checks passed). So the hooks were not tested as hooks
+   at all. The kit tests only ran because a person ran them. *Still lacks it:* yes. Proposal: the
+   template's hook sub-task states the scope in one line, and says that when the application is built
+   inside the kit's repository the hook check can only be a by-hand run and must be reported as such.
+7. **Nothing on a test-only probe.** *Helped?* No. *What Room_Finder did:* `src/test-probe.ts` follows
+   City_Run's `?test` convention with the shape set in Requirement 13.11, and the browser checks use it.
+   One field is dead: `camera` is always `null`, because the engine's `FullMapHandle` has no camera
+   getter and the app has nothing to read. Requirement 13.11 is therefore only partly met. No
+   requirement text was changed; the gap is recorded here and in the checkpoint report. *Still lacks
+   it:* yes. Proposal: a short note in the Checks section describing the `?test` convention, what a
+   probe may expose, and a step "check that each probe field can be filled from the kit's public API
+   before promising it in the requirements".
 
-The template is not changed in this block (Requirement 15.9); each "still lacks it" above is a proposal
-for the kit maintainer, not an edit made here.
+### Other template gaps seen in this build
+
+- **No slot for layout or art fixes** after the early look (see lesson 3). This is the main gap.
+- **Sub-task grouping against status tracking.** The commit rules allow closely related sub-tasks of
+  one parent in one commit and want status marks committed only at checkpoints. The template says
+  nothing about how that fits with per-task status marks, so `tasks.md` shows many tasks that
+  finish in one commit and status edits are left uncommitted between checkpoints. Proposal: say in
+  the template that a commit may close several sub-tasks, name the checkpoint at which status marks are
+  committed, and write each task's "Commit:" line so a shared commit can be stated.
+- **Same-commit pairs are written into tasks by hand** (for example 5.1 with 5.2). The template could
+  offer a wording for "this task and the next share one commit".
+- **A task whose finished work later needs a fix** (3.1, 3.3 after the look) has no wording for
+  reopening or amending; the build left the problem open instead.
+
+Requirements and tasks were checked against this and not amended: the open findings (F5, F6, F9) and
+the camera gap are recorded in this section and in `docs/early-look.md`, and a tasks amendment would
+have to add layout tasks that are not part of this block's scope.
 
 ## Not done
 
