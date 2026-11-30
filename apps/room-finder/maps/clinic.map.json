@@ -1,0 +1,398 @@
+{
+  "formatVersion": 1,
+  "nodes": [
+    {
+      "id": "nw",
+      "x": 100,
+      "y": 100
+    },
+    {
+      "id": "n",
+      "x": 400,
+      "y": 100
+    },
+    {
+      "id": "ne",
+      "x": 700,
+      "y": 100
+    },
+    {
+      "id": "e",
+      "x": 700,
+      "y": 300
+    },
+    {
+      "id": "se",
+      "x": 700,
+      "y": 500
+    },
+    {
+      "id": "s",
+      "x": 400,
+      "y": 500
+    },
+    {
+      "id": "sw",
+      "x": 100,
+      "y": 500
+    },
+    {
+      "id": "w",
+      "x": 100,
+      "y": 300
+    },
+    {
+      "id": "c",
+      "x": 400,
+      "y": 300
+    },
+    {
+      "id": "door",
+      "x": 400,
+      "y": 560
+    }
+  ],
+  "roads": [
+    {
+      "id": "c-nw-n",
+      "fromNodeId": "nw",
+      "toNodeId": "n",
+      "width": 6,
+      "kind": "corridor"
+    },
+    {
+      "id": "c-n-ne",
+      "fromNodeId": "n",
+      "toNodeId": "ne",
+      "width": 6,
+      "kind": "corridor"
+    },
+    {
+      "id": "c-ne-e",
+      "fromNodeId": "ne",
+      "toNodeId": "e",
+      "width": 6,
+      "kind": "corridor"
+    },
+    {
+      "id": "c-e-se",
+      "fromNodeId": "e",
+      "toNodeId": "se",
+      "width": 6,
+      "kind": "corridor"
+    },
+    {
+      "id": "c-se-s",
+      "fromNodeId": "se",
+      "toNodeId": "s",
+      "width": 6,
+      "kind": "corridor"
+    },
+    {
+      "id": "c-s-sw",
+      "fromNodeId": "s",
+      "toNodeId": "sw",
+      "width": 6,
+      "kind": "corridor"
+    },
+    {
+      "id": "c-sw-w",
+      "fromNodeId": "sw",
+      "toNodeId": "w",
+      "width": 6,
+      "kind": "corridor"
+    },
+    {
+      "id": "c-w-nw",
+      "fromNodeId": "w",
+      "toNodeId": "nw",
+      "width": 6,
+      "kind": "corridor"
+    },
+    {
+      "id": "c-n-c",
+      "fromNodeId": "n",
+      "toNodeId": "c",
+      "width": 6,
+      "kind": "corridor"
+    },
+    {
+      "id": "c-c-s",
+      "fromNodeId": "c",
+      "toNodeId": "s",
+      "width": 6,
+      "kind": "corridor"
+    },
+    {
+      "id": "c-w-c",
+      "fromNodeId": "w",
+      "toNodeId": "c",
+      "width": 6,
+      "kind": "corridor"
+    },
+    {
+      "id": "c-c-e",
+      "fromNodeId": "c",
+      "toNodeId": "e",
+      "width": 6,
+      "kind": "corridor"
+    },
+    {
+      "id": "c-s-door",
+      "fromNodeId": "s",
+      "toNodeId": "door",
+      "width": 6,
+      "kind": "corridor"
+    }
+  ],
+  "places": [
+    {
+      "id": "entrance",
+      "name": "Entrance",
+      "category": "service",
+      "x": 400,
+      "y": 560
+    },
+    {
+      "id": "reception",
+      "name": "Reception",
+      "category": "service",
+      "x": 370,
+      "y": 530
+    },
+    {
+      "id": "waiting-north",
+      "name": "North Waiting Area",
+      "category": "waiting",
+      "x": 130,
+      "y": 70
+    },
+    {
+      "id": "exam-1",
+      "name": "Exam Room 1",
+      "category": "exam",
+      "x": 230,
+      "y": 70
+    },
+    {
+      "id": "exam-2",
+      "name": "Exam Room 2",
+      "category": "exam",
+      "x": 330,
+      "y": 70
+    },
+    {
+      "id": "exam-3",
+      "name": "Exam Room 3",
+      "category": "exam",
+      "x": 470,
+      "y": 70
+    },
+    {
+      "id": "exam-4",
+      "name": "Exam Room 4",
+      "category": "exam",
+      "x": 570,
+      "y": 70
+    },
+    {
+      "id": "office-director",
+      "name": "Director Office",
+      "category": "office",
+      "x": 670,
+      "y": 70
+    },
+    {
+      "id": "exam-5",
+      "name": "Exam Room 5",
+      "category": "exam",
+      "x": 150,
+      "y": 530
+    },
+    {
+      "id": "exam-6",
+      "name": "Exam Room 6",
+      "category": "exam",
+      "x": 250,
+      "y": 530
+    },
+    {
+      "id": "waiting-south",
+      "name": "South Waiting Area",
+      "category": "waiting",
+      "x": 550,
+      "y": 530
+    },
+    {
+      "id": "pharmacy",
+      "name": "Pharmacy",
+      "category": "service",
+      "x": 650,
+      "y": 530
+    },
+    {
+      "id": "laboratory",
+      "name": "Laboratory",
+      "category": "service",
+      "x": 200,
+      "y": 270
+    },
+    {
+      "id": "office-billing",
+      "name": "Billing Office",
+      "category": "office",
+      "x": 300,
+      "y": 330
+    },
+    {
+      "id": "office-records",
+      "name": "Records Office",
+      "category": "office",
+      "x": 500,
+      "y": 270
+    },
+    {
+      "id": "radiology",
+      "name": "Radiology",
+      "category": "service",
+      "x": 600,
+      "y": 330
+    },
+    {
+      "id": "office-nurses",
+      "name": "Nurses Station",
+      "category": "office",
+      "x": 370,
+      "y": 200
+    },
+    {
+      "id": "restroom-north",
+      "name": "Restroom North",
+      "category": "facilities",
+      "x": 430,
+      "y": 200
+    },
+    {
+      "id": "supply-room",
+      "name": "Supply Room",
+      "category": "facilities",
+      "x": 370,
+      "y": 400
+    },
+    {
+      "id": "restroom-south",
+      "name": "Restroom South",
+      "category": "facilities",
+      "x": 430,
+      "y": 400
+    },
+    {
+      "id": "exam-7",
+      "name": "Exam Room 7",
+      "category": "exam",
+      "x": 70,
+      "y": 200
+    },
+    {
+      "id": "waiting-west",
+      "name": "West Waiting Area",
+      "category": "waiting",
+      "x": 70,
+      "y": 400
+    }
+  ],
+  "blockedAreas": [
+    {
+      "id": "wall-east",
+      "kind": "wall",
+      "polygon": [
+        {
+          "x": 690,
+          "y": 395
+        },
+        {
+          "x": 710,
+          "y": 395
+        },
+        {
+          "x": 710,
+          "y": 405
+        },
+        {
+          "x": 690,
+          "y": 405
+        }
+      ]
+    }
+  ],
+  "props": [],
+  "style": {
+    "colors": {
+      "road.main": "#ffffff",
+      "road.side": "#ffffff",
+      "road.footpath": "#ffffff",
+      "road.corridor": "#ffffff",
+      "roadOutline": "#5f6b73",
+      "ground": "#efece4",
+      "blockedArea.mountain": "#b8b2a4",
+      "blockedArea.water": "#b9d3dc",
+      "blockedArea.wall": "#4d4d4d",
+      "blockedRoad": "#a8200f",
+      "prop": "#c9d2cc",
+      "raisedBlockTop": "#e4e0d5",
+      "raisedBlockSide": "#c4bfb0",
+      "routeLine": "#00695c",
+      "routeLineOutline": "#00332c",
+      "playerMarker": "#b00020",
+      "destinationMarker": "#6a3d00",
+      "placeLabelText": "#161616",
+      "placeLabelBackground": "#ffffff",
+      "rim": "#4d4d4d",
+      "northMark": "#161616"
+    },
+    "lineStyles": {
+      "road.main": {
+        "width": 4
+      },
+      "road.side": {
+        "width": 4
+      },
+      "road.footpath": {
+        "width": 4
+      },
+      "road.corridor": {
+        "width": 4
+      },
+      "roadOutline": {
+        "width": 1.5
+      },
+      "blockedRoad": {
+        "width": 3,
+        "dash": [
+          5,
+          4
+        ]
+      },
+      "blockedAreaOutline": {
+        "width": 1.5
+      },
+      "propOutline": {
+        "width": 1
+      },
+      "routeLine": {
+        "width": 7
+      },
+      "routeLineOutline": {
+        "width": 1.5
+      },
+      "rim": {
+        "width": 2
+      }
+    }
+  },
+  "backgroundPicture": {
+    "ref": "clinic-floor-plan",
+    "scale": 1,
+    "opacity": 1
+  }
+}
