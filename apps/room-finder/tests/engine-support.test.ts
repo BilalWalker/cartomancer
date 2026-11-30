@@ -110,7 +110,7 @@ describe("engine support point 3: blocked roads and no-way results", () => {
 
 // ---------------------------------------------------------------------------
 // Second part: design table points 4 to 7 (task 4.6). Point 7 needs a real
-// browser and stays "pending browser check" until task 7.3.
+// browser; it was "pending browser check" until task 7.3 confirmed it.
 // ---------------------------------------------------------------------------
 
 type MountFn = typeof mountFullMap;
@@ -356,10 +356,13 @@ describe("engine support point 6: guidance and options on the clinic map", () =>
 });
 
 describe("engine support point 7: a view on a zero-size canvas", () => {
-  it("is pending browser check (task 7.3); no fake canvas can show layout reflow", () => {
+  it("is confirmed by the real-browser check in e2e/health.spec.ts (task 7.3)", () => {
     const row = readFileSync(new URL("../docs/engine-support.md", import.meta.url), "utf8")
       .split("\n")
       .find((line) => line.startsWith("| 7 |"));
-    expect(row).toContain("pending browser check");
+    expect(row).toContain("confirmed in a real Chromium window");
+    expect(row).toContain("e2e/health.spec.ts");
+    expect(row).not.toContain("pending browser check");
+    expect(row).not.toContain("not confirmed");
   });
 });
