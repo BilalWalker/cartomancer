@@ -4,7 +4,7 @@
 
 City Run is a small driving game in `apps/city-run/`. The player drives a car around an invented town with the keyboard (on-screen buttons on a phone). The game gives a destination, the player drives there with the kit's guidance, and arriving ends the run with a time, a distance and a score. This is application 1 of the kit's Skeleton Crew entry (Block D). It is built from the kit's spec template `kit/.kiro/templates/new-application/`, and the write-up will say how that went.
 
-The application uses the kit's engine and views through their public API only. It does not change the engine or the views. Movement, runs, scores and the look are the application's own code. Two kit changes are decided and made first, before any application task: a reroute count on the Engine (K1) and a vehicle-shaped player marker option on the views (K2), both under Requirement 11. The kit's spec template is also fixed first, for the gaps found while writing this spec (Requirement 12). These are the only edits outside `apps/city-run/`.
+The application uses the kit's engine and views through their public API only. It does not change the engine or the views. Movement, runs, scores and the look are the application's own code. Two kit changes are decided and made first, before any application task: a reroute count on the Engine (K1) and a vehicle-shaped player marker option on the views (K2), both under Requirement 11. The kit's spec template is also fixed first, for the gaps found while writing this spec (Requirement 12). After a review of the playable page, a further block of fixes (Task 16, Requirements 13 to 20) is done before the browser checks: two slow tests and one unstable test are repaired, two more kit changes are made (K3: views wait on a zero-size canvas; K4: guidance sentence with a capital letter and a distance unit label), the Result_Panel, the page layout and the application's text are fixed, and the kit README explains the hooks. The only edits outside `apps/city-run/` are the kit template fix, K1 to K4, the two engine test edits of Requirements 13 and 14, and the kit README with its test.
 
 ## Glossary
 
@@ -36,7 +36,14 @@ The application uses the kit's engine and views through their public API only. I
 - **Kit_Hooks**: the hooks in `kit/.kiro/hooks/`: `check-map-file` (on save of a `*.map.json` file) and `kit-tests-after-task` (after a spec task).
 - **Default_Suite**: the application's Vitest tests, run with `npm test` inside `apps/city-run/`.
 - **E2E_Suite**: the application's Playwright checks, run with `npm run test:e2e` inside `apps/city-run/`.
-- **Kit_Change**: one of the two changes to `kit/engine/` decided for this application: K1 (reroute count) and K2 (`playerMarker` option).
+- **Kit_Change**: one of the four changes to `kit/engine/` decided for this application: K1 (reroute count), K2 (`playerMarker` option), K3 (zero-size canvas wait) and K4 (guidance sentence capital and distance unit label).
+- **Zero_Size_Canvas**: a canvas whose CSS width or height is 0 at the moment of mounting a view.
+- **Usable_Size**: a canvas viewport size from 1 to 16384 CSS pixels in each direction.
+- **Distance_Unit_Label**: the engine option `distanceUnitLabel`, a short text such as "m" that the Engine adds after each distance in the guidance sentence.
+- **Result_Panel**: the page panel shown in Run_State `arrived`, with the Run_Result and the "Next run" button.
+- **Voice_Layer**: the file `apps/city-run/src/voice.ts`, the one place of the application's player-facing sentences, written in a dry, friendly dispatcher voice.
+- **Driving_Buttons**: the four Touch_Controls buttons "Left", "Right", "Gas" and "Brake".
+- **Kit_README**: `kit/README.md`.
 
 ## Requirements
 
@@ -86,7 +93,7 @@ The application uses the kit's engine and views through their public API only. I
 1. THE City_Run SHALL map the keys ArrowUp and W to throttle, ArrowDown, S and Space to brake, ArrowLeft and A to steer left, and ArrowRight and D to steer right.
 2. WHEN the window loses focus, THE City_Run SHALL set the Control_State to all off.
 3. WHILE the Map_Overlay is open, THE City_Run SHALL ignore the driving keys for the Car.
-4. THE Touch_Controls SHALL show four buttons labelled "Left", "Right", "Gas" and "Brake", each at least 44 by 44 CSS pixels.
+4. THE Touch_Controls SHALL show four buttons labelled "Left", "Right", "Gas" and "Brake", each at least 56 by 56 CSS pixels (changed from 44 by Requirement 18).
 5. WHILE a pointer is pressed on a Touch_Controls button, THE City_Run SHALL set the matching Control_State field on, and WHEN the pointer is released or cancelled, THE City_Run SHALL set it off.
 6. WHILE keyboard and touch input are both active, THE City_Run SHALL combine them, so that a field is on when either source has it on.
 7. THE City_Run SHALL prevent the browser from scrolling when an arrow key or Space is used for driving.
@@ -119,7 +126,7 @@ The application uses the kit's engine and views through their public API only. I
 
 1. WHILE the Run_State is `driving`, THE HUD SHALL show the guidance sentence from `Engine.getGuidanceSentence` and the distance left from `Engine.getGuidance`.
 2. WHEN the guidance sentence changes, THE City_Run SHALL announce it to screen readers through a polite live region.
-3. WHEN the Reroute_Detector sees `Engine.getRerouteCount()` go up, THE HUD SHALL show the message "You left the route. A new route was found." for 4 seconds of game time.
+3. WHEN the Reroute_Detector sees `Engine.getRerouteCount()` go up, THE HUD SHALL show the reroute notice from the Voice_Layer (Requirement 19) for 4 seconds of game time.
 4. WHILE the Car stays on the route, THE Reroute_Detector SHALL report no reroute.
 5. IF the Engine has no route from the Car position to the destination, THEN THE HUD SHALL show the message of the `NoWayResult` and SHALL NOT draw a route.
 6. WHEN a reroute happens, THE City_Run SHALL keep the elapsed time and distance of the Run running.
@@ -191,7 +198,7 @@ The application uses the kit's engine and views through their public API only. I
 2. THE Default_Suite SHALL run in under 60 seconds.
 3. THE E2E_Suite SHALL play one full Run on a desktop window of 1280 by 800 pixels and one at 375 by 667 pixels with touch: a destination is given, the Car is driven along the route, the Car leaves the route and a new route appears, the Car arrives and the Run_Result is shown.
 4. THE E2E_Suite SHALL check that the page makes no network request after load, that the 375 pixel layout does not scroll sideways, and that the Map_Overlay can be opened, used and closed with the keyboard only.
-5. THE City_Run SHALL leave every file under `kit/engine/` unchanged, except by the Kit_Changes K1 and K2 of Requirement 11.
+5. THE City_Run SHALL leave every file under `kit/engine/` unchanged, except by the Kit_Changes K1 to K4 of Requirement 11 and the two test-only edits of Requirements 13 and 14.
 6. THE City_Run SHALL read the system clock only in the frame loop module and the page entry module, and a test SHALL fail when another source file uses `Date.now`, `new Date`, `performance.now` or `setTimeout`.
 7. THE City_Run tasks SHALL include a task that verifies whether each Kit_Hook fired for this application and records the result in `apps/city-run/docs/hook-log.md`.
 8. THE City_Run SHALL measure the median and 95th percentile frame time of the page in the E2E_Suite and the route time on the Map_File, and SHALL report them without a threshold that is later changed.
@@ -211,9 +218,10 @@ The application uses the kit's engine and views through their public API only. I
 4. WHEN `playerMarker` is `"vehicle"`, THE views SHALL draw the player as a small rounded body with a clear front, turned to the heading, and THE Tilted_Main_View SHALL also draw side faces.
 5. IF `playerMarker` is any value other than `"arrow"` or `"vehicle"`, THEN THE mount function SHALL return a `ViewError` with a plain message that names the option and the allowed values.
 6. THE K2 change SHALL come with tests, entries in `kit/engine/docs/views-api.md` and in `kit/.kiro/steering/engine-api.md`, a passing steering facts test, and its own small commits, made before the City_Run view mounting task.
-7. THE Kit_Changes SHALL keep every existing engine test unchanged and passing, including the two engine tests that scan engine source for the word "car" as an application concept.
+7. THE Kit_Changes K1 and K2 SHALL keep every existing engine test unchanged and passing, including the two engine tests that scan engine source for the word "car" as an application concept. The Kit_Changes K3 and K4 SHALL change an existing test only where Requirement 15 or 17 names it, and the task report SHALL name each such test and say that the change is a deliberate behaviour change.
 8. WHEN a spec amendment is made, THE City_Run SHALL change `requirements.md`, `design.md` and `tasks.md` in one commit.
-9. THE City_Run SHALL name each Kit_Change in the checkpoint report.
+9. THE City_Run SHALL name each Kit_Change (K1, K2, K3 and K4) in the checkpoint report.
+10. THE K3 and K4 changes SHALL be made in Task 16, before the browser checks, each with its own tests, docs and commit.
 
 ### Requirement 12: Kit template fixes
 
@@ -229,3 +237,97 @@ The application uses the kit's engine and views through their public API only. I
 6. THE Kit_Template SHALL contain parts for build and hosting (static files, relative paths, no network), error handling, and small screen (375 px) and keyboard use.
 7. THE Kit_Template tasks SHALL contain a hook check step and SHALL be written as small tasks with one commit each, code and tests together.
 8. THE kit template test SHALL stay passing, and WHEN a test assertion states the old wording, THE City_Run tasks SHALL change only that assertion and the task report SHALL say so.
+
+### Requirement 13: Fast property tests
+
+**User Story:** As the author, I want two slow property tests to run fast, so that a busy machine does not make them time out.
+
+#### Acceptance Criteria
+
+1. THE engine test `kit/engine/tests/route-follower-looping.test.ts` (Property 15) SHALL run alone in under 1 second, by smaller generated cases or less work per case.
+2. THE City_Run test `apps/city-run/tests/world-step.test.ts` (Property 6) SHALL run alone in under 1 second, by smaller generated cases or less work per case.
+3. THE two tests SHALL keep their time limit unchanged, keep `numRuns` at 100 or more, and keep every assertion.
+4. THE edit to the engine test SHALL be a test-speed change only and SHALL be named in the task report as not a weakening of the test.
+
+### Requirement 14: Stable guidance turn test
+
+**User Story:** As the author, I want the guidance turn test to pass every time, so that a failure always means a bug.
+
+#### Acceptance Criteria
+
+1. THE task SHALL capture the failure message of `kit/engine/tests/guidance-turn.test.ts` Property 20 by running the test over many fast-check seeds, before any change is made.
+2. IF the three coverage assertions after `fc.assert` can fail by chance, THEN THE test SHALL cover each case with fixed examples, so that coverage is certain.
+3. THE test SHALL keep Property 20 and its `numRuns`.
+4. IF the captured failure has another cause, THEN THE task SHALL fix that cause and say so in the task report.
+
+### Requirement 15: Views wait on a zero-size canvas (K3)
+
+**User Story:** As a kit user, I want a view mounted on a canvas that has no size yet to start drawing when the canvas gets a size, so that the view is not blank.
+
+#### Acceptance Criteria
+
+1. WHEN a mount function is called on a Zero_Size_Canvas, THE mount function SHALL return a handle without a `ViewError` and draw nothing.
+2. WHEN a Zero_Size_Canvas of a mounted view gets a Usable_Size, THE view SHALL start drawing without a new mount call.
+3. IF the canvas size is outside the Usable_Size and is not zero, THEN THE mount function SHALL return a `ViewError` with the plain message that names the viewport width or height and the allowed range.
+4. THE existing engine test that expects a `ViewError` for CSS size 0 SHALL be changed to expect the wait, and the task report SHALL say that this is a behaviour change decided by the reviewer.
+5. THE K3 change SHALL come with tests that use the fake services, an update of `kit/engine/docs/views-api.md`, an update of `kit/.kiro/steering/engine-api.md` where it lists mount errors, and a passing steering facts test.
+
+### Requirement 16: Next run after a failed next run
+
+**User Story:** As a player, I want "Next run" to work again after it failed once, so that the result panel is never stuck.
+
+#### Acceptance Criteria
+
+1. IF a next run fails because no place has a route, THEN THE Result_Panel SHALL stay open, show the failure message and keep the "Next run" button usable.
+2. WHEN the player presses "Next run" or Enter after a failed next run, THE City_Run SHALL try a new run again.
+3. THE Result_Panel SHALL arm itself again after each failed next run, so that a later press is accepted.
+
+### Requirement 17: Guidance sentence with capital and unit label (K4)
+
+**User Story:** As a player, I want the guidance sentence to start with a capital letter and to name the unit, so that it reads like a sentence.
+
+#### Acceptance Criteria
+
+1. THE Engine SHALL start every sentence of `Engine.getGuidanceSentence` with a capital letter, with and without the option `distanceUnitLabel`.
+2. WHERE the option `distanceUnitLabel` is given, THE Engine SHALL write the label after each distance of the sentence, separated by one space, as in "Turn right in 92 m".
+3. WHERE the option `distanceUnitLabel` is not given, THE Engine SHALL write the distance without a label, as today apart from the capital letter.
+4. IF `distanceUnitLabel` is not a text of 1 to 8 characters, THEN THE Engine SHALL throw an `EngineError` with a plain message that names the option.
+5. THE City_Run SHALL set `distanceUnitLabel` to "m".
+6. THE K4 change SHALL come with tests, an update of `kit/engine/docs/api.md`, an update of `kit/.kiro/steering/engine-api.md` and a passing steering facts test, and the task report SHALL name each existing test changed because it asserted a lowercase start.
+
+### Requirement 18: Page layout and touch wording
+
+**User Story:** As a player, I want the main view to use the whole window and the buttons to sit over it on a phone, so that I can see and steer at the same time.
+
+#### Acceptance Criteria
+
+1. WHILE the window is 1280 CSS pixels wide, THE Tilted_Main_View SHALL fill the window height with no empty space below it.
+2. WHILE the window is 375 CSS pixels wide, THE Driving_Buttons SHALL sit over the bottom of the Tilted_Main_View, with "Left" and "Right" on the left side and "Gas" and "Brake" on the right side.
+3. THE Driving_Buttons SHALL each measure at least 56 by 56 CSS pixels.
+4. WHILE the pointer is coarse, THE help text SHALL read "Hold Left and Right to steer, Gas to speed up, Brake to slow down. Tap Map to choose a destination."
+5. WHILE the pointer is fine, THE help text SHALL keep the keyboard wording.
+6. THE Driving_Buttons SHALL keep an accessible name and SHALL stay reachable with the Tab key.
+
+### Requirement 19: Voice
+
+**User Story:** As the owner, I want the game to speak in one dry, friendly dispatcher voice, so that the text has character and is easy to change.
+
+#### Acceptance Criteria
+
+1. THE Voice_Layer SHALL provide the run start line, the reroute notice, the no-way line, the arrival line and the Result_Panel title, the next-run failure line, the map load error wrapper, the view error and notice wrappers, and the help text.
+2. THE City_Run SHALL take every player-facing sentence of the application from the Voice_Layer; THE guidance sentence from the Engine SHALL stay plain.
+3. THE Voice_Layer lines SHALL each say clearly what happened and what to do, and SHALL include the key fact such as the destination name where one applies.
+4. FOR ALL generated destination names, each Voice_Layer function SHALL return a non-empty text of at most 100 characters that includes the name when the function takes one.
+5. THE Default_Suite SHALL include a test that no other source file under `src/` hard-codes a Voice_Layer sentence.
+6. THE task report SHALL list each existing test changed because it asserted an old text.
+
+### Requirement 20: Kit README on hooks
+
+**User Story:** As a kit user, I want the README to say when the hooks fire and how to run them by hand, so that I know what happens when I work in another folder.
+
+#### Acceptance Criteria
+
+1. THE Kit_README SHALL state that the Kit_Hooks fire when `kit/` is the workspace folder.
+2. THE Kit_README SHALL give the by-hand commands for `check-map-file` and `kit-tests-after-task`, taken from `apps/city-run/docs/hook-log.md`, with an example for a map in `apps/city-run/`.
+3. THE kit test SHALL fail when the Kit_README does not mention both hook names and the text "workspace folder".
+4. IF the Kit_README already exists, THEN THE task SHALL extend it and SHALL leave every existing test unweakened.

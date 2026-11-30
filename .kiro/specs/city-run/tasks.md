@@ -6,15 +6,17 @@ Block D builds City Run in `apps/city-run/` from the kit's spec template. Kit wo
 
 **Stop point: Task 11, "Look", is the last task of the page-playable block.** After Task 11 the page can be opened and played by hand: drive with keys or touch buttons, see the three views with the vehicle marker, get a destination, reroute and arrive. Execution can stop right after Task 11 (its last sub-task is 11.2). Tasks 12 to 15 (Playwright checks, speed, README, checkpoint) come after it.
 
+**Task 16, "Review fixes", is done before Tasks 12 to 15.** It sits in the file between Task 11 and Task 12 and its number is out of order on purpose. It repairs two slow tests and one unstable test, makes the kit changes K3 (views wait on a zero-size canvas) and K4 (guidance sentence capital and `distanceUnitLabel`), fixes the Result_Panel, adds the voice layer, fixes the page layout, and adds the kit README on hooks (Requirements 13 to 20). The dependency graph runs 16.1 to 16.8 in order, then 12.x to 15.x.
+
 ## Working rules
 
 - Each sub-task ends with its own commit that holds the code and its tests together. Closely related sub-tasks of one parent may share a commit when the task says so. Sub-tasks of different parents never share a commit.
 - Before each commit run `npm --prefix kit/engine run test` and, in `kit/`, `npm run test:kit`, each as its own command. From Task 4 on, also run `npm test` in `apps/city-run/`. The Default_Suite stays under 60 seconds.
-- Edits outside `apps/city-run/` are allowed only in Tasks 1 to 3: Task 1 changes `kit/.kiro/templates/new-application/` and `kit/scripts/template.test.ts`; Tasks 2 and 3 change `kit/engine/`, `kit/engine/docs/` and `kit/.kiro/steering/` (K1 and K2). No existing engine test changes. From Task 4 on, do not change anything under `kit/`; report a missing engine feature instead.
+- Edits outside `apps/city-run/` are allowed only in Tasks 1 to 3 and in Task 16: Task 1 changes `kit/.kiro/templates/new-application/` and `kit/scripts/template.test.ts`; Tasks 2 and 3 change `kit/engine/`, `kit/engine/docs/` and `kit/.kiro/steering/` (K1 and K2). No existing engine test changes in Tasks 1 to 3. Task 16 changes two engine tests for speed and stability (16.1, 16.2: test-speed and stability changes, not weakening), `kit/engine/`, its docs and the steering for K3 and K4 (16.3, 16.4, with the named existing tests changed deliberately), and `kit/README.md` with a test in `kit/scripts` (16.8). From Task 4 on, outside Task 16, do not change anything under `kit/`; report a missing engine feature instead.
 - Commit subject format `Area: what changed`, at most 72 characters, body wrapped at 72 characters and saying why and how it was verified. Branch `wip/build` only. Stage by path. No attribution lines. Never push.
 - Status marks in this file and in `tasks.meta.json` are committed only at checkpoints (Task 15). A spec amendment is one commit for all three documents.
 - Logic reads no system clock. Time is passed in.
-- Plan: 63 commits (7 for kit work in Tasks 1 to 3, 56 for City Run in Tasks 4 to 15), not counting spec amendments.
+- Plan: 71 commits (7 for kit work in Tasks 1 to 3, 56 for City Run in Tasks 4 to 15, 8 for Task 16), not counting spec amendments. Task 16 and Tasks 12 to 15 together are 22 commits.
 
 ## Tasks
 
@@ -141,6 +143,24 @@ Block D builds City Run in `apps/city-run/` from the kit's spec template. Kit wo
   - [x] 11.2 Tune the look: tilt angle, minimap size by window width, road and building colours in the palette; add a test that the palette keeps the contrast rule and the map style keys. The change touches `palette.ts`, `styles.css` and the regenerated map file. After this sub-task the page is playable by hand; this is the stop point of the page-playable block. Commit: `City Run: set the look of the town and the page`.
     - _Requirements: 7.1, 7.2, 7.5_
 
+- [ ] 16. Review fixes
+  - [ ] 16.1 Time `kit/engine/tests/route-follower-looping.test.ts` (Property 15) and `apps/city-run/tests/world-step.test.ts` (Property 6) alone and note the times (each about 4 s today and a timeout at 5 s on a busy machine). Make each run in under 1 s alone, by smaller generated cases or less work per case. Do not raise any timeout, keep `numRuns` at 100 or more and keep every assertion. The engine test edit is a test-speed change, not a weakening; say so in the commit body and the report. Commit: `Tests: speed up two slow property tests`.
+    - _Requirements: 13.1, 13.2, 13.3, 13.4_
+  - [ ] 16.2 Find the cause of the Property 20 failure in `kit/engine/tests/guidance-turn.test.ts` (failed twice in 12 busy runs, 85 ms, not a timeout). First capture the failure message: add a temporary test file (not committed) that runs the property over many fast-check seeds with `fc.assert(..., { seed })` in a loop, run it, and keep the seed and message. If the three coverage assertions after `fc.assert` can fail by chance, replace them with fixed examples that cover each case with certainty and keep the property and its `numRuns`. If the cause is another, fix that cause. Delete the temporary file. Commit: `Engine tests: make guidance turn coverage certain`.
+    - _Requirements: 14.1, 14.2, 14.3, 14.4_
+  - [ ] 16.3 Kit change K3: a mount on a Zero_Size_Canvas waits without an error and starts drawing when the size becomes usable (resize observer or the next frame reading the size); a non-zero size outside 1 to 16384 still gives the `ViewError`. Read `kit/engine/src/views/mount.ts` first. Tests with the fake services (zero size at mount then a usable size; each mount function; a property over sizes). The existing test that expects a `ViewError` for CSS size 0 is changed deliberately to expect the wait: that is a behaviour change decided by the reviewer, and the report names the test. Update `kit/engine/docs/views-api.md` and the steering `engine-api.md` where it lists mount errors; run `npm run test:kit`. Commit: `Views: wait on zero-size canvas instead of failing`.
+    - _Requirements: 15.1, 15.2, 15.3, 15.4, 15.5, 11.10_
+  - [ ] 16.4 Kit change K4: `distanceUnitLabel` in `EngineOptions` (default none, validated 1 to 8 characters, `EngineError` naming the option otherwise), used in `toSentence` and `Engine.getGuidanceSentence` ("Turn right in 92 m"), and every guidance sentence starts with a capital letter, also by default. Read `kit/engine/src/guidance-text.ts` first. Tests: property on sentence form with and without the label, examples, invalid option. Existing tests that assert a lowercase start change deliberately and only there; name them in the report. Update `kit/engine/docs/api.md` and the steering `engine-api.md`; run `npm run test:kit`. Commit: `Engine: capitalise guidance sentence, add unit label option`.
+    - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.6, 11.10_
+  - [ ] 16.5 Result_Panel re-arm: after a failed next run the panel arms itself again, keeps the failure message and the focus on "Next run", and a later press or Enter tries again. Tests on a stub DOM and in `Game` with a layout that has no reachable place, then a reachable one. Commit: `City Run: re-arm Next run after a failed next run`.
+    - _Requirements: 16.1, 16.2, 16.3_
+  - [ ] 16.6 Add `src/voice.ts` (run start, reroute notice, no way, arrival, result title, next-run failure, map load error, view error and notice wrappers, help texts) in a dry, friendly dispatcher voice, for example "No way through. The lake disagrees." Move every player-facing application sentence there (HUD, result panel, load error path, views wrapper, help module); the engine's guidance sentence stays plain. Set `distanceUnitLabel: "m"` where the Engine is made. Tests: each function returns non-empty text, includes the key fact (a property over generated destination names), no line is longer than 100 characters, and no other `src` file hard-codes a voice sentence (for example the reroute notice constant comes from `voice.ts`). Update deliberately the existing tests that assert old texts and name them in the report: `hud.test.ts`, `help.test.ts`, `load-city.test.ts`, `game-next-run.test.ts`, the result panel test, the views test, and any test that asserts a guidance sentence in lowercase or without "m". Commit: `City Run: add voice layer for player-facing text`.
+    - _Requirements: 19.1, 19.2, 19.3, 19.4, 19.5, 19.6, 17.5_
+  - [ ] 16.7 Layout: on desktop the main view fills the window height; at 375 px the Driving_Buttons sit over the bottom of the main view, "Left" and "Right" on the left, "Gas" and "Brake" on the right, each at least 56 px (the 44 px minimum in `TOUCH_CONTROLS_CSS` becomes 56 and the test that asserts 44 changes with it, named in the report). WHILE `(pointer: coarse)`, the help text reads "Hold Left and Right to steer, Gas to speed up, Brake to slow down. Tap Map to choose a destination." from `voice.ts`; keyboard wording stays for fine pointers. Keep Tab order and accessible names. Tests: `layout-css.test.ts` and the touch controls test for sizes, grouping and media rules, the help test for both wordings. Commit: `City Run: place driving buttons over the view, fill height`.
+    - _Requirements: 18.1, 18.2, 18.3, 18.4, 18.5, 18.6, 3.4_
+  - [ ] 16.8 Extend or create `kit/README.md`: the Kit_Hooks fire when `kit/` is the workspace folder; how to run both by hand from another folder, with the commands from `apps/city-run/docs/hook-log.md` (the `cmd /c "npm --prefix engine exec -- vite-node scripts/hooks/check-map.ts < input.json"` form and `node scripts/hooks/after-task.ts` from `kit/`) and an example for a map in `apps/city-run/`. Add a test in `kit/scripts` that the README names `check-map-file`, `kit-tests-after-task` and "workspace folder". If the README exists, check what its tests cover and do not weaken them. Run `npm run test:kit`. Commit: `Kit: explain hooks and how to run them by hand`.
+    - _Requirements: 20.1, 20.2, 20.3, 20.4_
+
 - [ ] 12. Browser checks
   - [~] 12.1 Add `playwright.config.ts` (Chromium, `vite build` then `vite preview` on port 4174, desktop and phone projects) and `e2e/load.spec.ts`: the page loads, shows the destination name, no console error, canvases have a size. Commit: `City Run: add browser check setup and load check`.
     - _Requirements: 8.1, 10.3_
@@ -152,11 +172,11 @@ Block D builds City Run in `apps/city-run/` from the kit's spec template. Kit wo
     - _Requirements: 2.1, 2.5, 3.1, 3.7, 10.10_
   - [~] 12.5 Add `e2e/run-phone.spec.ts`: at 375 by 667 with touch, play one full run with the autopilot as in 12.3. Commit: `City Run: check a full run on a phone size`.
     - _Requirements: 8.4, 10.3_
-  - [~] 12.6 Add `e2e/press-gas.spec.ts` as its own spec with no autopilot: at 375 by 667 with `?test`, press the on-screen "Gas" button with a real pointer press (pointer down on the button, hold, read the Car state from the Test_Probe, release): the position changed and the speed went up. Commit: `City Run: check the on-screen gas button with a real press`.
+  - [~] 12.6 Add `e2e/press-gas.spec.ts` as its own spec with no autopilot: at 375 by 667 with `?test`, press the on-screen "Gas" button with a real pointer press in a `hasTouch` context (`page.touchscreen` or real pointer events through `page.mouse` on the button's centre: pointer down, hold, read the Car state from the Test_Probe, release): the position changed and the speed went up. No autopilot, and the spec stays separate from the layout check. Commit: `City Run: check the on-screen gas button with a real press`.
     - _Requirements: 3.4, 3.5, 10.11_
   - [~] 12.7 Add `e2e/map-keyboard.spec.ts`: open the overlay with M, move to a place and select it with the keyboard, the run restarts with the new destination, Escape on a fresh open returns the focus. Commit: `City Run: check the map overlay with the keyboard`.
     - _Requirements: 6.3, 6.5, 6.6, 9.1, 9.3, 10.4_
-  - [~] 12.8 Add `e2e/layout.spec.ts`: at 375 wide the page has no horizontal scroll and the main view, minimap, HUD and touch buttons are inside the window; at 1280 the three views and the HUD are visible. Commit: `City Run: check page layout at two sizes`.
+  - [~] 12.8 Add `e2e/layout.spec.ts`: at 375 wide the page has no horizontal scroll and the main view, minimap, HUD and touch buttons are inside the window; the four buttons lie over the bottom of the main view, "Left" and "Right" on the left half and "Gas" and "Brake" on the right half, each at least 56 by 56 px; at 1280 the three views and the HUD are visible and the main view height fills the window (no empty space below it). Commit: `City Run: check page layout at two sizes`.
     - _Requirements: 8.4, 8.5, 10.4_
   - [~] 12.9 Add `e2e/no-network.spec.ts`: after load, play ten seconds and count requests; none are made. Commit: `City Run: check no network after load`.
     - _Requirements: 8.2, 8.3, 10.4_
@@ -172,10 +192,10 @@ Block D builds City Run in `apps/city-run/` from the kit's spec template. Kit wo
     - _Requirements: 10.7_
 
 - [ ] 15. Checkpoint
-  - [~] 15.1 Run `npm --prefix kit/engine run test`, `npm run test:kit` in `kit/`, `npm test` in `apps/city-run/` and `npm run test:e2e`, each on its own, with times. Rerun `scripts/route-time.ts` and the frame-time check. Search the repository for existing game and product names (reviewer's list, kept outside the repository) and for network calls. Fill in the "Template feedback" section of `design.md` with what happened during the build and run the hook check of Task 6 again, appending to `docs/hook-log.md`. Commit: `City Run: update hook log and template notes`.
+  - [~] 15.1 Run `npm --prefix kit/engine run test`, `npm run test:kit` in `kit/`, `npm test` in `apps/city-run/` and `npm run test:e2e`, each on its own, with times. Rerun `scripts/route-time.ts` and the frame-time check. Search the repository for existing game and product names (reviewer's list, kept outside the repository) and for network calls. Fill in the "Template feedback" section of `design.md` with what happened during the build and run the hook check of Task 6 again, appending to `docs/hook-log.md`. Report the hook README finding (the hooks fire when `kit/` is the workspace folder, and the by-hand commands in `kit/README.md`) and list the kit changes K1 to K4 with the existing tests changed for K3 and K4 and the two test edits of 16.1 and 16.2. Commit: `City Run: update hook log and template notes`.
     - _Requirements: 10.1, 10.2, 10.3, 10.7, 10.8, 10.9_
   - [~] 15.2 Mark the finished tasks in `tasks.md` and `tasks.meta.json` and commit them together. Commit: `Specs: mark city-run tasks done`.
-  - [~] 15.3 Report: real `git status` output, the commit list, test results with times, measured speeds (frame time, route time), what is not done or not verified, which maps were made how, and every Kit_Change (K1, K2) and the template fix. Do not report credit figures. Stop and wait for the reviewer.
+  - [~] 15.3 Report: real `git status` output, the commit list, test results with times, measured speeds (frame time, route time), what is not done or not verified, which maps were made how, and every Kit_Change (K1, K2, K3, K4), the template fix and the Task 16 test edits. Do not report credit figures. Stop and wait for the reviewer.
     - _Requirements: 11.9_
 
 ## Notes
@@ -239,21 +259,29 @@ Block D builds City Run in `apps/city-run/` from the kit's spec template. Kit wo
     { "id": 47, "tasks": ["10.12"] },
     { "id": 48, "tasks": ["11.1"] },
     { "id": 49, "tasks": ["11.2"] },
-    { "id": 50, "tasks": ["12.1"] },
-    { "id": 51, "tasks": ["12.2"] },
-    { "id": 52, "tasks": ["12.3"] },
-    { "id": 53, "tasks": ["12.4"] },
-    { "id": 54, "tasks": ["12.5"] },
-    { "id": 55, "tasks": ["12.6"] },
-    { "id": 56, "tasks": ["12.7"] },
-    { "id": 57, "tasks": ["12.8"] },
-    { "id": 58, "tasks": ["12.9"] },
-    { "id": 59, "tasks": ["13.1"] },
-    { "id": 60, "tasks": ["13.2"] },
-    { "id": 61, "tasks": ["14.1"] },
-    { "id": 62, "tasks": ["15.1"] },
-    { "id": 63, "tasks": ["15.2"] },
-    { "id": 64, "tasks": ["15.3"] }
+    { "id": 50, "tasks": ["16.1"] },
+    { "id": 51, "tasks": ["16.2"] },
+    { "id": 52, "tasks": ["16.3"] },
+    { "id": 53, "tasks": ["16.4"] },
+    { "id": 54, "tasks": ["16.5"] },
+    { "id": 55, "tasks": ["16.6"] },
+    { "id": 56, "tasks": ["16.7"] },
+    { "id": 57, "tasks": ["16.8"] },
+    { "id": 58, "tasks": ["12.1"] },
+    { "id": 59, "tasks": ["12.2"] },
+    { "id": 60, "tasks": ["12.3"] },
+    { "id": 61, "tasks": ["12.4"] },
+    { "id": 62, "tasks": ["12.5"] },
+    { "id": 63, "tasks": ["12.6"] },
+    { "id": 64, "tasks": ["12.7"] },
+    { "id": 65, "tasks": ["12.8"] },
+    { "id": 66, "tasks": ["12.9"] },
+    { "id": 67, "tasks": ["13.1"] },
+    { "id": 68, "tasks": ["13.2"] },
+    { "id": 69, "tasks": ["14.1"] },
+    { "id": 70, "tasks": ["15.1"] },
+    { "id": 71, "tasks": ["15.2"] },
+    { "id": 72, "tasks": ["15.3"] }
   ]
 }
 ```

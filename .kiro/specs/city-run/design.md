@@ -2,7 +2,7 @@
 
 ## Overview
 
-City Run is a static page built with Vite and TypeScript (strict). One `Engine` from the kit holds the map, the position and the destination. The application adds a car, a run with a timer and a score, controls for keyboard and touch, a HUD, and a look. It uses the engine only through `kit/engine/src/index.ts`. The application itself does not change the engine or the views. Two kit changes, made first and in the kit, are the only allowed edits under `kit/engine/`: K1 (`Engine.getRerouteCount()`) and K2 (the `playerMarker` option of the three mount functions). The kit's spec template is also fixed first (Requirement 12).
+City Run is a static page built with Vite and TypeScript (strict). One `Engine` from the kit holds the map, the position and the destination. The application adds a car, a run with a timer and a score, controls for keyboard and touch, a HUD, and a look. It uses the engine only through `kit/engine/src/index.ts`. The application itself does not change the engine or the views. Four kit changes, made in the kit, are the only allowed edits under `kit/engine/` besides two test-speed and test-stability edits: K1 (`Engine.getRerouteCount()`), K2 (the `playerMarker` option of the three mount functions), K3 (views wait on a zero-size canvas) and K4 (guidance sentence with a capital letter and the `distanceUnitLabel` option). K1 and K2 come first; K3 and K4 come in Task 16, a block of review fixes that is done after Task 11 and before Tasks 12 to 15 (the number 16 is out of order on purpose). The kit's spec template is also fixed first (Requirement 12).
 
 The page has three canvases. The Tilted_Main_View fills the main area and shows the road ahead. The Minimap sits in a corner and is always visible. The Full_Map lives in an overlay that opens on the M key or the "Map" button and lets the player pick a destination by hand. Around them sit the HUD (guidance sentence, distance left, timer, speed, messages) and, on narrow screens, the Touch_Controls.
 
@@ -24,7 +24,7 @@ All logic that is not drawing or DOM is pure: it takes the time step in millisec
 - **Names in the repository.** Requirement 7.6 stays a statement. The reviewer scans for other products' names from outside, and the repository holds no list of such names, so there is no deny-list file or test.
 - **Test_Probe.** With `?test` in the address, the page sets `window.__cityRun` with read access to the Run_State, the elapsed time, the reroute count (read from `Engine.getRerouteCount()`), the Car (position, heading, speed), and the controls `setAutopilot(on)` and `nudgeOffRoute()`. Without the query nothing is exposed. The demo page uses the same approach with `?bench`.
 - **Score and par.** Par speed is 40 world units per second, below the top speed of 60, so a clean drive scores near 1000 and a slow one falls smoothly.
-- **Distance unit in text.** World units are shown as "m". The town is invented, so there is no real scale.
+- **Distance unit in text.** World units are shown as "m". The town is invented, so there is no real scale. The engine's guidance sentence gets the same label through K4 (`distanceUnitLabel: "m"`), so the HUD and the sentence agree.
 
 ## Map
 
@@ -259,6 +259,38 @@ For any value given as `playerMarker`, the mount function accepts it exactly whe
 
 **Validates: Requirements 11.3, 11.4, 11.5**
 
+### Property 19: Zero-size wait and range error (kit change K3)
+
+For any mount function and any canvas CSS size, a size of 0 gives a handle and no error and draws nothing until the size becomes usable; a size outside 1 to 16384 that is not 0 gives a `ViewError` that names the viewport width or height
+
+**Validates: Requirements 15.1, 15.2, 15.3**
+
+### Property 20: Guidance sentence form (kit change K4)
+
+For any guidance state, the sentence starts with a capital letter; with `distanceUnitLabel` set, each distance in it is followed by one space and the label; without the option the sentence has no label
+
+**Validates: Requirements 17.1, 17.2, 17.3**
+
+### Property 21: Voice lines are short and carry the fact
+
+For any destination name, every Voice_Layer function that takes a name returns a non-empty text of at most 100 characters that contains the name
+
+**Validates: Requirements 19.3, 19.4**
+
+
+## Review fixes (Task 16)
+
+Task 16 is done after Task 11 and before Tasks 12 to 15, because the browser checks should run against the fixed page. Each item has its own commit.
+
+- **Slow tests (Requirement 13).** Measure each test alone first. Reduce the size of the generated maps or paths, or the steps per case; keep `numRuns` at 100 or more, every assertion and the time limit. The engine test edit is a test-speed change and not a weakening.
+- **Unstable guidance test (Requirement 14).** The failure took 85 ms, so it is not a timeout. Before any change, run the file over many fast-check seeds in one temporary test file (a loop over seeds with `fc.assert(..., { seed })`, not committed, deleted before the commit) and keep the failure message and seed. The likely cause is that the three coverage assertions after `fc.assert` depend on what the generator happened to produce. If so, the fixed examples cover left, right, straight and turn-back, and the property and its `numRuns` stay.
+- **K3: zero-size canvas.** Today a mount on a canvas with CSS size 0 gives "viewport width must be a number from 1 to 16384" and the view stays blank after the canvas gets a size. New rule: size 0 means "not ready". The mount returns a handle and no error; the view starts drawing when the size is usable, found by the resize observer or by reading the size on the next frame (decided after reading `kit/engine/src/views/mount.ts`; the fake services of the existing tests give both paths). A non-zero size outside 1 to 16384 still gives the `ViewError`. The existing test that expects a `ViewError` for CSS size 0 changes deliberately; this is a behaviour change decided by the reviewer. City Run still mounts the Full_Map on open (kept as is).
+- **Result_Panel re-arm (Requirement 16).** The panel disarms itself when "Next run" is pressed, and a failed next run leaves it disarmed. The game reports the failure to the panel, which arms itself again, keeps the failure message and keeps the focus on the button.
+- **K4: guidance sentence.** `toSentence` in `kit/engine/src/guidance-text.ts` builds "turn right in 92" and "go straight on for 40" in lowercase. New: a fourth parameter `distanceUnitLabel?: string` and a capital first letter on every sentence that starts with a lowercase word ("Turn right in 92 m", "Go straight on for 40 m", "Turn back in 12 m"). The `EngineOptions` field `distanceUnitLabel` (default none) is validated (1 to 8 characters, else `EngineError` naming the option) and passed by `Engine.getGuidanceSentence`. It sits in the engine options because the sentence is made by the engine and not by a view. Existing tests that assert a lowercase start change deliberately and are named in the report. Docs: `api.md`, steering `engine-api.md`, steering facts test.
+- **Layout (Requirement 18).** Desktop: the main view takes the window height (the page grid gives it the free height, no fixed height that leaves dead space). Phone at 375 px: the Driving_Buttons are positioned over the bottom of the main view, "Left" and "Right" in a group on the left, "Gas" and "Brake" in a group on the right, each at least 56 px (`TOUCH_CONTROLS_CSS` changes from 44 to 56 and the test that asserts 44 changes with it). The DOM order stays Left, Right, Gas, Brake so Tab order and accessible names are kept. The help text has two wordings in the Voice_Layer; CSS media `(pointer: coarse)` shows the touch one and `(pointer: fine)` the keyboard one, and both stay in the DOM as separate elements, one hidden.
+- **Voice (Requirement 19).** One file `src/voice.ts` of pure functions (no clock, no DOM): `runStart(name)`, `rerouteNotice()`, `noWay(message)`, `arrived(name)`, `resultTitle(name)`, `nextRunFailed(message)`, `mapLoadError(message)`, `viewError(message)`, `viewNotice(message)`, `helpKeyboard()`, `helpTouch()`. Tone: dry and friendly, a dispatcher, for example "No way through. The lake disagrees." Each line says what happened and what to do and stays at most about 100 characters. The engine's guidance sentence stays plain. A test reads the other `src` files and fails when one of them contains a voice sentence. The HUD, result panel, load error path, views wrapper and help module import from `voice.ts`.
+- **Kit README (Requirement 20).** `kit/README.md` says the Kit_Hooks fire when `kit/` is the workspace folder, and gives the by-hand commands from `apps/city-run/docs/hook-log.md`: the `cmd /c "npm --prefix engine exec -- vite-node scripts/hooks/check-map.ts < input.json"` form for the map check, and `node scripts/hooks/after-task.ts` from `kit/`, with an example for a map in `apps/city-run/`. A test in `kit/scripts` checks that the README mentions both hook names and "workspace folder".
+
 
 ## Error Handling
 
@@ -276,19 +308,22 @@ For any value given as `playerMarker`, the mount function accepts it exactly whe
 - Kit change tests live in the kit: engine tests for K1 and for K2 (option validation and drawing, with a recording canvas), the kit template test and the steering facts test.
 - E2E_Suite (`npm run test:e2e`, Playwright, Chromium, against `vite preview` of the build on port 4174), after the page is playable: autopilot full run at 1280 by 800; autopilot full run at 375 by 667 with touch; a separate real-keys check (`keyboard.down` on ArrowUp and ArrowLeft, car moves and heading changes, read from the Test_Probe car state); a separate real-pointer check at 375 (a real press on the "Gas" button, car moves); keyboard-only map use; no sideways scroll at 375; no network request after load; frame times.
 - Measured: median and 95th percentile frame time of the page over 10 seconds of autopilot driving on both window sizes; route time on the city map over 200 `setDestination` calls. Reported, not gated.
+- Task 16 tests: the two slow tests are timed alone (under 1 s each); K3 and K4 tests live in the kit with fake services and fast-check; the Result_Panel, voice, layout CSS and help wording tests run in the Default_Suite; the kit README test is in `kit/scripts`. The browser checks of Task 12 also verify the new layout: buttons over the main view, "Left" and "Right" on the left, "Gas" and "Brake" on the right, each at least 56 px, and on desktop the main view height filling the window.
 - No test is skipped, no time limit is raised and no threshold is loosened.
 
 ## Kit Hooks
 
-The Kit_Hooks live in `kit/.kiro/hooks/` and are written for a `kit/` working folder. This application sits in `apps/city-run/`, so whether they fire, and from which folder they run, is not known. Task 6 saves `maps/city.map.json` and finishes one task, then records in `apps/city-run/docs/hook-log.md` whether each hook ran, the output seen and any failure. If a hook does not fire or fails because of the folder, the log says so and the same command is run by hand; the hook is not edited inside this block.
+The Kit_Hooks live in `kit/.kiro/hooks/` and are written for a `kit/` working folder. This application sits in `apps/city-run/`, so whether they fire, and from which folder they run, is not known. Task 6 saves `maps/city.map.json` and finishes one task, then records in `apps/city-run/docs/hook-log.md` whether each hook ran, the output seen and any failure. If a hook does not fire or fails because of the folder, the log says so and the same command is run by hand; the hook is not edited inside this block. The finding goes into `kit/README.md` in Task 16 (Requirement 20) and is reported again at the checkpoint.
 
 ## Kit changes
 
-Kit changes touch `kit/engine/` and are the only allowed edits there. Both are decided and are made before any City Run application task. Each has its own tasks, tests, docs and commit, and keeps every existing engine test unchanged.
+Kit changes touch `kit/engine/` and are the only allowed edits there (besides the two test edits of Requirements 13 and 14). K1 and K2 are made before any City Run application task; K3 and K4 are made in Task 16. Each has its own tasks, tests, docs and commit, and keeps every existing engine test unchanged.
 
 - **K1: reroute count.** `Engine.getRerouteCount(): number`. Goes up by one each time the engine replaces the route after the player left it. Unchanged while the player is on the route. Reset to 0 by `setDestination` and by `clearDestination`. Engine tests for each rule, an entry in `kit/engine/docs/api.md`, an entry in `kit/.kiro/steering/engine-api.md`, and the steering facts test.
 - **K2: player marker.** One shared option `playerMarker` in `BaseMountOptions` in `kit/engine/src/views/mount.ts`, so `mountTiltedView`, `mountMinimap` and `mountFullMap` all take it. Values `"arrow"` (default, drawing unchanged) and `"vehicle"` (a small rounded body with a clear front, turned to the heading; in the tilted view it also has side faces). Any other value gives a `ViewError` that names the option and the allowed values. The value is "vehicle" and not "car" because two existing engine tests scan engine source for the word "car" as an application concept; the engine's boundary tests forbid that word in engine source, so the kit value is the generic "vehicle", and Requirement 11.7 (existing engine tests unchanged) holds. Done in four small steps: option plumbing and validation; vehicle shape in the flat views; vehicle shape with side faces in the tilted view; docs (`views-api.md`, steering) and the steering facts test.
-- **K3 (not decided): point in polygon.** The application has its own. If the second application needs the same, move it to the engine at that time.
+- **K3: zero-size canvas.** See "Review fixes (Task 16)" and Requirement 15. Made in Task 16.
+- **K4: guidance sentence capital and `distanceUnitLabel`.** See "Review fixes (Task 16)" and Requirement 17. Made in Task 16.
+- **Not decided: point in polygon.** The application has its own. If the second application needs the same, move it to the engine at that time.
 
 ## Template feedback
 
