@@ -1,10 +1,8 @@
 // Test_Probe: `window.__roomFinder`, installed only when the page address
 // has the `test` query parameter. Browser checks read a snapshot of the page
 // and set the visitor's position through it. The module is pure: the window
-// object, the search string, the camera reader and the clock value are all
-// injected, and it reads no clock and no global itself.
-import type { Camera } from "@kit/index.js";
-
+// object, the search string and the clock value are all injected, and it
+// reads no clock and no global itself.
 import type { Game, MoveOutcome } from "./game.js";
 
 export interface ProbePlace {
@@ -24,8 +22,6 @@ export interface ProbeSnapshot {
   /** The Steps as text, in order. */
   readonly steps: readonly string[];
   readonly rerouteCount: number;
-  /** The Full_Map camera, or null while the view is not mounted. */
-  readonly camera: Readonly<Camera> | null;
 }
 
 export interface TestProbe {
@@ -39,8 +35,6 @@ export interface TestProbe {
 
 export interface ProbeDeps {
   game: Game;
-  /** The Full_Map camera now, or undefined while the view is not mounted. */
-  getCamera: () => Camera | undefined;
   /** The clock value for a fed position; supplied by main.ts. */
   nowMs: () => number;
   /** Called with the outcome of `setPosition`, so the page can show a reroute line. */
@@ -55,7 +49,6 @@ export function createTestProbe(deps: ProbeDeps): TestProbe {
     const destinationId = deps.game.getDestinationRoomId();
     const destinationRoom =
       destinationId === undefined ? undefined : deps.game.getRooms().find((room) => room.id === destinationId);
-    const camera = deps.getCamera();
     const route = engine?.getRoute();
     return Object.freeze({
       position:
@@ -66,7 +59,6 @@ export function createTestProbe(deps: ProbeDeps): TestProbe {
       routeLength: route === undefined ? null : route.lengthWorldUnits,
       steps: Object.freeze(deps.game.getSteps().map((step) => step.text)),
       rerouteCount: engine?.getRerouteCount() ?? 0,
-      camera: camera === undefined ? null : Object.freeze({ ...camera }),
     });
   };
 

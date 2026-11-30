@@ -48,7 +48,7 @@ These are from the early browser look (`docs/early-look.md`) and are not fixed.
 - **F5:** labels of neighbouring rooms overlap in the top and bottom rows. At 375 px some labels are dropped. The fix is more space in the layout.
 - **F6:** some rooms sit on the corridor line in the layout data. Fixing it moves rooms, picture and map together.
 - **F9:** the start heading is fixed, so the first guidance line can say "Turn left" while the arrow points along a straight corridor.
-- **Probe camera is null.** The kit's full map handle has no camera getter, so the test probe reports `camera: null`. The touch check works out the tap point by itself.
+- **The test probe has no camera.** The kit's full map handle has no camera getter, so the probe does not report one. The touch check works out the tap point by itself.
 
 ## Logs and screenshots
 

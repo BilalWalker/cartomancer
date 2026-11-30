@@ -8,7 +8,7 @@ import type { ProbeDeps } from "../src/test-probe.js";
 const clinicText = readFileSync(new URL("../maps/clinic.map.json", import.meta.url), "utf8");
 
 function deps(game: Game, overrides: Partial<ProbeDeps> = {}): ProbeDeps {
-  return { game, getCamera: () => undefined, nowMs: () => 1000, ...overrides };
+  return { game, nowMs: () => 1000, ...overrides };
 }
 
 function started(): Game {
@@ -45,12 +45,11 @@ describe("createTestProbe", () => {
   it("snapshot has exactly the listed fields", () => {
     const snap = createTestProbe(deps(started())).getSnapshot();
     expect(Object.keys(snap).sort()).toEqual(
-      ["camera", "destination", "position", "rerouteCount", "routeLength", "steps"].sort(),
+      ["destination", "position", "rerouteCount", "routeLength", "steps"].sort(),
     );
     expect(snap.position).not.toBeNull();
     expect(snap.routeLength).toBeNull();
     expect(snap.steps).toEqual([]);
-    expect(snap.camera).toBeNull();
   });
 
   it("snapshot is a frozen copy: mutating it does not change the game", () => {
@@ -78,18 +77,6 @@ describe("createTestProbe", () => {
     expect(game.getSteps().map((s) => s.text)).toEqual(stepsBefore);
     expect(again.destination.id).toBe("office-billing");
     expect(again.routeLength).toBeGreaterThan(0);
-  });
-
-  it("returns the camera as a frozen copy", () => {
-    const camera = { centerX: 1, centerY: 2, zoom: 3, rotationDegrees: 0, viewportWidth: 10, viewportHeight: 20 };
-    const probe = createTestProbe(deps(started(), { getCamera: () => camera }));
-    const snap = probe.getSnapshot();
-    expect(snap.camera).toEqual(camera);
-    expect(snap.camera).not.toBe(camera);
-    expect(() => {
-      (snap.camera as { zoom: number }).zoom = 9;
-    }).toThrow();
-    expect(camera.zoom).toBe(3);
   });
 
   it("getPlaces lists every Room as frozen copies", () => {

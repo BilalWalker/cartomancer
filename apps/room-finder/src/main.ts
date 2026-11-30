@@ -93,9 +93,6 @@ if (typeof document !== "undefined") {
       window as unknown as { __roomFinder?: unknown },
       {
         game,
-        // The kit's FullMapHandle has no camera getter (only the FullMap
-        // class does), so the snapshot camera stays null. Template_Notes.
-        getCamera: () => undefined,
         nowMs: () => performance.now(),
         onMoved: (outcome) => {
           if (outcome.changed) choosing.show(outcome);

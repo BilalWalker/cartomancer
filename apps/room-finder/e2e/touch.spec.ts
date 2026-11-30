@@ -27,7 +27,7 @@ function places(page: Page) {
   return page.evaluate(() => (window as unknown as { __roomFinder: Probe }).__roomFinder.getPlaces());
 }
 
-// How the tap point is worked out. The probe's camera is null, so the camera
+// How the tap point is worked out. The probe has no camera, so the camera
 // is rebuilt from what the kit's Full_Map does after `fit()`:
 //   - the extent is the bounding box of every road end, place and blocked
 //     area of the map; the clinic has x from 70 to 710 and y from 70 to 560
