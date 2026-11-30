@@ -5,5 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Room Finder</title>
   </head>
-  <body></body>
+  <body>
+    <header id="page-header">
+      <h1 id="page-title"></h1>
+      <p id="one-floor-line"></p>
+      <p id="cannot-locate-line"></p>
+    </header>
+    <main id="page-main">
+      <p id="page-error" role="alert" hidden></p>
+      <section id="choosers"></section>
+      <section id="guidance" aria-live="polite"></section>
+      <section id="step-list-region">
+        <ol id="step-list"></ol>
+      </section>
+      <section id="position-controls"></section>
+      <section id="link-controls"></section>
+      <section id="map-region">
+        <div id="map-container">
+          <canvas id="map-canvas"></canvas>
+        </div>
+      </section>
+      <p id="live-region" role="status" aria-live="polite"></p>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
 </html>
