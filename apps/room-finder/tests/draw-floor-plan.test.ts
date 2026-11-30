@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { drawFloorPlan, roomBoxes } from "../scripts/draw-floor-plan.js";
+import { NAME_INSET, drawFloorPlan, roomBoxes } from "../scripts/draw-floor-plan.js";
 import { WORLD_HEIGHT, WORLD_WIDTH, clinicLayout } from "../src/map/clinic-layout.js";
 import { palette } from "../src/palette.js";
 
@@ -46,9 +46,10 @@ describe("drawFloorPlan", () => {
     expect(svg).toContain(palette.colors.placeLabelText);
   });
 
-  it("keeps each room name at its room centre", () => {
-    for (const place of clinicLayout.places) {
-      expect(svg).toContain(`<text x="${place.x}" y="${place.y}"`);
+  it("keeps each room name on the room's centre line, near the top wall, clear of the place dot", () => {
+    for (const box of roomBoxes(clinicLayout)) {
+      expect(svg, box.id).toContain(`<text x="${box.cx}" y="${box.y + NAME_INSET}"`);
+      expect(box.y + NAME_INSET, box.id).toBeLessThan(box.cy);
     }
   });
 

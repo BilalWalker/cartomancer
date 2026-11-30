@@ -58,7 +58,7 @@ describe("guidance block", () => {
     const sentence = game.getEngine()!.getGuidanceSentence();
     const left = Math.round(game.getDistanceLeft()!);
     expect(guidanceNode.textContent).toBe(`${sentence}. ${voice.distanceLeftLine(left)}`);
-    expect(guidanceNode.textContent).toContain(" m");
+    expect(guidanceNode.textContent).toContain(` ${voice.DISTANCE_UNIT_LABEL}`);
   });
 
   it("shows the engine's no-route sentence before any destination", () => {

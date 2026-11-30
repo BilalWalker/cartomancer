@@ -14,7 +14,7 @@ import type { LinkPage } from "./link-page.js";
 import { wireMoving } from "./moving-page.js";
 import { WORLD_HEIGHT, WORLD_WIDTH } from "./map/clinic-layout.js";
 import { decodePicture } from "./picture.js";
-import { fillShell, showPageError } from "./page-shell.js";
+import { clearPageError, fillShell, showPageError } from "./page-shell.js";
 import "./styles.css";
 import { applyTheme } from "./theme.js";
 
@@ -81,6 +81,8 @@ if (typeof document !== "undefined") {
         liveRegion,
         loadPicture: () => decodePicture(floorPlanUrl, WORLD_WIDTH, WORLD_HEIGHT),
         show: (text) => showPageError(document, text),
+        hasSize: () => canvas.clientWidth > 0 && canvas.clientHeight > 0,
+        clear: () => clearPageError(document),
         watchResize: (callback) => new ResizeObserver(() => callback()).observe(container),
       });
     }

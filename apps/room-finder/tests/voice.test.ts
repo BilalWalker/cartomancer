@@ -91,8 +91,9 @@ describe("voice lines", () => {
     expect(line).toContain("Pick another room.");
   });
 
-  it("the unit label is m", () => {
-    expect(voice.DISTANCE_UNIT_LABEL).toBe("m");
+  it("the unit label is units: the floor has no metre scale", () => {
+    expect(voice.DISTANCE_UNIT_LABEL).toBe("units");
+    expect(voice.distanceLeftLine(40)).toBe("40 units left to walk.");
   });
 
   it("every phrase in VOICE_PHRASES really occurs in a voice line", () => {

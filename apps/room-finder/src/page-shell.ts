@@ -31,6 +31,14 @@ export function fillShell(doc: ShellDocument): void {
   set(SHELL_IDS.cannotLocate, cannotLocateLine());
 }
 
+/** Take the message out of the alert landmark again. */
+export function clearPageError(doc: ShellDocument): void {
+  const el = doc.getElementById(SHELL_IDS.error);
+  if (!el) return;
+  el.textContent = "";
+  el.hidden = true;
+}
+
 /** Show a plain message in the alert landmark. */
 export function showPageError(doc: ShellDocument, message: string): void {
   const el = doc.getElementById(SHELL_IDS.error);

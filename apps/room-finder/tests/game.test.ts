@@ -17,7 +17,7 @@ describe("Game start with the real map", () => {
     expect(game.getEngine()).toBeDefined();
   });
 
-  it("builds the default engine with the metre label", () => {
+  it("builds the default engine with the units label, not a metre claim", () => {
     const game = new Game({ mapText: clinicText });
     game.start();
     const engine = game.getEngine()!;
@@ -25,7 +25,9 @@ describe("Game start with the real map", () => {
     engine.feedPosition({ x: entrance.x, y: entrance.y, headingDegrees: 0 }, 0);
     const other = game.getRooms().find((r) => r.id !== "entrance")!;
     engine.setDestination({ placeId: other.id });
-    expect(engine.getGuidanceSentence()).toContain(" m");
+    const sentence = engine.getGuidanceSentence();
+    expect(sentence).toContain(" units");
+    expect(sentence).not.toMatch(/\d m\b/);
   });
 
   it("uses a given engine", () => {

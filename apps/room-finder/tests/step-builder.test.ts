@@ -28,7 +28,7 @@ describe("buildSteps", () => {
     // Heading right, then down the screen: a right turn.
     const steps = buildSteps(route([part(0, 0, 50, 0), part(50, 0, 50, 30)]), "Lab");
     expect(steps).toHaveLength(2);
-    expect(steps[0]).toEqual({ distanceWorldUnits: 50, turn: "right", text: voice.stepTurn("right", "50 m") });
+    expect(steps[0]).toEqual({ distanceWorldUnits: 50, turn: "right", text: voice.stepTurn("right", `50 ${voice.DISTANCE_UNIT_LABEL}`) });
     expect(steps[1]).toEqual({ distanceWorldUnits: 30, text: voice.stepArrival("Lab") });
   });
 

@@ -22,6 +22,14 @@ export interface FloorViewDeps {
   show: (text: string) => void;
   /** Calls the callback whenever the canvas container changes size. */
   watchResize: (callback: () => void) => void;
+  /**
+   * True while the canvas has a size. A hidden container has none, and the kit
+   * refuses a resize at size 0, so the resize is skipped until the size is back.
+   * Defaults to always true.
+   */
+  hasSize?: () => boolean;
+  /** Takes the page message away again (used when a resize error has passed). */
+  clear?: () => void;
   /** Receives a Full_Map selection; the page passes `Game.applySelection` here. */
   onSelect?: (selection: FullMapSelection) => void;
   /** The kit mount function; replaced by a fake in tests. */
@@ -68,9 +76,19 @@ export async function mountFloorView(deps: FloorViewDeps): Promise<FloorView> {
   const fitMessage = messageOf(handle.fit());
   if (fitMessage !== undefined) deps.show(viewNotice(fitMessage));
 
+  // Only a message this resize watcher put on the page is taken away again by
+  // it; a missing picture or a mount notice stays.
+  let resizeErrorShown = false;
   deps.watchResize(() => {
+    if (deps.hasSize !== undefined && !deps.hasSize()) return;
     const resizeMessage = messageOf(handle.resize());
-    if (resizeMessage !== undefined) deps.show(viewError(resizeMessage));
+    if (resizeMessage !== undefined) {
+      resizeErrorShown = true;
+      deps.show(viewError(resizeMessage));
+    } else if (resizeErrorShown) {
+      resizeErrorShown = false;
+      deps.clear?.();
+    }
   });
   return { handle, pictureLoaded };
 }

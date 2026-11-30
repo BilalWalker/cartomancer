@@ -53,6 +53,12 @@ const DOOR_MARGIN = 4;
 const FONT_PX = 9;
 const GLYPH_WIDTH_FACTOR = 0.55;
 const TEXT_PADDING = 6;
+/**
+ * Distance from the top wall to the middle of the room name. The kit draws
+ * its place dot and place label on the room centre, so the name in the
+ * picture sits near the top wall, where they do not cover it.
+ */
+export const NAME_INSET = 7;
 
 function fmt(value: number): string {
   return String(Math.round(value * 100) / 100);
@@ -176,7 +182,7 @@ function roomName(box: RoomBox, textColor: string): string {
       ? ` textLength="${fmt(available)}" lengthAdjust="spacingAndGlyphs"`
       : "";
   return (
-    `<text x="${fmt(box.cx)}" y="${fmt(box.cy)}" text-anchor="middle" ` +
+    `<text x="${fmt(box.cx)}" y="${fmt(box.y + NAME_INSET)}" text-anchor="middle" ` +
     `dominant-baseline="central" font-family="sans-serif" font-size="${FONT_PX}" ` +
     `fill="${textColor}"${fit}>${escapeXml(box.name)}</text>`
   );
@@ -184,8 +190,8 @@ function roomName(box: RoomBox, textColor: string): string {
 
 /**
  * The floor plan as SVG text: a ground rectangle, one outlined room per place
- * with a door gap towards the nearest corridor, and the room name at the room
- * centre. Size is WORLD_WIDTH by WORLD_HEIGHT pixels.
+ * with a door gap towards the nearest corridor, and the room name above the
+ * room centre, near the top wall. Size is WORLD_WIDTH by WORLD_HEIGHT pixels.
  */
 export function drawFloorPlan(layout: ClinicLayout, palette: Palette): string {
   const ground = palette.colors.ground ?? "#ffffff";

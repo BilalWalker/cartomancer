@@ -6,8 +6,12 @@
 // and no function here takes a guidance value.
 import type { NoWayReason, Turn } from "@kit/index.js";
 
-/** The unit written after each distance, also given to the engine. */
-export const DISTANCE_UNIT_LABEL = "m";
+/**
+ * The unit written after each distance, also given to the engine. The floor
+ * is drawn in world units and the engine has no scale option, so the page
+ * says "units" and claims no length in metres (early look finding F8).
+ */
+export const DISTANCE_UNIT_LABEL = "units";
 
 export type ChooserKind = "start" | "destination";
 

@@ -34,7 +34,7 @@ export type StartResult =
   | { ok: false; message: string };
 
 export interface GameDeps {
-  /** An engine without a map. Defaults to one that writes distances in metres. */
+  /** An engine without a map. Defaults to one that writes distances in the voice layer's unit. */
   engine?: Engine;
   /** The text of the bundled map file. */
   mapText: string;
