@@ -30,6 +30,8 @@ const everyLine: string[] = [
   voice.chooserHelp("start"),
   voice.chooserHelp("destination"),
   voice.noMatch(),
+  voice.matchCount(1),
+  voice.matchCount(5),
   voice.alreadyThere("A"),
   voice.noWay("blocked-roads-cut-the-way", "m"),
   voice.noWay("no-usable-road", "m"),

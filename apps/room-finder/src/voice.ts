@@ -43,6 +43,10 @@ export function noMatch(): string {
   return "No room matches that text. The earlier choice stands.";
 }
 
+export function matchCount(count: number): string {
+  return count === 1 ? "1 room matches." : `${count} rooms match.`;
+}
+
 export function alreadyThere(name: string): string {
   return `You are already at ${name}. No walk needed.`;
 }
@@ -139,6 +143,8 @@ export const VOICE_PHRASES: readonly string[] = [
   "Type to narrow the list, then pick the room you are standing in",
   "Type to narrow the list, then pick the room you are looking for.",
   "No room matches that text.",
+  "1 room matches.",
+  " rooms match.",
   "No walk needed.",
   "A closed passage is in the way.",
   "The front desk sees no walkable way.",
