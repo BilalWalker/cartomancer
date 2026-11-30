@@ -147,5 +147,11 @@ export class MapOverlay {
     if (o && typeof o.focus === "function") o.focus();
     else this.els.openButton.focus();
     this.opener = null;
+    // When the opener was the page body, focus() does nothing and the hidden
+    // overlay would keep focus until the browser's next frame. Let go now.
+    const active = this.els.doc.activeElement as { blur?: () => void } | null;
+    if (this.els.overlay.contains(active) && typeof active?.blur === "function") {
+      active.blur();
+    }
   }
 }

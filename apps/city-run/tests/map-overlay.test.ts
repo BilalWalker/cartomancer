@@ -89,6 +89,20 @@ describe("MapOverlay", () => {
     expect(s.doc.activeElement).toBe(s.openButton);
   });
 
+  it("closing lets go of focus at once when the opener is the page body", () => {
+    const s = setup();
+    // The real body ignores focus(); the close button then keeps focus.
+    (s.body as { focus(): void }).focus = () => {};
+    (s.closeButton as unknown as { blur(): void }).blur = () => {
+      s.doc.activeElement = s.body;
+    };
+    s.doc.activeElement = s.body;
+    s.o.open();
+    s.closeButton.focus();
+    s.o.close();
+    expect(s.overlay.contains(s.doc.activeElement)).toBe(false);
+  });
+
   it("a failed mount hides again, restores focus and stays closed", () => {
     const s = setup(false);
     expect(s.o.open()).toBe(false);
