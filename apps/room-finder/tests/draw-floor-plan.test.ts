@@ -1,0 +1,103 @@
+import { describe, expect, it } from "vitest";
+import { drawFloorPlan, roomBoxes } from "../scripts/draw-floor-plan.js";
+import { WORLD_HEIGHT, WORLD_WIDTH, clinicLayout } from "../src/map/clinic-layout.js";
+import { palette } from "../src/palette.js";
+
+const svg = drawFloorPlan(clinicLayout, palette);
+
+function count(text: string, part: string): number {
+  return text.split(part).length - 1;
+}
+
+describe("drawFloorPlan", () => {
+  it("gives the same text on every call", () => {
+    expect(drawFloorPlan(clinicLayout, palette)).toBe(svg);
+  });
+
+  it("contains every Room name exactly once", () => {
+    for (const place of clinicLayout.places) {
+      expect(count(svg, `>${place.name}</text>`), place.name).toBe(1);
+      expect(count(svg, place.name), place.name).toBe(1);
+    }
+  });
+
+  it("has no script and no reference to anything outside the text", () => {
+    const withoutNamespace = svg.replace('xmlns="http://www.w3.org/2000/svg"', "");
+    for (const banned of ["<script", "href", "http", "url(", "<image", "<use", "<foreignObject", "@import", " on"]) {
+      expect(withoutNamespace.includes(banned), banned).toBe(false);
+    }
+  });
+
+  it("is as large as the map: one picture pixel per world unit at scale 1", () => {
+    expect(clinicLayout.backgroundPicture?.scale).toBe(1);
+    expect(svg).toContain(`width="${WORLD_WIDTH}" height="${WORLD_HEIGHT}"`);
+    expect(svg).toContain(`viewBox="0 0 ${WORLD_WIDTH} ${WORLD_HEIGHT}"`);
+    for (const box of roomBoxes(clinicLayout)) {
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(WORLD_WIDTH);
+      expect(box.y + box.height).toBeLessThanOrEqual(WORLD_HEIGHT);
+    }
+  });
+
+  it("uses colours from the palette", () => {
+    expect(svg).toContain(palette.colors.ground);
+    expect(svg).toContain(palette.colors.rim);
+    expect(svg).toContain(palette.colors.placeLabelText);
+  });
+
+  it("keeps each room name at its room centre", () => {
+    for (const place of clinicLayout.places) {
+      expect(svg).toContain(`<text x="${place.x}" y="${place.y}"`);
+    }
+  });
+
+  it("puts rooms around the Rooms without overlap and clear of the corridors", () => {
+    const boxes = roomBoxes(clinicLayout);
+    for (const box of boxes) {
+      expect(box.x).toBeLessThan(box.cx);
+      expect(box.x + box.width).toBeGreaterThan(box.cx);
+    }
+    for (let i = 0; i < boxes.length; i++) {
+      for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i]!;
+        const b = boxes[j]!;
+        const apart =
+          a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
+        expect(apart, `${a.id} and ${b.id}`).toBe(true);
+      }
+    }
+    const nodes = new Map(clinicLayout.nodes.map((n) => [n.id, n]));
+    for (const box of boxes) {
+      const onCorridorEnd = clinicLayout.nodes.some((n) => n.x === box.cx && n.y === box.cy);
+      if (onCorridorEnd) continue;
+      for (const road of clinicLayout.roads) {
+        const a = nodes.get(road.fromNodeId)!;
+        const b = nodes.get(road.toNodeId)!;
+        const steps = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y));
+        for (let s = 0; s <= steps; s++) {
+          const x = a.x + ((b.x - a.x) * s) / steps;
+          const y = a.y + ((b.y - a.y) * s) / steps;
+          const inside = x > box.x && x < box.x + box.width && y > box.y && y < box.y + box.height;
+          expect(inside, `${box.id} on ${road.id}`).toBe(false);
+        }
+      }
+    }
+  });
+
+  it("opens each door gap towards the nearest corridor, within the wall it is on", () => {
+    for (const box of roomBoxes(clinicLayout)) {
+      const horizontal = box.doorSide === "left" || box.doorSide === "right";
+      const start = horizontal ? box.y : box.x;
+      const length = horizontal ? box.height : box.width;
+      expect(box.doorAt - box.doorWidth / 2, box.id).toBeGreaterThanOrEqual(start);
+      expect(box.doorAt + box.doorWidth / 2, box.id).toBeLessThanOrEqual(start + length);
+      expect(box.doorWidth, box.id).toBeGreaterThan(0);
+    }
+    const byId = new Map(roomBoxes(clinicLayout).map((b) => [b.id, b]));
+    expect(byId.get("exam-1")?.doorSide).toBe("bottom");
+    expect(byId.get("exam-5")?.doorSide).toBe("top");
+    expect(byId.get("exam-7")?.doorSide).toBe("right");
+    expect(byId.get("entrance")?.doorSide).toBe("top");
+  });
+});
