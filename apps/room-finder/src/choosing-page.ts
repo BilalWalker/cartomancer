@@ -22,6 +22,8 @@ export interface ChoosingPageOptions {
   liveRegion: ChooserLiveRegion;
   /** The caller's clock; this file reads none. */
   nowMs: () => number;
+  /** Called after every outcome is shown (the page keeps the link in step). */
+  onChange?: () => void;
 }
 
 export interface ChoosingPage {
@@ -29,10 +31,12 @@ export interface ChoosingPage {
   destinationChooser: ChooserView;
   /** The Full_Map `onSelect` handler. */
   onSelect(selection: FullMapSelection): void;
+  /** Show an outcome from the Game: the Steps, the line and the chosen Rooms. */
+  show(outcome: ChoiceOutcome): void;
 }
 
 export function wireChoosing(options: ChoosingPageOptions): ChoosingPage {
-  const { doc, game, choosers, stepList, liveRegion, nowMs } = options;
+  const { doc, game, choosers, stepList, liveRegion, nowMs, onChange } = options;
   const rooms = game.getRooms();
 
   function show(outcome: ChoiceOutcome): void {
@@ -43,9 +47,11 @@ export function wireChoosing(options: ChoosingPageOptions): ChoosingPage {
         return item;
       }),
     );
-    liveRegion.textContent = outcome.message;
+    // An empty line (a silent change) leaves the Live_Region as it was.
+    if (outcome.message !== "") liveRegion.textContent = outcome.message;
     startChooser.setChosen(game.getStartRoomId());
     destinationChooser.setChosen(game.getDestinationRoomId());
+    onChange?.();
   }
 
   const startBox = doc.createElement("div");
@@ -75,5 +81,6 @@ export function wireChoosing(options: ChoosingPageOptions): ChoosingPage {
     startChooser,
     destinationChooser,
     onSelect: (selection) => show(game.applySelection(selection, nowMs())),
+    show,
   };
 }

@@ -1,10 +1,13 @@
 // Game core: owns the Engine, the Rooms, and the visitor's two choices
 // (where I am, where I go). Pure of DOM and clock: every call that moves the
 // position takes `nowMs` from the caller (main.ts supplies it).
-// Later tasks add position steps and the route link.
 import { Engine, isNoUsableRoad, snapToRoad } from "@kit/index.js";
-import type { FullMapSelection, PlaceData } from "@kit/index.js";
+import type { FullMapSelection, PlaceData, Position } from "@kit/index.js";
 
+import { buildRouteLink, parseRouteLink } from "./link/route-link.js";
+import { STEP_LENGTH_WORLD_UNITS, stepPosition } from "./position/position-step.js";
+import type { StepDirection } from "./position/position-step.js";
+import { RerouteDetector } from "./run-link/reroute-detector.js";
 import { buildSteps } from "./steps/step-builder.js";
 import type { Step } from "./steps/step-builder.js";
 import {
@@ -13,7 +16,9 @@ import {
   destinationSetTo,
   destinationSnapped,
   mapLoadError,
+  moveProblem,
   noWay,
+  rerouteNotice,
   routeProblem,
   startSetTo,
   startSnapped,
@@ -45,6 +50,15 @@ export interface ChoiceOutcome {
   routeFound: boolean;
 }
 
+/**
+ * What a move (a step, or a frame that kept the position fed) did. `message`
+ * is empty when there is nothing to say; `changed` is true when the page
+ * should redraw the Steps or the chosen Rooms.
+ */
+export interface MoveOutcome extends ChoiceOutcome {
+  changed: boolean;
+}
+
 /** The heading given to a position placed by a choice (facing right). */
 const CHOSEN_HEADING_DEGREES = 0;
 
@@ -59,10 +73,16 @@ export class Game {
   private destinationPoint: { x: number; y: number } | undefined;
   private steps: readonly Step[] = [];
   private lastUsedChooser: ChooserKind | undefined;
+  /** The Room a Route_Link names as the start: the last Room chosen as start. */
+  private linkFromId: string | undefined;
+  /** True while the "move me here" control is on. */
+  private placeMode = false;
+  private readonly rerouteDetector: RerouteDetector;
 
   constructor(deps: GameDeps) {
     this.engine = deps.engine ?? new Engine({ distanceUnitLabel: DISTANCE_UNIT_LABEL });
     this.mapText = deps.mapText;
+    this.rerouteDetector = new RerouteDetector(this.engine);
   }
 
   /**
@@ -82,6 +102,8 @@ export class Game {
     this.destinationPoint = undefined;
     this.steps = [];
     this.lastUsedChooser = undefined;
+    this.linkFromId = undefined;
+    this.placeMode = false;
     const result = this.engine.loadMap(this.mapText);
     if ("errors" in result) {
       return { ok: false, message: mapLoadError(result.errors[0]?.message ?? "") };
@@ -95,7 +117,9 @@ export class Game {
         nowMs,
       );
       this.startRoomId = entrance.id;
+      this.linkFromId = entrance.id;
     }
+    this.rerouteDetector.reset();
     return { ok: true, rooms: this.rooms };
   }
 
@@ -148,6 +172,7 @@ export class Game {
       nowMs,
     );
     this.startRoomId = room.id;
+    this.linkFromId = room.id;
     return this.plan(startSetTo(room.name));
   }
 
@@ -167,6 +192,7 @@ export class Game {
    * nearest corridor point, and the line says which point was used.
    */
   applySelection(selection: FullMapSelection, nowMs: number): ChoiceOutcome {
+    if (this.placeMode) return this.placeHere(selection, nowMs);
     const which: ChooserKind = this.lastUsedChooser ?? "destination";
     if (selection.kind === "place") {
       return which === "start"
@@ -183,11 +209,138 @@ export class Game {
         nowMs,
       );
       this.startRoomId = undefined;
+      this.linkFromId = undefined;
       return this.plan(startSnapped(snapped.x, snapped.y));
     }
     this.destinationRoomId = undefined;
     this.destinationPoint = { x: selection.point.x, y: selection.point.y };
     return this.plan(destinationSnapped(snapped.x, snapped.y));
+  }
+
+  /** Turn the "move me here" control on or off. */
+  setPlaceMode(on: boolean): void {
+    this.placeMode = on;
+  }
+
+  isPlaceMode(): boolean {
+    return this.placeMode;
+  }
+
+  /**
+   * One Position_Step in a direction, fed to the engine with the new
+   * position, its heading and `nowMs`. The buttons and the arrow keys both
+   * come here.
+   */
+  step(direction: StepDirection, nowMs: number): MoveOutcome {
+    const map = this.engine.getMap();
+    const position = this.engine.getPosition();
+    if (!this.started || map === undefined || position === undefined) return this.quiet();
+    const next = stepPosition(map, position, direction, STEP_LENGTH_WORLD_UNITS);
+    let leftRoom = false;
+    if (next.x !== position.x || next.y !== position.y) {
+      leftRoom = this.startRoomId !== undefined;
+      this.startRoomId = undefined;
+    }
+    return this.feed(next, nowMs, leftRoom);
+  }
+
+  /**
+   * Feed the current position again at `nowMs`, so the engine's reroute
+   * delay can pass while the visitor stands still off the route.
+   */
+  frame(nowMs: number): MoveOutcome {
+    const position = this.engine.getPosition();
+    if (!this.started || position === undefined) return this.quiet();
+    return this.feed(position, nowMs, false);
+  }
+
+  /**
+   * Open a link fragment such as `#from=a&to=b`. An id that is not a Room on
+   * this floor is told and its half dropped; no route is made to a place that
+   * is not there.
+   */
+  applyRouteLink(fragment: string, nowMs: number): ChoiceOutcome {
+    const parsed = parseRouteLink(fragment);
+    if ("error" in parsed) return this.refuse(parsed.error);
+    const lines: string[] = [];
+    const from = this.findRoom(parsed.from);
+    const to = this.findRoom(parsed.to);
+    if (from === undefined) lines.push(unknownPlace(parsed.from));
+    if (to === undefined) lines.push(unknownPlace(parsed.to));
+    if (from === undefined && to === undefined) return this.refuse(lines.join(" "));
+    if (from !== undefined) {
+      this.engine.feedPosition(
+        { x: from.x, y: from.y, headingDegrees: CHOSEN_HEADING_DEGREES },
+        nowMs,
+      );
+      this.startRoomId = from.id;
+      this.linkFromId = from.id;
+      lines.push(startSetTo(from.name));
+    }
+    if (to !== undefined) {
+      this.destinationRoomId = to.id;
+      this.destinationPoint = undefined;
+      lines.push(destinationSetTo(to.name));
+    }
+    return this.plan(lines.join(" "));
+  }
+
+  /**
+   * The link to the route now chosen, built on `origin`; undefined when the
+   * start or the destination is not a Room (a tapped spot has no id).
+   */
+  currentRouteLink(origin: string): string | undefined {
+    if (this.linkFromId === undefined || this.destinationRoomId === undefined) return undefined;
+    return buildRouteLink(origin, this.linkFromId, this.destinationRoomId);
+  }
+
+  private quiet(): MoveOutcome {
+    return { message: "", steps: this.steps, routeFound: this.steps.length > 0, changed: false };
+  }
+
+  private feed(position: Position, nowMs: number, leftRoom: boolean): MoveOutcome {
+    const error = this.engine.feedPosition(position, nowMs);
+    if (error !== undefined) {
+      return {
+        message: moveProblem(error.message),
+        steps: this.steps,
+        routeFound: this.steps.length > 0,
+        changed: true,
+      };
+    }
+    if (!this.rerouteDetector.observe()) {
+      return { ...this.quiet(), changed: leftRoom };
+    }
+    const route = this.engine.getRoute();
+    const name = this.destinationName();
+    this.steps = route !== undefined && name !== undefined ? buildSteps(route, name) : [];
+    return {
+      message: rerouteNotice(),
+      steps: this.steps,
+      routeFound: this.steps.length > 0,
+      changed: true,
+    };
+  }
+
+  /** Tap placement (the position control's toggle): a tap puts the visitor on the snapped point, with no step taken. */
+  private placeHere(selection: FullMapSelection, nowMs: number): ChoiceOutcome {
+    const map = this.engine.getMap();
+    const room = selection.kind === "place" ? this.findRoom(selection.placeId) : undefined;
+    if (selection.kind === "place" && room === undefined) {
+      return this.refuse(unknownPlace(selection.placeId));
+    }
+    const target = room ?? (selection.kind === "point" ? selection.point : undefined);
+    const snapped = map === undefined || target === undefined ? undefined : snapToRoad(map, target);
+    if (snapped === undefined || isNoUsableRoad(snapped)) return this.refuse(tapNotOnFloor());
+    const heading = this.engine.getPosition()?.headingDegrees ?? CHOSEN_HEADING_DEGREES;
+    const error = this.engine.feedPosition(
+      { x: snapped.x, y: snapped.y, headingDegrees: heading },
+      nowMs,
+    );
+    if (error !== undefined) return this.refuse(moveProblem(error.message));
+    this.startRoomId = room?.id;
+    this.linkFromId = room?.id;
+    return this.plan(room !== undefined ? startSetTo(room.name) : startSnapped(snapped.x, snapped.y));
   }
 
   private findRoom(roomId: string): PlaceData | undefined {
@@ -221,6 +374,7 @@ export class Game {
           : undefined;
     if (target === undefined) return this.noRoute(choiceLine);
     const found = this.engine.setDestination(target);
+    this.rerouteDetector.reset();
     if ("parts" in found) {
       this.steps = buildSteps(found, destinationName);
       return { message: choiceLine, steps: this.steps, routeFound: true };

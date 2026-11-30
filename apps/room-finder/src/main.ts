@@ -6,7 +6,11 @@ import type { ChooserDocument, ChooserNode } from "./chooser/chooser-view.js";
 import { wireChoosing } from "./choosing-page.js";
 import { createFrameLoop } from "./frame-loop.js";
 import { mountFloorView } from "./floor-view.js";
+import type { ControlDocument, ControlNode } from "./control-dom.js";
 import { Game } from "./game.js";
+import { wireLinkControls } from "./link-page.js";
+import type { LinkPage } from "./link-page.js";
+import { wireMoving } from "./moving-page.js";
 import { WORLD_HEIGHT, WORLD_WIDTH } from "./map/clinic-layout.js";
 import { decodePicture } from "./picture.js";
 import { fillShell, showPageError } from "./page-shell.js";
@@ -25,7 +29,16 @@ if (typeof document !== "undefined") {
     const container = document.getElementById("map-container") as HTMLElement;
     const liveRegion = document.getElementById("live-region") as HTMLElement;
     const engine = game.getEngine();
+    const pageAddress = (): string => window.location.origin + window.location.pathname + window.location.search;
+    // The link follows every change of start or destination, and replaces
+    // the address (never adds to the history).
+    const syncLink = (): void => {
+      const link = linkPage?.refresh();
+      window.history.replaceState(null, "", link ?? pageAddress());
+    };
+    let linkPage: LinkPage | undefined;
     const choosing = wireChoosing({
+      onChange: syncLink,
       // Real elements fit the small Chooser node shape; the cast says so.
       doc: document as unknown as ChooserDocument,
       game,
@@ -34,6 +47,25 @@ if (typeof document !== "undefined") {
       liveRegion,
       nowMs: () => performance.now(),
     });
+    wireMoving({
+      doc: document as unknown as ControlDocument,
+      game,
+      container: document.getElementById("position-controls") as unknown as ControlNode,
+      nowMs: () => performance.now(),
+      show: choosing.show,
+    });
+    linkPage = wireLinkControls({
+      doc: document as unknown as ControlDocument,
+      game,
+      container: document.getElementById("link-controls") as unknown as ControlNode,
+      liveRegion,
+      origin: pageAddress,
+      clipboard: navigator.clipboard,
+    });
+    linkPage.refresh();
+    if (window.location.hash !== "") {
+      choosing.show(game.applyRouteLink(window.location.hash, performance.now()));
+    }
     if (engine !== undefined) {
       void mountFloorView({
         onSelect: choosing.onSelect,
@@ -45,12 +77,14 @@ if (typeof document !== "undefined") {
         watchResize: (callback) => new ResizeObserver(() => callback()).observe(container),
       });
     }
-    // Later tasks feed the position here.
     createFrameLoop({
       requestFrame: (callback) => window.requestAnimationFrame(() => callback()),
       cancelFrame: (handle) => window.cancelAnimationFrame(handle),
       now: () => performance.now(),
-      onFrame: () => {},
+      onFrame: (_dtMs, nowMs) => {
+        const outcome = game.frame(nowMs);
+        if (outcome.changed) choosing.show(outcome);
+      },
     }).start();
   }
 }

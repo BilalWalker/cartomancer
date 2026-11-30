@@ -122,7 +122,40 @@ export function stepArrival(name: string): string {
   return `${name} is on your side. You are there.`;
 }
 
+// Position controls.
+
+export type MoveDirection = "forward" | "back" | "left" | "right";
+
+export function stepButtonLabel(direction: MoveDirection): string {
+  return `Step ${direction}`;
+}
+
+export function positionControlLabel(): string {
+  return "Your position: use the arrow keys here, or press a step button.";
+}
+
+export function moveHereLabel(): string {
+  return "Move me here";
+}
+
+export function moveHereHelp(): string {
+  return "When this is on, tapping the floor plan puts you at the tapped spot.";
+}
+
+/** The engine refused a new position; its message is kept whole. */
+export function moveProblem(message: string): string {
+  return `You could not be moved. ${message}`;
+}
+
 // Route link.
+
+export function linkFieldLabel(): string {
+  return "Link to this route";
+}
+
+export function copyLinkLabel(): string {
+  return "Copy link";
+}
 
 export function routeLinkCopied(): string {
   return "Link copied. Open it on a phone to see the same route.";
@@ -193,6 +226,16 @@ export const VOICE_PHRASES: readonly string[] = [
   "keep straight on",
   "turn around",
   "is on your side. You are there.",
+  "Step forward",
+  "Step back",
+  "Step left",
+  "Step right",
+  "Your position: use the arrow keys here",
+  "Move me here",
+  "puts you at the tapped spot.",
+  "You could not be moved.",
+  "Link to this route",
+  "Copy link",
   "Link copied.",
   "so copy it by hand.",
   "The link does not name both a start and a destination.",
