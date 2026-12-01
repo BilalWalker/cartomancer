@@ -74,7 +74,7 @@ function roadNear(doc: Document, p: Pt): RoadData | undefined {
  */
 export function splitRoadAt(doc: Document, roadId: string, point: Pt): { doc: Document; nodeId: string } {
   const index = doc.roads.findIndex((r) => r.id === roadId);
-  if (index < 0) throw new RangeError(`No road with id ${roadId}`);
+  if (index < 0) throw new RangeError(`unknown-road:${roadId}`);
   const road = doc.roads[index]!;
   const end = [road.fromNodeId, road.toNodeId]
     .map((id) => doc.nodes.find((n) => n.id === id))

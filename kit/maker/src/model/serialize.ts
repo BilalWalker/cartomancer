@@ -4,6 +4,7 @@
 
 import { saveMap } from "@kit/index.js";
 import type { Engine, EngineMap } from "@kit/index.js";
+import { importErrors } from "../voice.js";
 import { countersFromDocument } from "./ids.js";
 import type { Document, WorkAreaSize } from "./types.js";
 
@@ -121,21 +122,21 @@ function deriveSize(doc: Omit<Document, "size" | "counters">): WorkAreaSize {
  */
 export function textToDocument(text: string, engine: Pick<Engine, "loadMap" | "getMap">): ImportResult {
   if (typeof (text as unknown) !== "string") {
-    const error = "This is not text, so it cannot be a map file.";
+    const error = importErrors.notText;
     return { error, errors: [error] };
   }
   if (text.length > MAX_FILE_CHARS) {
-    const error = "This file is larger than 20 MB, which is too large for a map file.";
+    const error = importErrors.tooLarge;
     return { error, errors: [error] };
   }
   const loaded = engine.loadMap(text);
   if ("errors" in loaded) {
     const errors = loaded.errors.map((e) => e.message);
-    return { error: errors[0] ?? "The file could not be read as a map.", errors };
+    return { error: errors[0] ?? importErrors.unreadable, errors };
   }
   const map = engine.getMap();
   if (map === undefined) {
-    const error = "The file could not be read as a map.";
+    const error = importErrors.unreadable;
     return { error, errors: [error] };
   }
 

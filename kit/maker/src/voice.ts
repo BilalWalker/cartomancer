@@ -1,0 +1,284 @@
+// The one place of user-facing text of the Map_Maker. Plain, friendly words,
+// second person, short sentences. Pure functions and constants; no other
+// source file writes a sentence (a test scans for that).
+
+import type { HintCode } from "./model/tool-machine.js";
+import type { EditErrorCode, Problem, ProblemCode } from "./model/types.js";
+import type { ToolId } from "./keys.js";
+
+// --- titles and buttons ----------------------------------------------------
+
+export const titles = {
+  app: "Map maker",
+  tagline: "Draw a map, check it, try it, save it.",
+  tools: "Tools",
+  draw: "Your map",
+  details: "Details",
+  problems: "Problems",
+  tryIt: "Try it",
+  help: "Help",
+  newMap: "New map",
+  drawView: "Draw view",
+} as const;
+
+export const buttons = {
+  newMap: "New",
+  open: "Open",
+  save: "Save map file",
+  undo: "Undo",
+  redo: "Redo",
+  help: "Help",
+  close: "Close",
+  cancel: "Cancel",
+  create: "Create map",
+  discard: "Start a new map",
+  joinCrossings: "Join crossings",
+  reverse: "Reverse direction",
+  gridOn: "Grid on",
+  gridOff: "Grid off",
+  copySnippet: "Copy snippet",
+} as const;
+
+export const toolNames: Record<ToolId, string> = {
+  select: "Select",
+  road: "Road",
+  place: "Place",
+  area: "Blocked area",
+  block: "Block",
+  building: "Building",
+  picture: "Picture",
+};
+
+export const roadKindNames = {
+  main: "Main road",
+  side: "Side road",
+  footpath: "Footpath",
+  corridor: "Corridor",
+} as const;
+
+export const fieldLabels = {
+  roadKind: "Kind of road",
+  width: "Width",
+  oneWay: "One way",
+  gridStep: "Grid step",
+  mapWidth: "Map width",
+  mapHeight: "Map height",
+  fileName: "File name",
+} as const;
+
+// --- tool hints and status ---------------------------------------------------
+
+export const toolHints: Record<ToolId, string> = {
+  select: "Click something to select it. Drag a point to move it. Press Delete to remove it.",
+  road: "Click to start a road. Click again for each bend. Press Enter or double-click to finish.",
+  place: "Click to name a place.",
+  area: "Click each corner of the area. Press Enter to finish.",
+  block: "Click to drop a block.",
+  building: "Click an empty spot to build.",
+  picture: "Choose a picture to trace over.",
+};
+
+export const status = {
+  ready: "Ready. Pick a tool and start drawing.",
+  nothingSelected: "Nothing is selected.",
+  nothingToUndo: "There is nothing to undo.",
+  nothingToRedo: "There is nothing to redo.",
+  undone: "Undone.",
+  redone: "Redone.",
+  deleted: "Deleted.",
+  moved: "Moved.",
+  roadAdded: "Road added.",
+  crossingsJoined: "Crossings joined.",
+  tryItLater: "Try it comes in a later step.",
+} as const;
+
+export function statusDrawing(points: number): string {
+  return points === 1
+    ? "1 point so far. Click to add the next one."
+    : `${points} points so far. Press Enter to finish.`;
+}
+
+export function statusSelected(kind: string, id: string): string {
+  return `Selected ${kind} ${id}.`;
+}
+
+export function statusTool(tool: ToolId): string {
+  return `${toolNames[tool]} tool. ${toolHints[tool]}`;
+}
+
+export function statusSaved(problemCount: number): string {
+  return problemCount === 0
+    ? "Saved. Your map has no problems."
+    : `Saved. Your map still has ${problemCount} ${problemCount === 1 ? "problem" : "problems"}.`;
+}
+
+export function statusOpened(name: string): string {
+  return `Opened ${name}.`;
+}
+
+export const narrowNote = "Editing needs a wider screen. You can look at the map, try it and save it here.";
+
+// --- problems --------------------------------------------------------------
+
+export const noProblems = "No problems. Your map is ready to try.";
+
+export function problemCount(count: number): string {
+  if (count === 0) return noProblems;
+  return count === 1 ? "1 problem in your map." : `${count} problems in your map.`;
+}
+
+function str(problem: Problem, key: string): string {
+  const value = problem.params[key];
+  return value === undefined ? "" : String(value);
+}
+
+function withKitMessage(sentence: string, message: string): string {
+  return message === "" ? sentence : `${sentence} ${message}`;
+}
+
+const problemWriters: Record<ProblemCode, (p: Problem) => string> = {
+  "kit-error": (p) => withKitMessage("The map has an error you need to fix before you save.", str(p, "message")),
+  "blocked-road": (p) =>
+    withKitMessage(
+      `Road ${p.item?.id ?? ""} runs through a blocked area, so nobody can use it. Move the road or the area.`,
+      str(p, "message"),
+    ),
+  "cut-off-place": (p) =>
+    withKitMessage(
+      `You can't get from "${str(p, "fromName")}" to "${str(p, "toName")}". Join their roads, or check the one-way roads.`,
+      str(p, "message"),
+    ),
+  "far-place": (p) =>
+    `"${str(p, "name")}" is ${str(p, "distance")} units from the nearest road. Move it closer to a road.`,
+  "no-road": () => "Your map has places but no usable road. Draw a road first.",
+  "loose-node": (p) => `Point ${p.item?.id ?? ""} has no road. Delete it, or draw a road to it.`,
+  crossing: (p) =>
+    `Road ${p.item?.id ?? ""} and road ${str(p, "otherRoadId")} cross without a shared point. Choose "${buttons.joinCrossings}".`,
+  "same-name": (p) => `Two places are called "${str(p, "name")}". That works, but it can be confusing.`,
+};
+
+/** The sentence for a Problem. Kit messages are kept as the kit wrote them. */
+export function problem(p: Problem): string {
+  return problemWriters[p.code](p);
+}
+
+/** All Problem codes that have a sentence, for the voice test. */
+export const problemCodes = Object.keys(problemWriters) as ProblemCode[];
+
+export const problemKindLabels: Record<ProblemCode, string> = {
+  "kit-error": "Error",
+  "blocked-road": "Blocked road",
+  "cut-off-place": "Cut-off place",
+  "far-place": "Far place",
+  "no-road": "No road",
+  "loose-node": "Loose end",
+  crossing: "Crossing",
+  "same-name": "Same name",
+};
+
+// --- errors, hints and notes ---------------------------------------------------
+
+export const editErrors: Record<EditErrorCode, string> = {
+  "bad-number": "That number does not work. Use a number above zero.",
+};
+
+export function editError(code: EditErrorCode): string {
+  return editErrors[code];
+}
+
+/** Hints the tool machine gives while you draw. */
+export const toolMachineHints: Record<HintCode, string> = {
+  "doubled-point": "You clicked the same spot twice, so one click was ignored.",
+  overlap: "A road is already there, so no second road was added.",
+  "outside-area": "That spot is outside your map. Click inside the border.",
+  "road-needs-two-points": "A road needs at least two different points. Keep clicking, or press Escape to stop.",
+  "bad-number": editErrors["bad-number"],
+};
+
+export function hint(code: HintCode): string {
+  return toolMachineHints[code];
+}
+
+export const importErrors = {
+  notText: "This is not text, so it cannot be a map file.",
+  tooLarge: "This file is larger than 20 MB, which is too large for a map file.",
+  unreadable: "The file could not be read as a map.",
+} as const;
+
+export const importNotes = {
+  unknownField: (where: string, field: string): string =>
+    where === "file"
+      ? `The file has a field called "${field}" that the map format does not use. It is left out when you save.`
+      : `The ${where} in the file have a field called "${field}" that the map format does not use. It is left out when you save.`,
+  sizeRaised: (width: number, height: number): string =>
+    `Your map is big, so the drawing area grew to ${width} by ${height}.`,
+};
+
+export const openErrors = {
+  refused: (message: string): string => `That file was not opened. ${message} Your map is unchanged.`,
+};
+
+export const saveErrors = {
+  kitError: (message: string): string =>
+    `Fix this problem before you save: ${message || "see the Problems list."}`,
+};
+
+// --- help ------------------------------------------------------------------
+
+export interface HelpRow {
+  /** Key combinations exactly as the key table writes them. */
+  keys: readonly string[];
+  does: string;
+}
+
+export const helpTitle = "Keys";
+
+export const helpIntro = "You can do everything here with the keyboard. These keys work when the map has focus.";
+
+export const helpRows: readonly HelpRow[] = [
+  { keys: ["V"], does: "Select tool" },
+  { keys: ["R"], does: "Road tool" },
+  { keys: ["P"], does: "Place tool" },
+  { keys: ["A"], does: "Blocked area tool" },
+  { keys: ["B"], does: "Block tool" },
+  { keys: ["G"], does: "Building tool" },
+  { keys: ["I"], does: "Picture tool" },
+  { keys: ["Space"], does: "Place a point at the cursor" },
+  { keys: ["Enter"], does: "Finish the road or area" },
+  { keys: ["Escape"], does: "Cancel, close a panel, or go back to Select" },
+  { keys: ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"], does: "Move the cursor or the selection" },
+  {
+    keys: ["Shift+ArrowLeft", "Shift+ArrowRight", "Shift+ArrowUp", "Shift+ArrowDown"],
+    does: "Move ten steps at a time",
+  },
+  { keys: ["Tab"], does: "Select the next item" },
+  { keys: ["Shift+Tab"], does: "Select the previous item" },
+  { keys: ["Delete", "Backspace"], does: "Delete the selection" },
+  { keys: ["Ctrl+Z"], does: "Undo" },
+  { keys: ["Ctrl+Y", "Ctrl+Shift+Z"], does: "Redo" },
+  { keys: ["+"], does: "Zoom in" },
+  { keys: ["-"], does: "Zoom out" },
+  { keys: ["0"], does: "Fit the whole map in view" },
+  { keys: ["?"], does: "Open this help" },
+];
+
+// --- the "use it in your page" snippet --------------------------------------
+
+export const snippetTitle = "Use it in your page";
+
+export const snippetIntro = "Put your map file next to your page. Then load it like this:";
+
+/** Where the kit's engine sits next to the page that uses it. */
+const snippetEngineEntry = "./kit/engine/src/index.js";
+
+export function snippet(fileName: string): string {
+  return [
+    `import { Engine } from "${snippetEngineEntry}";`,
+    "",
+    "const engine = new Engine();",
+    `const text = await (await fetch("./${fileName}")).text();`,
+    "const loaded = engine.loadMap(text);",
+    'if ("errors" in loaded) console.error(loaded.errors[0].message);',
+    "",
+  ].join("\n");
+}
