@@ -191,7 +191,8 @@ describe("engine support point 5: mount options passed to mountFullMap", () => {
 
     resizeCallback!();
     expect(fake.resizeCount()).toBe(1);
-    expect(fake.fitCount()).toBe(1);
+    // One fit at mount and one more for the resize (city-buildings requirement 15.2).
+    expect(fake.fitCount()).toBe(2);
   });
 
   it("sends every kit notice through voice.viewNotice", async () => {

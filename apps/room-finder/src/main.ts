@@ -92,6 +92,7 @@ if (typeof document !== "undefined") {
         hasSize: () => canvas.clientWidth > 0 && canvas.clientHeight > 0,
         clear: () => clearPageError(document),
         watchResize: (callback) => new ResizeObserver(() => callback()).observe(container),
+        nextFrame: (callback) => void window.requestAnimationFrame(() => callback()),
       }).then(() => describeMapCanvas(document));
     }
     installTestProbe(

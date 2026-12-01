@@ -12,6 +12,9 @@ import type { Engine, FullMapHandle, FullMapSelection, ImageEntry } from "@kit/i
 import { FLOOR_PLAN_REF } from "./map/clinic-layout.js";
 import { pictureMissing, viewError, viewNotice } from "./voice.js";
 
+/** How many frames a refused fit is tried again. */
+const FIT_RETRY_FRAMES = 3;
+
 export interface FloorViewDeps {
   engine: Engine;
   canvas: HTMLCanvasElement;
@@ -30,6 +33,11 @@ export interface FloorViewDeps {
   hasSize?: () => boolean;
   /** Takes the page message away again (used when a resize error has passed). */
   clear?: () => void;
+  /**
+   * Runs the callback at the next frame. Used to try a refused fit again once
+   * the kit has built its view. Without it a refused fit is not tried again.
+   */
+  nextFrame?: (callback: () => void) => void;
   /** Receives a Full_Map selection; the page passes `Game.applySelection` here. */
   onSelect?: (selection: FullMapSelection) => void;
   /** The kit mount function; replaced by a fake in tests. */
@@ -96,10 +104,23 @@ export async function mountFloorView(deps: FloorViewDeps): Promise<FloorView> {
   }
   const handle = result as FullMapHandle;
 
-  // While the canvas has no size the kit answers fit() with "The view is not
-  // ready ..." (kit `viewNotReady`). That is a wait, so it is not shown.
-  const fitMessage = messageOf(handle.fit());
-  if (fitMessage !== undefined && sized()) showNote(viewNotice(fitMessage));
+  // Fits the whole floor into the canvas. While the canvas has no size the kit
+  // answers fit() with "The view is not ready ..." (kit `viewNotReady`). That
+  // is a wait, so nothing is tried and nothing is shown: the next resize fits.
+  // The kit builds its view at the first frame that has a size, so a fit made
+  // right after the size came can still be refused; it is tried again at the
+  // next frames. Only the first fit, at mount, tells the visitor when it fails.
+  const fitWhole = (framesLeft: number, tell: boolean): void => {
+    if (!sized()) return;
+    const message = messageOf(handle.fit());
+    if (message === undefined) return;
+    if (framesLeft > 0 && deps.nextFrame !== undefined) {
+      deps.nextFrame(() => fitWhole(framesLeft - 1, tell));
+      return;
+    }
+    if (tell) showNote(viewNotice(message));
+  };
+  fitWhole(FIT_RETRY_FRAMES, true);
 
   deps.watchResize(() => {
     if (!sized()) return;
@@ -109,6 +130,7 @@ export async function mountFloorView(deps: FloorViewDeps): Promise<FloorView> {
     } else {
       clearViewNotes();
     }
+    fitWhole(FIT_RETRY_FRAMES, false);
   });
   return { handle, pictureLoaded };
 }
