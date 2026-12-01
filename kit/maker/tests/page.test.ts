@@ -59,6 +59,13 @@ describe("page landmarks", () => {
   it("styles.css shows the Try_It region in the Try tab and hides it in the Draw tab at narrow widths", () => {
     expect(css).toContain('html[data-editing="false"][data-view="draw"] #try-it');
   });
+
+  it("styles.css lets the hidden attribute hide every panel that sets display: flex", () => {
+    for (const id of ["details", "problems", "save-panel", "try-it"]) {
+      const rule = new RegExp(`${id}\\[hidden\\][^{]*\\{[^}]*display:\\s*none`);
+      expect(css, id).toMatch(rule);
+    }
+  });
 });
 
 describe("theme and styles", () => {

@@ -188,6 +188,19 @@ test.describe("Try it at 1280", () => {
       expect((await tryData(page)).viewShown).toBe(true);
     }
   });
+
+  test("the hidden attribute hides the region and removing it shows it", async ({ page }) => {
+    await openMaker(page);
+    await page.evaluate(() => {
+      document.getElementById("try-it")!.hidden = true;
+    });
+    await expect(page.locator("#try-it")).toBeHidden();
+    expect(await page.evaluate(() => getComputedStyle(document.getElementById("try-it")!).display)).toBe("none");
+    await page.evaluate(() => {
+      document.getElementById("try-it")!.hidden = false;
+    });
+    await expect(page.locator("#try-it")).toBeVisible();
+  });
 });
 
 test.describe("Try it at 375 by 667", () => {

@@ -179,6 +179,13 @@ button[aria-pressed="true"] {
   gap: 0.5rem;
 }
 
+#details[hidden],
+#problems[hidden],
+#save-panel[hidden],
+#try-it[hidden] {
+  display: none;
+}
+
 #try-it select {
   width: 100%;
 }
