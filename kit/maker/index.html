@@ -105,7 +105,29 @@
         <p id="tool-hint"></p>
       </section>
       <div id="side-column">
-      <section id="try-it" data-label="tryIt" hidden></section>
+      <section id="try-it" aria-labelledby="try-title" hidden>
+        <h2 id="try-title" data-text="tryIt"></h2>
+        <div class="field">
+          <label for="try-start" data-text="tryStart"></label>
+          <select id="try-start"></select>
+        </div>
+        <div class="field">
+          <label for="try-destination" data-text="tryDestination"></label>
+          <select id="try-destination"></select>
+        </div>
+        <div class="actions">
+          <button type="button" id="try-mode" aria-pressed="false"></button>
+        </div>
+        <div id="try-views" class="actions" role="group" data-label="tryViews">
+          <button type="button" id="try-flat" aria-pressed="true" data-text="tryFlat"></button>
+          <button type="button" id="try-tilted" aria-pressed="false" data-text="tryTilted"></button>
+          <button type="button" id="try-fit" data-text="tryFit"></button>
+        </div>
+        <canvas id="try-canvas" tabindex="0"></canvas>
+        <p id="try-guidance"></p>
+        <p id="try-message" hidden></p>
+        <p id="try-live" class="visually-hidden"></p>
+      </section>
       <section id="details" aria-labelledby="details-title">
         <h2 id="details-title" data-text="details"></h2>
         <p id="details-body" data-text="nothingSelected"></p>

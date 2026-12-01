@@ -1,8 +1,8 @@
 // Start-up of the Map_Maker page. The clock and the DOM enter only here and
 // under `src/ui/`.
 
-import { Engine } from "@kit/index.js";
-import type { CanvasLike } from "@kit/index.js";
+import { Engine, mountFullMap } from "@kit/index.js";
+import type { CanvasLike, FullMapCanvas, LiveRegionElement } from "@kit/index.js";
 import { blankDocument } from "./model/blank.js";
 import { SavedMark } from "./model/saved-mark.js";
 import { DEFAULT_SIZE } from "./model/serialize.js";
@@ -27,6 +27,8 @@ import { mountOpenPanel } from "./ui/open-panel.js";
 import { mountSavePanel } from "./ui/save-panel.js";
 import type { ButtonLike, InputCanvas } from "./ui/input.js";
 import { browserScheduler } from "./ui/scheduler.js";
+import { domChoiceList, mountTryPanel } from "./ui/try-panel.js";
+import type { SelectLike, TryButtonLike } from "./ui/try-panel.js";
 import { applyEditing, applyPageText, applyView, editingWidthQuery } from "./ui/page.js";
 import type { PageView, TabTarget, TextRoot } from "./ui/page.js";
 
@@ -196,6 +198,36 @@ function start(): void {
     statusLine,
     apply: (step) => controller.choose({ gridStep: step }),
   });
+
+  // Try it: its own canvas and its own Engine, so it does not depend on the
+  // editor view. A failure to mount shows a note in the panel only.
+  const tryCanvas = byId("try-canvas");
+  const createOption = (value: string, label: string): unknown => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    return option;
+  };
+  const tryPanel = mountTryPanel({
+    scheduler: browserScheduler(window),
+    makeEngine: () => new Engine(),
+    mount: mountFullMap,
+    canvas: tryCanvas as unknown as FullMapCanvas,
+    liveRegion: byId("try-live") as unknown as LiveRegionElement,
+    startList: domChoiceList(byId("try-start") as unknown as SelectLike, createOption),
+    destinationList: domChoiceList(byId("try-destination") as unknown as SelectLike, createOption),
+    flatButton: button("try-flat") as unknown as TryButtonLike,
+    tiltedButton: button("try-tilted") as unknown as TryButtonLike,
+    modeButton: button("try-mode") as unknown as TryButtonLike,
+    fitButton: button("try-fit") as unknown as TryButtonLike,
+    guidanceLine: byId("try-guidance") as unknown as NoteLike,
+    messageLine: byId("try-message") as unknown as NoteLike,
+  });
+  byId("try-it").hidden = false;
+  new ResizeObserver(() => tryPanel.sizeChanged(tryCanvas.clientWidth, tryCanvas.clientHeight)).observe(tryCanvas);
+  tryPanel.sizeChanged(tryCanvas.clientWidth, tryCanvas.clientHeight);
+  tryPanel.runNow(doc);
+
   let lastDoc: Document | undefined;
   hooks.changed = (changedDoc, selection) => {
     details.show(changedDoc, selection);
@@ -203,6 +235,7 @@ function start(): void {
     if (changedDoc !== lastDoc) {
       lastDoc = changedDoc;
       problems.documentChanged(changedDoc);
+      tryPanel.documentChanged(changedDoc);
     }
   };
 
@@ -226,6 +259,7 @@ function start(): void {
     getTool: () => controller.state.tool,
     getProblems: () => problems.problems,
     getHistory: () => controller.history,
+    getTry: () => tryPanel.probe(),
   });
   lastDoc = doc;
   problems.runNow(doc);

@@ -56,7 +56,7 @@ export interface TabTarget {
   setAttribute(name: string, value: string): void;
 }
 
-/** Switches the narrow-screen tab. The Try_It region itself comes in Stage 3. */
+/** Switches the narrow-screen tab. The styles show the Draw view or the Try_It region. */
 export function applyView(
   root: LayoutTarget,
   tabs: Record<PageView, TabTarget>,
@@ -66,5 +66,5 @@ export function applyView(
   root.dataset["view"] = view;
   tabs.draw.setAttribute("aria-selected", String(view === "draw"));
   tabs.try.setAttribute("aria-selected", String(view === "try"));
-  statusLine.textContent = view === "try" ? status.tryItLater : status.ready;
+  statusLine.textContent = status.ready;
 }

@@ -106,7 +106,6 @@ export const status = {
   placeCategoryChanged: "Place category changed.",
   placeAddCancelled: "No place was added.",
   nothingToJoin: "No roads cross without a shared point, so nothing was joined.",
-  tryItLater: "Try it comes in a later step.",
   zoomLimitIn: "You can't zoom in any closer.",
   zoomLimitOut: "You can't zoom out any further.",
 } as const;
@@ -382,6 +381,12 @@ export const pageText = {
   tryIt: titles.tryIt,
   drawView: titles.drawView,
   views: "Views",
+  tryStart: "Start",
+  tryDestination: "Destination",
+  tryFlat: "Flat",
+  tryTilted: "Tilted",
+  tryFit: "Fit",
+  tryViews: "Style of the view",
   narrowNote,
   noProblems,
   statusReady: status.ready,
@@ -499,8 +504,6 @@ export function snippet(fileName: string): string {
 /** Test probe: parts that do not exist yet. */
 export const probeAutosaveNotAvailable = "Autosave is not available yet.";
 
-export const probeTryNotAvailable = "Try it is not available yet.";
-
 // --- try it ---------------------------------------------------------------------
 
 /** The notes of the Try_It session, by code. */
@@ -523,4 +526,22 @@ export function tryItNoPlace(placeId: string): string {
 
 export function tryItKeptOldMap(message: string): string {
   return `The changed map could not be tried, so the last working map is kept. ${message}`;
+}
+
+/** The Try_It view could not be mounted or sized. The editor keeps working. */
+export function viewError(message: string): string {
+  return `Try it could not show the map. You can keep drawing. ${message}`;
+}
+
+export const tryChoosePlace = "Choose a place";
+
+export const trySpot = "A spot on the map";
+
+export const tryChooseDestination = "Choose a destination to see the way.";
+
+export const tryFitOffer = "The map size changed. Press Fit to see all of it.";
+
+/** The label of the button that says what the next click on the Try_It map sets. */
+export function tryNextClickSets(mode: "destination" | "start"): string {
+  return `Next click sets: ${mode === "start" ? pageText.tryStart : pageText.tryDestination}`;
 }

@@ -47,9 +47,17 @@ describe("page landmarks", () => {
     for (const id of ["editor-canvas", "details", "problems"]) expect(main, id).toContain(`id="${id}"`);
   });
 
-  it("has a status line with role status and an empty hidden Try_It region", () => {
+  it("has a status line with role status and a hidden Try_It region that holds its own canvas and live region", () => {
     expect(html).toMatch(/<p id="status-line" role="status"/);
-    expect(html).toMatch(/<section id="try-it"[^>]*\shidden><\/section>/);
+    const region = /<section id="try-it"[^>]*\shidden>[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
+    expect(region).not.toBe("");
+    for (const id of ["try-canvas", "try-start", "try-destination", "try-mode", "try-flat", "try-tilted", "try-fit", "try-guidance", "try-message", "try-live"]) {
+      expect(region, id).toContain(`id="${id}"`);
+    }
+  });
+
+  it("styles.css shows the Try_It region in the Try tab and hides it in the Draw tab at narrow widths", () => {
+    expect(css).toContain('html[data-editing="false"][data-view="draw"] #try-it');
   });
 });
 

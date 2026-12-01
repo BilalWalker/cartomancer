@@ -18,6 +18,7 @@ class Listeners {
 }
 
 export class FakeButton extends Listeners {
+  textContent: string | null = "";
   disabled = false;
   hidden = false;
   focused = false;

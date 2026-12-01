@@ -172,10 +172,30 @@ button[aria-pressed="true"] {
 
 #details,
 #problems,
-#save-panel {
+#save-panel,
+#try-it {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+}
+
+#try-it select {
+  width: 100%;
+}
+
+#try-canvas {
+  display: block;
+  touch-action: none;
+  width: 100%;
+  height: 40vh;
+  min-height: 14rem;
+  background: var(--maker-canvas-ground);
+  border: 2px solid var(--maker-outline);
+}
+
+#try-message {
+  color: var(--maker-amber);
+  font-weight: bold;
 }
 
 /* Fields, the New map dialog, notes and the snippet */
@@ -366,6 +386,10 @@ html[data-editing="false"] #view-tabs {
 }
 
 html[data-editing="false"][data-view="try"] #editor {
+  display: none;
+}
+
+html[data-editing="false"][data-view="draw"] #try-it {
   display: none;
 }
 

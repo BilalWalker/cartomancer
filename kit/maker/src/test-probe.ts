@@ -1,10 +1,11 @@
 // The test probe: `window.__mapMaker`, installed only when the page address
 // has the query `test`. It reads the maker's own state and nothing else; it
-// has no camera field. Autosave (Stage 4) and Try_It (Stage 3) do not exist
-// yet, so their fields say so in plain words. See docs/template-notes.md.
+// has no camera field. Autosave (Stage 4) does not exist yet, so its field
+// says so in plain words. See docs/template-notes.md.
 
 import type { Document, ItemRef, Problem } from "./model/types.js";
-import { probeAutosaveNotAvailable, probeTryNotAvailable } from "./voice.js";
+import type { TryProbeData } from "./ui/try-panel.js";
+import { probeAutosaveNotAvailable } from "./voice.js";
 
 export interface DocumentCounts {
   nodes: number;
@@ -26,6 +27,7 @@ export interface ProbeSources {
   getTool(): string;
   getProblems(): readonly Problem[];
   getHistory(): { undoDepth: number; redoDepth: number };
+  getTry(): TryProbeData;
 }
 
 export interface MapMakerProbe {
@@ -35,7 +37,7 @@ export interface MapMakerProbe {
   getProblems(): readonly Problem[];
   getHistoryDepth(): { undo: number; redo: number };
   getAutosaveStatus(): NotAvailable;
-  getTry(): NotAvailable;
+  getTry(): TryProbeData;
 }
 
 export interface ProbeTarget {
@@ -69,7 +71,7 @@ export function createProbe(sources: ProbeSources): MapMakerProbe {
       return { undo: h.undoDepth, redo: h.redoDepth };
     },
     getAutosaveStatus: () => ({ available: false, note: probeAutosaveNotAvailable }),
-    getTry: () => ({ available: false, note: probeTryNotAvailable }),
+    getTry: () => sources.getTry(),
   };
 }
 

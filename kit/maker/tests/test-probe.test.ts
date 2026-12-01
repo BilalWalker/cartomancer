@@ -3,7 +3,19 @@ import { blankDocument } from "../src/model/blank";
 import { History } from "../src/model/history";
 import type { Document, ItemRef, Problem } from "../src/model/types";
 import { installProbe, wantsProbe } from "../src/test-probe";
+import type { TryProbeData } from "../src/ui/try-panel";
 import type { ProbeSources, ProbeTarget } from "../src/test-probe";
+
+const tryData: TryProbeData = {
+  start: { placeId: "p1" },
+  destination: { placeId: "p2" },
+  routeLength: 180,
+  rerouteCount: 0,
+  mapVersion: 1,
+  noWay: null,
+  view: "flat",
+  viewShown: true,
+};
 
 function stubSources(): { sources: ProbeSources; history: History<Document>; problems: Problem[]; sel: { ref: ItemRef | null } } {
   const history = new History(blankDocument({ width: 200, height: 100 }));
@@ -15,6 +27,7 @@ function stubSources(): { sources: ProbeSources; history: History<Document>; pro
     getTool: () => "road",
     getProblems: () => problems,
     getHistory: () => ({ undoDepth: history.undoDepth, redoDepth: history.redoDepth }),
+    getTry: () => tryData,
   };
   return { sources, history, problems, sel };
 }
@@ -61,7 +74,7 @@ describe("test probe", () => {
     expect(probe.getHistoryDepth()).toEqual({ undo: 1, redo: 0 });
 
     expect(probe.getAutosaveStatus()).toMatchObject({ available: false });
-    expect(probe.getTry()).toMatchObject({ available: false });
+    expect(probe.getTry()).toEqual(tryData);
     expect("getCamera" in probe).toBe(false);
   });
 });
