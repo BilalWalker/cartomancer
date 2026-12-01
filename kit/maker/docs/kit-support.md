@@ -8,10 +8,10 @@ What the map maker relies on from the kit, checked one point at a time. Points K
 | K2 | `getMap()` after loading `city.map.json` and `clinic.map.json` holds the same file fields as the files | confirmed | `tests/kit-support.test.ts`, group K2 |
 | K3 | `setDestination({ placeId })` after `feedPosition` gives a `Route` or a `NoWayResult` with a message, also off any road | confirmed | `tests/kit-support.test.ts`, group K3 |
 | K4 | `drawBelowGroup` and `drawAboveGroup` draw every layer with a camera the maker owns | confirmed in Node (calls); pixels confirmed in Chromium | `tests/editor-view.test.ts` (recording surface); `e2e/stage1.spec.ts` (task 2.7): road fill pixels after drawing with mouse and touch, and red blocked-road pixels (`#b3261e`) for a road through a wall |
-| K5 | `mountFullMap`, `destroy()`, then `mountFullMap` again on the same canvas | used by task 8.2 (switch); read in `mount.ts`: `destroy()` removes the canvas from the mounted set; pixels pending browser check | task 8.3 |
-| K6 | `onSelect` receives the click; the premise differs, see "What task 8.2 showed" | used by task 8.2; pending browser check | task 8.3 |
-| K7 | a hidden or zero-size canvas waits without error and draws when shown | used by task 8.2 (the panel mounts only once it has a size, and a mounted view waits by itself); pending browser check | task 8.3 |
-| K8 | `loadMap` of a changed map keeps the Full_Map camera and `fit()` fits again | used by task 8.2 ("Fit"); pending browser check | task 8.3 |
+| K5 | `mountFullMap`, `destroy()`, then `mountFullMap` again on the same canvas | confirmed in Chromium | `e2e/try-it.spec.ts`: Flat to Tilted to Flat on one canvas; raised-block pixels (`#a39b86` sides, `#c9c2ae` roofs) appear and go, the route line is drawn each time, no error note |
+| K6 | `onSelect` receives the click; the premise differs, see "What task 8.2 showed" | confirmed in Chromium, no fallback used | `e2e/try-it.spec.ts`: "Next click sets: Start", a click on the canvas gives a start point, the destination stays |
+| K7 | a hidden or zero-size canvas waits without error and draws when shown | confirmed in Chromium | `e2e/try-it.spec.ts`: region hidden and shown twice at 1280, and the Draw and Try it tabs at 375 by 667 (the panel starts at size 0); the route line is drawn again, `#try-message` stays hidden |
+| K8 | `loadMap` of a changed map keeps the Full_Map camera and `fit()` fits again | confirmed in Chromium for edits; one maker fault found, see below | `e2e/try-it.spec.ts`: deleting a road keeps the view and the route changes within a second; the first-content fault is fixed by commit "Maker: frame the Try it map when a blank map gets content" |
 | K9 | the `images` option accepts the decoded background picture keyed by `ref` | pending browser check | task 8.1 |
 | K10 | `FullMapHandle` has no camera getter, so the Probe has no camera field and Try_It start-by-click goes through K6 | known, no change | |
 | K11 | `saveMap(map: EngineMap): string` is exported from `@kit/index.js`, and both shipped maps load and save to the same parsed content | confirmed by 0.3 | task 0.3 |
@@ -36,6 +36,13 @@ What the map maker relies on from the kit, checked one point at a time. Points K
 - K8: "Fit" calls `FullMapHandle.fit()`. The panel loads a changed map into the same Engine, which the kit reads by map version, so the camera is kept. When the map size changed, the panel offers "Fit" in words. The browser check (8.3) confirms the camera.
 - No kit fault was found. No file outside `kit/maker` changed.
 
+## What task 8.3 showed about K5 to K8
+
+- K8 and a maker fault: the Full_Map frames the map only when it is built on a map with content. The page builds it on the empty map at start, and the camera is kept when a map is loaded later (K8), so a map drawn or opened afterwards lay outside the view and the canvas stayed blank, with a stale "The map is empty" note. This is the kit working as documented, not a kit fault. The panel now mounts again when a blank Document gets its first content (`try-panel.ts`, unit test in `tests/try-panel.test.ts`). A map opened over another map with content still keeps the camera; "Fit" frames it.
+- K6: a click on the Try_It canvas reaches `onSelect` in Chromium, so the list-only fallback is not used.
+- At 1280 px the Try_It region sits beside the editor and there is no Try it button; the Try it tab exists below 720 px only. The checks press the tab at 375 by 667 and hide the region by style at 1280.
+- No file outside `kit/maker` changed.
+
 ## Not confirmed, sent to task 0.4
 
-Nothing. No defect or missing export was found in K1 to K3. K4 to K9 are pending, not failed; a failure found by their tasks goes to task 0.4. K11 depends on task 0.3, which adds the export.
+Nothing. No defect or missing export was found in K1 to K3. K9 is pending, not failed; a failure found by their tasks goes to task 0.4. K11 depends on task 0.3, which adds the export.

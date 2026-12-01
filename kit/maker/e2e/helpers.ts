@@ -139,11 +139,19 @@ export interface Rgb {
   b: number;
 }
 
-/** Counts canvas pixels within `tolerance` of a colour (each channel). */
-export function countPixels(page: Page, colour: Rgb, tolerance: number): Promise<number> {
+/**
+ * Counts canvas pixels within `tolerance` of a colour (each channel). The
+ * canvas is the editor's unless `canvasId` names another one.
+ */
+export function countPixels(
+  page: Page,
+  colour: Rgb,
+  tolerance: number,
+  canvasId = "editor-canvas",
+): Promise<number> {
   return page.evaluate(
-    ({ colour: c, tolerance: t }) => {
-      const canvas = document.getElementById("editor-canvas") as HTMLCanvasElement;
+    ({ colour: c, tolerance: t, canvasId: id }) => {
+      const canvas = document.getElementById(id) as HTMLCanvasElement;
       const ctx = canvas.getContext("2d");
       if (ctx === null) return -1;
       const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
@@ -159,6 +167,19 @@ export function countPixels(page: Page, colour: Rgb, tolerance: number): Promise
       }
       return n;
     },
-    { colour, tolerance },
+    { colour, tolerance, canvasId },
   );
+}
+
+/** What the Try_It panel reports through the test probe. */
+export function tryData(page: Page): Promise<{
+  start: unknown;
+  destination: unknown;
+  routeLength: number | null;
+  rerouteCount: number;
+  noWay: string | null;
+  view: string;
+  viewShown: boolean;
+}> {
+  return page.evaluate(() => (window as ProbeWindow).__mapMaker!.getTry());
 }
