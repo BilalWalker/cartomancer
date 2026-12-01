@@ -9,6 +9,7 @@ import { mountFloorView } from "./floor-view.js";
 import type { ControlDocument, ControlNode } from "./control-dom.js";
 import { Game } from "./game.js";
 import { wireGuidance } from "./guidance-page.js";
+import { createAddressFollower } from "./link/address-follower.js";
 import { wireLinkControls } from "./link-page.js";
 import type { LinkPage } from "./link-page.js";
 import { wireMoving } from "./moving-page.js";
@@ -41,6 +42,7 @@ if (typeof document !== "undefined") {
     // the address (never adds to the history).
     const syncLink = (): void => {
       const link = linkPage?.refresh();
+      follower.noteWritten(link);
       window.history.replaceState(null, "", link ?? pageAddress());
     };
     let linkPage: LinkPage | undefined;
@@ -48,6 +50,11 @@ if (typeof document !== "undefined") {
       game,
       container: document.getElementById("guidance") as HTMLElement,
       stepList: document.getElementById("step-list") as HTMLElement,
+    });
+    const follower = createAddressFollower({
+      game,
+      nowMs: () => performance.now(),
+      show: (outcome) => choosing.show(outcome),
     });
     const choosing = wireChoosing({
       guidance,
@@ -76,9 +83,8 @@ if (typeof document !== "undefined") {
       clipboard: navigator.clipboard,
     });
     linkPage.refresh();
-    if (window.location.hash !== "") {
-      choosing.show(game.applyRouteLink(window.location.hash, performance.now()));
-    }
+    follower.applyOnLoad(window.location.hash);
+    window.addEventListener("hashchange", () => follower.onHashChange(window.location.hash));
     if (engine !== undefined) {
       void mountFloorView({
         onSelect: choosing.onSelect,

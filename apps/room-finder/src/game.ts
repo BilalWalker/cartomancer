@@ -315,6 +315,7 @@ export class Game {
     const to = this.findRoom(parsed.to);
     if (from === undefined) lines.push(unknownPlace(parsed.from));
     if (to === undefined) lines.push(unknownPlace(parsed.to));
+    const unknownLines = [...lines];
     if (from === undefined && to === undefined) return this.refuse(lines.join(" "));
     if (from !== undefined) {
       this.feedEngine({ x: from.x, y: from.y, headingDegrees: CHOSEN_HEADING_DEGREES }, nowMs);
@@ -327,7 +328,12 @@ export class Game {
       this.destinationPoint = undefined;
       lines.push(destinationSetTo(to.name));
     }
-    return this.plan(lines.join(" "));
+    const outcome = this.plan(lines.join(" "));
+    // "Already there" and "no way" replace the choice line; the note about a
+    // place not on the floor must still reach the visitor.
+    const missing = unknownLines.filter((line) => !outcome.message.includes(line));
+    if (missing.length === 0) return outcome;
+    return { ...outcome, message: [...missing, outcome.message].join(" ") };
   }
 
   /**
