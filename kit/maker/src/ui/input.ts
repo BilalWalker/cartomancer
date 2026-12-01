@@ -38,6 +38,7 @@ import {
   statusDrawing,
   statusSelected,
   statusTool,
+  toolHints,
 } from "../voice.js";
 import type { EditorView, LoadOutcome } from "./editor-view.js";
 
@@ -88,6 +89,8 @@ export interface InputDeps {
   statusLine: TextLike;
   /** A polite live region for the selection. */
   announce: TextLike;
+  /** The one-line hint near the canvas; shows the hint of the active tool. */
+  toolHint?: TextLike;
   toolButtons: Record<ToolId, ButtonLike>;
   undoButton: ButtonLike;
   redoButton: ButtonLike;
@@ -260,6 +263,9 @@ export function mountInput(canvas: InputCanvas, deps: InputDeps): InputControlle
     for (const [tool, button] of Object.entries(deps.toolButtons) as Array<[ToolId, ButtonLike]>) {
       button.disabled = !WIRED_TOOLS.includes(tool);
       button.setAttribute("aria-pressed", String(tool === state.tool));
+    }
+    if (deps.toolHint !== undefined && deps.toolHint.textContent !== toolHints[state.tool]) {
+      deps.toolHint.textContent = toolHints[state.tool];
     }
     const sel = state.selection;
     const text = sel === null ? (announced === "" ? "" : status.nothingSelected) : selectionText(shown, sel);
@@ -439,7 +445,8 @@ export function mountInput(canvas: InputCanvas, deps: InputDeps): InputControlle
   onClick(deps.redoButton, () => run({ state, commands: [{ type: "redo" }], hints: [] }));
   if (deps.helpButton) onClick(deps.helpButton, () => run({ state, commands: [{ type: "help" }], hints: [] }));
 
-  // Buttons show their state before the first event.
+  // Buttons and the hint show their state before the first event.
+  if (deps.toolHint !== undefined) deps.toolHint.textContent = toolHints[state.tool];
   deps.undoButton.disabled = true;
   deps.redoButton.disabled = true;
   for (const [tool, button] of Object.entries(deps.toolButtons) as Array<[ToolId, ButtonLike]>) {

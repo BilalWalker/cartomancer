@@ -73,8 +73,8 @@ export const fieldLabels = {
 // --- tool hints and status ---------------------------------------------------
 
 export const toolHints: Record<ToolId, string> = {
-  select: "Click something to select it. Drag a point to move it. Press Delete to remove it.",
-  road: "Click to start a road. Click again for each bend. Press Enter or double-click to finish.",
+  select: "Click to select. Drag to move. Delete removes.",
+  road: "Click to add points. Enter finishes. Escape cancels.",
   place: "Click to name a place.",
   area: "Click each corner of the area. Press Enter to finish.",
   block: "Click to drop a block.",

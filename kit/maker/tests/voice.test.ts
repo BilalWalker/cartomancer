@@ -3,6 +3,7 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import * as voice from "../src/voice.js";
+import { WIRED_TOOLS } from "../src/keys.js";
 import type { HintCode } from "../src/model/tool-machine.js";
 import type { Problem, ProblemCode } from "../src/model/types.js";
 
@@ -29,6 +30,17 @@ function sample(code: ProblemCode): Problem {
 }
 
 describe("voice", () => {
+  it("has a one-line hint for every wired tool, and they differ", () => {
+    for (const tool of WIRED_TOOLS) {
+      const text = voice.toolHints[tool];
+      expect(text.length, tool).toBeGreaterThan(0);
+      expect(text, tool).not.toContain("\n");
+    }
+    const texts = WIRED_TOOLS.map((tool) => voice.toolHints[tool]);
+    expect(new Set(texts).size).toBe(texts.length);
+    expect(voice.toolHints.road).toBe("Click to add points. Enter finishes. Escape cancels.");
+  });
+
   it("has a sentence for every Problem code", () => {
     expect([...voice.problemCodes].sort()).toEqual([...allCodes].sort());
     for (const code of allCodes) {

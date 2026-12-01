@@ -9,7 +9,7 @@ import type { MountedEditor } from "../src/ui/editor-view.js";
 import { mountInput, statusText } from "../src/ui/input.js";
 import type { ButtonLike, InputController } from "../src/ui/input.js";
 import { createToolState } from "../src/model/tool-machine.js";
-import { hint, status, statusDrawing, statusSelected, statusTool } from "../src/voice.js";
+import { hint, status, statusDrawing, statusSelected, statusTool, toolHints } from "../src/voice.js";
 import type { ToolId } from "../src/keys.js";
 import { FakeCanvasElement, FakeFrames } from "./fake-canvas.js";
 
@@ -39,6 +39,7 @@ function setup(onChange?: NonNullable<Parameters<typeof mountInput>[1]["onChange
   canvas.clientHeight = 600;
   const statusLine = { textContent: "" as string | null };
   const announce = { textContent: "" as string | null };
+  const toolHint = { textContent: "" as string | null };
   const toolIds: ToolId[] = ["select", "road", "place", "area", "block", "building", "picture"];
   const toolButtons = Object.fromEntries(toolIds.map((id) => [id, new FakeButton()])) as Record<ToolId, FakeButton>;
   const undoButton = new FakeButton();
@@ -52,6 +53,7 @@ function setup(onChange?: NonNullable<Parameters<typeof mountInput>[1]["onChange
     editor: () => editor as MountedEditor,
     statusLine,
     announce,
+    toolHint,
     toolButtons,
     undoButton,
     redoButton,
@@ -84,7 +86,7 @@ function setup(onChange?: NonNullable<Parameters<typeof mountInput>[1]["onChange
     canvas.fire("keydown", { key: name, ...extra });
   const doc = () => input.history.present;
   return {
-    canvas, statusLine, announce, toolButtons, undoButton, redoButton, helpButton, input, mounted,
+    canvas, statusLine, announce, toolHint, toolButtons, undoButton, redoButton, helpButton, input, mounted,
     px, pointer, tap, key, doc, helped: () => helped,
   };
 }
@@ -99,6 +101,22 @@ function expectJunction(roads: number, nodes: number): void {
   expect(roads).toBe(4);
   expect(nodes).toBe(5);
 }
+
+describe("tool hint", () => {
+  it("shows the hint of the active tool and changes it with the tool", () => {
+    const t = setup();
+    expect(t.toolHint.textContent).toBe(toolHints.select);
+    t.toolButtons.road.click();
+    expect(t.toolHint.textContent).toBe(toolHints.road);
+    t.key("v");
+    expect(t.toolHint.textContent).toBe(toolHints.select);
+    t.key("r");
+    expect(t.toolHint.textContent).toBe(toolHints.road);
+    t.key("Escape");
+    expect(t.input.state.tool).toBe("select");
+    expect(t.toolHint.textContent).toBe(toolHints.select);
+  });
+});
 
 describe("mouse", () => {
   it("draws a road with a junction, then selects, moves and deletes", () => {

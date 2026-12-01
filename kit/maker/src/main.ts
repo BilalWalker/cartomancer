@@ -70,6 +70,7 @@ function start(): void {
     },
     statusLine,
     announce: byId("selection-announce"),
+    toolHint: byId("tool-hint"),
     toolButtons: {
       select: button("tool-select"),
       road: button("tool-road"),
