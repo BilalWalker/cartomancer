@@ -172,6 +172,46 @@ function shaped(
   return made;
 }
 
+// Property 15 only: building a tilted view costs about 6 ms (the fit solves the
+// tilted projection by bisection), which for 200 cases is most of the test
+// time. The shape (size and tilt) is therefore drawn from a small set, one view
+// is built per shape and reused, and every case still moves it with its own
+// random zoom and pan. The camera of a reused view is one the view's own zoom
+// and pan reach, so every assertion holds exactly as before.
+const SIZES: readonly (readonly [number, number])[] = [
+  [300, 300],
+  [375, 667],
+  [800, 600],
+  [600, 800],
+];
+const TILTS: readonly number[] = [20, 32.5, 45, 57, 70];
+
+const pooledViewArb = fc.record({
+  size: fc.constantFrom(...SIZES),
+  tilt: fc.constantFrom(...TILTS),
+  zoomFactor: fc.double({ min: 0.5, max: 3, noNaN: true }),
+  dx: fc.double({ min: -60, max: 60, noNaN: true }),
+  dy: fc.double({ min: -60, max: 60, noNaN: true }),
+});
+
+function pooledShape(
+  pool: Map<string, Rig>,
+  map: EngineMap,
+  r: { size: readonly [number, number]; tilt: number; zoomFactor: number; dx: number; dy: number },
+): Rig & { width: number; height: number } {
+  const [width, height] = r.size;
+  const key = `${width}x${height}@${r.tilt}`;
+  let made = pool.get(key);
+  if (made === undefined) {
+    made = rig(map, { width, height, tilt: r.tilt });
+    pool.set(key, made);
+  }
+  made.chosen.length = 0;
+  made.view.zoomAt({ x: width / 2, y: height / 2 }, r.zoomFactor);
+  made.view.pan(r.dx, r.dy);
+  return { ...made, width, height };
+}
+
 // A screen tap built near a road, so that many generated taps reach the road
 // snap (a tap drawn uniformly over the viewport mostly lands in empty ground).
 // `t` runs along the road, `k` is the sideways offset in units of the snap limit.
@@ -200,9 +240,10 @@ describe("Property 15: projection and picking round-trip under tilt", () => {
     map.roads = [{ id: "big", fromNodeId: "n1", toNodeId: "n3", width: 4, kind: "main" }];
     map.usableRoadIds = new Set(["big"]);
     let exercised = 0;
+    const pool = new Map<string, Rig>();
     fc.assert(
-      fc.property(viewArb, fc.double({ min: 0, max: 1, noNaN: true }), fc.double({ min: -0.5, max: 0.5, noNaN: true }), (r, t, k) => {
-        const { view, chosen } = shaped(map, r);
+      fc.property(pooledViewArb, fc.double({ min: 0, max: 1, noNaN: true }), fc.double({ min: -0.5, max: 0.5, noNaN: true }), (r, t, k) => {
+        const { view, chosen } = pooledShape(pool, map, r);
         const camera = view.getCamera();
         const tap = tapNearRoad(view, r.tilt, t, k, true);
         if (tap === undefined) return;
@@ -232,10 +273,11 @@ describe("Property 15: projection and picking round-trip under tilt", () => {
 
   it("a tap on a projected marker selects that place", () => {
     let exercised = 0;
+    const pool = new Map<string, Rig>();
+    const map = smallTown();
     fc.assert(
-      fc.property(viewArb, fc.constantFrom("p1", "p2"), (r, id) => {
-        const map = smallTown();
-        const { view, chosen } = shaped(map, r);
+      fc.property(pooledViewArb, fc.constantFrom("p1", "p2"), (r, id) => {
+        const { view, chosen } = pooledShape(pool, map, r);
         const target = map.places.find((p) => p.id === id)!;
         const s = projectTilted({ x: target.x, y: target.y }, 0, r.tilt, view.getCamera());
         if (isViewError(s)) return;
