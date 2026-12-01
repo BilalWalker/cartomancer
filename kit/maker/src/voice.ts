@@ -2,6 +2,9 @@
 // second person, short sentences. Pure functions and constants; no other
 // source file writes a sentence (a test scans for that).
 
+import { MAX_MAP_SIZE, MIN_MAP_SIZE } from "./model/new-map.js";
+import type { SizeErrorCode, SizeField, SizeProblem } from "./model/new-map.js";
+import type { ImportNote } from "./model/serialize.js";
 import type { HintCode } from "./model/tool-machine.js";
 import type { Document, EditErrorCode, ItemRef, ListKind, Problem, ProblemCode } from "./model/types.js";
 import type { ToolId } from "./keys.js";
@@ -19,6 +22,7 @@ export const titles = {
   help: "Help",
   newMap: "New map",
   drawView: "Draw view",
+  save: "Save and use",
 } as const;
 
 export const buttons = {
@@ -161,10 +165,43 @@ export function statusTool(tool: ToolId): string {
   return `${toolNames[tool]} tool. ${toolHints[tool]}`;
 }
 
-export function statusSaved(problemCount: number): string {
+export function statusSaved(fileName: string, problemCount: number): string {
   return problemCount === 0
-    ? "Saved. Your map has no problems."
-    : `Saved. Your map still has ${problemCount} ${problemCount === 1 ? "problem" : "problems"}.`;
+    ? `Saved ${fileName}. Your map has no problems.`
+    : `Saved ${fileName}. Your map still has ${problemCount} ${problemCount === 1 ? "problem" : "problems"}.`;
+}
+
+export const statusCopied = "The snippet is copied.";
+
+export const statusCopyFailed = "The snippet could not be copied. Select the text and copy it yourself.";
+
+export function statusNewMap(width: number, height: number): string {
+  return `New map made, ${width} by ${height}.`;
+}
+
+export const statusNewMapCancelled = "No new map was made. Your map is unchanged.";
+
+const sizeFieldNames: Record<SizeField, string> = { width: "map width", height: "map height" };
+
+/** The sentence for one wrong field of the New map dialog. It names the field. */
+export function newMapError(field: SizeField, code: SizeErrorCode): string {
+  const name = sizeFieldNames[field];
+  const rule = `Use a whole number from ${MIN_MAP_SIZE} to ${MAX_MAP_SIZE}.`;
+  switch (code) {
+    case "empty":
+      return `The ${name} is empty. ${rule}`;
+    case "not-number":
+      return `The ${name} is not a number. ${rule}`;
+    case "not-whole":
+      return `The ${name} is not a whole number. ${rule}`;
+    case "out-of-range":
+      return `The ${name} is out of range. ${rule}`;
+  }
+}
+
+/** All wrong fields in one text, with the reassurance that nothing changed. */
+export function newMapErrors(problems: readonly SizeProblem[]): string {
+  return `${problems.map((p) => newMapError(p.field, p.code)).join(" ")} Your map is unchanged.`;
 }
 
 export function statusOpened(name: string): string {
@@ -269,6 +306,13 @@ export const importNotes = {
     `Your map is big, so the drawing area grew to ${width} by ${height}.`,
 };
 
+/** The sentence for a note that opening a file gave. */
+export function importNoteText(note: ImportNote): string {
+  return note.code === "unknown-field"
+    ? importNotes.unknownField(note.where, note.field)
+    : importNotes.sizeRaised(note.size.width, note.size.height);
+}
+
 export const openErrors = {
   refused: (message: string): string => `That file was not opened. ${message} Your map is unchanged.`,
 };
@@ -311,6 +355,18 @@ export const pageText = {
   toolBlock: toolNames.block,
   toolBuilding: toolNames.building,
   toolPicture: toolNames.picture,
+  newMapTitle: titles.newMap,
+  newMapConfirm: "You have changes that are not saved. A new map replaces them. You can still undo this.",
+  mapWidth: fieldLabels.mapWidth,
+  mapHeight: fieldLabels.mapHeight,
+  create: buttons.create,
+  discard: buttons.discard,
+  cancel: buttons.cancel,
+  saveTitle: titles.save,
+  fileName: fieldLabels.fileName,
+  snippetTitle: "Use it in your page",
+  snippetIntro: "Put your map file next to your page. Then load it like this:",
+  copySnippet: buttons.copySnippet,
 } as const satisfies Record<string, string>;
 
 export type PageTextKey = keyof typeof pageText;
@@ -356,9 +412,9 @@ export const helpRows: readonly HelpRow[] = [
 
 // --- the "use it in your page" snippet --------------------------------------
 
-export const snippetTitle = "Use it in your page";
+export const snippetTitle = pageText.snippetTitle;
 
-export const snippetIntro = "Put your map file next to your page. Then load it like this:";
+export const snippetIntro = pageText.snippetIntro;
 
 /** Where the kit's engine sits next to the page that uses it. */
 const snippetEngineEntry = "./kit/engine/src/index.js";

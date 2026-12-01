@@ -19,7 +19,29 @@
       </div>
     </header>
 
+    <input type="file" id="open-file" accept=".json,application/json" data-label="open" hidden />
+    <p id="open-notes" aria-live="polite" hidden></p>
+
     <p id="narrow-note" data-text="narrowNote" hidden></p>
+
+    <section id="new-dialog" role="group" aria-labelledby="new-title" hidden>
+      <h2 id="new-title" data-text="newMapTitle"></h2>
+      <div class="field">
+        <label for="new-width" data-text="mapWidth"></label>
+        <input type="text" id="new-width" inputmode="numeric" autocomplete="off" aria-describedby="new-error" />
+      </div>
+      <div class="field">
+        <label for="new-height" data-text="mapHeight"></label>
+        <input type="text" id="new-height" inputmode="numeric" autocomplete="off" aria-describedby="new-error" />
+      </div>
+      <p id="new-error" role="alert" hidden></p>
+      <p id="new-confirm" data-text="newMapConfirm" hidden></p>
+      <div class="actions">
+        <button type="button" id="new-create" data-text="create"></button>
+        <button type="button" id="new-discard" data-text="discard" hidden></button>
+        <button type="button" id="new-cancel" data-text="cancel"></button>
+      </div>
+    </section>
 
     <div id="view-tabs" role="tablist" data-label="views">
       <button type="button" role="tab" id="tab-draw" aria-selected="true" data-text="drawView"></button>
@@ -49,6 +71,17 @@
       <section id="problems" aria-labelledby="problems-title">
         <h2 id="problems-title" data-text="problems"></h2>
         <p id="problems-body" data-text="noProblems"></p>
+      </section>
+      <section id="save-panel" aria-labelledby="save-title">
+        <h2 id="save-title" data-text="saveTitle"></h2>
+        <div class="field">
+          <label for="save-name" data-text="fileName"></label>
+          <input type="text" id="save-name" autocomplete="off" />
+        </div>
+        <h3 id="snippet-title" data-text="snippetTitle"></h3>
+        <p data-text="snippetIntro"></p>
+        <pre id="snippet-text" tabindex="0" aria-labelledby="snippet-title"></pre>
+        <button type="button" id="btn-copy-snippet" data-text="copySnippet"></button>
       </section>
     </main>
 

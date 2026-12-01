@@ -88,9 +88,22 @@ export interface InputDeps {
   gridStep?: number | null;
 }
 
+export interface CommitOptions {
+  /** Forget the selection (a new or opened map has none). */
+  clearSelection?: boolean;
+  /** Fit the whole Work_Area_Size in view (a new or opened map). */
+  fit?: boolean;
+}
+
 export interface InputController {
   readonly state: ToolState;
   readonly history: History<Document>;
+  /**
+   * Makes `doc` the present Document as one History step, for what the
+   * panels do (New, Open, road settings, Join crossings). Returns false when
+   * `doc` is the Document already shown.
+   */
+  commit(doc: Document, options?: CommitOptions): boolean;
   destroy(): void;
 }
 
@@ -412,6 +425,19 @@ export function mountInput(canvas: InputCanvas, deps: InputDeps): InputControlle
       return state;
     },
     history,
+    commit(doc: Document, options?: CommitOptions): boolean {
+      if (!history.push(doc)) return false;
+      const base = options?.clearSelection === true ? { ...state, selection: null } : state;
+      state = withDocument(base, doc);
+      if (options?.fit === true) {
+        state = { ...state, cursor: { x: doc.size.width / 2, y: doc.size.height / 2 } };
+        const editor = deps.editor();
+        editor.view.camera.fit(doc.size);
+        editor.view.cameraChanged();
+      }
+      syncPage();
+      return true;
+    },
     destroy(): void {
       for (const [type, fn] of listeners) canvas.removeEventListener(type, fn);
       for (const [button, fn] of buttonListeners) button.removeEventListener("click", fn);

@@ -1,14 +1,22 @@
 // Start-up of the Map_Maker page. The clock and the DOM enter only here and
 // under `src/ui/`.
 
+import { Engine } from "@kit/index.js";
 import type { CanvasLike } from "@kit/index.js";
 import { blankDocument } from "./model/blank.js";
+import { SavedMark } from "./model/saved-mark.js";
 import { DEFAULT_SIZE } from "./model/serialize.js";
+import type { Document } from "./model/types.js";
 import { applyTheme } from "./theme.js";
 import { helpIntro, status, statusViewProblem } from "./voice.js";
 import { mountEditorView } from "./ui/editor-view.js";
 import type { EditorCanvasElement, MountedEditor } from "./ui/editor-view.js";
+import type { BoxLike, FieldLike, FileFieldLike, NoteLike } from "./ui/dom-like.js";
+import { copyText, downloadText } from "./ui/download.js";
 import { mountInput } from "./ui/input.js";
+import { mountNewMapDialog } from "./ui/new-map-dialog.js";
+import { mountOpenPanel } from "./ui/open-panel.js";
+import { mountSavePanel } from "./ui/save-panel.js";
 import type { ButtonLike, InputCanvas } from "./ui/input.js";
 import { browserScheduler } from "./ui/scheduler.js";
 import { applyEditing, applyPageText, applyView, editingWidthQuery } from "./ui/page.js";
@@ -46,7 +54,7 @@ function start(): void {
   const canvas = byId("editor-canvas");
   let editor: MountedEditor | undefined;
   const button = (id: string): ButtonLike => byId(id) as unknown as ButtonLike;
-  mountInput(canvas as unknown as InputCanvas, {
+  const controller = mountInput(canvas as unknown as InputCanvas, {
     document: doc,
     editor: () => {
       if (editor === undefined) throw new Error("editor-not-mounted");
@@ -70,6 +78,49 @@ function start(): void {
       statusLine.textContent = helpIntro;
     },
   });
+  const makeEngine = (): Engine => new Engine();
+  const saved = new SavedMark(doc);
+  const present = (): Document => controller.history.present;
+  const replaceDocument = (next: Document): void => {
+    controller.commit(next, { clearSelection: true, fit: true });
+    saved.mark(controller.history.present);
+  };
+
+  mountNewMapDialog({
+    box: byId("new-dialog") as unknown as BoxLike,
+    widthField: byId("new-width") as unknown as FieldLike,
+    heightField: byId("new-height") as unknown as FieldLike,
+    errorLine: byId("new-error") as unknown as NoteLike,
+    confirmLine: byId("new-confirm") as unknown as NoteLike,
+    openButton: button("btn-new"),
+    createButton: button("new-create"),
+    discardButton: button("new-discard"),
+    cancelButton: button("new-cancel"),
+    statusLine,
+    isDirty: () => saved.isDirty(present()),
+    apply: replaceDocument,
+  });
+  mountSavePanel({
+    saveButton: button("btn-save"),
+    nameField: byId("save-name") as unknown as FieldLike,
+    snippetBox: byId("snippet-text"),
+    copyButton: button("btn-copy-snippet"),
+    statusLine,
+    getDocument: present,
+    makeEngine,
+    download: downloadText,
+    copy: copyText,
+    onSaved: (savedDoc) => saved.mark(savedDoc),
+  });
+  mountOpenPanel({
+    openButton: button("btn-open"),
+    fileField: byId("open-file") as unknown as FileFieldLike,
+    notesLine: byId("open-notes") as unknown as NoteLike,
+    statusLine,
+    makeEngine,
+    apply: (opened) => replaceDocument(opened),
+  });
+
   const mounted = mountEditorView(canvas as unknown as EditorCanvasElement, {
     frames: browserScheduler(window),
     document: doc,

@@ -299,3 +299,28 @@ describe("statusText", () => {
     expect(statusText(state, "outside-area", "Done.")).toBe(hint("outside-area"));
   });
 });
+
+describe("commit (what the panels use)", () => {
+  it("makes a new Document one History step that undo takes back", () => {
+    const t = setup();
+    const first = t.doc();
+    const next = blankDocument({ width: 1200, height: 900 });
+    expect(t.input.commit(next, { clearSelection: true, fit: true })).toBe(true);
+    expect(t.doc()).toBe(next);
+    expect(t.input.history.undoDepth).toBe(1);
+    expect(t.undoButton.disabled).toBe(false);
+    expect(t.mounted.view.getScene().doc).toBe(next);
+    // Fitted to the bigger map: the camera looks at its middle.
+    expect(t.mounted.view.camera.camera.centerX).toBe(600);
+    expect(t.mounted.view.camera.camera.centerY).toBe(450);
+    t.undoButton.click();
+    expect(t.doc()).toBe(first);
+    expect(t.redoButton.disabled).toBe(false);
+  });
+
+  it("ignores the Document that is shown already", () => {
+    const t = setup();
+    expect(t.input.commit(t.doc())).toBe(false);
+    expect(t.input.history.undoDepth).toBe(0);
+  });
+});
