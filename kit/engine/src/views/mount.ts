@@ -33,6 +33,7 @@ import {
   Minimap,
   type MinimapState,
 } from "./minimap.js";
+import type { BlockDetailOptions } from "./block-drawing.js";
 import { validateHeightFactor } from "./block-height.js";
 import { validatePlayerMarker, type PlayerMarker } from "./player-marker.js";
 import { validateSmoothingDuration } from "./smoothing.js";
@@ -156,6 +157,8 @@ export interface TiltedViewMountOptions extends BaseMountOptions {
   tiltAngleDegrees?: number;
   /** Height factor of each prop kind, 0 to 100. A kind not listed keeps the factor 1. */
   heightFactors?: Record<string, number>;
+  /** Detail of the raised blocks: `windows`, `roofRim` and `shadow`, each false by default. */
+  blockDetail?: BlockDetailOptions;
 }
 
 /** What every Mount_Function returns when it succeeds. */

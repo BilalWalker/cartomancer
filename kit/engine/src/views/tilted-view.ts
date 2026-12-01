@@ -9,8 +9,9 @@
 // due. No browser code.
 
 import type { EngineMap, Position, PropData, Route } from "../types.js";
-import type { Camera, Point } from "./camera.js";
+import type { Camera } from "./camera.js";
 import { validateCamera } from "./camera.js";
+import { DEFAULT_BLOCK_DETAIL, drawRaisedBlocks, type RaisedBlock } from "./block-drawing.js";
 import { blockHeightOf, largestBlockHeight, RAISED_KINDS, validateHeightFactor } from "./block-height.js";
 import type { CanvasInterface } from "./canvas-interface.js";
 import { drawIfDue, FrameGate } from "./frame-gate.js";
@@ -45,9 +46,6 @@ import {
   drawTiltedPlaceMarkers,
   drawTiltedPlayerMarker,
   drawTiltedRouteLine,
-  footprintUnderNearClip,
-  nearClipPropNotice,
-  propFootprintCorners,
   type TiltedGroundView,
 } from "./tilted-ground.js";
 import { drawTiltedBackgroundPicture, drawTiltedPictureProps } from "./tilted-pictures.js";
@@ -58,11 +56,8 @@ import {
 } from "./tilted-roads.js";
 import {
   DEFAULT_TILT_DEGREES,
-  depthOf,
-  eyeGroundPoint,
   PLAYER_ROW_FRACTION,
   projectTilted,
-  sortByDepth,
   tiltedVisibleRegion,
   validateTilt,
 } from "./tilted-projection.js";
@@ -109,13 +104,6 @@ export interface TiltedViewDraw {
   /** False when nothing was due and no canvas call was made. */
   drew: boolean;
   notices: Notice[];
-}
-
-interface RaisedBlock {
-  id: string;
-  ground: Point;
-  prop: PropData;
-  height: number;
 }
 
 export class TiltedView {
@@ -427,7 +415,7 @@ export class TiltedView {
     notices.push(...drawTiltedPlaceMarkers(canvas, this.style, places, view));
     canvas.restore();
 
-    notices.push(...this.drawRaisedBlocks(canvas, raised, view));
+    notices.push(...drawRaisedBlocks(canvas, raised, view, this.style, DEFAULT_BLOCK_DETAIL));
 
     canvas.save();
     notices.push(...drawTiltedPlayerMarker(canvas, state.position, this.style, view, undefined, this.playerMarker));
@@ -447,98 +435,6 @@ export class TiltedView {
     return notices;
   }
 
-  /**
-   * Draws the raised blocks, farther before nearer. Each block shows the side
-   * faces whose outward normal looks towards the eye (back faces are culled),
-   * the farther face first, then the top face. A block with a footprint corner
-   * under the near clip is not drawn and one Notice names the prop.
-   */
-  private drawRaisedBlocks(canvas: CanvasInterface, blocks: RaisedBlock[], view: TiltedGroundView): Notice[] {
-    if (blocks.length === 0) return [];
-    const { camera } = view;
-    const ordered = sortByDepth(blocks, camera);
-    if (isViewError(ordered)) return [notice(`${ordered.message} The raised blocks were not drawn.`)];
-    const eye = eyeGroundPoint(camera, this.tiltDegrees);
-    if (isViewError(eye)) return [notice(`${eye.message} The raised blocks were not drawn.`)];
-    const notices: Notice[] = [];
-    canvas.save();
-    canvas.setStrokeColor(this.style.roadOutlineColor);
-    canvas.setLineWidth(this.style.propOutlineStyle.widthPx);
-    canvas.setLineDash([]);
-    canvas.setLineJoin("round");
-    for (const block of ordered) {
-      if (footprintUnderNearClip(block.prop, view)) {
-        notices.push(nearClipPropNotice(block.id));
-        continue;
-      }
-      const corners = propFootprintCorners(block.prop);
-      const base: Point[] = [];
-      const top: Point[] = [];
-      for (const corner of corners) {
-        const b = projectTilted(corner, 0, this.tiltDegrees, camera);
-        const t = projectTilted(corner, block.height, this.tiltDegrees, camera);
-        if (isViewError(b) || isViewError(t)) break;
-        base.push(b);
-        top.push(t);
-      }
-      if (base.length !== corners.length) {
-        notices.push(notice(`The prop "${block.id}" could not be placed on the screen, so it was not drawn.`));
-        continue;
-      }
-      if (block.height > 0) {
-        canvas.setFillColor(this.style.raisedBlockSideColor);
-        for (const i of facesTowardsEye(corners, eye, camera)) {
-          const j = (i + 1) % base.length;
-          tracePolygon(canvas, [base[i]!, base[j]!, top[j]!, top[i]!]);
-          canvas.fill();
-          canvas.stroke();
-        }
-      }
-      canvas.setFillColor(this.style.raisedBlockTopColor);
-      tracePolygon(canvas, top);
-      canvas.fill();
-      canvas.stroke();
-    }
-    canvas.restore();
-    return notices;
-  }
-}
-
-/**
- * The side faces of a footprint (face `i` runs from corner `i` to corner `i+1`)
- * whose outward normal on the ground points towards the eye's ground point,
- * the farther face first. The outward side follows from the sign of the area of
- * the footprint, so the order of the corners does not matter.
- */
-function facesTowardsEye(corners: readonly Point[], eye: Point, camera: Camera): number[] {
-  let area = 0;
-  for (let i = 0; i < corners.length; i++) {
-    const a = corners[i]!;
-    const b = corners[(i + 1) % corners.length]!;
-    area += a.x * b.y - b.x * a.y;
-  }
-  const side = area >= 0 ? 1 : -1;
-  const faces: { index: number; depth: number }[] = [];
-  for (let i = 0; i < corners.length; i++) {
-    const a = corners[i]!;
-    const b = corners[(i + 1) % corners.length]!;
-    const nx = side * (b.y - a.y);
-    const ny = -side * (b.x - a.x);
-    const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-    if (nx * (eye.x - mid.x) + ny * (eye.y - mid.y) > 0) {
-      const depth = depthOf(mid, camera);
-      faces.push({ index: i, depth: typeof depth === "number" ? depth : 0 });
-    }
-  }
-  faces.sort((a, b) => a.depth - b.depth);
-  return faces.map((f) => f.index);
-}
-
-function tracePolygon(canvas: CanvasInterface, points: readonly Point[]): void {
-  canvas.beginPath();
-  canvas.moveTo(points[0]!.x, points[0]!.y);
-  for (let i = 1; i < points.length; i++) canvas.lineTo(points[i]!.x, points[i]!.y);
-  canvas.closePath();
 }
 
 /** The widest usable road width of the map, in world units (0 when there is none). */
