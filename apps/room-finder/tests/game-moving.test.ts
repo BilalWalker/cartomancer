@@ -21,10 +21,12 @@ describe("Game.step", () => {
   it("feeds one new position with the heading of the move and the given time", () => {
     const game = started();
     const engine = game.getEngine()!;
-    const before = engine.getPosition()!;
+    // The visitor stands at the Entrance centre (30, 42.75); the step starts
+    // from the corridor end (30, 40) the centre snaps to, and is one metre long.
+    expect(engine.getPosition()).toMatchObject({ x: 30, y: 42.75 });
     const outcome = game.step("forward", 500);
     const after = engine.getPosition()!;
-    expect(Math.hypot(after.x - before.x, after.y - before.y)).toBeCloseTo(4, 6);
+    expect(Math.hypot(after.x - 30, after.y - 40)).toBeCloseTo(1, 6);
     expect(after.headingDegrees).toBeCloseTo(270, 6);
     // The visitor is no longer at the entrance Room: the page must redraw.
     expect(outcome.changed).toBe(true);
@@ -36,7 +38,8 @@ describe("Game.step", () => {
     const game = started();
     game.chooseDestination("office-billing");
     game.step("forward", 100);
-    for (let i = 0; i < 30; i += 1) {
+    // 16 steps of 1 m in all: the route goes 6 m north, then 12 m to the junction at (30, 22).
+    for (let i = 0; i < 15; i += 1) {
       const outcome = game.step("forward", 200 + i * 100);
       expect(outcome.changed).toBe(false);
       expect(outcome.message).toBe("");
@@ -58,8 +61,8 @@ describe("rerouting", () => {
     game.chooseDestination("office-billing");
     const oldSteps = game.getSteps();
     const engine = game.getEngine()!;
-    // A spot on the north-south corridor, away from the route up the west side.
-    engine.feedPosition({ x: 400, y: 150, headingDegrees: 90 }, 1000);
+    // A spot on the corridor north of the junction (30, 22), 6 m off the route west along the middle corridor.
+    engine.feedPosition({ x: 30, y: 16, headingDegrees: 90 }, 1000);
     const lines: string[] = [];
     let latest = oldSteps;
     for (let i = 0; i < 6; i += 1) {
@@ -80,9 +83,9 @@ describe("move me here", () => {
     const game = started();
     game.chooseDestination("office-billing");
     game.setPlaceMode(true);
-    const outcome = game.applySelection({ kind: "point", point: { x: 250, y: 90 } }, 700);
-    expect(game.getEngine()!.getPosition()).toMatchObject({ x: 250, y: 100 });
-    expect(outcome.message).toBe(voice.startSnapped(250, 100));
+    const outcome = game.applySelection({ kind: "point", point: { x: 25, y: 8 } }, 700);
+    expect(game.getEngine()!.getPosition()).toMatchObject({ x: 25, y: 10 });
+    expect(outcome.message).toBe(voice.startSnapped(25, 10));
     expect(outcome.routeFound).toBe(true);
     expect(game.getStartRoomId()).toBeUndefined();
     expect(game.getDestinationRoomId()).toBe("office-billing");
@@ -100,8 +103,8 @@ describe("move me here", () => {
     const game = started();
     game.setPlaceMode(true);
     const outcome = game.applySelection({ kind: "point", point: { x: 5000, y: 5000 } }, 700);
-    expect(game.getEngine()!.getPosition()).toMatchObject({ x: 700, y: 500 });
-    expect(outcome.message).toBe(voice.startSnapped(700, 500));
+    expect(game.getEngine()!.getPosition()).toMatchObject({ x: 54, y: 34 });
+    expect(outcome.message).toBe(voice.startSnapped(54, 34));
   });
 
   it("when off, a tap chooses a destination as before", () => {
@@ -175,7 +178,7 @@ describe("Route_Link", () => {
     const game = started();
     game.chooseDestination("exam-3");
     game.setLastUsedChooser("start");
-    game.applySelection({ kind: "point", point: { x: 250, y: 90 } }, 0);
+    game.applySelection({ kind: "point", point: { x: 25, y: 8 } }, 0);
     expect(game.currentRouteLink(ORIGIN)).toBeUndefined();
   });
 });

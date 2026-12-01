@@ -123,9 +123,9 @@ describe("applySelection", () => {
 
   it("snaps a tapped spot for the destination and announces the point used", () => {
     const game = started();
-    const outcome = game.applySelection({ kind: "point", point: { x: 250, y: 90 } }, 1);
+    const outcome = game.applySelection({ kind: "point", point: { x: 25, y: 8 } }, 1);
     expect(outcome.routeFound).toBe(true);
-    expect(outcome.message).toBe(voice.destinationSnapped(250, 100));
+    expect(outcome.message).toBe(voice.destinationSnapped(25, 10));
     expect(game.getDestinationRoomId()).toBeUndefined();
     expect(outcome.steps.at(-1)!.text).toBe(voice.stepArrival(voice.tappedSpotName()));
   });
@@ -133,10 +133,10 @@ describe("applySelection", () => {
   it("snaps a tapped spot for the start, feeds it, and announces the point used", () => {
     const game = started();
     game.chooseStart("reception", 1);
-    const outcome = game.applySelection({ kind: "point", point: { x: 250, y: 90 } }, 2);
-    expect(outcome.message).toBe(voice.startSnapped(250, 100));
+    const outcome = game.applySelection({ kind: "point", point: { x: 25, y: 8 } }, 2);
+    expect(outcome.message).toBe(voice.startSnapped(25, 10));
     expect(game.getStartRoomId()).toBeUndefined();
-    expect(game.getEngine()!.getPosition()).toMatchObject({ x: 250, y: 100 });
+    expect(game.getEngine()!.getPosition()).toMatchObject({ x: 25, y: 10 });
   });
 });
 

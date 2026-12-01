@@ -7,11 +7,12 @@
 import type { NoWayReason, Turn } from "@kit/index.js";
 
 /**
- * The unit written after each distance, also given to the engine. The floor
- * is drawn in world units and the engine has no scale option, so the page
- * says "units" and claims no length in metres (early look finding F8).
+ * The unit written after each distance, also given to the engine. The layout
+ * is written in metres (one world unit is one metre), so the label is "m".
+ * Commit 430cf3f had changed it to "units" while the first layout had no
+ * metre scale (early look finding F8); that reason no longer holds.
  */
-export const DISTANCE_UNIT_LABEL = "units";
+export const DISTANCE_UNIT_LABEL = "m";
 
 export type ChooserKind = "start" | "destination";
 

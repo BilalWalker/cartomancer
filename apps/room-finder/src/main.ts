@@ -12,7 +12,7 @@ import { wireGuidance } from "./guidance-page.js";
 import { wireLinkControls } from "./link-page.js";
 import type { LinkPage } from "./link-page.js";
 import { wireMoving } from "./moving-page.js";
-import { WORLD_HEIGHT, WORLD_WIDTH } from "./map/clinic-layout.js";
+import { PICTURE_HEIGHT_PX, PICTURE_WIDTH_PX } from "./map/clinic-layout.js";
 import { decodePicture } from "./picture.js";
 import { clearPageError, describeMapCanvas, fillShell, showPageError } from "./page-shell.js";
 import "./styles.css";
@@ -82,7 +82,7 @@ if (typeof document !== "undefined") {
         // The kit writes its own guidance sentence here, so it never replaces
         // the page's own lines in the Live_Region above.
         liveRegion: document.getElementById("view-live-region") as HTMLElement,
-        loadPicture: () => decodePicture(floorPlanUrl, WORLD_WIDTH, WORLD_HEIGHT),
+        loadPicture: () => decodePicture(floorPlanUrl, PICTURE_WIDTH_PX, PICTURE_HEIGHT_PX),
         show: (text) => showPageError(document, text),
         hasSize: () => canvas.clientWidth > 0 && canvas.clientHeight > 0,
         clear: () => clearPageError(document),

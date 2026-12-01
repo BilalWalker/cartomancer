@@ -73,6 +73,7 @@ const layoutArb: fc.Arbitrary<ClinicLayout> = nodesArb.chain((nodes) => {
         nodes,
         roads: parts.roads.map((r, i) => ({ id: `r${i}`, ...r })),
         places: parts.places.map((p, i) => ({ id: `p${i}`, ...p })),
+        rooms: [],
         blockedAreas: parts.blockedAreas.map((a, i) => ({ id: `a${i}`, ...a })),
         props: parts.props.map((p, i) => ({ id: `q${i}`, ...p })),
       };

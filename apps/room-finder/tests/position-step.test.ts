@@ -26,8 +26,8 @@ function expectNear(actual: Position, x: number, y: number, heading: number): vo
 }
 
 describe("STEP_LENGTH_WORLD_UNITS", () => {
-  it("is 4", () => {
-    expect(STEP_LENGTH_WORLD_UNITS).toBe(4);
+  it("is 1: one step is one metre", () => {
+    expect(STEP_LENGTH_WORLD_UNITS).toBe(1);
   });
 });
 
@@ -48,46 +48,46 @@ describe("pointInPolygon", () => {
 
 describe("stepPosition along a corridor", () => {
   it("moves forward along the heading and keeps the heading", () => {
-    expectNear(stepPosition(map, at(200, 100, 0), "forward", 4), 204, 100, 0);
+    expectNear(stepPosition(map, at(20, 10, 0), "forward", 1), 21, 10, 0);
   });
 
   it("moves back against the heading and keeps the heading", () => {
-    expectNear(stepPosition(map, at(200, 100, 0), "back", 4), 196, 100, 0);
+    expectNear(stepPosition(map, at(20, 10, 0), "back", 1), 19, 10, 0);
   });
 
   it("turns in place when no branch exists", () => {
-    const next = stepPosition(map, at(200, 100, 0), "left", 4);
-    expectNear(next, 200, 100, 270);
+    const next = stepPosition(map, at(20, 10, 0), "left", 1);
+    expectNear(next, 20, 10, 270);
   });
 });
 
-describe("stepPosition at a junction (node c, 400,300)", () => {
+describe("stepPosition at a junction (node c, 30,22)", () => {
   it("continues straight through when the heading is along a corridor", () => {
-    expectNear(stepPosition(map, at(398, 300, 0), "forward", 4), 402, 300, 0);
+    expectNear(stepPosition(map, at(29.5, 22, 0), "forward", 1), 30.5, 22, 0);
   });
 
   it("takes the corridor closest to the heading", () => {
-    expectNear(stepPosition(map, at(400, 300, 80), "forward", 4), 400, 304, 90);
-    expectNear(stepPosition(map, at(400, 300, 190), "forward", 4), 396, 300, 180);
+    expectNear(stepPosition(map, at(30, 22, 80), "forward", 1), 30, 23, 90);
+    expectNear(stepPosition(map, at(30, 22, 190), "forward", 1), 29, 22, 180);
   });
 
   it("turns onto a branch to the left and to the right", () => {
-    expectNear(stepPosition(map, at(400, 300, 0), "left", 4), 400, 296, 270);
-    expectNear(stepPosition(map, at(400, 300, 0), "right", 4), 400, 304, 90);
+    expectNear(stepPosition(map, at(30, 22, 0), "left", 1), 30, 21, 270);
+    expectNear(stepPosition(map, at(30, 22, 0), "right", 1), 30, 23, 90);
   });
 });
 
-describe("stepPosition at a dead end (node door, 400,560)", () => {
+describe("stepPosition at a dead end (node door, 30,40)", () => {
   it("stays at the end when walking on", () => {
-    expectNear(stepPosition(map, at(400, 560, 90), "forward", 4), 400, 560, 90);
+    expectNear(stepPosition(map, at(30, 40, 90), "forward", 1), 30, 40, 90);
   });
 
   it("walks away from the end when stepping back", () => {
-    expectNear(stepPosition(map, at(400, 560, 90), "back", 4), 400, 556, 90);
+    expectNear(stepPosition(map, at(30, 40, 90), "back", 1), 30, 39, 90);
   });
 
   it("clamps a long step at the end node", () => {
-    expectNear(stepPosition(map, at(400, 558, 90), "forward", 10), 400, 560, 90);
+    expectNear(stepPosition(map, at(30, 39, 90), "forward", 10), 30, 40, 90);
   });
 });
 
@@ -97,26 +97,26 @@ describe("stepPosition at the wall (corridor c-e-se is left out)", () => {
   });
 
   it("does not walk into the missing corridor", () => {
-    const start = at(700, 300, 90);
-    expectNear(stepPosition(map, start, "forward", 4), 700, 300, 90);
+    const start = at(54, 22, 90);
+    expectNear(stepPosition(map, start, "forward", 1), 54, 22, 90);
   });
 
   it("still lets the visitor turn onto the open corridor", () => {
-    expectNear(stepPosition(map, at(700, 300, 90), "right", 4), 696, 300, 180);
+    expectNear(stepPosition(map, at(54, 22, 90), "right", 1), 53, 22, 180);
   });
 
   it("refuses a step that would land inside the blocked area, heading unchanged", () => {
     const stale: EngineMap = { ...map, usableRoadIds: new Set([...map.usableRoadIds, "c-e-se"]) };
-    const start = at(700, 392, 90);
-    expect(insideBlockedArea(stale, { x: 700, y: 396 })).toBe(true);
-    const next = stepPosition(stale, start, "forward", 4);
+    const start = at(54, 26.8, 90);
+    expect(insideBlockedArea(stale, { x: 54, y: 27.8 })).toBe(true);
+    const next = stepPosition(stale, start, "forward", 1);
     expect(next).toBe(start);
   });
 });
 
 describe("stepPosition with bad input", () => {
   it("returns the position when the step length is not a finite number", () => {
-    const start = at(200, 100, 0);
+    const start = at(20, 10, 0);
     expect(stepPosition(map, start, "forward", Number.NaN)).toBe(start);
   });
 });

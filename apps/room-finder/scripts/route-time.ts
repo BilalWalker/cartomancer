@@ -6,6 +6,8 @@ import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Engine } from "@kit/index.js";
 
+import { ENGINE_OPTIONS } from "../src/engine-options.js";
+
 import { summarise } from "./route-time-summary.js";
 
 const WARM_UP_CALLS = 20;
@@ -15,7 +17,7 @@ const SEED = 20261204;
 const mapPath = fileURLToPath(new URL("../maps/clinic.map.json", import.meta.url));
 const outPath = fileURLToPath(new URL("../test-results/route-time.json", import.meta.url));
 
-const engine = new Engine({ distanceUnitLabel: "m" });
+const engine = new Engine(ENGINE_OPTIONS);
 const loaded = engine.loadMap(readFileSync(mapPath, "utf8"));
 if ("errors" in loaded) throw new Error(loaded.errors[0]?.message ?? "The clinic map did not load.");
 

@@ -42,7 +42,7 @@ test("frame time with a route shown and the position moving", async ({ page, bro
   test.setTimeout(60_000);
   const problems = collectProblems(page);
 
-  // The entrance (400, 560) to the Pharmacy: north along a corridor, then east.
+  // The entrance (30, 42.75) to the Pharmacy: north along a corridor, then east.
   await page.goto("/?test#from=entrance&to=pharmacy");
   await page.waitForFunction(() => (window as ProbeWindow).__roomFinder !== undefined);
   await expect
@@ -56,14 +56,14 @@ test("frame time with a route shown and the position moving", async ({ page, bro
         const probe = (window as ProbeWindow).__roomFinder!;
         const stamps: number[] = [];
         const start = performance.now();
-        // The position walks the first stretch of the route (400, 560 to 500)
-        // and back, at 40 world units a second, so the page redraws as it moves.
+        // The position walks the first stretch of the route (30, 40 to 34)
+        // and back, at 4 metres a second, so the page redraws as it moves.
         const tick = (now: number) => {
           stamps.push(now);
           const seconds = (performance.now() - start) / 1000;
-          const phase = (seconds * 40) % 120;
-          const along = phase < 60 ? phase : 120 - phase;
-          probe.setPosition(400, 560 - along);
+          const phase = (seconds * 4) % 12;
+          const along = phase < 6 ? phase : 12 - phase;
+          probe.setPosition(30, 40 - along);
           if (performance.now() - start < durationMs) requestAnimationFrame(tick);
           else {
             const snap = probe.getSnapshot();

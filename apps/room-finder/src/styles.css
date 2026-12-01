@@ -169,7 +169,7 @@ label {
   font-weight: bold;
 }
 
-/* The box has the shape of the floor (800 by 600), so fitting the plan
+/* The box has the shape of the floor (60 by 45 m, the same 4 to 3), so fitting the plan
    leaves no empty bands. It is never taller than 75% of the window height. */
 #map-container {
   width: min(100%, calc(75vh * 4 / 3));

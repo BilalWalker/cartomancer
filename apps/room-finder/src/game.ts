@@ -4,6 +4,7 @@
 import { Engine, isNoUsableRoad, snapToRoad } from "@kit/index.js";
 import type { FullMapSelection, PlaceData, Position } from "@kit/index.js";
 
+import { ENGINE_OPTIONS } from "./engine-options.js";
 import { buildRouteLink, parseRouteLink } from "./link/route-link.js";
 import { STEP_LENGTH_WORLD_UNITS, stepPosition } from "./position/position-step.js";
 import type { StepDirection } from "./position/position-step.js";
@@ -11,7 +12,6 @@ import { RerouteDetector } from "./run-link/reroute-detector.js";
 import { buildSteps } from "./steps/step-builder.js";
 import type { Step } from "./steps/step-builder.js";
 import {
-  DISTANCE_UNIT_LABEL,
   alreadyThere,
   destinationSetTo,
   destinationSnapped,
@@ -83,7 +83,7 @@ export class Game {
   private lastMoveProblem: string | undefined;
 
   constructor(deps: GameDeps) {
-    this.engine = deps.engine ?? new Engine({ distanceUnitLabel: DISTANCE_UNIT_LABEL });
+    this.engine = deps.engine ?? new Engine(ENGINE_OPTIONS);
     this.mapText = deps.mapText;
     this.rerouteDetector = new RerouteDetector(this.engine);
   }

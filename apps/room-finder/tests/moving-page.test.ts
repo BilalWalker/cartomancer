@@ -104,14 +104,14 @@ describe("position controls", () => {
     viaKey.group.fire("keydown", { key: "ArrowUp", preventDefault: () => (prevented = true) });
     expect(prevented).toBe(true);
     expect(viaKey.game.getEngine()!.getPosition()).toEqual(viaButton.game.getEngine()!.getPosition());
-    expect(viaKey.game.getEngine()!.getPosition()!.y).toBeLessThan(560);
+    expect(viaKey.game.getEngine()!.getPosition()!.y).toBeLessThan(42.75);
   });
 
   it("every arrow key maps to its own direction and other keys do nothing", () => {
     const { group, game } = movingSetup();
     const engine = game.getEngine()!;
     group.fire("keydown", { key: "a" });
-    expect(engine.getPosition()).toMatchObject({ x: 400, y: 560 });
+    expect(engine.getPosition()).toMatchObject({ x: 30, y: 42.75 });
     group.fire("keydown", { key: "ArrowUp" });
     const afterUp = engine.getPosition()!;
     group.fire("keydown", { key: "ArrowDown" });

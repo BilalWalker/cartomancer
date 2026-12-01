@@ -4,13 +4,13 @@ import type { EngineMap, Position } from "@kit/index.js";
 import { insideBlockedArea } from "../geometry-helpers.js";
 import type { Point } from "../geometry-helpers.js";
 
-/** Length of one Position_Step, in world units. */
-export const STEP_LENGTH_WORLD_UNITS = 4;
+/** Length of one Position_Step, in world units (metres): about one stride. */
+export const STEP_LENGTH_WORLD_UNITS = 1;
 
 export type StepDirection = "forward" | "back" | "left" | "right";
 
 /** How far from the current point a corridor may start and still count as a branch here. */
-const BRANCH_TOLERANCE = 3;
+const BRANCH_TOLERANCE = 0.5;
 /** At a node, forward only continues onto a corridor within this many degrees of the heading. */
 const CONTINUE_LIMIT_DEGREES = 60;
 /** A left or right step needs a branch within this many degrees of the turned heading. */

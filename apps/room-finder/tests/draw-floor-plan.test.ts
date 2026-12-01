@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { NAME_INSET, drawFloorPlan, roomBoxes } from "../scripts/draw-floor-plan.js";
-import { WORLD_HEIGHT, WORLD_WIDTH, clinicLayout } from "../src/map/clinic-layout.js";
+import {
+  PICTURE_HEIGHT_PX,
+  PICTURE_SCALE,
+  PICTURE_WIDTH_PX,
+  WORLD_HEIGHT,
+  WORLD_WIDTH,
+  clinicLayout,
+} from "../src/map/clinic-layout.js";
 import { palette } from "../src/palette.js";
 
 const svg = drawFloorPlan(clinicLayout, palette);
@@ -28,10 +35,13 @@ describe("drawFloorPlan", () => {
     }
   });
 
-  it("is as large as the map: one picture pixel per world unit at scale 1", () => {
-    expect(clinicLayout.backgroundPicture?.scale).toBe(1);
-    expect(svg).toContain(`width="${WORLD_WIDTH}" height="${WORLD_HEIGHT}"`);
-    expect(svg).toContain(`viewBox="0 0 ${WORLD_WIDTH} ${WORLD_HEIGHT}"`);
+  it("is as large as the map: 20 picture pixels per metre, a scale of 0.05 metres per pixel", () => {
+    expect(clinicLayout.backgroundPicture?.scale).toBe(PICTURE_SCALE);
+    expect(PICTURE_SCALE).toBe(0.05);
+    expect(svg).toContain(`width="${PICTURE_WIDTH_PX}" height="${PICTURE_HEIGHT_PX}"`);
+    expect(svg).toContain(`viewBox="0 0 ${PICTURE_WIDTH_PX} ${PICTURE_HEIGHT_PX}"`);
+    expect(PICTURE_WIDTH_PX * PICTURE_SCALE).toBeCloseTo(WORLD_WIDTH, 6);
+    expect(PICTURE_HEIGHT_PX * PICTURE_SCALE).toBeCloseTo(WORLD_HEIGHT, 6);
     for (const box of roomBoxes(clinicLayout)) {
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.y).toBeGreaterThanOrEqual(0);
@@ -98,7 +108,8 @@ describe("drawFloorPlan", () => {
     const byId = new Map(roomBoxes(clinicLayout).map((b) => [b.id, b]));
     expect(byId.get("exam-1")?.doorSide).toBe("bottom");
     expect(byId.get("exam-5")?.doorSide).toBe("top");
-    expect(byId.get("exam-7")?.doorSide).toBe("right");
+    expect(byId.get("exam-7")?.doorSide).toBe("bottom");
+    expect(byId.get("office-nurses")?.doorSide).toBe("right");
     expect(byId.get("entrance")?.doorSide).toBe("top");
   });
 });

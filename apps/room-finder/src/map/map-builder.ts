@@ -2,6 +2,7 @@
 // Pure: the same inputs always give the same map. Only the kit's style keys
 // (colors, lineStyles) are copied; the page colours never reach the map.
 import type { MapFile, StyleData } from "@kit/index.js";
+import { PICTURE_SCALE } from "./clinic-layout.js";
 import type { ClinicLayout } from "./clinic-layout.js";
 import type { Palette } from "../palette.js";
 
@@ -31,7 +32,9 @@ export function buildMap(layout: ClinicLayout, palette: Palette): MapFile {
     style: buildStyle(palette),
   };
   if (layout.backgroundPicture !== undefined) {
-    map.backgroundPicture = { ...layout.backgroundPicture };
+    // The picture is PICTURE_WIDTH_PX by PICTURE_HEIGHT_PX pixels; the scale
+    // in metres per pixel makes it cover exactly the floor in metres.
+    map.backgroundPicture = { ...layout.backgroundPicture, scale: PICTURE_SCALE };
   }
   return map;
 }

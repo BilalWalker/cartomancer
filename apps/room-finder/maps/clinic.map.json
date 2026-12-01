@@ -3,53 +3,53 @@
   "nodes": [
     {
       "id": "nw",
-      "x": 100,
-      "y": 100
+      "x": 6,
+      "y": 10
     },
     {
       "id": "n",
-      "x": 400,
-      "y": 100
+      "x": 30,
+      "y": 10
     },
     {
       "id": "ne",
-      "x": 700,
-      "y": 100
+      "x": 54,
+      "y": 10
     },
     {
       "id": "e",
-      "x": 700,
-      "y": 300
+      "x": 54,
+      "y": 22
     },
     {
       "id": "se",
-      "x": 700,
-      "y": 500
+      "x": 54,
+      "y": 34
     },
     {
       "id": "s",
-      "x": 400,
-      "y": 500
+      "x": 30,
+      "y": 34
     },
     {
       "id": "sw",
-      "x": 100,
-      "y": 500
+      "x": 6,
+      "y": 34
     },
     {
       "id": "w",
-      "x": 100,
-      "y": 300
+      "x": 6,
+      "y": 22
     },
     {
       "id": "c",
-      "x": 400,
-      "y": 300
+      "x": 30,
+      "y": 22
     },
     {
       "id": "door",
-      "x": 400,
-      "y": 560
+      "x": 30,
+      "y": 40
     }
   ],
   "roads": [
@@ -57,91 +57,91 @@
       "id": "c-nw-n",
       "fromNodeId": "nw",
       "toNodeId": "n",
-      "width": 6,
+      "width": 2,
       "kind": "corridor"
     },
     {
       "id": "c-n-ne",
       "fromNodeId": "n",
       "toNodeId": "ne",
-      "width": 6,
+      "width": 2,
       "kind": "corridor"
     },
     {
       "id": "c-ne-e",
       "fromNodeId": "ne",
       "toNodeId": "e",
-      "width": 6,
+      "width": 2,
       "kind": "corridor"
     },
     {
       "id": "c-e-se",
       "fromNodeId": "e",
       "toNodeId": "se",
-      "width": 6,
+      "width": 2,
       "kind": "corridor"
     },
     {
       "id": "c-se-s",
       "fromNodeId": "se",
       "toNodeId": "s",
-      "width": 6,
+      "width": 2,
       "kind": "corridor"
     },
     {
       "id": "c-s-sw",
       "fromNodeId": "s",
       "toNodeId": "sw",
-      "width": 6,
+      "width": 2,
       "kind": "corridor"
     },
     {
       "id": "c-sw-w",
       "fromNodeId": "sw",
       "toNodeId": "w",
-      "width": 6,
+      "width": 2,
       "kind": "corridor"
     },
     {
       "id": "c-w-nw",
       "fromNodeId": "w",
       "toNodeId": "nw",
-      "width": 6,
+      "width": 2,
       "kind": "corridor"
     },
     {
       "id": "c-n-c",
       "fromNodeId": "n",
       "toNodeId": "c",
-      "width": 6,
+      "width": 2,
       "kind": "corridor"
     },
     {
       "id": "c-c-s",
       "fromNodeId": "c",
       "toNodeId": "s",
-      "width": 6,
+      "width": 2,
       "kind": "corridor"
     },
     {
       "id": "c-w-c",
       "fromNodeId": "w",
       "toNodeId": "c",
-      "width": 6,
+      "width": 2,
       "kind": "corridor"
     },
     {
       "id": "c-c-e",
       "fromNodeId": "c",
       "toNodeId": "e",
-      "width": 6,
+      "width": 2,
       "kind": "corridor"
     },
     {
       "id": "c-s-door",
       "fromNodeId": "s",
       "toNodeId": "door",
-      "width": 6,
+      "width": 2,
       "kind": "corridor"
     }
   ],
@@ -150,155 +150,155 @@
       "id": "entrance",
       "name": "Entrance",
       "category": "service",
-      "x": 400,
-      "y": 560
-    },
-    {
-      "id": "reception",
-      "name": "Reception",
-      "category": "service",
-      "x": 370,
-      "y": 530
+      "x": 30,
+      "y": 42.75
     },
     {
       "id": "waiting-north",
       "name": "North Waiting Area",
       "category": "waiting",
-      "x": 130,
-      "y": 70
+      "x": 11,
+      "y": 6.5
     },
     {
       "id": "exam-1",
       "name": "Exam Room 1",
       "category": "exam",
-      "x": 230,
-      "y": 70
+      "x": 17.5,
+      "y": 6.5
     },
     {
       "id": "exam-2",
       "name": "Exam Room 2",
       "category": "exam",
-      "x": 330,
-      "y": 70
+      "x": 23.5,
+      "y": 6.5
     },
     {
       "id": "exam-3",
       "name": "Exam Room 3",
       "category": "exam",
-      "x": 470,
-      "y": 70
+      "x": 36.5,
+      "y": 6.5
     },
     {
       "id": "exam-4",
       "name": "Exam Room 4",
       "category": "exam",
-      "x": 570,
-      "y": 70
+      "x": 42.5,
+      "y": 6.5
     },
     {
       "id": "office-director",
       "name": "Director Office",
       "category": "office",
-      "x": 670,
-      "y": 70
+      "x": 48.5,
+      "y": 6.5
     },
     {
       "id": "exam-5",
       "name": "Exam Room 5",
       "category": "exam",
-      "x": 150,
-      "y": 530
+      "x": 10.5,
+      "y": 37.5
     },
     {
       "id": "exam-6",
       "name": "Exam Room 6",
       "category": "exam",
-      "x": 250,
-      "y": 530
+      "x": 17.5,
+      "y": 37.5
+    },
+    {
+      "id": "reception",
+      "name": "Reception",
+      "category": "service",
+      "x": 25.5,
+      "y": 37.5
     },
     {
       "id": "waiting-south",
       "name": "South Waiting Area",
       "category": "waiting",
-      "x": 550,
-      "y": 530
+      "x": 36,
+      "y": 37.5
     },
     {
       "id": "pharmacy",
       "name": "Pharmacy",
       "category": "service",
-      "x": 650,
-      "y": 530
+      "x": 43.5,
+      "y": 37.5
     },
     {
       "id": "laboratory",
       "name": "Laboratory",
       "category": "service",
-      "x": 200,
-      "y": 270
-    },
-    {
-      "id": "office-billing",
-      "name": "Billing Office",
-      "category": "office",
-      "x": 300,
-      "y": 330
-    },
-    {
-      "id": "office-records",
-      "name": "Records Office",
-      "category": "office",
-      "x": 500,
-      "y": 270
-    },
-    {
-      "id": "radiology",
-      "name": "Radiology",
-      "category": "service",
-      "x": 600,
-      "y": 330
-    },
-    {
-      "id": "office-nurses",
-      "name": "Nurses Station",
-      "category": "office",
-      "x": 370,
-      "y": 200
-    },
-    {
-      "id": "restroom-north",
-      "name": "Restroom North",
-      "category": "facilities",
-      "x": 430,
-      "y": 200
-    },
-    {
-      "id": "supply-room",
-      "name": "Supply Room",
-      "category": "facilities",
-      "x": 370,
-      "y": 400
-    },
-    {
-      "id": "restroom-south",
-      "name": "Restroom South",
-      "category": "facilities",
-      "x": 430,
-      "y": 400
+      "x": 11,
+      "y": 13
     },
     {
       "id": "exam-7",
       "name": "Exam Room 7",
       "category": "exam",
-      "x": 70,
-      "y": 200
+      "x": 10.5,
+      "y": 19
+    },
+    {
+      "id": "office-nurses",
+      "name": "Nurses Station",
+      "category": "office",
+      "x": 26.5,
+      "y": 16.5
+    },
+    {
+      "id": "restroom-north",
+      "name": "Restroom North",
+      "category": "facilities",
+      "x": 33.5,
+      "y": 16.5
+    },
+    {
+      "id": "office-records",
+      "name": "Records Office",
+      "category": "office",
+      "x": 40.5,
+      "y": 13
+    },
+    {
+      "id": "office-billing",
+      "name": "Billing Office",
+      "category": "office",
+      "x": 10.5,
+      "y": 25
     },
     {
       "id": "waiting-west",
       "name": "West Waiting Area",
       "category": "waiting",
-      "x": 70,
-      "y": 400
+      "x": 11,
+      "y": 31
+    },
+    {
+      "id": "supply-room",
+      "name": "Supply Room",
+      "category": "facilities",
+      "x": 26.5,
+      "y": 27.5
+    },
+    {
+      "id": "restroom-south",
+      "name": "Restroom South",
+      "category": "facilities",
+      "x": 33.5,
+      "y": 27.5
+    },
+    {
+      "id": "radiology",
+      "name": "Radiology",
+      "category": "service",
+      "x": 41,
+      "y": 25
     }
   ],
   "blockedAreas": [
@@ -307,20 +307,20 @@
       "kind": "wall",
       "polygon": [
         {
-          "x": 690,
-          "y": 395
+          "x": 52.5,
+          "y": 27.4
         },
         {
-          "x": 710,
-          "y": 395
+          "x": 55.5,
+          "y": 27.4
         },
         {
-          "x": 710,
-          "y": 405
+          "x": 55.5,
+          "y": 28.6
         },
         {
-          "x": 690,
-          "y": 405
+          "x": 52.5,
+          "y": 28.6
         }
       ]
     }
@@ -392,7 +392,7 @@
   },
   "backgroundPicture": {
     "ref": "clinic-floor-plan",
-    "scale": 1,
+    "scale": 0.05,
     "opacity": 1
   }
 }

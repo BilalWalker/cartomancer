@@ -1,69 +1,71 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
-<rect x="0" y="0" width="800" height="600" fill="#efece4"/>
-<rect x="360" y="546" width="80" height="28" fill="#ffffff"/>
-<rect x="345" y="516" width="50" height="28" fill="#ffffff"/>
-<rect x="85" y="45" width="90" height="50" fill="#ffffff"/>
-<rect x="185" y="45" width="90" height="50" fill="#ffffff"/>
-<rect x="285" y="45" width="90" height="50" fill="#ffffff"/>
-<rect x="425" y="45" width="90" height="50" fill="#ffffff"/>
-<rect x="525" y="45" width="90" height="50" fill="#ffffff"/>
-<rect x="630" y="45" width="80" height="50" fill="#ffffff"/>
-<rect x="105" y="505" width="90" height="50" fill="#ffffff"/>
-<rect x="205" y="505" width="90" height="50" fill="#ffffff"/>
-<rect x="505" y="505" width="90" height="50" fill="#ffffff"/>
-<rect x="605" y="505" width="90" height="50" fill="#ffffff"/>
-<rect x="155" y="245" width="90" height="50" fill="#ffffff"/>
-<rect x="255" y="305" width="90" height="50" fill="#ffffff"/>
-<rect x="455" y="245" width="90" height="50" fill="#ffffff"/>
-<rect x="555" y="305" width="90" height="50" fill="#ffffff"/>
-<rect x="345" y="175" width="50" height="50" fill="#ffffff"/>
-<rect x="405" y="175" width="50" height="50" fill="#ffffff"/>
-<rect x="345" y="375" width="50" height="50" fill="#ffffff"/>
-<rect x="405" y="375" width="50" height="50" fill="#ffffff"/>
-<rect x="45" y="175" width="50" height="50" fill="#ffffff"/>
-<rect x="45" y="375" width="50" height="50" fill="#ffffff"/>
-<path d="M410 546L440 546L440 574L360 574L360 546L390 546" fill="none" stroke="#4d4d4d" stroke-width="2" stroke-linejoin="round"/>
-<path d="M380 516L395 516L395 544L345 544L345 516L360 516" fill="none" stroke="#4d4d4d" stroke-width="2" stroke-linejoin="round"/>
-<path d="M120 95L85 95L85 45L175 45L175 95L140 95" fill="none" stroke="#4d4d4d" stroke-width="2" stroke-linejoin="round"/>
-<path d="M220 95L185 95L185 45L275 45L275 95L240 95" fill="none" stroke="#4d4d4d" stroke-width="2" stroke-linejoin="round"/>
-<path d="M320 95L285 95L285 45L375 45L375 95L340 95" fill="none" stroke="#4d4d4d" stroke-width="2" stroke-linejoin="round"/>
-<path d="M460 95L425 95L425 45L515 45L515 95L480 95" fill="none" stroke="#4d4d4d" stroke-width="2" stroke-linejoin="round"/>
-<path d="M560 95L525 95L525 45L615 45L615 95L580 95" fill="none" stroke="#4d4d4d" stroke-width="2" stroke-linejoin="round"/>
-<path d="M660 95L630 95L630 45L710 45L710 95L680 95" fill="none" stroke="#4d4d4d" stroke-width="2" stroke-linejoin="round"/>
-<path d="M160 505L195 505L195 555L105 555L105 505L140 505" fill="none" stroke="#4d4d4d" stroke-width="2" stroke-linejoin="round"/>
-<path d="M260 505L295 505L295 555L205 555L205 505L240 505" fill="none" stroke="#4d4d4d" stroke-width="2" stroke-linejoin="round"/>
-<path d="M560 505L595 505L595 555L505 555L505 505L540 505" fill="none" stroke="#4d4d4d" stroke-width="2" stroke-linejoin="round"/>
-<path d="M660 505L695 505L695 555L605 555L605 505L640 505" fill="none" stroke="#4d4d4d" stroke-width="2" stroke-linejoin="round"/>
-<path d="M190 295L155 295L155 245L245 245L245 295L210 295" fill="none" stroke="#4d4d4d" stroke-width="2" stroke-linejoin="round"/>
-<path d="M310 305L345 305L345 355L255 355L255 305L290 305" fill="none" stroke="#4d4d4d" stroke-width="2" stroke-linejoin="round"/>
-<path d="M490 295L455 295L455 245L545 245L545 295L510 295" fill="none" stroke="#4d4d4d" stroke-width="2" stroke-linejoin="round"/>
-<path d="M610 305L645 305L645 355L555 355L555 305L590 305" fill="none" stroke="#4d4d4d" stroke-width="2" stroke-linejoin="round"/>
-<path d="M395 210L395 225L345 225L345 175L395 175L395 190" fill="none" stroke="#4d4d4d" stroke-width="2" stroke-linejoin="round"/>
-<path d="M405 190L405 175L455 175L455 225L405 225L405 210" fill="none" stroke="#4d4d4d" stroke-width="2" stroke-linejoin="round"/>
-<path d="M395 410L395 425L345 425L345 375L395 375L395 390" fill="none" stroke="#4d4d4d" stroke-width="2" stroke-linejoin="round"/>
-<path d="M405 390L405 375L455 375L455 425L405 425L405 410" fill="none" stroke="#4d4d4d" stroke-width="2" stroke-linejoin="round"/>
-<path d="M95 210L95 225L45 225L45 175L95 175L95 190" fill="none" stroke="#4d4d4d" stroke-width="2" stroke-linejoin="round"/>
-<path d="M95 410L95 425L45 425L45 375L95 375L95 390" fill="none" stroke="#4d4d4d" stroke-width="2" stroke-linejoin="round"/>
-<text x="400" y="553" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#161616">Entrance</text>
-<text x="370" y="523" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#161616" textLength="44" lengthAdjust="spacingAndGlyphs">Reception</text>
-<text x="130" y="52" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#161616" textLength="84" lengthAdjust="spacingAndGlyphs">North Waiting Area</text>
-<text x="230" y="52" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#161616">Exam Room 1</text>
-<text x="330" y="52" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#161616">Exam Room 2</text>
-<text x="470" y="52" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#161616">Exam Room 3</text>
-<text x="570" y="52" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#161616">Exam Room 4</text>
-<text x="670" y="52" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#161616" textLength="74" lengthAdjust="spacingAndGlyphs">Director Office</text>
-<text x="150" y="512" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#161616">Exam Room 5</text>
-<text x="250" y="512" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#161616">Exam Room 6</text>
-<text x="550" y="512" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#161616" textLength="84" lengthAdjust="spacingAndGlyphs">South Waiting Area</text>
-<text x="650" y="512" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#161616">Pharmacy</text>
-<text x="200" y="252" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#161616">Laboratory</text>
-<text x="300" y="312" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#161616">Billing Office</text>
-<text x="500" y="252" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#161616">Records Office</text>
-<text x="600" y="312" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#161616">Radiology</text>
-<text x="370" y="182" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#161616" textLength="44" lengthAdjust="spacingAndGlyphs">Nurses Station</text>
-<text x="430" y="182" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#161616" textLength="44" lengthAdjust="spacingAndGlyphs">Restroom North</text>
-<text x="370" y="382" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#161616" textLength="44" lengthAdjust="spacingAndGlyphs">Supply Room</text>
-<text x="430" y="382" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#161616" textLength="44" lengthAdjust="spacingAndGlyphs">Restroom South</text>
-<text x="70" y="182" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#161616" textLength="44" lengthAdjust="spacingAndGlyphs">Exam Room 7</text>
-<text x="70" y="382" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="9" fill="#161616" textLength="44" lengthAdjust="spacingAndGlyphs">West Waiting Area</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+<g transform="scale(20)">
+<rect x="0" y="0" width="60" height="45" fill="#efece4"/>
+<rect x="27" y="41" width="6" height="3.5" fill="#ffffff"/>
+<rect x="8" y="4" width="6" height="5" fill="#ffffff"/>
+<rect x="15" y="4" width="5" height="5" fill="#ffffff"/>
+<rect x="21" y="4" width="5" height="5" fill="#ffffff"/>
+<rect x="34" y="4" width="5" height="5" fill="#ffffff"/>
+<rect x="40" y="4" width="5" height="5" fill="#ffffff"/>
+<rect x="46" y="4" width="5" height="5" fill="#ffffff"/>
+<rect x="8" y="35" width="5" height="5" fill="#ffffff"/>
+<rect x="15" y="35" width="5" height="5" fill="#ffffff"/>
+<rect x="23" y="35" width="5" height="5" fill="#ffffff"/>
+<rect x="33" y="35" width="6" height="5" fill="#ffffff"/>
+<rect x="41" y="35" width="5" height="5" fill="#ffffff"/>
+<rect x="8" y="11" width="6" height="4" fill="#ffffff"/>
+<rect x="8" y="17" width="5" height="4" fill="#ffffff"/>
+<rect x="24" y="14" width="5" height="5" fill="#ffffff"/>
+<rect x="31" y="14" width="5" height="5" fill="#ffffff"/>
+<rect x="38" y="11" width="5" height="4" fill="#ffffff"/>
+<rect x="8" y="23" width="5" height="4" fill="#ffffff"/>
+<rect x="8" y="29" width="6" height="4" fill="#ffffff"/>
+<rect x="24" y="25" width="5" height="5" fill="#ffffff"/>
+<rect x="31" y="25" width="5" height="5" fill="#ffffff"/>
+<rect x="38" y="23" width="6" height="4" fill="#ffffff"/>
+<path d="M30.6 41L33 41L33 44.5L27 44.5L27 41L29.4 41" fill="none" stroke="#4d4d4d" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M10.4 9L8 9L8 4L14 4L14 9L11.6 9" fill="none" stroke="#4d4d4d" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M16.9 9L15 9L15 4L20 4L20 9L18.1 9" fill="none" stroke="#4d4d4d" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M22.9 9L21 9L21 4L26 4L26 9L24.1 9" fill="none" stroke="#4d4d4d" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M35.9 9L34 9L34 4L39 4L39 9L37.1 9" fill="none" stroke="#4d4d4d" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M41.9 9L40 9L40 4L45 4L45 9L43.1 9" fill="none" stroke="#4d4d4d" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M47.9 9L46 9L46 4L51 4L51 9L49.1 9" fill="none" stroke="#4d4d4d" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M11.1 35L13 35L13 40L8 40L8 35L9.9 35" fill="none" stroke="#4d4d4d" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M18.1 35L20 35L20 40L15 40L15 35L16.9 35" fill="none" stroke="#4d4d4d" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M26.1 35L28 35L28 40L23 40L23 35L24.9 35" fill="none" stroke="#4d4d4d" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M36.6 35L39 35L39 40L33 40L33 35L35.4 35" fill="none" stroke="#4d4d4d" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M44.1 35L46 35L46 40L41 40L41 35L42.9 35" fill="none" stroke="#4d4d4d" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M11.6 11L14 11L14 15L8 15L8 11L10.4 11" fill="none" stroke="#4d4d4d" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M9.9 21L8 21L8 17L13 17L13 21L11.1 21" fill="none" stroke="#4d4d4d" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M29 17.1L29 19L24 19L24 14L29 14L29 15.9" fill="none" stroke="#4d4d4d" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M31 15.9L31 14L36 14L36 19L31 19L31 17.1" fill="none" stroke="#4d4d4d" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M41.1 11L43 11L43 15L38 15L38 11L39.9 11" fill="none" stroke="#4d4d4d" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M11.1 23L13 23L13 27L8 27L8 23L9.9 23" fill="none" stroke="#4d4d4d" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M10.4 33L8 33L8 29L14 29L14 33L11.6 33" fill="none" stroke="#4d4d4d" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M29 28.1L29 30L24 30L24 25L29 25L29 26.9" fill="none" stroke="#4d4d4d" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M31 26.9L31 25L36 25L36 30L31 30L31 28.1" fill="none" stroke="#4d4d4d" stroke-width="0.1" stroke-linejoin="round"/>
+<path d="M41.6 23L44 23L44 27L38 27L38 23L40.4 23" fill="none" stroke="#4d4d4d" stroke-width="0.1" stroke-linejoin="round"/>
+<text x="30" y="41.8" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="0.8" fill="#161616">Entrance</text>
+<text x="11" y="4.8" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="0.8" fill="#161616" textLength="5.7" lengthAdjust="spacingAndGlyphs">North Waiting Area</text>
+<text x="17.5" y="4.8" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="0.8" fill="#161616" textLength="4.7" lengthAdjust="spacingAndGlyphs">Exam Room 1</text>
+<text x="23.5" y="4.8" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="0.8" fill="#161616" textLength="4.7" lengthAdjust="spacingAndGlyphs">Exam Room 2</text>
+<text x="36.5" y="4.8" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="0.8" fill="#161616" textLength="4.7" lengthAdjust="spacingAndGlyphs">Exam Room 3</text>
+<text x="42.5" y="4.8" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="0.8" fill="#161616" textLength="4.7" lengthAdjust="spacingAndGlyphs">Exam Room 4</text>
+<text x="48.5" y="4.8" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="0.8" fill="#161616" textLength="4.7" lengthAdjust="spacingAndGlyphs">Director Office</text>
+<text x="10.5" y="35.8" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="0.8" fill="#161616" textLength="4.7" lengthAdjust="spacingAndGlyphs">Exam Room 5</text>
+<text x="17.5" y="35.8" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="0.8" fill="#161616" textLength="4.7" lengthAdjust="spacingAndGlyphs">Exam Room 6</text>
+<text x="25.5" y="35.8" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="0.8" fill="#161616">Reception</text>
+<text x="36" y="35.8" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="0.8" fill="#161616" textLength="5.7" lengthAdjust="spacingAndGlyphs">South Waiting Area</text>
+<text x="43.5" y="35.8" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="0.8" fill="#161616">Pharmacy</text>
+<text x="11" y="11.8" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="0.8" fill="#161616">Laboratory</text>
+<text x="10.5" y="17.8" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="0.8" fill="#161616" textLength="4.7" lengthAdjust="spacingAndGlyphs">Exam Room 7</text>
+<text x="26.5" y="14.8" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="0.8" fill="#161616" textLength="4.7" lengthAdjust="spacingAndGlyphs">Nurses Station</text>
+<text x="33.5" y="14.8" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="0.8" fill="#161616" textLength="4.7" lengthAdjust="spacingAndGlyphs">Restroom North</text>
+<text x="40.5" y="11.8" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="0.8" fill="#161616" textLength="4.7" lengthAdjust="spacingAndGlyphs">Records Office</text>
+<text x="10.5" y="23.8" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="0.8" fill="#161616" textLength="4.7" lengthAdjust="spacingAndGlyphs">Billing Office</text>
+<text x="11" y="29.8" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="0.8" fill="#161616" textLength="5.7" lengthAdjust="spacingAndGlyphs">West Waiting Area</text>
+<text x="26.5" y="25.8" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="0.8" fill="#161616" textLength="4.7" lengthAdjust="spacingAndGlyphs">Supply Room</text>
+<text x="33.5" y="25.8" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="0.8" fill="#161616" textLength="4.7" lengthAdjust="spacingAndGlyphs">Restroom South</text>
+<text x="41" y="23.8" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="0.8" fill="#161616">Radiology</text>
+</g>
 </svg>

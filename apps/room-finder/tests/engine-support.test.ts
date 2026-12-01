@@ -4,7 +4,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { Engine, asImageHandle, drawBackgroundPicture } from "@kit/index.js";
-import type { ImageEntry, NoWayResult, Route, ViewError, mountFullMap } from "@kit/index.js";
+import type { EngineOptions, ImageEntry, NoWayResult, Route, ViewError, mountFullMap } from "@kit/index.js";
+import { ENGINE_OPTIONS } from "../src/engine-options.js";
 import { mountFloorView } from "../src/floor-view.js";
 import { ENTRANCE_ID, FLOOR_PLAN_REF } from "../src/map/clinic-layout.js";
 import { pictureMissing, viewError, viewNotice } from "../src/voice.js";
@@ -19,8 +20,8 @@ function isNoWay(value: unknown): value is NoWayResult {
   return typeof value === "object" && value !== null && "reason" in value && "message" in value;
 }
 
-function engineFor(text: string, at: { x: number; y: number }): Engine {
-  const engine = new Engine();
+function engineFor(text: string, at: { x: number; y: number }, options?: Partial<EngineOptions>): Engine {
+  const engine = new Engine(options);
   const loaded = engine.loadMap(text);
   expect("errors" in loaded).toBe(false);
   engine.feedPosition({ x: at.x, y: at.y, headingDegrees: 0 }, 0);
@@ -64,7 +65,7 @@ describe("engine support point 2: Property 2, every Room reachable from the entr
 
   it("accepts a clicked point as a destination", () => {
     const engine = engineFor(clinicText, entrance);
-    const result = engine.setDestination({ point: { x: 200, y: 105 } });
+    const result = engine.setDestination({ point: { x: 20, y: 10.5 } });
     expect(isRoute(result)).toBe(true);
   });
 });
@@ -94,16 +95,16 @@ describe("engine support point 3: blocked roads and no-way results", () => {
   });
 
   it("lists the corridor crossed by the wall and routes around it", () => {
-    const engine = engineFor(clinicText, { x: 700, y: 500 });
+    const engine = engineFor(clinicText, { x: 54, y: 34 });
     const blocked = engine.getBlockedRoads();
     expect(blocked.map((b) => b.roadId)).toEqual(["c-e-se"]);
     expect(blocked[0]!.notices.length).toBeGreaterThan(0);
-    const result = engine.setDestination({ point: { x: 700, y: 300 } });
+    const result = engine.setDestination({ point: { x: 54, y: 22 } });
     expect(isRoute(result)).toBe(true);
     if (isRoute(result)) {
       expect(result.parts.some((part) => part.roadId === "c-e-se")).toBe(false);
-      // The direct corridor is 200 long; going round is longer.
-      expect(result.lengthWorldUnits).toBeGreaterThan(200);
+      // The direct corridor is 12 m long; going round is longer.
+      expect(result.lengthWorldUnits).toBeGreaterThan(12);
     }
   });
 });
@@ -151,7 +152,7 @@ function fakeMount(log: string[], result?: ViewError): FakeMount {
 
 const fakeCanvas = { id: "canvas" } as unknown as HTMLCanvasElement;
 const fakeLive = { id: "live" } as unknown as HTMLElement;
-const pictureEntry: ImageEntry = { image: asImageHandle({ id: "picture" }), width: 800, height: 600 };
+const pictureEntry: ImageEntry = { image: asImageHandle({ id: "picture" }), width: 1200, height: 900 };
 
 describe("engine support point 5: mount options passed to mountFullMap", () => {
   it("decodes the picture first, mounts once with the listed options, fits, then watches resize", async () => {
@@ -261,7 +262,7 @@ describe("engine support point 4: a missing floor plan picture", () => {
     const background = map.getMap()!.backgroundPicture;
     expect(background?.ref).toBe(FLOOR_PLAN_REF);
     const missing = (): { missing: undefined } => ({ missing: undefined });
-    const region = { minX: 0, minY: 0, maxX: 800, maxY: 600 };
+    const region = { minX: 0, minY: 0, maxX: 60, maxY: 45 };
     const notices = drawBackgroundPicture({} as never, background, missing, region);
     expect(notices).toHaveLength(1);
     expect(notices[0]!.message).toContain(FLOOR_PLAN_REF);
@@ -270,20 +271,20 @@ describe("engine support point 4: a missing floor plan picture", () => {
 });
 
 describe("engine support point 6: guidance and options on the clinic map", () => {
-  const pharmacyRoadPoint = { x: 650, y: 500 };
+  const pharmacyRoadPoint = { x: 43.5, y: 34 };
 
   /**
    * Walks from the door up to the south corridor and then east, in steps of
-   * 5 world units, and returns a function that keeps walking east to `x`.
+   * 1 m, and returns a function that keeps walking east to `x`.
    * The engine follows steps, not jumps.
    */
   function southCorridorWalker(engine: Engine): (x: number) => void {
     let t = 100;
-    for (let y = 555; y > 500; y -= 5) engine.feedPosition({ x: 400, y, headingDegrees: -90 }, (t += 100));
-    let px = 400;
+    for (let y = 40; y >= 34; y -= 1) engine.feedPosition({ x: 30, y, headingDegrees: -90 }, (t += 100));
+    let px = 30;
     return (x) => {
-      for (px += 5; px <= x; px += 5) engine.feedPosition({ x: px, y: 500, headingDegrees: 0 }, (t += 100));
-      px -= 5;
+      for (px += 1; px <= x; px += 1) engine.feedPosition({ x: px, y: 34, headingDegrees: 0 }, (t += 100));
+      px -= 1;
     };
   }
 
@@ -294,13 +295,14 @@ describe("engine support point 6: guidance and options on the clinic map", () =>
   });
 
   it("gives distance left and the unit label in the sentence", () => {
-    const engine = new Engine({ distanceUnitLabel: "m" });
+    const engine = new Engine(ENGINE_OPTIONS);
     expect("errors" in engine.loadMap(clinicText)).toBe(false);
     engine.feedPosition({ x: entrance.x, y: entrance.y, headingDegrees: -90 }, 0);
     expect(isRoute(engine.setDestination({ placeId: "pharmacy" }))).toBe(true);
     const guidance = engine.getGuidance();
     expect(guidance.active).toBe(true);
-    expect(guidance.distanceLeftWorldUnits).toBeGreaterThan(300);
+    // 6 m north to the south corridor and 13.5 m east along it.
+    expect(guidance.distanceLeftWorldUnits).toBeCloseTo(19.5, 6);
     expect(guidance.arrived).not.toBe(true);
     const sentence = engine.getGuidanceSentence();
     expect(sentence).toMatch(/\d+ m\b/);
@@ -309,47 +311,48 @@ describe("engine support point 6: guidance and options on the clinic map", () =>
     expect(bare.getGuidanceSentence()).not.toMatch(/\d+ m\b/);
   });
 
-  it("reports arrival within the default arrival radius of 10 and not outside it", () => {
-    const engine = engineFor(clinicText, entrance);
+  it("reports arrival within the app's arrival radius of 2 m and not outside it", () => {
+    const engine = engineFor(clinicText, entrance, ENGINE_OPTIONS);
     engine.setDestination({ placeId: "pharmacy" });
     const walkTo = southCorridorWalker(engine);
-    walkTo(pharmacyRoadPoint.x - 25);
+    walkTo(pharmacyRoadPoint.x - 5.5);
     expect(engine.getGuidance().arrived).not.toBe(true);
-    walkTo(pharmacyRoadPoint.x - 5);
+    walkTo(pharmacyRoadPoint.x - 1.5);
     const guidance = engine.getGuidance();
     expect(guidance.arrived).toBe(true);
     expect(engine.getGuidanceSentence().toLowerCase()).toContain("arrived");
   });
 
   it("takes arrivalRadius as an engine option", () => {
-    const engine = new Engine({ arrivalRadius: 40 });
+    const engine = new Engine({ arrivalRadius: 8 });
     expect("errors" in engine.loadMap(clinicText)).toBe(false);
     engine.feedPosition({ x: entrance.x, y: entrance.y, headingDegrees: 0 }, 0);
     engine.setDestination({ placeId: "pharmacy" });
-    southCorridorWalker(engine)(pharmacyRoadPoint.x - 25);
+    // 5.5 m left: outside the app's radius of 2 m, inside this radius of 8 m.
+    southCorridorWalker(engine)(pharmacyRoadPoint.x - 5.5);
     expect(engine.getGuidance().arrived).toBe(true);
   });
 
   it("counts a reroute once after the player leaves the route for the delay", () => {
-    const engine = engineFor(clinicText, entrance);
+    const engine = engineFor(clinicText, entrance, ENGINE_OPTIONS);
     engine.setDestination({ placeId: "pharmacy" });
     expect(engine.getRerouteCount()).toBe(0);
-    engine.feedPosition({ x: 100, y: 300, headingDegrees: 0 }, 1000);
-    engine.feedPosition({ x: 100, y: 300, headingDegrees: 0 }, 2500);
+    engine.feedPosition({ x: 10, y: 22, headingDegrees: 0 }, 1000);
+    engine.feedPosition({ x: 10, y: 22, headingDegrees: 0 }, 2500);
     expect(engine.getRerouteCount()).toBe(1);
     const route = engine.getRoute();
     expect(route).toBeDefined();
-    expect(route!.parts[0]!.start.x).toBeCloseTo(100, 5);
-    expect(route!.parts[0]!.start.y).toBeCloseTo(300, 5);
+    expect(route!.parts[0]!.start.x).toBeCloseTo(10, 5);
+    expect(route!.parts[0]!.start.y).toBeCloseTo(22, 5);
     engine.setDestination({ placeId: "reception" });
     expect(engine.getRerouteCount()).toBe(0);
   });
 
   it("does not reroute for a position on the route", () => {
-    const engine = engineFor(clinicText, entrance);
+    const engine = engineFor(clinicText, entrance, ENGINE_OPTIONS);
     engine.setDestination({ placeId: "pharmacy" });
     for (let t = 0; t < 5; t += 1) {
-      engine.feedPosition({ x: 400 + t * 40, y: 500, headingDegrees: 0 }, 1000 * (t + 1));
+      engine.feedPosition({ x: 30 + t * 3, y: 34, headingDegrees: 0 }, 1000 * (t + 1));
     }
     expect(engine.getRerouteCount()).toBe(0);
   });

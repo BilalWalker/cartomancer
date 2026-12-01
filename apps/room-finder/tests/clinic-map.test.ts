@@ -24,9 +24,9 @@ function load(): EngineMap {
 }
 
 describe("clinic layout", () => {
-  it("has one floor of about 800 by 600 world units", () => {
-    expect(WORLD_WIDTH).toBe(800);
-    expect(WORLD_HEIGHT).toBe(600);
+  it("has one floor of 60 by 45 metres", () => {
+    expect(WORLD_WIDTH).toBe(60);
+    expect(WORLD_HEIGHT).toBe(45);
     for (const node of clinicLayout.nodes) {
       expect(node.x).toBeGreaterThanOrEqual(0);
       expect(node.x).toBeLessThanOrEqual(WORLD_WIDTH);
@@ -35,9 +35,9 @@ describe("clinic layout", () => {
     }
   });
 
-  it("has at least 16 Rooms in at least 4 categories and an entrance", () => {
+  it("has at least 16 Rooms in all five categories and an entrance", () => {
     expect(clinicLayout.places.length).toBeGreaterThanOrEqual(16);
-    expect(new Set(clinicLayout.places.map((p) => p.category)).size).toBeGreaterThanOrEqual(4);
+    expect(new Set(clinicLayout.places.map((p) => p.category)).size).toBe(5);
     expect(clinicLayout.places.some((p) => p.id === ENTRANCE_ID)).toBe(true);
   });
 
@@ -55,12 +55,12 @@ describe("clinic layout", () => {
     expect(new Set(names).size).toBe(names.length);
   });
 
-  it("has corridors only, all of width 6, joining existing nodes", () => {
+  it("has corridors only, all of width 2 m, joining existing nodes", () => {
     const nodeIds = new Set(clinicLayout.nodes.map((n) => n.id));
-    expect(CORRIDOR_WIDTH).toBe(6);
+    expect(CORRIDOR_WIDTH).toBe(2);
     for (const road of clinicLayout.roads) {
       expect(road.kind).toBe("corridor");
-      expect(road.width).toBe(6);
+      expect(road.width).toBe(2);
       expect(nodeIds.has(road.fromNodeId)).toBe(true);
       expect(nodeIds.has(road.toNodeId)).toBe(true);
     }
@@ -77,7 +77,7 @@ describe("clinic layout", () => {
       const snapped = snapToRoad(map, place);
       expect(isNoUsableRoad(snapped)).toBe(false);
       if (!isNoUsableRoad(snapped)) {
-        expect(Math.hypot(snapped.x - place.x, snapped.y - place.y)).toBeLessThanOrEqual(45);
+        expect(Math.hypot(snapped.x - place.x, snapped.y - place.y)).toBeLessThanOrEqual(4);
       }
     }
   });

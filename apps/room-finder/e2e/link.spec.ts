@@ -24,9 +24,9 @@ test("opening a Route_Link gives the route and the Steps", async ({ page }) => {
   await expect.poll(async () => (await snapshot(page)).destination.id).toBe("pharmacy");
   const after = await snapshot(page);
   expect(after.destination.name).toBe("Pharmacy");
-  // The visitor starts at the Laboratory (200, 270) named in the link.
-  expect(after.position?.x).toBeCloseTo(200, 3);
-  expect(after.position?.y).toBeCloseTo(270, 3);
+  // The visitor starts at the Laboratory (11, 13) named in the link.
+  expect(after.position?.x).toBeCloseTo(11, 3);
+  expect(after.position?.y).toBeCloseTo(13, 3);
   expect(after.routeLength ?? 0).toBeGreaterThan(0);
   expect(after.steps.length).toBeGreaterThan(0);
   expect(after.steps[after.steps.length - 1]).toContain("Pharmacy");

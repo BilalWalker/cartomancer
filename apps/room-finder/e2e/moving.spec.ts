@@ -33,7 +33,7 @@ test("arrow keys move the position, and leaving the route gives a new one", asyn
   await page.goto("/?test");
   await expect.poll(async () => (await snapshot(page)).position !== null).toBe(true);
 
-  // A route from the Entrance (400, 560): north to the corridor at y 500,
+  // A route from the Entrance (30, 42.75): north to the corridor at y 34,
   // then east to the Pharmacy.
   await tabTo(page, "chooser-destination-input");
   await page.keyboard.type("pharm");
@@ -55,19 +55,21 @@ test("arrow keys move the position, and leaving the route gives a new one", asyn
   await page.keyboard.press("ArrowUp");
   const walked = await snapshot(page);
   expect(walked.position).not.toBeNull();
-  // Three steps of 4 units along the corridor that goes north from the Entrance.
+  // Three steps of 1 m along the corridor that goes north from the Entrance.
+  // The first step starts from the corridor end (30, 40) that the Entrance
+  // centre snaps to, so the visitor ends 3 m north of it.
   expect(walked.position?.x).toBeCloseTo(start?.x ?? 0, 3);
-  expect(walked.position?.y).toBeCloseTo((start?.y ?? 0) - 12, 3);
+  expect(walked.position?.y).toBeCloseTo(37, 3);
   // On the route: no new route, and the Steps are the ones planned.
   expect(walked.rerouteCount).toBe(0);
   expect(walked.steps).toEqual(planned.steps);
   expect(walked.destination.id).toBe("pharmacy");
 
-  // Walk on past the corridor that turns east (at y 500). The corridor ahead
+  // Walk on past the corridor that turns east (at y 34). The corridor ahead
   // keeps going north, so the visitor leaves the route.
   for (let i = 0; i < 30; i += 1) await page.keyboard.press("ArrowUp");
   const off = await snapshot(page);
-  expect(off.position?.y ?? 560).toBeLessThan(500);
+  expect(off.position?.y ?? 42.75).toBeLessThan(34);
 
   await expect.poll(async () => (await snapshot(page)).rerouteCount, { timeout: 10_000 }).toBeGreaterThan(0);
   await expect(page.locator("#live-region")).toContainText("You have left the route");

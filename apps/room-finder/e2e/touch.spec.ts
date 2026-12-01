@@ -30,17 +30,17 @@ function places(page: Page) {
 // How the tap point is worked out. The probe has no camera, so the camera
 // is rebuilt from what the kit's Full_Map does after `fit()`:
 //   - the extent is the bounding box of every road end, place and blocked
-//     area of the map; the clinic has x from 70 to 710 and y from 70 to 560
-//     (so it is not the 800 by 600 of the picture), centre (390, 315);
+//     area of the map; the clinic has x from 6 to 55.5 and y from 6.5 to
+//     42.75 (so it is not the 60 by 45 m of the picture), centre (30.75, 24.625);
 //   - the margin is 5% of the canvas on every side, so the zoom is
-//     min(width * 0.9 / 640, height * 0.9 / 490) pixels per world unit;
+//     min(width * 0.9 / 49.5, height * 0.9 / 36.25) pixels per metre;
 //   - the extent centre sits at the middle of the canvas.
 // So a world point (wx, wy) is at
-//   (width / 2 + (wx - 390) * zoom, height / 2 + (wy - 315) * zoom)
+//   (width / 2 + (wx - 30.75) * zoom, height / 2 + (wy - 24.625) * zoom)
 // in canvas pixels, added to the canvas's top left corner from its bounding
 // box. The check then reads the destination from the probe, which proves the
 // computed point hit the Room's marker (the kit's hit radius is 20 pixels).
-const EXTENT = { minX: 70, maxX: 710, minY: 70, maxY: 560 };
+const EXTENT = { minX: 6, maxX: 55.5, minY: 6.5, maxY: 42.75 };
 const FIT_MARGIN = 0.05;
 
 function worldToPage(box: { x: number; y: number; width: number; height: number }, wx: number, wy: number) {

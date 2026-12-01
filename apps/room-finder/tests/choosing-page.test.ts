@@ -99,7 +99,7 @@ describe("choosers on the page", () => {
     buttonFor("destination", "waiting-north").fire("click");
     const before = stepList.find("li").map((i) => i.textContent);
     buttonFor("start", "reception").fire("click");
-    expect(game.getEngine()!.getPosition()).toMatchObject({ x: 370, y: 530 });
+    expect(game.getEngine()!.getPosition()).toMatchObject({ x: 25.5, y: 37.5 });
     expect(stepList.find("li").map((i) => i.textContent)).not.toEqual(before);
   });
 
@@ -197,9 +197,9 @@ describe("Full_Map selection through a fake mount", () => {
   it("a tapped spot announces the snapped point in the Live_Region", async () => {
     const { page, game, liveRegion } = setup();
     const onSelect = await mountWith(page, game);
-    onSelect({ kind: "point", point: { x: 250, y: 90 } });
+    onSelect({ kind: "point", point: { x: 25, y: 8 } });
     expect(liveRegion.textContent).toBe(
-      `${voice.destinationSnapped(250, 100)} ${voice.stepsReplaced(game.getSteps().length)}`,
+      `${voice.destinationSnapped(25, 10)} ${voice.stepsReplaced(game.getSteps().length)}`,
     );
   });
 });
