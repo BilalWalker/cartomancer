@@ -44,6 +44,27 @@ describe("voice", () => {
     expect(voice.problem(sample("blocked-road"))).toContain("r7");
   });
 
+  it("keeps a blocked-road row short, says where it is, and moves the kit's sentence to the detail", () => {
+    const p: Problem = {
+      code: "blocked-road",
+      item: { type: "road", id: "r1" },
+      at: { x: 120.4, y: 80 },
+      params: { message: 'Road "r1" meets the blocked area "a1" (wall), so this road is left out of routing.', areaId: "a1" },
+    };
+    const text = voice.problem(p);
+    expect(text).toContain("near 120, 80");
+    expect(text).not.toContain("left out of routing");
+    expect(text.length).toBeLessThan(110);
+    expect(voice.problemDetail(p)).toContain("left out of routing");
+    expect(voice.problemDetail(sample("loose-node"))).toBe("");
+  });
+
+  it("says where a loose point and a crossing are", () => {
+    const at = { x: 5, y: 9 };
+    expect(voice.problem({ ...sample("loose-node"), at })).toContain("near 5, 9");
+    expect(voice.problem({ ...sample("crossing"), at })).toContain("near 5, 9");
+  });
+
   it("words every tool-machine hint and edit error", () => {
     const hints: HintCode[] = ["doubled-point", "overlap", "outside-area", "road-needs-two-points", "bad-number"];
     for (const code of hints) expect(voice.hint(code).length, code).toBeGreaterThan(10);

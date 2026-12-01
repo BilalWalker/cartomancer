@@ -240,26 +240,30 @@ function withKitMessage(sentence: string, message: string): string {
   return message === "" ? sentence : `${sentence} ${message}`;
 }
 
+/** Where a Problem is on the map, in the same units the selection text uses. */
+function whereText(p: Problem): string {
+  return `near ${Math.round(p.at.x)}, ${Math.round(p.at.y)}`;
+}
+
 const problemWriters: Record<ProblemCode, (p: Problem) => string> = {
   "kit-error": (p) => withKitMessage("The map has an error you need to fix before you save.", str(p, "message")),
   "blocked-road": (p) =>
-    withKitMessage(
-      `Road ${p.item?.id ?? ""} runs through a blocked area, so nobody can use it. Move the road or the area.`,
-      str(p, "message"),
-    ),
+    `The road ${whereText(p)} (${p.item?.id ?? ""}) goes through a blocked area, so it can't be used. Move the road or the area.`,
   "cut-off-place": (p) =>
-    withKitMessage(
-      `You can't get from "${str(p, "fromName")}" to "${str(p, "toName")}". Join their roads, or check the one-way roads.`,
-      str(p, "message"),
-    ),
+    `You can't get from "${str(p, "fromName")}" to "${str(p, "toName")}". Join their roads, or check the one-way roads.`,
   "far-place": (p) =>
     `"${str(p, "name")}" is ${str(p, "distance")} units from the nearest road. Move it closer to a road.`,
   "no-road": () => "Your map has places but no usable road. Draw a road first.",
-  "loose-node": (p) => `Point ${p.item?.id ?? ""} has no road. Delete it, or draw a road to it.`,
+  "loose-node": (p) => `The point ${whereText(p)} (${p.item?.id ?? ""}) has no road. Delete it, or draw a road to it.`,
   crossing: (p) =>
-    `Road ${p.item?.id ?? ""} and road ${str(p, "otherRoadId")} cross without a shared point. Choose "${buttons.joinCrossings}".`,
+    `Two roads cross ${whereText(p)} without a shared point (${p.item?.id ?? ""} and ${str(p, "otherRoadId")}). Choose "${buttons.joinCrossings}".`,
   "same-name": (p) => `Two places are called "${str(p, "name")}". That works, but it can be confusing.`,
 };
+
+/** The kit's own sentence for a Problem, kept for a detail line. Empty when there is none. */
+export function problemDetail(p: Problem): string {
+  return p.code === "blocked-road" || p.code === "cut-off-place" ? str(p, "message") : "";
+}
 
 /** The sentence for a Problem. Kit messages are kept as the kit wrote them. */
 export function problem(p: Problem): string {

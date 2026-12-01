@@ -10,7 +10,14 @@ import type { Scheduler } from "../model/debounce.js";
 import { joinCrossings } from "../model/junction.js";
 import { hasCrossing, problemTarget } from "../model/problem-target.js";
 import type { Document, ItemRef, Problem, Pt } from "../model/types.js";
-import { problem as problemSentence, problemCount, problemKindLabels, problemRowText, status } from "../voice.js";
+import {
+  problem as problemSentence,
+  problemCount,
+  problemDetail,
+  problemKindLabels,
+  problemRowText,
+  status,
+} from "../voice.js";
 import type { ButtonLike, TextLike } from "./dom-like.js";
 
 /** One line of the list, ready to show. */
@@ -19,6 +26,8 @@ export interface ProblemRow {
   number: number;
   kind: string;
   text: string;
+  /** The kit's own sentence, shown as a tooltip; empty when there is none. */
+  detail: string;
   /** The line as one text. */
   line: string;
 }
@@ -60,7 +69,7 @@ export function rowsOf(problems: readonly Problem[]): ProblemRow[] {
   return problems.map((p, index) => {
     const kind = problemKindLabels[p.code];
     const text = problemSentence(p);
-    return { number: index + 1, kind, text, line: problemRowText(index + 1, kind, text) };
+    return { number: index + 1, kind, text, detail: problemDetail(p), line: problemRowText(index + 1, kind, text) };
   });
 }
 
@@ -121,6 +130,7 @@ export interface RowFactoryDocument {
 export interface RowElement {
   textContent: string | null;
   type?: string;
+  title?: string;
   append(child: RowElement): void;
   addEventListener(type: string, listener: () => void): void;
 }
@@ -131,6 +141,7 @@ export function domRowFactory(doc: RowFactoryDocument): ProblemsDeps["createRow"
     const button = doc.createElement("button");
     button.type = "button";
     button.textContent = row.line;
+    if (row.detail !== "") button.title = row.detail;
     button.addEventListener("click", pick);
     item.append(button);
     return item;

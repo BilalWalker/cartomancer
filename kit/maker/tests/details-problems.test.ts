@@ -395,6 +395,21 @@ describe("Problems panel", () => {
   });
 });
 
+describe("row detail", () => {
+  it("puts the kit's sentence of a blocked road in the detail, not in the line", () => {
+    const blocked: Problem = {
+      code: "blocked-road",
+      item: { type: "road", id: "r1" },
+      at: { x: 3, y: 4 },
+      params: { message: "Kit sentence." },
+    };
+    const row = rowsOf([blocked])[0]!;
+    expect(row.detail).toBe("Kit sentence.");
+    expect(row.line).not.toContain("Kit sentence.");
+    expect(rowsOf([looseProblem()])[0]!.detail).toBe("");
+  });
+});
+
 function looseProblem(): Problem {
   return { code: "loose-node", item: { type: "node", id: "n3" }, at: { x: 1, y: 2 }, params: {} };
 }
