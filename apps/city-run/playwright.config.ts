@@ -16,7 +16,7 @@ export default defineConfig({
     {
       name: "desktop",
       testMatch:
-        /.*(load|run-desktop|drive-keys|map-keyboard|layout|no-network|frame-time)\.spec\.ts/,
+        /.*(load|run-desktop|drive-keys|map-keyboard|drag-map|layout|no-network|frame-time)\.spec\.ts/,
       use: {
         browserName: "chromium",
         viewport: { width: 1280, height: 800 },
