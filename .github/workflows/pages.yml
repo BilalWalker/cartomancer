@@ -1,0 +1,91 @@
+name: Pages
+
+# Builds the maker, both applications and the engine demo, and publishes
+# them as one static GitHub Pages site. Each app is built with base "./",
+# so it works under its own sub-folder.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install
+        run: |
+          for dir in kit/engine kit/maker kit/demo apps/city-run apps/room-finder; do
+            npm ci --prefix "$dir" --no-audit --no-fund
+          done
+
+      - name: Build
+        run: |
+          npm --prefix kit/maker exec -- vite build
+          npm --prefix kit/demo exec -- vite build
+          npm --prefix apps/city-run exec -- vite build
+          npm --prefix apps/room-finder exec -- vite build
+
+      - name: Assemble site
+        run: |
+          mkdir -p _site
+          cp -r kit/maker/dist _site/maker
+          cp -r kit/demo/dist _site/demo
+          cp -r apps/city-run/dist _site/city-run
+          cp -r apps/room-finder/dist _site/room-finder
+          cat > _site/index.html <<'HTML'
+          <!doctype html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>Cartomancer</title>
+            <style>
+              body { font: 16px/1.5 system-ui, sans-serif; max-width: 40rem; margin: 3rem auto; padding: 0 1rem; color: #1a1a1a; background: #fafafa; }
+              h1 { margin-bottom: 0.25rem; }
+              ul { padding: 0; list-style: none; }
+              li { margin: 0.75rem 0; }
+              a { color: #0b57d0; font-weight: 600; }
+            </style>
+          </head>
+          <body>
+            <h1>Cartomancer</h1>
+            <p>A starter kit for maps with built-in navigation. Everything runs in your browser.</p>
+            <ul>
+              <li><a href="maker/">Map maker</a>: draw a map and try routes on it.</li>
+              <li><a href="city-run/">City Run</a>: the first example application.</li>
+              <li><a href="room-finder/">Room Finder</a>: an indoor guide for one floor.</li>
+              <li><a href="demo/">Engine demo</a>: click a place to get a route.</li>
+            </ul>
+          </body>
+          </html>
+          HTML
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
