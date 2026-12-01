@@ -204,7 +204,7 @@ Working rules for every task: stage by path, never push, never touch `main`, one
   - [x] 5.2 Checkpoint 5 - Ensure all tests pass, ask the user if questions arise.
     - Run the Default_Suite (under 60 seconds) and the City Run browser checks. No status commit here.
 
-- [ ] 6. Room Finder riders and final checkpoint report
+- [x] 6. Room Finder riders and final checkpoint report
   - [x] 6.1 Fit the whole floor at 375 px (commit 12)
     - In `apps/room-finder/src/floor-view.ts` retry `fit()` once the canvas has a real size and on every resize; wait while the canvas has no size.
     - Add a test in `apps/room-finder/tests/` that sets a canvas to 375 px width and checks the top of the floor extent is inside the canvas on load, after a resize, and when the canvas starts with no size. Run it on the unfixed code first and keep the failing output for the report; then apply the fix and run it again. Test and fix in this one commit.
@@ -221,7 +221,7 @@ Working rules for every task: stage by path, never push, never touch `main`, one
     - **Validates: Requirements 16.1, 16.2**
     - Place id pairs drawn from the real floor's room list plus a few invented off-floor ids.
 
-  - [-] 6.4 Final checkpoint report and status commit (commit 14)
+  - [x] 6.4 Final checkpoint report and status commit (commit 14)
     - Ensure all tests pass, ask the user if questions arise.
     - Run the Default_Suite with its time (under 60 seconds), the Style_Key_List_Test, the steering-facts test, the Engine_Word_Bans checks, the Room Finder Default_Suite and E2E_Suite, and the City Run browser checks.
     - Commit the status marks for all groups (`tasks.md` and `tasks.meta.json`, by path) as `Spec: city-buildings task status at final checkpoint`.
