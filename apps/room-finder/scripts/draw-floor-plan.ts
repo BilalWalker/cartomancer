@@ -18,11 +18,13 @@ import {
   type ClinicLayout,
   type RoomData,
 } from "../src/map/clinic-layout.js";
-import type { Palette } from "../src/palette.js";
+import { kindFills, type Palette } from "../src/palette.js";
 
 export interface RoomBox {
   id: string;
   name: string;
+  /** The Room_Kind. */
+  category: string;
   /** Left, top, width and height, in metres. */
   x: number;
   y: number;
@@ -39,26 +41,9 @@ export interface RoomBox {
 
 const DOOR_WIDTH = 1.2;
 const DOOR_MARGIN = 0.4;
-const FONT_SIZE = 0.8;
-const GLYPH_WIDTH_FACTOR = 0.55;
-const TEXT_PADDING = 0.3;
-/**
- * Distance from the top wall to the middle of the room name, in metres. The
- * kit draws its place dot and place label on the room centre, so the name in
- * the picture sits near the top wall, where they do not cover it.
- */
-export const NAME_INSET = 0.8;
 
 function fmt(value: number): string {
   return String(Math.round(value * 1000) / 1000);
-}
-
-function escapeXml(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
 }
 
 const EDGE = 1e-9;
@@ -77,6 +62,7 @@ export function roomBox(place: PlaceData, room: RoomData): RoomBox {
   return {
     id: place.id,
     name: place.name,
+    category: place.category,
     x,
     y,
     width,
@@ -122,31 +108,28 @@ function outlinePath(box: RoomBox): string {
   }
 }
 
-function roomName(box: RoomBox, textColor: string): string {
-  const natural = box.name.length * FONT_SIZE * GLYPH_WIDTH_FACTOR;
-  const available = box.width - TEXT_PADDING;
-  const fit =
-    natural > available
-      ? ` textLength="${fmt(available)}" lengthAdjust="spacingAndGlyphs"`
-      : "";
-  return (
-    `<text x="${fmt(box.cx)}" y="${fmt(box.y + NAME_INSET)}" text-anchor="middle" ` +
-    `dominant-baseline="central" font-family="sans-serif" font-size="${FONT_SIZE}" ` +
-    `fill="${textColor}"${fit}>${escapeXml(box.name)}</text>`
-  );
+function fillOf(box: RoomBox, fills: Readonly<Record<string, string>>): string {
+  const fill = fills[box.category];
+  if (fill === undefined) {
+    throw new Error(`The room "${box.id}" has the kind "${box.category}", which has no fill.`);
+  }
+  return fill;
 }
 
 /**
- * The floor plan as SVG text: a ground rectangle, one outlined room per place
- * with a door gap on the side that faces the corridor, and the room name above
- * the room centre, near the top wall. Size is PICTURE_WIDTH_PX by
- * PICTURE_HEIGHT_PX pixels.
+ * The floor plan as SVG text: a ground rectangle and one room per place, filled
+ * with the fill of its kind and outlined, with a door gap on the side that
+ * faces the corridor. The picture carries no room names: the kit's place
+ * labels draw each name once (the kit has no way to hide them). Size is
+ * PICTURE_WIDTH_PX by PICTURE_HEIGHT_PX pixels.
  */
-export function drawFloorPlan(layout: ClinicLayout, palette: Palette): string {
+export function drawFloorPlan(
+  layout: ClinicLayout,
+  palette: Palette,
+  fills: Readonly<Record<string, string>> = kindFills,
+): string {
   const ground = palette.colors.ground ?? "#ffffff";
-  const roomFill = palette.colors.placeLabelBackground ?? "#ffffff";
   const wall = palette.colors.rim ?? "#000000";
-  const textColor = palette.colors.placeLabelText ?? "#000000";
   // The palette gives the wall width in picture pixels; the group is in metres.
   const wallWidth = (palette.lineStyles.rim?.width ?? 2) / PICTURE_PIXELS_PER_METRE;
   const boxes = roomBoxes(layout);
@@ -161,7 +144,7 @@ export function drawFloorPlan(layout: ClinicLayout, palette: Palette): string {
   parts.push(`<rect x="0" y="0" width="${width}" height="${height}" fill="${ground}"/>`);
   for (const box of boxes) {
     parts.push(
-      `<rect x="${fmt(box.x)}" y="${fmt(box.y)}" width="${fmt(box.width)}" height="${fmt(box.height)}" fill="${roomFill}"/>`,
+      `<rect x="${fmt(box.x)}" y="${fmt(box.y)}" width="${fmt(box.width)}" height="${fmt(box.height)}" fill="${fillOf(box, fills)}"/>`,
     );
   }
   for (const box of boxes) {
@@ -169,7 +152,6 @@ export function drawFloorPlan(layout: ClinicLayout, palette: Palette): string {
       `<path d="${outlinePath(box)}" fill="none" stroke="${wall}" stroke-width="${fmt(wallWidth)}" stroke-linejoin="round"/>`,
     );
   }
-  for (const box of boxes) parts.push(roomName(box, textColor));
   parts.push("</g>");
   parts.push("</svg>");
   return parts.join("\n") + "\n";

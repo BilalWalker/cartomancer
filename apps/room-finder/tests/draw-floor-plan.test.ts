@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NAME_INSET, drawFloorPlan, roomBoxes } from "../scripts/draw-floor-plan.js";
+import { drawFloorPlan, roomBoxes } from "../scripts/draw-floor-plan.js";
 import {
   PICTURE_HEIGHT_PX,
   PICTURE_SCALE,
@@ -8,7 +8,7 @@ import {
   WORLD_WIDTH,
   clinicLayout,
 } from "../src/map/clinic-layout.js";
-import { palette } from "../src/palette.js";
+import { ROOM_KINDS, kindFills, palette, type RoomKind } from "../src/palette.js";
 
 const svg = drawFloorPlan(clinicLayout, palette);
 
@@ -21,11 +21,29 @@ describe("drawFloorPlan", () => {
     expect(drawFloorPlan(clinicLayout, palette)).toBe(svg);
   });
 
-  it("contains every Room name exactly once", () => {
+  it("carries no Room name and no text, because the kit's place labels draw each name once", () => {
+    expect(svg).not.toContain("<text");
     for (const place of clinicLayout.places) {
-      expect(count(svg, `>${place.name}</text>`), place.name).toBe(1);
-      expect(count(svg, place.name), place.name).toBe(1);
+      expect(count(svg, place.name), place.name).toBe(0);
     }
+  });
+
+  it("fills each Room outline with the fill of its kind", () => {
+    expect(new Set(Object.values(kindFills)).size).toBe(ROOM_KINDS.length);
+    for (const box of roomBoxes(clinicLayout)) {
+      const fill = kindFills[box.category as RoomKind];
+      expect(fill, box.id).toBeDefined();
+      const rect = `<rect x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}" fill="${fill}"/>`;
+      expect(count(svg, rect), box.id).toBe(1);
+    }
+    for (const kind of ROOM_KINDS) {
+      expect(clinicLayout.places.some((p) => p.category === kind), kind).toBe(true);
+      expect(svg).toContain(kindFills[kind]);
+    }
+  });
+
+  it("refuses a room whose kind has no fill", () => {
+    expect(() => drawFloorPlan(clinicLayout, palette, {})).toThrow(/no fill/);
   });
 
   it("has no script and no reference to anything outside the text", () => {
@@ -53,14 +71,6 @@ describe("drawFloorPlan", () => {
   it("uses colours from the palette", () => {
     expect(svg).toContain(palette.colors.ground);
     expect(svg).toContain(palette.colors.rim);
-    expect(svg).toContain(palette.colors.placeLabelText);
-  });
-
-  it("keeps each room name on the room's centre line, near the top wall, clear of the place dot", () => {
-    for (const box of roomBoxes(clinicLayout)) {
-      expect(svg, box.id).toContain(`<text x="${box.cx}" y="${box.y + NAME_INSET}"`);
-      expect(box.y + NAME_INSET, box.id).toBeLessThan(box.cy);
-    }
   });
 
   it("puts rooms around the Rooms without overlap and clear of the corridors", () => {

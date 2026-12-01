@@ -79,6 +79,34 @@ export const palette: Palette = {
   },
 };
 
+/** The five kinds of room; a place's category is one of these. */
+export const ROOM_KINDS = ["exam", "service", "waiting", "office", "facilities"] as const;
+export type RoomKind = (typeof ROOM_KINDS)[number];
+
+/** The fill of a room outline in the floor plan picture, one per kind, all different. */
+export const kindFills: Readonly<Record<RoomKind, string>> = {
+  exam: "#d6e8f5",
+  service: "#f5e1bd",
+  waiting: "#d3ecca",
+  office: "#e6d8f2",
+  facilities: "#f5d2cf",
+};
+
+/** Text over every kind fill (4.5 to 1) and outline over every kind fill (3 to 1). */
+export const kindPairs: {
+  readonly text: readonly ColorPair[];
+  readonly outline: readonly LinePair[];
+} = {
+  text: ROOM_KINDS.map((kind) => ({
+    text: palette.colors.placeLabelText!,
+    background: kindFills[kind],
+  })),
+  outline: ROOM_KINDS.map((kind) => ({
+    line: palette.colors.rim!,
+    background: kindFills[kind],
+  })),
+};
+
 /** Every text and background pair that must keep a contrast of 4.5 to 1. */
 export const textPairs: readonly ColorPair[] = [
   { text: palette.page.text!, background: palette.page.page! },

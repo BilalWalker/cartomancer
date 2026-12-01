@@ -18,6 +18,13 @@ describe("generated clinic files", () => {
     expect(readFileSync(planPath, "utf8")).toBe(clinicFloorPlanText());
   });
 
+  it("the written picture carries no Room name, so each name shows once (the kit's label)", () => {
+    const plan = readFileSync(planPath, "utf8");
+    const map = JSON.parse(readFileSync(mapPath, "utf8")) as { places: { name: string }[] };
+    expect(map.places.length).toBeGreaterThanOrEqual(16);
+    for (const place of map.places) expect(plan.includes(place.name), place.name).toBe(false);
+  });
+
   it("the written map is accepted by Engine.loadMap", () => {
     const result = new Engine().loadMap(readFileSync(mapPath, "utf8"));
     expect("errors" in result).toBe(false);
