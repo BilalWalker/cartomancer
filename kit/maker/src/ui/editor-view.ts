@@ -323,6 +323,8 @@ export interface ProblemMark {
   /** Screen position of the middle of the mark. */
   x: number;
   y: number;
+  /** Screen position of the item the mark names, where its leader line starts. */
+  anchor: Pt;
   problem: Problem;
 }
 
@@ -354,7 +356,7 @@ export function placeProblemMarks(problems: readonly Problem[], camera: Camera):
     }
     const r = MARK_RADIUS_PX;
     if (x < -r || y < -r || x > camera.viewportWidth + r || y > camera.viewportHeight + r) return;
-    placed.push({ number: index + 1, shape: markShapeOf(problem), x, y, problem });
+    placed.push({ number: index + 1, shape: markShapeOf(problem), x, y, anchor, problem });
   });
   return placed;
 }
@@ -616,6 +618,25 @@ export function drawInProgress(
   }
   canvas.restore();
 }
+
+/** A thin line from each item to its mark, so a mark in a crowded place still shows which item it names. Drawn before the marks. */
+export function drawProblemLeaders(canvas: CanvasInterface, marks: readonly ProblemMark[]): void {
+  if (marks.length === 0) return;
+  canvas.save();
+  canvas.setLineWidth(2);
+  canvas.setLineDash([]);
+  for (const mark of marks) {
+    canvas.setStrokeColor(mark.shape === "ring" ? palette.red : palette.amber);
+    polylinePath(canvas, [mark.anchor, { x: mark.x, y: mark.y }], false);
+    canvas.stroke();
+    circlePath(canvas, mark.anchor.x, mark.anchor.y, LEADER_END_RADIUS_PX);
+    canvas.stroke();
+  }
+  canvas.restore();
+}
+
+/** The small ring at the item's end of a leader line. */
+export const LEADER_END_RADIUS_PX = 6;
 
 export function drawProblemMarks(canvas: CanvasInterface, marks: readonly ProblemMark[]): void {
   for (const mark of marks) {
@@ -891,7 +912,9 @@ export class EditorView {
       const outline = selectionOutline(doc, this.scene.selection);
       if (outline !== null) drawSelection(canvas, camera, outline);
     }
-    drawProblemMarks(canvas, placeProblemMarks(problems, camera));
+    const marks = placeProblemMarks(problems, camera);
+    drawProblemLeaders(canvas, marks);
+    drawProblemMarks(canvas, marks);
     drawInProgress(canvas, camera, this.scene.drawing, this.scene.pointer);
     if (this.scene.pointer !== null) drawSnapMarker(canvas, camera, this.scene.pointer);
     if (this.scene.cursor !== null) drawKeyboardCursor(canvas, camera, this.scene.cursor);

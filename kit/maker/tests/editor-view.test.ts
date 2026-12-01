@@ -10,12 +10,14 @@ import {
   EditorView,
   GRID_MIN_SPACING_PX,
   KEY_ZOOM_FACTOR,
+  LEADER_END_RADIUS_PX,
   MARK_OFFSET_PX,
   PanZoomGestures,
   SNAP_RING_RADIUS_PX,
   SNAP_SQUARE_HALF_PX,
   drawGridDots,
   drawKeyboardCursor,
+  drawProblemLeaders,
   drawProblemMarks,
   drawSelection,
   drawSnapMarker,
@@ -233,6 +235,23 @@ describe("Problem marks", () => {
   it("leaves out marks that are off screen but keeps the list numbers", () => {
     const marks = placeProblemMarks([problem("loose-node", 5000, 5000), problem("loose-node", 50, 50)], camera());
     expect(marks.map((m) => m.number)).toEqual([2]);
+  });
+
+  it("ties each mark to its item with a leader line that ends on the item (finding F5)", () => {
+    const marks = placeProblemMarks([problem("loose-node", 100, 100), problem("loose-node", 110, 100)], camera());
+    expect(marks[0]!.anchor).toEqual({ x: 100, y: 100 });
+    expect(marks[1]!.anchor).toEqual({ x: 110, y: 100 });
+    const s = new FakeSurface();
+    drawProblemLeaders(s, marks);
+    const lines = s.of("lineTo").map((c) => c.args);
+    expect(lines).toEqual(marks.map((m) => [m.x, m.y]));
+    const starts = s.of("moveTo").map((c) => c.args);
+    expect(starts).toEqual(marks.map((m) => [m.anchor.x, m.anchor.y]));
+    // A ring round the item itself, so the point is clearly the one named.
+    expect(s.of("arc").map((c) => c.args.slice(0, 3))).toEqual(marks.map((m) => [m.anchor.x, m.anchor.y, LEADER_END_RADIUS_PX]));
+    const none = new FakeSurface();
+    drawProblemLeaders(none, []);
+    expect(none.calls).toEqual([]);
   });
 
   it("draws the number, a circle for a ring and no circle for a diamond", () => {
