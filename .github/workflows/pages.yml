@@ -35,11 +35,12 @@ jobs:
           done
 
       - name: Build
+        # Vite looks for index.html in the folder it runs in, so each app
+        # is built from inside its own folder.
         run: |
-          npm --prefix kit/maker exec -- vite build
-          npm --prefix kit/demo exec -- vite build
-          npm --prefix apps/city-run exec -- vite build
-          npm --prefix apps/room-finder exec -- vite build
+          for dir in kit/maker kit/demo apps/city-run apps/room-finder; do
+            (cd "$dir" && npx vite build)
+          done
 
       - name: Assemble site
         run: |
