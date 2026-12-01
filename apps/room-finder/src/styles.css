@@ -264,6 +264,40 @@ label {
   background: var(--page-panel);
 }
 
+/* The legend is compact: one wrapping row of swatch and name pairs. */
+#kind-legend {
+  margin-top: 4px;
+  font-size: 0.875rem;
+}
+
+#kind-legend p {
+  margin: 0 0 2px;
+  font-weight: bold;
+}
+
+#kind-legend ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#kind-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.kind-swatch {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--page-text-muted);
+  border-radius: 3px;
+}
+
 #map-canvas {
   display: block;
   width: 100%;

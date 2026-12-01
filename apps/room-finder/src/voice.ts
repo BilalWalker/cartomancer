@@ -231,6 +231,29 @@ export function helpText(): string {
   return "Pick where you are and where you want to go, or tap a room. Arrow keys move you or, on the plan, pan it.";
 }
 
+// Room kinds and their legend.
+
+const KIND_LABELS: Readonly<Record<string, string>> = {
+  exam: "Exam room",
+  service: "Service point",
+  waiting: "Waiting area",
+  office: "Staff office",
+  facilities: "Facilities",
+};
+
+/**
+ * The name of a Room kind, written after a Room in a Chooser and next to
+ * its colour in the legend. Every label contains its kind id as a word
+ * (ignoring letter case). An unknown kind is written as it is.
+ */
+export function kindLabel(kind: string): string {
+  return KIND_LABELS[kind] ?? kind;
+}
+
+export function kindLegendTitle(): string {
+  return "Room kinds";
+}
+
 // Map, regions and clearing.
 
 /** The accessible name of the floor plan canvas. */
@@ -319,4 +342,9 @@ export const VOICE_PHRASES: readonly string[] = [
   "Steps to follow",
   "Clear route",
   "Route cleared.",
+  "Exam room",
+  "Service point",
+  "Waiting area",
+  "Staff office",
+  "Room kinds",
 ];

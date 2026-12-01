@@ -83,6 +83,8 @@ const everyLine: string[] = [
   voice.regionLabel("map"),
   voice.clearRouteLabel(),
   voice.routeCleared(),
+  voice.kindLegendTitle(),
+  ...["exam", "service", "waiting", "office", "facilities"].map((kind) => voice.kindLabel(kind)),
 ];
 
 describe("voice lines", () => {

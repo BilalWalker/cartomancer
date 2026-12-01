@@ -121,6 +121,47 @@ test("375 by 667: floor plan first at full width, then the Choosers, then the st
   ).toBe(0);
 });
 
+const KIND_FILLS: Record<string, string> = {
+  exam: "rgb(214, 232, 245)",
+  service: "rgb(245, 225, 189)",
+  waiting: "rgb(211, 236, 202)",
+  office: "rgb(230, 216, 242)",
+  facilities: "rgb(245, 210, 207)",
+};
+
+for (const size of [
+  { name: "1280x800", width: 1280, height: 800 },
+  { name: "375x667", width: 375, height: 667 },
+]) {
+  test(`the kind legend sits under the plan, lists five kinds with their fills at ${size.name}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: size.width, height: size.height });
+    await page.goto("/?test");
+    await expect(page.locator("#map-canvas")).toBeVisible();
+
+    const map = await boxOf(page, "#map-container");
+    const legend = await boxOf(page, "#kind-legend");
+    expect(legend.y).toBeGreaterThanOrEqual(map.y + map.height - 1);
+    expect(legend.height).toBeLessThan(120);
+    // The plan stays first: it starts above the legend and above the Choosers.
+    const choosers = await boxOf(page, "#choosers");
+    expect(map.y).toBeLessThan(legend.y);
+    if (size.width < 900) expect(legend.y + legend.height).toBeLessThanOrEqual(choosers.y + 1);
+
+    const items = page.locator("#kind-legend li");
+    await expect(items).toHaveCount(5);
+    for (const [kind, fill] of Object.entries(KIND_FILLS)) {
+      const item = page.locator(`#kind-legend li[data-kind="${kind}"]`);
+      await expect(item).toBeVisible();
+      await expect(item).toContainText(new RegExp(kind, "i"));
+      const swatch = item.locator(".kind-swatch");
+      await expect(swatch).toHaveAttribute("aria-hidden", "true");
+      expect(await swatch.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(fill);
+    }
+  });
+}
+
 test("the About this guide element is closed and holds the two facts", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto("/?test");

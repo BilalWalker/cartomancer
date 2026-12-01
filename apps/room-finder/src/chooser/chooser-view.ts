@@ -4,7 +4,7 @@
 // Each instance keeps its own query and its own last valid choice.
 import type { PlaceData } from "@kit/index.js";
 
-import { chooserHelp, chooserLabel, matchCount, noMatch } from "../voice.js";
+import { chooserHelp, chooserLabel, kindLabel, matchCount, noMatch } from "../voice.js";
 import type { ChooserKind } from "../voice.js";
 import { filterRooms } from "./chooser.js";
 
@@ -90,7 +90,7 @@ export function createChooserView(options: ChooserViewOptions): ChooserView {
     const item = doc.createElement("li");
     const button = doc.createElement("button");
     button.type = "button";
-    button.textContent = `${room.name} (${room.category})`;
+    button.textContent = `${room.name} (${kindLabel(room.category)})`;
     button.setAttribute("data-room-id", room.id);
     button.setAttribute("aria-pressed", room.id === chosen ? "true" : "false");
     button.addEventListener("click", () => {

@@ -13,15 +13,20 @@ import { wireLinkControls } from "./link-page.js";
 import type { LinkPage } from "./link-page.js";
 import { wireMoving } from "./moving-page.js";
 import { PICTURE_HEIGHT_PX, PICTURE_WIDTH_PX } from "./map/clinic-layout.js";
+import { renderKindLegend } from "./kind-legend.js";
+import type { LegendDocument, LegendNode } from "./kind-legend.js";
 import { decodePicture } from "./picture.js";
 import { clearPageError, describeMapCanvas, fillShell, showPageError } from "./page-shell.js";
 import "./styles.css";
 import { installTestProbe } from "./test-probe.js";
-import { applyTheme } from "./theme.js";
+import { applyKindFills, applyTheme } from "./theme.js";
 
 if (typeof document !== "undefined") {
   applyTheme(document.documentElement);
+  applyKindFills(document.documentElement);
   fillShell(document);
+  const legend = document.getElementById("kind-legend");
+  if (legend) renderKindLegend(document as unknown as LegendDocument, legend as unknown as LegendNode);
   const game = new Game({ mapText: clinicText });
   const started = game.start(performance.now());
   if (!started.ok) {
