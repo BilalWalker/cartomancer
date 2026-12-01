@@ -21,6 +21,7 @@ Create with `new Engine(options?)`. Methods:
 ## Helpers
 
 - `headingOfSegment(a, b)`: heading in degrees of the segment from point `a` to point `b` (0 is right, 90 is down).
+- `saveMap(map)`: an `EngineMap` (from `engine.getMap()`) becomes map file text. The maker and applications write map text with `saveMap`, not their own serializer.
 - `classifyTurn(delta)`: a signed heading change in degrees becomes a `Turn` (`"left"`, `"right"`, `"straight-on"` or `"turn-back"`).
 
 ## Views

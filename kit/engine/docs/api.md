@@ -96,6 +96,17 @@ Mirrors a heading left to right.
 mirrorHeading(0); // 180
 ```
 
+### `saveMap`
+
+Writes a map as map file text: keys in a fixed order, two-space indentation, a final newline. Derived fields (`usableRoadIds`, `blockedRoads`) and absent optional fields are left out, so the text loads again into the same map.
+
+- Inputs: an `EngineMap` (for example from `engine.getMap()`).
+- Outputs: the map file text, a string. The map is not changed.
+
+```ts
+const text = saveMap(engine.getMap()!);
+```
+
 ### `mirrorMap`
 
 Mirrors a map left to right: negates x of nodes, places, props, blocked area points, and prop rotation. Everything else is kept.

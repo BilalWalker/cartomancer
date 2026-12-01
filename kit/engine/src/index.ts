@@ -4,6 +4,7 @@
 // not in api.md, which lists only the explicit exports below).
 export * from "./views/index.js";
 export { Engine } from "./engine.js";
+export { saveMap } from "./map-saver.js";
 export { mirrorHeading, mirrorMap } from "./mirror.js";
 export { headingOfSegment, classifyTurn } from "./geometry.js";
 export { isNoUsableRoad, snapToRoad } from "./snapping.js";

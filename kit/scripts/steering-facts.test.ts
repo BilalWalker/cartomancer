@@ -119,6 +119,7 @@ const requiredTopics: [string, RegExp[]][] = [
   ['screen convention', [/x grows to the right/i, /y grows down/i, /clockwise/i]],
   ['Engine API', [/## Engine/, /`loadMap/, /`setDestination/, /`feedPosition/]],
   ['the turn helpers', [/`headingOfSegment\(/, /`classifyTurn\(/]],
+  ['saveMap for writing map text', [/`saveMap\(map\)`/, /not their own serializer/i]],
   ['the three mount functions', [/`mountMinimap/, /`mountFullMap/, /`mountTiltedView/]],
   ['no system clock', [/no system clock/i]],
   ['timestamp in milliseconds', [/timestamp in milliseconds/i]],
