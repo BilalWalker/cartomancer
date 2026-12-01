@@ -15,6 +15,15 @@ import {
   drawRouteOverlay,
   type DrawMapLayersInput,
 } from "./draw-map-layers.js";
+import {
+  drawTiltedAboveGroup,
+  drawTiltedBelowGroup,
+  drawTiltedMapLayers,
+  drawTiltedPlayerLayer,
+  drawTiltedRouteOverlay,
+  tiltedCameraProblem,
+  type DrawTiltedMapLayersInput,
+} from "./draw-tilted-map-layers.js";
 import { isViewError, notice, type Notice } from "./view-errors.js";
 
 /** The inputs of the Layer_Key, as the View knows them. */
@@ -30,6 +39,10 @@ export interface StillKeyInputs {
   imagesSignature: string;
   /** Read by the Above_Group only. */
   destinationPlaceId?: string;
+  /** The tilt angle of a tilted view; absent for a flat view. */
+  tiltAngleDegrees?: number;
+  /** `blockDetailKey` of a tilted view; absent for a flat view. Read by the Below_Group only. */
+  blockDetailKey?: string;
 }
 
 type Group = "below" | "above";
@@ -49,6 +62,8 @@ interface StoredKey {
   pixelRatio: number;
   imagesSignature: string;
   destinationPlaceId: string | undefined;
+  tiltAngleDegrees: number | undefined;
+  blockDetailKey: string | undefined;
 }
 
 function storeKey(k: StillKeyInputs, group: Group): StoredKey {
@@ -64,6 +79,8 @@ function storeKey(k: StillKeyInputs, group: Group): StoredKey {
     pixelRatio: k.pixelRatio,
     imagesSignature: k.imagesSignature,
     destinationPlaceId: group === "above" ? k.destinationPlaceId : undefined,
+    tiltAngleDegrees: k.tiltAngleDegrees,
+    blockDetailKey: group === "below" ? k.blockDetailKey : undefined,
   };
 }
 
@@ -80,7 +97,9 @@ function sameKey(a: StoredKey | undefined, b: StoredKey): boolean {
     a.viewportHeight === b.viewportHeight &&
     a.pixelRatio === b.pixelRatio &&
     a.imagesSignature === b.imagesSignature &&
-    a.destinationPlaceId === b.destinationPlaceId
+    a.destinationPlaceId === b.destinationPlaceId &&
+    a.tiltAngleDegrees === b.tiltAngleDegrees &&
+    a.blockDetailKey === b.blockDetailKey
   );
 }
 
@@ -127,14 +146,14 @@ export class StillLayerCache {
   }
 }
 
-function drawGroup(
+function drawGroup<I extends DrawMapLayersInput>(
   canvas: CanvasInterface,
-  input: DrawMapLayersInput,
+  input: I,
   cache: StillLayerCache,
   keyInputs: StillKeyInputs,
   group: Group,
+  draw: (target: CanvasInterface, from: I) => Notice[],
 ): Notice[] {
-  const draw = group === "below" ? drawBelowGroup : drawAboveGroup;
   const slot = cache.slot(group);
   const key = storeKey(keyInputs, group);
   const camera = keyInputs.camera;
@@ -198,13 +217,39 @@ export function drawMapLayersCached(
   if (!useCache) return drawMapLayers(canvas, input);
   const problem = cameraProblem(input.camera);
   if (problem !== undefined) return problem;
-  const all = [
-    ...drawGroup(canvas, input, cache, keyInputs, "below"),
+  return sayCacheOffOnce([
+    ...drawGroup(canvas, input, cache, keyInputs, "below", drawBelowGroup),
     ...drawRouteOverlay(canvas, input),
-    ...drawGroup(canvas, input, cache, keyInputs, "above"),
+    ...drawGroup(canvas, input, cache, keyInputs, "above", drawAboveGroup),
     ...drawPlayerLayer(canvas, input),
-  ];
-  // When both groups are refused for the same reason, say it once.
+  ]);
+}
+
+/**
+ * The tilted counterpart of `drawMapLayersCached`: the same two cached
+ * groups and two live layers, drawn by the tilted layer functions. The
+ * caller puts the tilt angle and the block detail key in `keyInputs`.
+ */
+export function drawTiltedMapLayersCached(
+  canvas: CanvasInterface,
+  input: DrawTiltedMapLayersInput,
+  cache: StillLayerCache,
+  keyInputs: StillKeyInputs,
+  useCache: boolean,
+): Notice[] {
+  if (!useCache) return drawTiltedMapLayers(canvas, input);
+  const problem = tiltedCameraProblem(input);
+  if (problem !== undefined) return problem;
+  return sayCacheOffOnce([
+    ...drawGroup(canvas, input, cache, keyInputs, "below", drawTiltedBelowGroup),
+    ...drawTiltedRouteOverlay(canvas, input),
+    ...drawGroup(canvas, input, cache, keyInputs, "above", drawTiltedAboveGroup),
+    ...drawTiltedPlayerLayer(canvas, input),
+  ]);
+}
+
+/** When both groups are refused for the same reason, say it once. */
+function sayCacheOffOnce(all: Notice[]): Notice[] {
   const seen = new Set<string>();
   return all.filter((n) => {
     if (!n.message.startsWith(CACHE_OFF)) return true;

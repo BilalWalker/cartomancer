@@ -201,11 +201,14 @@ Every option is optional.
 | `minZoom` | `mountFullMap` | number from 0.001 to 1000 | the zoom that fits the whole map |
 | `maxZoom` | `mountFullMap` | number from 0.001 to 1000, above `minZoom` | 8 |
 | `onSelect` | `mountFullMap` | a function called with each selection instead of setting the engine destination | none |
+| `tilted` | `mountFullMap` | `true` or `false`: draw the map tilted, north up, with raised blocks; pan, zoom and fit keep their commands; until picking under tilt is built, a click or tap returns a `ViewError` and `selectPlace` and the keyboard still work | `false` |
+| `tiltAngleDegrees` | `mountFullMap` | finite number from 20 to 70 (degrees); read only when `tilted` is `true` | 35 |
+| `blockDetail` | `mountFullMap` | the three `blockDetail.*` options below, used when `tilted` is `true` | all `false` |
 | `tiltAngleDegrees` | `mountTiltedView` | finite number from 20 to 70 (degrees) | 35 |
 | `heightFactors` | `mountTiltedView` | an object from prop kind to a finite number from 0 to 100 | factor 1 for every kind |
-| `blockDetail.windows` | `mountTiltedView` | `true` or `false`: one row of dark marks on the side faces for each whole 4 world units of height, none on a face under 6 CSS pixels wide | `false` |
-| `blockDetail.roofRim` | `mountTiltedView` | `true` or `false`: a thin outline inset on the roof, none when the roof is under 6 CSS pixels in its shorter extent | `false` |
-| `blockDetail.shadow` | `mountTiltedView` | `true` or `false`: a ground shadow cast towards world (+1, +1), 0.5 times the block height long, drawn before the route line | `false` |
+| `blockDetail.windows` | `mountTiltedView`, `mountFullMap` (when `tilted`) | `true` or `false`: one row of dark marks on the side faces for each whole 4 world units of height, none on a face under 6 CSS pixels wide | `false` |
+| `blockDetail.roofRim` | `mountTiltedView`, `mountFullMap` (when `tilted`) | `true` or `false`: a thin outline inset on the roof, none when the roof is under 6 CSS pixels in its shorter extent | `false` |
+| `blockDetail.shadow` | `mountTiltedView`, `mountFullMap` (when `tilted`) | `true` or `false`: a ground shadow cast towards world (+1, +1), 0.5 times the block height long, drawn before the route line | `false` |
 
 `smoothingDurationMs` has no effect on the full map, which does not smooth its camera.
 
@@ -238,7 +241,11 @@ Every handle has `destroy()`. The controls return a `ViewError`, or nothing when
 `FullMapHandle` (plus `destroy()` as above; `destroy()` also removes every input listener and
 restores the canvas `touch-action`):
 
-- `pan(dx, dy)`: moves the map by a screen distance in CSS pixels; ends following.
+- `pan(dx, dy, from?)`: moves the map by a screen distance in CSS pixels; ends following. On a
+  tilted map, `from` is the screen point where the pointer started (default: the viewport
+  centre); the ground point under `from` ends up under `from + (dx, dy)`. A point on or above the
+  horizon returns a `ViewError` and the camera stays as it was. The same holds for the anchor of
+  `zoomAt` on a tilted map.
 - `zoomAt(anchor, factor)`: multiplies the zoom by `factor` (finite, above 0), keeping the world
   point under `anchor` fixed. A zoom past a limit is set to the limit and reported as a notice.
 - `fit()`: shows the whole map. `follow()`: centres on the player until the next pan.
@@ -343,7 +350,8 @@ pixel ratio, so one layer pixel is one canvas pixel.
 the frame. The Below key is: the count of maps set, the count of style changes, the camera
 (centre x and y, zoom, rotation, viewport width and height), the pixel ratio, and the picture
 signature (which pictures are loaded). The Above key is the same plus the destination place,
-because the destination place gets the first claim on label space. The position, the heading
+because the destination place gets the first claim on label space. A tilted Full_Map adds the
+tilt angle to both keys and the block detail options to the Below key. The position, the heading
 and the route are not in either key. When the key differs, the layer is cleared and drawn again
 in the same frame, so a stale layer is never shown. A resize or a new pixel ratio makes new
 layers of the right size and releases the old ones.
@@ -543,7 +551,7 @@ back. With `useCache` false, nothing is created or drawn from a layer.
 
 - Inputs: `canvas`, a `DrawMapLayersInput`, a `StillLayerCache`, a `StillKeyInputs`
   (`mapVersion`, `styleVersion`, `camera`, `pixelRatio`, `imagesSignature`, optional
-  `destinationPlaceId`) and `useCache`.
+  `destinationPlaceId`, `tiltAngleDegrees` and `blockDetailKey` for a tilted view) and `useCache`.
 - Outputs: an array of `Notice`.
 - Errors: none are thrown. If a layer cannot be made, the group is drawn directly and one
   `Notice` says "The still-layer cache is off, so the map is drawn directly" with the reason;

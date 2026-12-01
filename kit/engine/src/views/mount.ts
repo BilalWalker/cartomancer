@@ -149,6 +149,12 @@ export interface FullMapMountOptions extends BaseMountOptions {
   maxZoom?: number;
   /** When given, called with each selection instead of setting the destination on the engine. */
   onSelect?(selection: FullMapSelection): void;
+  /** Draw the map tilted, north up, with raised blocks. Default `false`. */
+  tilted?: boolean;
+  /** Tilt angle in degrees, 20 to 70. Default 35. Read only when `tilted` is `true`. */
+  tiltAngleDegrees?: number;
+  /** Detail of the raised blocks when tilted: `windows`, `roofRim` and `shadow`, each `false` by default. */
+  blockDetail?: BlockDetailOptions;
 }
 
 /** Options of `mountTiltedView`. */
@@ -459,6 +465,10 @@ function fullMapZoomPlan(options: FullMapMountOptions): { min?: number; max?: nu
   if (options.maxZoom !== undefined && !zoomInRange(options.maxZoom)) return outOfRange("maxZoom", rule);
   if (options.onSelect !== undefined && typeof options.onSelect !== "function") {
     return outOfRange("onSelect", "a function");
+  }
+  if (options.tilted === true && options.tiltAngleDegrees !== undefined) {
+    const tiltError = validateTilt(options.tiltAngleDegrees);
+    if (tiltError) return tiltError;
   }
   return { min: options.minZoom, max: options.maxZoom };
 }
@@ -941,6 +951,9 @@ export function mountFullMap(
           height,
           images: options?.images,
           playerMarker: options?.playerMarker,
+          tilted: options?.tilted,
+          tiltAngleDegrees: options?.tiltAngleDegrees,
+          blockDetail: options?.blockDetail,
         });
         if (isViewError(view)) return view;
         if (plan.min !== undefined || plan.max !== undefined) {

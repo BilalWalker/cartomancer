@@ -9,7 +9,22 @@ import type { Camera, Point } from "./camera.js";
 import { panCamera, screenToWorld, validateCamera, worldToScreen, zoomCamera } from "./camera.js";
 import { HIT_RADIUS_PX, hitTestPlace, type HitPlace } from "./hit-test.js";
 import type { CanvasInterface } from "./canvas-interface.js";
-import { drawMapLayersCached, StillLayerCache } from "./still-layer-cache.js";
+import { drawMapLayersCached, drawTiltedMapLayersCached, StillLayerCache } from "./still-layer-cache.js";
+import {
+  blockDetailKey,
+  resolveBlockDetail,
+  type BlockDetailOptions,
+  type ResolvedBlockDetail,
+} from "./block-drawing.js";
+import { largestBlockHeight } from "./block-height.js";
+import { tiltedFitCentre, tiltedFitZoom } from "./tilted-fit.js";
+import {
+  DEFAULT_TILT_DEGREES,
+  projectTilted,
+  tiltedVisibleRegion,
+  unprojectTilted,
+  validateTilt,
+} from "./tilted-projection.js";
 import { drawIfDue, FrameGate } from "./frame-gate.js";
 import {
   buildImagesSignature,
@@ -17,7 +32,7 @@ import {
   type ImageLookup,
 } from "./image-lookup.js";
 import type { InputCommand } from "./input-state-machine.js";
-import { validatePosition } from "./layers-route.js";
+import { ROUTE_LINE_MAX_WIDTH_PX, ROUTE_LINE_MIN_WIDTH_PX, validatePosition } from "./layers-route.js";
 import { inspectMap } from "./map-inspect.js";
 import { DEFAULT_PLAYER_MARKER, validatePlayerMarker, type PlayerMarker } from "./player-marker.js";
 import { FrameClock } from "./smoothing.js";
@@ -97,6 +112,19 @@ export interface FullMapOptions {
   images?: ImageLookup;
   /** The shape drawn for the player. Default "arrow". */
   playerMarker?: PlayerMarker;
+  /** Draw the map tilted, north up, with raised blocks. Default false. */
+  tilted?: boolean;
+  /** The tilt angle in degrees, 20 to 70. Default 35. Read only when `tilted` is true. */
+  tiltAngleDegrees?: number;
+  /** Detail of the raised blocks when tilted: `windows`, `roofRim`, `shadow`, each false by default. */
+  blockDetail?: BlockDetailOptions;
+}
+
+/** The tilted settings of a view, fixed when it is created. */
+interface TiltSettings {
+  tilted: boolean;
+  tiltAngleDegrees: number;
+  blockDetail: ResolvedBlockDetail;
 }
 
 /** What one frame shows. */
@@ -139,6 +167,13 @@ function checkSize(width: number, height: number): ViewError | undefined {
   const probe = (name: string, value: number): ViewError | undefined =>
     isFiniteNumber(value) && value >= 1 && value <= 16384 ? undefined : badSize(name, 1, 16384);
   return probe("viewport width", width) ?? probe("viewport height", height);
+}
+
+function anchorError(error: ViewError): ViewError {
+  return {
+    ...error,
+    message: `${error.message} The tilted map was not moved: point at the ground, below the horizon.`,
+  };
 }
 
 function clamp(value: number, min: number, max: number): number {
@@ -191,6 +226,10 @@ export class FullMap {
   private lastRoute: Route | undefined;
   private lastDestination: string | undefined;
   private focusedPlaceId: string | undefined;
+  private readonly tilt: TiltSettings;
+  /** The largest block height and the widest road of the map, for the tilted visible region. */
+  private maxLift = 0;
+  private widestRoad = 0;
 
   private mapVersion = 0;
   private routeVersion = 0;
@@ -210,8 +249,11 @@ export class FullMap {
     width: number,
     height: number,
     images: ImageLookup | undefined,
+    tilt: TiltSettings,
   ) {
     this.map = map;
+    this.tilt = tilt;
+    this.noteMapSizes();
     this.index = buildSpatialIndex(map);
     this.extent = extentOf(this.index);
     this.style = resolved.resolved;
@@ -244,11 +286,21 @@ export class FullMap {
       const markerError = validatePlayerMarker(options.playerMarker);
       if (markerError) return markerError;
     }
+    const tilted = options.tilted === true;
+    const tiltAngleDegrees = options.tiltAngleDegrees ?? DEFAULT_TILT_DEGREES;
+    if (tilted) {
+      const tiltError = validateTilt(tiltAngleDegrees);
+      if (tiltError) return tiltError;
+    }
     const inspected = inspectMap(map);
     if (!("notices" in inspected)) return inspected;
     const resolved = resolveStyle(map.style);
     const notices = [...inspected.notices, ...resolved.notices];
-    const view = new FullMap(map, resolved, notices, width, height, options.images);
+    const view = new FullMap(map, resolved, notices, width, height, options.images, {
+      tilted,
+      tiltAngleDegrees,
+      blockDetail: resolveBlockDetail(options.blockDetail),
+    });
     view.playerMarker = options.playerMarker ?? DEFAULT_PLAYER_MARKER;
     view.engine = options.engine;
     view.onSelect = options.onSelect;
@@ -273,6 +325,16 @@ export class FullMap {
     ) {
       return {
         message: "The selection is outside the map view, so no destination was set.",
+        field: "selection",
+      };
+    }
+
+    if (this.tilt.tilted) {
+      // Picking under tilt is not built yet. The flat conversion would pick the wrong
+      // spot, so a tap is refused; selectPlace and the keyboard place commands still work.
+      return {
+        message:
+          "Picking a spot on the tilted map is not supported yet, so no destination was set. Choose a place by its name or with the keyboard.",
         field: "selection",
       };
     }
@@ -408,6 +470,7 @@ export class FullMap {
     if (!("notices" in inspected)) return inspected;
     const resolved = resolveStyle(map.style);
     this.map = map;
+    this.noteMapSizes();
     this.index = buildSpatialIndex(map);
     this.extent = extentOf(this.index);
     this.style = resolved.resolved;
@@ -463,9 +526,19 @@ export class FullMap {
    * pointer stays under it. The map cannot leave the view: at least 20% of
    * the extent width and height stay inside the viewport. A pan ends following.
    */
-  pan(dx: number, dy: number): FullMapChange | ViewError {
-    const moved = panCamera(this.camera, { dx, dy });
-    if (isViewError(moved)) return moved;
+  pan(dx: number, dy: number, from?: Point): FullMapChange | ViewError {
+    const flatMoved = panCamera(this.camera, { dx, dy });
+    if (isViewError(flatMoved)) return flatMoved;
+    let moved = flatMoved;
+    if (this.tilt.tilted) {
+      // Under tilt the ground point under the pointer at the start (the viewport
+      // centre when no pointer is given) is kept under the pointer at its new place.
+      const start = from ?? { x: this.camera.viewportWidth / 2, y: this.camera.viewportHeight / 2 };
+      const end = { x: start.x + dx, y: start.y + dy };
+      const shifted = this.tiltedAnchor(this.camera, start, end);
+      if (isViewError(shifted)) return shifted;
+      moved = shifted;
+    }
     this.following = false;
     this.setCamera(this.clampPan(moved));
     return { notices: [] };
@@ -483,7 +556,21 @@ export class FullMap {
     const limited = clamp(wanted, this.zoomMin, this.zoomMax);
     const notices: Notice[] = [];
     let next: Camera;
-    if (limited === wanted) {
+    if (this.tilt.tilted) {
+      // The ground point under the anchor stays under it under the tilted projection.
+      const zoomed = this.tiltedAnchor({ ...this.camera, zoom: limited }, anchor, anchor, this.camera);
+      if (isViewError(zoomed)) return zoomed;
+      next = zoomed;
+      if (limited !== wanted) {
+        notices.push(
+          notice(
+            wanted < this.zoomMin
+              ? "The lowest zoom is reached, so the map is not zoomed out further."
+              : "The highest zoom is reached, so the map is not zoomed in further.",
+          ),
+        );
+      }
+    } else if (limited === wanted) {
       next = probe;
     } else {
       const bounded = zoomCamera(this.camera, anchor, limited / this.camera.zoom);
@@ -640,14 +727,54 @@ export class FullMap {
     this.camera = camera;
   }
 
+  /** The largest block height and the widest road, read again whenever the map is set. */
+  private noteMapSizes(): void {
+    this.maxLift = largestBlockHeight(this.map.props, {});
+    let widest = 0;
+    for (const road of this.map.roads) {
+      if (Number.isFinite(road.width) && road.width > widest) widest = road.width;
+    }
+    this.widestRoad = widest;
+  }
+
+  /**
+   * The camera `target` moved so that the ground point under `from` in the
+   * `source` camera lies under `to` under the tilted projection. A screen point
+   * on or above the horizon, or too near the viewer, returns a ViewError and
+   * the view's camera is not changed.
+   */
+  private tiltedAnchor(target: Camera, from: Point, to: Point, source: Camera = target): Camera | ViewError {
+    const { tiltAngleDegrees } = this.tilt;
+    const held = unprojectTilted(from, tiltAngleDegrees, source);
+    if (isViewError(held)) return anchorError(held);
+    const now = unprojectTilted(to, tiltAngleDegrees, target);
+    if (isViewError(now)) return anchorError(now);
+    return {
+      ...target,
+      rotationDegrees: 0,
+      centerX: target.centerX + (held.x - now.x),
+      centerY: target.centerY + (held.y - now.y),
+    };
+  }
+
   /** The zoom at which the extent with its margin just fills the viewport, before any limit. */
   private rawFitZoom(): number | undefined {
     const extent = this.extent;
     if (extent === undefined) return undefined;
     const usable = 1 - 2 * FIT_MARGIN_FRACTION;
-    return Math.min(
+    const flat = Math.min(
       (this.camera.viewportWidth * usable) / (extent.maxX - extent.minX),
       (this.camera.viewportHeight * usable) / (extent.maxY - extent.minY),
+    );
+    if (!this.tilt.tilted) return flat;
+    // Under tilt the same zoom does not fit: solve again with the tilted projection.
+    return tiltedFitZoom(
+      extent,
+      this.tilt.tiltAngleDegrees,
+      this.camera.viewportWidth,
+      this.camera.viewportHeight,
+      FIT_MARGIN_FRACTION,
+      Math.min(flat * 4, ZOOM_RANGE_MAX),
     );
   }
 
@@ -655,13 +782,17 @@ export class FullMap {
     const extent = this.extent;
     const raw = this.rawFitZoom();
     if (extent === undefined || raw === undefined) return undefined;
-    return {
-      ...camera,
-      rotationDegrees: 0,
-      centerX: (extent.minX + extent.maxX) / 2,
-      centerY: (extent.minY + extent.maxY) / 2,
-      zoom: clamp(raw, this.zoomMin, this.zoomMax),
-    };
+    const zoom = clamp(raw, this.zoomMin, this.zoomMax);
+    const centre = this.tilt.tilted
+      ? tiltedFitCentre(
+          extent,
+          this.tilt.tiltAngleDegrees,
+          zoom,
+          this.camera.viewportWidth,
+          this.camera.viewportHeight,
+        )
+      : { x: (extent.minX + extent.maxX) / 2, y: (extent.minY + extent.maxY) / 2 };
+    return { ...camera, rotationDegrees: 0, centerX: centre.x, centerY: centre.y, zoom };
   }
 
   /** Without caller limits: the lowest zoom is the fit zoom, the highest is 8. */
@@ -676,20 +807,28 @@ export class FullMap {
   private clampPan(camera: Camera): Camera {
     const extent = this.extent;
     if (extent === undefined) return camera;
+    // Under tilt the centre that shows the whole extent lies off the extent's own
+    // centre (the near edge is wider on the screen). The allowed range is widened by
+    // that offset on each side, so the fitted camera is never moved by the clamp.
+    const fitCentre = this.tilt.tilted
+      ? tiltedFitCentre(extent, this.tilt.tiltAngleDegrees, camera.zoom, camera.viewportWidth, camera.viewportHeight)
+      : undefined;
     const axis = (
       centre: number,
       lo: number,
       hi: number,
       viewportPx: number,
+      fitAt: number | undefined,
     ): number => {
       const half = viewportPx / camera.zoom / 2;
       const need = Math.min(PAN_KEEP_FRACTION * (hi - lo), 2 * half);
-      return clamp(centre, lo + need - half, hi - need + half);
+      const widen = fitAt === undefined ? 0 : Math.abs(fitAt - (lo + hi) / 2);
+      return clamp(centre, lo + need - half - widen, hi - need + half + widen);
     };
     return {
       ...camera,
-      centerX: axis(camera.centerX, extent.minX, extent.maxX, camera.viewportWidth),
-      centerY: axis(camera.centerY, extent.minY, extent.maxY, camera.viewportHeight),
+      centerX: axis(camera.centerX, extent.minX, extent.maxX, camera.viewportWidth, fitCentre?.x),
+      centerY: axis(camera.centerY, extent.minY, extent.maxY, camera.viewportHeight, fitCentre?.y),
     };
   }
 
@@ -698,7 +837,58 @@ export class FullMap {
     this.cache.release();
   }
 
+  private paintTilted(
+    canvas: CanvasInterface,
+    camera: Camera,
+    state: FullMapState,
+    imagesSignature: string,
+  ): Notice[] {
+    const { tiltAngleDegrees, blockDetail } = this.tilt;
+    const cameraError = validateCamera(camera) ?? validateTilt(tiltAngleDegrees);
+    if (cameraError) return [notice(`${cameraError.message} Nothing was drawn.`)];
+    const routeFill = Math.min(
+      ROUTE_LINE_MAX_WIDTH_PX,
+      Math.max(ROUTE_LINE_MIN_WIDTH_PX, this.style.routeLineStyle.widthPx),
+    );
+    const routePx = routeFill + 2 * this.style.routeLineOutlineStyle.widthPx;
+    const margin = Math.max(this.widestRoad, routePx / (0.5 * camera.zoom));
+    const region = tiltedVisibleRegion(camera, tiltAngleDegrees, this.maxLift, margin);
+    if (isViewError(region)) return [notice(`${region.message} Nothing was drawn.`)];
+    const visible = computeVisibleSet(this.index, region);
+    const notices = drawTiltedMapLayersCached(
+      canvas,
+      {
+        map: this.map,
+        style: this.style,
+        camera,
+        visible,
+        remainingRoute: state.remainingRoute,
+        position: state.position,
+        destinationPlaceId: state.destinationPlaceId,
+        images: this.images,
+        playerMarker: this.playerMarker,
+        tiltAngleDegrees,
+        blockDetail,
+      },
+      this.cache,
+      {
+        mapVersion: this.mapVersion,
+        styleVersion: this.styleVersion,
+        camera,
+        pixelRatio: canvas.getPixelRatio(),
+        imagesSignature,
+        destinationPlaceId: state.destinationPlaceId,
+        tiltAngleDegrees,
+        blockDetailKey: blockDetailKey(blockDetail),
+      },
+      !this.following,
+    );
+    this.drawFocusRing(canvas, camera);
+    return notices;
+  }
+
   private paint(canvas: CanvasInterface, camera: Camera, state: FullMapState, imagesSignature: string): Notice[] {
+    if (this.tilt.tilted) return this.paintTilted(canvas, camera, state, imagesSignature);
     const cameraError = validateCamera(camera);
     if (cameraError) return [notice(`${cameraError.message} Nothing was drawn.`)];
     const region = visibleRegion(camera, 0);
@@ -736,7 +926,10 @@ export class FullMap {
   private drawFocusRing(canvas: CanvasInterface, camera: Camera): void {
     const place = this.map.places.find((p) => p.id === this.focusedPlaceId);
     if (place === undefined) return;
-    const screen = worldToScreen(camera, { x: place.x, y: place.y });
+    const at = { x: place.x, y: place.y };
+    const screen = this.tilt.tilted
+      ? projectTilted(at, 0, this.tilt.tiltAngleDegrees, camera)
+      : worldToScreen(camera, at);
     if (isViewError(screen)) return;
     canvas.save();
     canvas.setLineDash([]);
