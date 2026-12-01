@@ -320,6 +320,25 @@ describe("Try_It panel: updates from the Document", () => {
     expect(r.mounts).toHaveLength(1);
   });
 
+  it("mounts again when a blank map gets its first content, so the view frames it", () => {
+    const r = ready(emptyDocument());
+    expect(r.mounts).toHaveLength(1);
+    r.mounts[0]!.options.onNotice?.({ message: "The map is empty, so only the ground is drawn." });
+    expect(r.message.hidden).toBe(false);
+
+    r.panel.runNow(townDoc());
+    expect(r.mounts).toHaveLength(2);
+    expect(r.mounts[0]!.destroyed).toBe(1);
+    expect(r.mounts[1]!.canvas).toBe(r.canvas);
+    expect(r.message.hidden).toBe(true);
+
+    // Later edits keep the view, and with it the user's camera.
+    const longer = townDoc();
+    longer.nodes[1] = { id: "n2", x: 300, y: 100 };
+    r.panel.runNow(longer);
+    expect(r.mounts).toHaveLength(2);
+  });
+
   it("says plainly when a deleted road leaves no way, and has no route", () => {
     const r = ready(townDoc({ barn: true }));
     r.destinationList.choose("p3");

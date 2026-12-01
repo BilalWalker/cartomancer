@@ -144,6 +144,11 @@ export interface TryPanel {
 
 const NO_OPTIONS = "[]";
 
+/** True when the Document has no road and no place to frame. */
+function isBlank(doc: Document): boolean {
+  return doc.nodes.length === 0 && doc.roads.length === 0 && doc.places.length === 0;
+}
+
 export function mountTryPanel(deps: TryPanelDeps): TryPanel {
   const engine = deps.makeEngine();
   const session = new TrySession(engine);
@@ -257,6 +262,16 @@ export function mountTryPanel(deps: TryPanelDeps): TryPanel {
       before !== undefined && (before.width !== doc.size.width || before.height !== doc.size.height)
         ? voice.tryFitOffer
         : fitOffer;
+    // A map that had nothing in it has no camera worth keeping: the view was
+    // built with default framing, so the new content may lie outside it. Mount
+    // again, which frames the whole map.
+    if (loadedDoc !== undefined && isBlank(loadedDoc) && !isBlank(doc) && handle !== undefined) {
+      handle.destroy();
+      handle = undefined;
+    }
+    // A note about the old map is out of date. The view says its notes about
+    // the new map itself, when it takes the map.
+    viewNote = undefined;
     loadedDoc = doc;
     ensureMounted();
     render();
