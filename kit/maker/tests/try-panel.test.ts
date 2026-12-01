@@ -339,6 +339,28 @@ describe("Try_It panel: updates from the Document", () => {
     expect(r.mounts).toHaveLength(2);
   });
 
+  it("mounts again when another map is opened over one with content, and keeps the view for plain edits", () => {
+    const r = ready(townDoc());
+    expect(r.mounts).toHaveLength(1);
+
+    // An edit keeps the camera.
+    const edited = townDoc();
+    edited.nodes[1] = { id: "n2", x: 300, y: 100 };
+    r.panel.runNow(edited);
+    expect(r.mounts).toHaveLength(1);
+
+    // Open or New: the view is built again and frames the new map.
+    r.panel.willReplace();
+    r.panel.runNow(townDoc({ barn: true }));
+    expect(r.mounts).toHaveLength(2);
+    expect(r.mounts[0]!.destroyed).toBe(1);
+    expect(r.mounts[1]!.canvas).toBe(r.canvas);
+
+    // The flag is used up: the next edit keeps the camera again.
+    r.panel.runNow(townDoc());
+    expect(r.mounts).toHaveLength(2);
+  });
+
   it("says plainly when a deleted road leaves no way, and has no route", () => {
     const r = ready(townDoc({ barn: true }));
     r.destinationList.choose("p3");

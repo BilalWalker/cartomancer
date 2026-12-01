@@ -189,6 +189,45 @@ test.describe("Try it at 1280", () => {
     }
   });
 
+  test("a map opened over another map is framed in the Try it view", async ({ page }) => {
+    await openMaker(page);
+    await importBlockMap(page);
+    await expect.poll(async () => (await tryData(page)).viewShown).toBe(true);
+    await pickGateToDepot(page);
+    await expect.poll(() => routePixels(page)).toBeGreaterThan(100);
+
+    // A second map lying far from the first one's view.
+    const far = {
+      formatVersion: 1,
+      nodes: [
+        { id: "n1", x: 3000, y: 2500 },
+        { id: "n2", x: 3600, y: 2500 },
+        { id: "n3", x: 3600, y: 2900 },
+      ],
+      roads: [
+        { id: "r1", fromNodeId: "n1", toNodeId: "n2", width: 12, kind: "main" },
+        { id: "r2", fromNodeId: "n2", toNodeId: "n3", width: 12, kind: "side" },
+      ],
+      places: [
+        { id: "p1", name: "North", category: "other", x: 3020, y: 2500 },
+        { id: "p2", name: "South", category: "other", x: 3600, y: 2880 },
+      ],
+      blockedAreas: [],
+      props: [],
+      style: { colors: {}, lineStyles: {} },
+    };
+    await openFile(page, {
+      name: "far.map.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(far)),
+    });
+    await expect(page.locator("#status-line")).toContainText("far.map.json");
+    await expect(page.locator("#try-destination option")).toHaveCount(3);
+    await page.selectOption("#try-start", { label: "North" });
+    await page.selectOption("#try-destination", { label: "South" });
+    await expect.poll(() => routePixels(page)).toBeGreaterThan(100);
+  });
+
   test("the hidden attribute hides the region and removing it shows it", async ({ page }) => {
     await openMaker(page);
     await page.evaluate(() => {

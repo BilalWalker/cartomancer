@@ -67,6 +67,7 @@ function start(): void {
   const hooks: {
     changed?: (doc: Document, selection: ItemRef | null) => void;
     askPlace?: (at: Pt) => void;
+    replacing?: () => void;
   } = {};
   const button = (id: string): ButtonLike => byId(id) as unknown as ButtonLike;
   const controller = mountInput(canvas as unknown as InputCanvas, {
@@ -100,6 +101,7 @@ function start(): void {
   const saved = new SavedMark(doc);
   const present = (): Document => controller.history.present;
   const replaceDocument = (next: Document): void => {
+    hooks.replacing?.();
     controller.commit(next, { clearSelection: true, fit: true });
     saved.mark(controller.history.present);
   };
@@ -223,6 +225,7 @@ function start(): void {
     guidanceLine: byId("try-guidance") as unknown as NoteLike,
     messageLine: byId("try-message") as unknown as NoteLike,
   });
+  hooks.replacing = () => tryPanel.willReplace();
   byId("try-it").hidden = false;
   new ResizeObserver(() => tryPanel.sizeChanged(tryCanvas.clientWidth, tryCanvas.clientHeight)).observe(tryCanvas);
   tryPanel.sizeChanged(tryCanvas.clientWidth, tryCanvas.clientHeight);

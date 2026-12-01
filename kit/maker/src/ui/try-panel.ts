@@ -131,6 +131,8 @@ export interface TryProbeData {
 export interface TryPanel {
   /** The Document changed: load it 250 ms after the last change. */
   documentChanged(doc: Document): void;
+  /** The next Document is another map (Open or New): frame it when it loads. */
+  willReplace(): void;
   /** Loads the Document now (the first time the page opens). */
   runNow(doc: Document): void;
   /** The canvas has this size in CSS pixels. A size below one pixel is waited out. */
@@ -160,6 +162,7 @@ export function mountTryPanel(deps: TryPanelDeps): TryPanel {
   let mode: ClickMode = "destination";
   let hasSize = false;
   let destroyed = false;
+  let replacedNext = false;
 
   // The things the panel may be saying besides the guidance.
   let viewError: string | undefined;
@@ -265,7 +268,11 @@ export function mountTryPanel(deps: TryPanelDeps): TryPanel {
     // A map that had nothing in it has no camera worth keeping: the view was
     // built with default framing, so the new content may lie outside it. Mount
     // again, which frames the whole map.
-    if (loadedDoc !== undefined && isBlank(loadedDoc) && !isBlank(doc) && handle !== undefined) {
+    // The same holds for a map that was opened or started new over another.
+    const replaced = replacedNext;
+    replacedNext = false;
+    const firstContent = loadedDoc !== undefined && isBlank(loadedDoc) && !isBlank(doc);
+    if ((firstContent || replaced) && handle !== undefined) {
       handle.destroy();
       handle = undefined;
     }
@@ -333,6 +340,9 @@ export function mountTryPanel(deps: TryPanelDeps): TryPanel {
 
   return {
     documentChanged: (doc) => debouncer.schedule(doc),
+    willReplace: () => {
+      replacedNext = true;
+    },
     runNow: (doc) => {
       debouncer.cancel();
       load(doc);
