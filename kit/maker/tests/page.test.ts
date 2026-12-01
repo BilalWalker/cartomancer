@@ -14,6 +14,14 @@ const html = readFileSync(fileURLToPath(new URL("../index.html", import.meta.url
 const css = readFileSync(fileURLToPath(new URL("../src/styles.css", import.meta.url)), "utf8");
 const mainText = readFileSync(fileURLToPath(new URL("../src/main.ts", import.meta.url)), "utf8");
 
+// The build runs once while the file is collected, so no test body pays for it.
+const buildResult = await build({
+  root,
+  configFile: fileURLToPath(new URL("../vite.config.ts", import.meta.url)),
+  logLevel: "silent",
+  build: { write: false },
+});
+
 function ids(attribute: string): string[] {
   return [...html.matchAll(new RegExp(`${attribute}="([^"]+)"`, "g"))].map((m) => m[1]!);
 }
@@ -150,14 +158,10 @@ describe("layout wiring", () => {
 });
 
 describe("build", () => {
-  it("makes static files with relative paths and no absolute URL", async () => {
-    const result = await build({
-      root,
-      configFile: fileURLToPath(new URL("../vite.config.ts", import.meta.url)),
-      logLevel: "silent",
-      build: { write: false },
-    });
-    const outputs = (Array.isArray(result) ? result : [result]).flatMap((r) => ("output" in r ? r.output : []));
+  it("makes static files with relative paths and no absolute URL", () => {
+    const outputs = (Array.isArray(buildResult) ? buildResult : [buildResult]).flatMap((r) =>
+      "output" in r ? r.output : [],
+    );
     const page = outputs.find((o) => o.fileName === "index.html");
     expect(page).toBeDefined();
     const text = String(page && "source" in page ? page.source : "");
