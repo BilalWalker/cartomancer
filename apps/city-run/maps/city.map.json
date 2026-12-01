@@ -2267,14 +2267,1914 @@
   ],
   "props": [
     {
-      "id": "building-0-0",
+      "id": "building-0-0-0",
       "kind": "building",
       "x": 50,
+      "y": 114,
+      "width": 48,
+      "height": 20,
+      "rotationDegrees": 0,
+      "blockHeight": 9.3
+    },
+    {
+      "id": "building-0-0-1",
+      "kind": "building",
+      "x": 66.5,
+      "y": 90,
+      "width": 15,
+      "height": 28,
+      "rotationDegrees": 0,
+      "blockHeight": 18.7
+    },
+    {
+      "id": "building-0-0-2",
+      "kind": "building",
+      "x": 33.5,
+      "y": 90,
+      "width": 15,
+      "height": 28,
+      "rotationDegrees": 0,
+      "blockHeight": 19
+    },
+    {
+      "id": "building-1-0-0",
+      "kind": "house",
+      "x": 150,
+      "y": 100,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 90,
+      "blockHeight": 9.2
+    },
+    {
+      "id": "building-2-0-0",
+      "kind": "building",
+      "x": 250,
+      "y": 113.5,
+      "width": 48,
+      "height": 21,
+      "rotationDegrees": 0,
+      "blockHeight": 6.6
+    },
+    {
+      "id": "building-2-0-1",
+      "kind": "building",
+      "x": 233.5,
+      "y": 89.5,
+      "width": 15,
+      "height": 27,
+      "rotationDegrees": 0,
+      "blockHeight": 25
+    },
+    {
+      "id": "building-2-0-2",
+      "kind": "building",
+      "x": 266.5,
+      "y": 89.5,
+      "width": 15,
+      "height": 27,
+      "rotationDegrees": 0,
+      "blockHeight": 24.1
+    },
+    {
+      "id": "building-3-0-0",
+      "kind": "building",
+      "x": 350,
       "y": 100,
       "width": 40,
       "height": 34,
+      "rotationDegrees": 90,
+      "blockHeight": 15.7
+    },
+    {
+      "id": "building-4-0-0",
+      "kind": "building",
+      "x": 450,
+      "y": 113,
+      "width": 48,
+      "height": 22,
       "rotationDegrees": 0,
-      "blockHeight": 14
+      "blockHeight": 7
+    },
+    {
+      "id": "building-4-0-1",
+      "kind": "building",
+      "x": 433.5,
+      "y": 89,
+      "width": 15,
+      "height": 26,
+      "rotationDegrees": 0,
+      "blockHeight": 15.9
+    },
+    {
+      "id": "building-4-0-2",
+      "kind": "building",
+      "x": 466.5,
+      "y": 89,
+      "width": 15,
+      "height": 26,
+      "rotationDegrees": 0,
+      "blockHeight": 15.4
+    },
+    {
+      "id": "building-5-0-0",
+      "kind": "building",
+      "x": 535.5,
+      "y": 100,
+      "width": 48,
+      "height": 19,
+      "rotationDegrees": 90,
+      "blockHeight": 8.6
+    },
+    {
+      "id": "building-5-0-1",
+      "kind": "building",
+      "x": 559.5,
+      "y": 84.5,
+      "width": 17,
+      "height": 29,
+      "rotationDegrees": 90,
+      "blockHeight": 20.7
+    },
+    {
+      "id": "building-5-0-2",
+      "kind": "building",
+      "x": 559.5,
+      "y": 115.5,
+      "width": 17,
+      "height": 29,
+      "rotationDegrees": 90,
+      "blockHeight": 19.5
+    },
+    {
+      "id": "building-6-0-0",
+      "kind": "house",
+      "x": 650,
+      "y": 100,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 0,
+      "blockHeight": 7.3
+    },
+    {
+      "id": "building-7-0-0",
+      "kind": "building",
+      "x": 738.5,
+      "y": 100,
+      "width": 48,
+      "height": 25,
+      "rotationDegrees": 90,
+      "blockHeight": 6.7
+    },
+    {
+      "id": "building-7-0-1",
+      "kind": "building",
+      "x": 762.5,
+      "y": 104,
+      "width": 17,
+      "height": 23,
+      "rotationDegrees": 90,
+      "blockHeight": 22.7
+    },
+    {
+      "id": "building-8-0-0",
+      "kind": "building",
+      "x": 866,
+      "y": 100,
+      "width": 16,
+      "height": 46,
+      "rotationDegrees": 0,
+      "blockHeight": 5.7
+    },
+    {
+      "id": "building-8-0-1",
+      "kind": "building",
+      "x": 850,
+      "y": 100,
+      "width": 16,
+      "height": 38,
+      "rotationDegrees": 0,
+      "blockHeight": 12.7
+    },
+    {
+      "id": "building-8-0-2",
+      "kind": "building",
+      "x": 834,
+      "y": 100,
+      "width": 16,
+      "height": 30,
+      "rotationDegrees": 0,
+      "blockHeight": 17.9
+    },
+    {
+      "id": "building-9-0-0",
+      "kind": "building",
+      "x": 950,
+      "y": 118,
+      "width": 12,
+      "height": 46,
+      "rotationDegrees": 90,
+      "blockHeight": 5.4
+    },
+    {
+      "id": "building-9-0-1",
+      "kind": "building",
+      "x": 950,
+      "y": 106,
+      "width": 12,
+      "height": 40,
+      "rotationDegrees": 90,
+      "blockHeight": 11.6
+    },
+    {
+      "id": "building-9-0-2",
+      "kind": "building",
+      "x": 950,
+      "y": 94,
+      "width": 12,
+      "height": 34,
+      "rotationDegrees": 90,
+      "blockHeight": 18.4
+    },
+    {
+      "id": "building-9-0-3",
+      "kind": "building",
+      "x": 950,
+      "y": 82,
+      "width": 12,
+      "height": 28,
+      "rotationDegrees": 90,
+      "blockHeight": 25
+    },
+    {
+      "id": "building-0-1-0",
+      "kind": "building",
+      "x": 36,
+      "y": 200,
+      "width": 48,
+      "height": 20,
+      "rotationDegrees": 90,
+      "blockHeight": 7
+    },
+    {
+      "id": "building-0-1-1",
+      "kind": "building",
+      "x": 55,
+      "y": 202,
+      "width": 21,
+      "height": 18,
+      "rotationDegrees": 90,
+      "blockHeight": 23.2
+    },
+    {
+      "id": "building-1-1-0",
+      "kind": "building",
+      "x": 150,
+      "y": 214,
+      "width": 48,
+      "height": 20,
+      "rotationDegrees": 0,
+      "blockHeight": 10.8
+    },
+    {
+      "id": "building-1-1-1",
+      "kind": "building",
+      "x": 134.5,
+      "y": 190,
+      "width": 17,
+      "height": 28,
+      "rotationDegrees": 0,
+      "blockHeight": 26.9
+    },
+    {
+      "id": "building-1-1-2",
+      "kind": "tower",
+      "x": 165.5,
+      "y": 190,
+      "width": 17,
+      "height": 28,
+      "rotationDegrees": 0,
+      "blockHeight": 30.3
+    },
+    {
+      "id": "building-2-1-0",
+      "kind": "building",
+      "x": 237.5,
+      "y": 200,
+      "width": 48,
+      "height": 23,
+      "rotationDegrees": 90,
+      "blockHeight": 6.6
+    },
+    {
+      "id": "building-2-1-1",
+      "kind": "building",
+      "x": 259.5,
+      "y": 191,
+      "width": 17,
+      "height": 21,
+      "rotationDegrees": 90,
+      "blockHeight": 25.9
+    },
+    {
+      "id": "building-3-1-0",
+      "kind": "building",
+      "x": 350,
+      "y": 216,
+      "width": 48,
+      "height": 16,
+      "rotationDegrees": 0,
+      "blockHeight": 8.4
+    },
+    {
+      "id": "building-3-1-1",
+      "kind": "building",
+      "x": 334.5,
+      "y": 192,
+      "width": 17,
+      "height": 32,
+      "rotationDegrees": 0,
+      "blockHeight": 18.8
+    },
+    {
+      "id": "building-3-1-2",
+      "kind": "building",
+      "x": 365.5,
+      "y": 192,
+      "width": 17,
+      "height": 32,
+      "rotationDegrees": 0,
+      "blockHeight": 26.9
+    },
+    {
+      "id": "building-4-1-0",
+      "kind": "house",
+      "x": 450,
+      "y": 200,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 90,
+      "blockHeight": 9.6
+    },
+    {
+      "id": "building-5-1-0",
+      "kind": "building",
+      "x": 550,
+      "y": 211.5,
+      "width": 48,
+      "height": 25,
+      "rotationDegrees": 0,
+      "blockHeight": 9.5
+    },
+    {
+      "id": "building-5-1-1",
+      "kind": "tower",
+      "x": 554,
+      "y": 190.5,
+      "width": 17,
+      "height": 17,
+      "rotationDegrees": 0,
+      "blockHeight": 36.9
+    },
+    {
+      "id": "building-6-1-0",
+      "kind": "building",
+      "x": 636,
+      "y": 200,
+      "width": 48,
+      "height": 20,
+      "rotationDegrees": 90,
+      "blockHeight": 9.8
+    },
+    {
+      "id": "building-6-1-1",
+      "kind": "tower",
+      "x": 657,
+      "y": 206,
+      "width": 16,
+      "height": 22,
+      "rotationDegrees": 90,
+      "blockHeight": 37.4
+    },
+    {
+      "id": "building-7-1-0",
+      "kind": "building",
+      "x": 750,
+      "y": 200,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 0,
+      "blockHeight": 21.4
+    },
+    {
+      "id": "building-8-1-0",
+      "kind": "building",
+      "x": 850,
+      "y": 200,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 90,
+      "blockHeight": 17.2
+    },
+    {
+      "id": "building-9-1-0",
+      "kind": "building",
+      "x": 950,
+      "y": 211,
+      "width": 48,
+      "height": 26,
+      "rotationDegrees": 0,
+      "blockHeight": 6.3
+    },
+    {
+      "id": "building-9-1-1",
+      "kind": "building",
+      "x": 965,
+      "y": 187,
+      "width": 18,
+      "height": 22,
+      "rotationDegrees": 0,
+      "blockHeight": 15
+    },
+    {
+      "id": "building-0-2-0",
+      "kind": "building",
+      "x": 50,
+      "y": 311.5,
+      "width": 48,
+      "height": 25,
+      "rotationDegrees": 0,
+      "blockHeight": 8.8
+    },
+    {
+      "id": "building-0-2-1",
+      "kind": "tower",
+      "x": 49,
+      "y": 289.5,
+      "width": 17,
+      "height": 19,
+      "rotationDegrees": 0,
+      "blockHeight": 35.6
+    },
+    {
+      "id": "building-1-2-0",
+      "kind": "building",
+      "x": 138.5,
+      "y": 300,
+      "width": 48,
+      "height": 25,
+      "rotationDegrees": 90,
+      "blockHeight": 11.4
+    },
+    {
+      "id": "building-1-2-1",
+      "kind": "building",
+      "x": 162.5,
+      "y": 299,
+      "width": 19,
+      "height": 23,
+      "rotationDegrees": 90,
+      "blockHeight": 26.1
+    },
+    {
+      "id": "building-2-2-0",
+      "kind": "building",
+      "x": 268,
+      "y": 300,
+      "width": 12,
+      "height": 46,
+      "rotationDegrees": 0,
+      "blockHeight": 8.6
+    },
+    {
+      "id": "building-2-2-1",
+      "kind": "building",
+      "x": 256,
+      "y": 300,
+      "width": 12,
+      "height": 40,
+      "rotationDegrees": 0,
+      "blockHeight": 14.9
+    },
+    {
+      "id": "building-2-2-2",
+      "kind": "building",
+      "x": 244,
+      "y": 300,
+      "width": 12,
+      "height": 34,
+      "rotationDegrees": 0,
+      "blockHeight": 20.5
+    },
+    {
+      "id": "building-2-2-3",
+      "kind": "building",
+      "x": 232,
+      "y": 300,
+      "width": 12,
+      "height": 28,
+      "rotationDegrees": 0,
+      "blockHeight": 27.1
+    },
+    {
+      "id": "building-3-2-0",
+      "kind": "building",
+      "x": 350,
+      "y": 300,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 90,
+      "blockHeight": 14.3
+    },
+    {
+      "id": "building-4-2-0",
+      "kind": "building",
+      "x": 450,
+      "y": 314,
+      "width": 48,
+      "height": 20,
+      "rotationDegrees": 0,
+      "blockHeight": 9.5
+    },
+    {
+      "id": "building-4-2-1",
+      "kind": "building",
+      "x": 467,
+      "y": 290,
+      "width": 14,
+      "height": 28,
+      "rotationDegrees": 0,
+      "blockHeight": 22.2
+    },
+    {
+      "id": "building-4-2-2",
+      "kind": "building",
+      "x": 433,
+      "y": 290,
+      "width": 14,
+      "height": 28,
+      "rotationDegrees": 0,
+      "blockHeight": 19.6
+    },
+    {
+      "id": "building-5-2-0",
+      "kind": "building",
+      "x": 538.5,
+      "y": 300,
+      "width": 48,
+      "height": 25,
+      "rotationDegrees": 90,
+      "blockHeight": 13.8
+    },
+    {
+      "id": "building-5-2-1",
+      "kind": "tower",
+      "x": 562.5,
+      "y": 314.5,
+      "width": 19,
+      "height": 23,
+      "rotationDegrees": 90,
+      "blockHeight": 30.4
+    },
+    {
+      "id": "building-6-2-0",
+      "kind": "building",
+      "x": 650,
+      "y": 312.5,
+      "width": 48,
+      "height": 23,
+      "rotationDegrees": 0,
+      "blockHeight": 6.5
+    },
+    {
+      "id": "building-6-2-1",
+      "kind": "tower",
+      "x": 650,
+      "y": 289,
+      "width": 21,
+      "height": 24,
+      "rotationDegrees": 0,
+      "blockHeight": 33.3
+    },
+    {
+      "id": "building-7-2-0",
+      "kind": "building",
+      "x": 750,
+      "y": 316,
+      "width": 16,
+      "height": 46,
+      "rotationDegrees": 90,
+      "blockHeight": 8.4
+    },
+    {
+      "id": "building-7-2-1",
+      "kind": "building",
+      "x": 750,
+      "y": 300,
+      "width": 16,
+      "height": 38,
+      "rotationDegrees": 90,
+      "blockHeight": 15.9
+    },
+    {
+      "id": "building-7-2-2",
+      "kind": "building",
+      "x": 750,
+      "y": 284,
+      "width": 16,
+      "height": 30,
+      "rotationDegrees": 90,
+      "blockHeight": 22.1
+    },
+    {
+      "id": "building-8-2-0",
+      "kind": "building",
+      "x": 850,
+      "y": 312,
+      "width": 48,
+      "height": 24,
+      "rotationDegrees": 0,
+      "blockHeight": 8.7
+    },
+    {
+      "id": "building-8-2-1",
+      "kind": "tower",
+      "x": 844,
+      "y": 289.5,
+      "width": 19,
+      "height": 21,
+      "rotationDegrees": 0,
+      "blockHeight": 33.6
+    },
+    {
+      "id": "building-9-2-0",
+      "kind": "building",
+      "x": 950,
+      "y": 284,
+      "width": 16,
+      "height": 46,
+      "rotationDegrees": 90,
+      "blockHeight": 6.4
+    },
+    {
+      "id": "building-9-2-1",
+      "kind": "building",
+      "x": 950,
+      "y": 300,
+      "width": 16,
+      "height": 38,
+      "rotationDegrees": 90,
+      "blockHeight": 13.9
+    },
+    {
+      "id": "building-9-2-2",
+      "kind": "building",
+      "x": 950,
+      "y": 316,
+      "width": 16,
+      "height": 30,
+      "rotationDegrees": 90,
+      "blockHeight": 20.6
+    },
+    {
+      "id": "building-10-2-0",
+      "kind": "building",
+      "x": 1050,
+      "y": 300,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 0,
+      "blockHeight": 16.4
+    },
+    {
+      "id": "building-11-2-0",
+      "kind": "building",
+      "x": 1135,
+      "y": 300,
+      "width": 48,
+      "height": 18,
+      "rotationDegrees": 90,
+      "blockHeight": 10
+    },
+    {
+      "id": "building-11-2-1",
+      "kind": "building",
+      "x": 1159,
+      "y": 316,
+      "width": 16,
+      "height": 30,
+      "rotationDegrees": 90,
+      "blockHeight": 24.3
+    },
+    {
+      "id": "building-11-2-2",
+      "kind": "building",
+      "x": 1159,
+      "y": 284,
+      "width": 16,
+      "height": 30,
+      "rotationDegrees": 90,
+      "blockHeight": 22.4
+    },
+    {
+      "id": "building-0-3-0",
+      "kind": "building",
+      "x": 50,
+      "y": 400,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 90,
+      "blockHeight": 12.6
+    },
+    {
+      "id": "building-2-3-0",
+      "kind": "building",
+      "x": 239,
+      "y": 400,
+      "width": 48,
+      "height": 26,
+      "rotationDegrees": 90,
+      "blockHeight": 8.3
+    },
+    {
+      "id": "building-2-3-1",
+      "kind": "tower",
+      "x": 262.5,
+      "y": 393,
+      "width": 20,
+      "height": 21,
+      "rotationDegrees": 90,
+      "blockHeight": 31.3
+    },
+    {
+      "id": "building-3-3-0",
+      "kind": "building",
+      "x": 368,
+      "y": 400,
+      "width": 12,
+      "height": 46,
+      "rotationDegrees": 0,
+      "blockHeight": 8.6
+    },
+    {
+      "id": "building-3-3-1",
+      "kind": "building",
+      "x": 356,
+      "y": 400,
+      "width": 12,
+      "height": 40,
+      "rotationDegrees": 0,
+      "blockHeight": 16.5
+    },
+    {
+      "id": "building-3-3-2",
+      "kind": "building",
+      "x": 344,
+      "y": 400,
+      "width": 12,
+      "height": 34,
+      "rotationDegrees": 0,
+      "blockHeight": 24.1
+    },
+    {
+      "id": "building-3-3-3",
+      "kind": "tower",
+      "x": 332,
+      "y": 400,
+      "width": 12,
+      "height": 28,
+      "rotationDegrees": 0,
+      "blockHeight": 31.5
+    },
+    {
+      "id": "building-4-3-0",
+      "kind": "building",
+      "x": 439.5,
+      "y": 400,
+      "width": 48,
+      "height": 27,
+      "rotationDegrees": 90,
+      "blockHeight": 11
+    },
+    {
+      "id": "building-4-3-1",
+      "kind": "building",
+      "x": 463.5,
+      "y": 413,
+      "width": 22,
+      "height": 21,
+      "rotationDegrees": 90,
+      "blockHeight": 19.1
+    },
+    {
+      "id": "building-5-3-0",
+      "kind": "building",
+      "x": 550,
+      "y": 413,
+      "width": 48,
+      "height": 22,
+      "rotationDegrees": 0,
+      "blockHeight": 9.1
+    },
+    {
+      "id": "building-5-3-1",
+      "kind": "building",
+      "x": 534,
+      "y": 389,
+      "width": 16,
+      "height": 26,
+      "rotationDegrees": 0,
+      "blockHeight": 25.9
+    },
+    {
+      "id": "building-6-3-0",
+      "kind": "house",
+      "x": 650,
+      "y": 400,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 90,
+      "blockHeight": 9.2
+    },
+    {
+      "id": "building-7-3-0",
+      "kind": "building",
+      "x": 750,
+      "y": 400,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 0,
+      "blockHeight": 16.3
+    },
+    {
+      "id": "building-8-3-0",
+      "kind": "building",
+      "x": 837,
+      "y": 400,
+      "width": 48,
+      "height": 22,
+      "rotationDegrees": 90,
+      "blockHeight": 8.8
+    },
+    {
+      "id": "building-8-3-1",
+      "kind": "building",
+      "x": 861,
+      "y": 416,
+      "width": 16,
+      "height": 26,
+      "rotationDegrees": 90,
+      "blockHeight": 25.7
+    },
+    {
+      "id": "building-9-3-0",
+      "kind": "building",
+      "x": 966,
+      "y": 400,
+      "width": 16,
+      "height": 46,
+      "rotationDegrees": 0,
+      "blockHeight": 5.2
+    },
+    {
+      "id": "building-9-3-1",
+      "kind": "building",
+      "x": 950,
+      "y": 400,
+      "width": 16,
+      "height": 38,
+      "rotationDegrees": 0,
+      "blockHeight": 11.4
+    },
+    {
+      "id": "building-9-3-2",
+      "kind": "building",
+      "x": 934,
+      "y": 400,
+      "width": 16,
+      "height": 30,
+      "rotationDegrees": 0,
+      "blockHeight": 18.9
+    },
+    {
+      "id": "building-10-3-0",
+      "kind": "building",
+      "x": 1036,
+      "y": 400,
+      "width": 48,
+      "height": 20,
+      "rotationDegrees": 90,
+      "blockHeight": 10.3
+    },
+    {
+      "id": "building-10-3-1",
+      "kind": "building",
+      "x": 1060,
+      "y": 383,
+      "width": 14,
+      "height": 28,
+      "rotationDegrees": 90,
+      "blockHeight": 23.6
+    },
+    {
+      "id": "building-10-3-2",
+      "kind": "building",
+      "x": 1060,
+      "y": 417,
+      "width": 14,
+      "height": 28,
+      "rotationDegrees": 90,
+      "blockHeight": 23.3
+    },
+    {
+      "id": "building-11-3-0",
+      "kind": "building",
+      "x": 1150,
+      "y": 413.5,
+      "width": 48,
+      "height": 21,
+      "rotationDegrees": 0,
+      "blockHeight": 11.8
+    },
+    {
+      "id": "building-11-3-1",
+      "kind": "tower",
+      "x": 1152,
+      "y": 393,
+      "width": 16,
+      "height": 20,
+      "rotationDegrees": 0,
+      "blockHeight": 28
+    },
+    {
+      "id": "building-0-4-0",
+      "kind": "building",
+      "x": 50,
+      "y": 515,
+      "width": 48,
+      "height": 18,
+      "rotationDegrees": 0,
+      "blockHeight": 9.7
+    },
+    {
+      "id": "building-0-4-1",
+      "kind": "building",
+      "x": 67,
+      "y": 491,
+      "width": 14,
+      "height": 30,
+      "rotationDegrees": 0,
+      "blockHeight": 19.4
+    },
+    {
+      "id": "building-0-4-2",
+      "kind": "building",
+      "x": 33,
+      "y": 491,
+      "width": 14,
+      "height": 30,
+      "rotationDegrees": 0,
+      "blockHeight": 21
+    },
+    {
+      "id": "building-2-4-0",
+      "kind": "building",
+      "x": 268,
+      "y": 500,
+      "width": 12,
+      "height": 46,
+      "rotationDegrees": 0,
+      "blockHeight": 5.5
+    },
+    {
+      "id": "building-2-4-1",
+      "kind": "building",
+      "x": 256,
+      "y": 500,
+      "width": 12,
+      "height": 40,
+      "rotationDegrees": 0,
+      "blockHeight": 11.1
+    },
+    {
+      "id": "building-2-4-2",
+      "kind": "building",
+      "x": 244,
+      "y": 500,
+      "width": 12,
+      "height": 34,
+      "rotationDegrees": 0,
+      "blockHeight": 17.7
+    },
+    {
+      "id": "building-2-4-3",
+      "kind": "building",
+      "x": 232,
+      "y": 500,
+      "width": 12,
+      "height": 28,
+      "rotationDegrees": 0,
+      "blockHeight": 24.4
+    },
+    {
+      "id": "building-3-4-0",
+      "kind": "building",
+      "x": 350,
+      "y": 500,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 90,
+      "blockHeight": 23.5
+    },
+    {
+      "id": "building-4-4-0",
+      "kind": "building",
+      "x": 450,
+      "y": 513,
+      "width": 48,
+      "height": 22,
+      "rotationDegrees": 0,
+      "blockHeight": 11.5
+    },
+    {
+      "id": "building-4-4-1",
+      "kind": "tower",
+      "x": 433,
+      "y": 489,
+      "width": 14,
+      "height": 26,
+      "rotationDegrees": 0,
+      "blockHeight": 29.6
+    },
+    {
+      "id": "building-4-4-2",
+      "kind": "building",
+      "x": 467,
+      "y": 489,
+      "width": 14,
+      "height": 26,
+      "rotationDegrees": 0,
+      "blockHeight": 25.3
+    },
+    {
+      "id": "building-5-4-0",
+      "kind": "building",
+      "x": 550,
+      "y": 500,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 90,
+      "blockHeight": 12.5
+    },
+    {
+      "id": "building-6-4-0",
+      "kind": "house",
+      "x": 650,
+      "y": 500,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 0,
+      "blockHeight": 8.7
+    },
+    {
+      "id": "building-7-4-0",
+      "kind": "house",
+      "x": 750,
+      "y": 500,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 90,
+      "blockHeight": 6.4
+    },
+    {
+      "id": "building-8-4-0",
+      "kind": "house",
+      "x": 850,
+      "y": 500,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 0,
+      "blockHeight": 7.5
+    },
+    {
+      "id": "building-9-4-0",
+      "kind": "house",
+      "x": 950,
+      "y": 500,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 90,
+      "blockHeight": 6.9
+    },
+    {
+      "id": "building-10-4-0",
+      "kind": "building",
+      "x": 1050,
+      "y": 511.5,
+      "width": 48,
+      "height": 25,
+      "rotationDegrees": 0,
+      "blockHeight": 11.9
+    },
+    {
+      "id": "building-10-4-1",
+      "kind": "tower",
+      "x": 1035,
+      "y": 487.5,
+      "width": 18,
+      "height": 23,
+      "rotationDegrees": 0,
+      "blockHeight": 29.5
+    },
+    {
+      "id": "building-11-4-0",
+      "kind": "house",
+      "x": 1150,
+      "y": 500,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 90,
+      "blockHeight": 7
+    },
+    {
+      "id": "building-0-5-0",
+      "kind": "building",
+      "x": 50,
+      "y": 600,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 90,
+      "blockHeight": 15.2
+    },
+    {
+      "id": "building-1-5-0",
+      "kind": "building",
+      "x": 134,
+      "y": 600,
+      "width": 16,
+      "height": 46,
+      "rotationDegrees": 0,
+      "blockHeight": 7.5
+    },
+    {
+      "id": "building-1-5-1",
+      "kind": "building",
+      "x": 150,
+      "y": 600,
+      "width": 16,
+      "height": 38,
+      "rotationDegrees": 0,
+      "blockHeight": 13.3
+    },
+    {
+      "id": "building-1-5-2",
+      "kind": "building",
+      "x": 166,
+      "y": 600,
+      "width": 16,
+      "height": 30,
+      "rotationDegrees": 0,
+      "blockHeight": 21.2
+    },
+    {
+      "id": "building-2-5-0",
+      "kind": "house",
+      "x": 250,
+      "y": 600,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 90,
+      "blockHeight": 9
+    },
+    {
+      "id": "building-3-5-0",
+      "kind": "building",
+      "x": 350,
+      "y": 614.5,
+      "width": 48,
+      "height": 19,
+      "rotationDegrees": 0,
+      "blockHeight": 10.5
+    },
+    {
+      "id": "building-3-5-1",
+      "kind": "building",
+      "x": 334,
+      "y": 590.5,
+      "width": 16,
+      "height": 29,
+      "rotationDegrees": 0,
+      "blockHeight": 26.6
+    },
+    {
+      "id": "building-3-5-2",
+      "kind": "tower",
+      "x": 366,
+      "y": 590.5,
+      "width": 16,
+      "height": 29,
+      "rotationDegrees": 0,
+      "blockHeight": 28.1
+    },
+    {
+      "id": "building-4-5-0",
+      "kind": "building",
+      "x": 450,
+      "y": 600,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 90,
+      "blockHeight": 12.2
+    },
+    {
+      "id": "building-5-5-0",
+      "kind": "building",
+      "x": 550,
+      "y": 613.5,
+      "width": 48,
+      "height": 21,
+      "rotationDegrees": 0,
+      "blockHeight": 11.4
+    },
+    {
+      "id": "building-5-5-1",
+      "kind": "building",
+      "x": 534,
+      "y": 589.5,
+      "width": 16,
+      "height": 27,
+      "rotationDegrees": 0,
+      "blockHeight": 24.5
+    },
+    {
+      "id": "building-6-5-0",
+      "kind": "building",
+      "x": 637,
+      "y": 600,
+      "width": 48,
+      "height": 22,
+      "rotationDegrees": 90,
+      "blockHeight": 13.8
+    },
+    {
+      "id": "building-6-5-1",
+      "kind": "tower",
+      "x": 661,
+      "y": 584.5,
+      "width": 17,
+      "height": 26,
+      "rotationDegrees": 90,
+      "blockHeight": 34.5
+    },
+    {
+      "id": "building-7-5-0",
+      "kind": "building",
+      "x": 734,
+      "y": 600,
+      "width": 16,
+      "height": 46,
+      "rotationDegrees": 0,
+      "blockHeight": 7.6
+    },
+    {
+      "id": "building-7-5-1",
+      "kind": "building",
+      "x": 750,
+      "y": 600,
+      "width": 16,
+      "height": 38,
+      "rotationDegrees": 0,
+      "blockHeight": 14.4
+    },
+    {
+      "id": "building-7-5-2",
+      "kind": "building",
+      "x": 766,
+      "y": 600,
+      "width": 16,
+      "height": 30,
+      "rotationDegrees": 0,
+      "blockHeight": 20.5
+    },
+    {
+      "id": "building-8-5-0",
+      "kind": "building",
+      "x": 850,
+      "y": 600,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 90,
+      "blockHeight": 23
+    },
+    {
+      "id": "building-9-5-0",
+      "kind": "building",
+      "x": 950,
+      "y": 610.5,
+      "width": 48,
+      "height": 27,
+      "rotationDegrees": 0,
+      "blockHeight": 10.6
+    },
+    {
+      "id": "building-9-5-1",
+      "kind": "tower",
+      "x": 944,
+      "y": 586.5,
+      "width": 23,
+      "height": 21,
+      "rotationDegrees": 0,
+      "blockHeight": 28.6
+    },
+    {
+      "id": "building-10-5-0",
+      "kind": "building",
+      "x": 1050,
+      "y": 600,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 90,
+      "blockHeight": 18.7
+    },
+    {
+      "id": "building-11-5-0",
+      "kind": "house",
+      "x": 1150,
+      "y": 600,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 0,
+      "blockHeight": 8.4
+    },
+    {
+      "id": "building-0-6-0",
+      "kind": "building",
+      "x": 50,
+      "y": 712.5,
+      "width": 48,
+      "height": 23,
+      "rotationDegrees": 0,
+      "blockHeight": 11.4
+    },
+    {
+      "id": "building-0-6-1",
+      "kind": "tower",
+      "x": 49,
+      "y": 691,
+      "width": 20,
+      "height": 20,
+      "rotationDegrees": 0,
+      "blockHeight": 39.1
+    },
+    {
+      "id": "building-1-6-0",
+      "kind": "building",
+      "x": 135,
+      "y": 700,
+      "width": 48,
+      "height": 18,
+      "rotationDegrees": 90,
+      "blockHeight": 9.1
+    },
+    {
+      "id": "building-1-6-1",
+      "kind": "tower",
+      "x": 159,
+      "y": 716,
+      "width": 16,
+      "height": 30,
+      "rotationDegrees": 90,
+      "blockHeight": 28.8
+    },
+    {
+      "id": "building-1-6-2",
+      "kind": "building",
+      "x": 159,
+      "y": 684,
+      "width": 16,
+      "height": 30,
+      "rotationDegrees": 90,
+      "blockHeight": 20.9
+    },
+    {
+      "id": "building-2-6-0",
+      "kind": "building",
+      "x": 232,
+      "y": 700,
+      "width": 12,
+      "height": 46,
+      "rotationDegrees": 0,
+      "blockHeight": 8.9
+    },
+    {
+      "id": "building-2-6-1",
+      "kind": "building",
+      "x": 244,
+      "y": 700,
+      "width": 12,
+      "height": 40,
+      "rotationDegrees": 0,
+      "blockHeight": 13.9
+    },
+    {
+      "id": "building-2-6-2",
+      "kind": "building",
+      "x": 256,
+      "y": 700,
+      "width": 12,
+      "height": 34,
+      "rotationDegrees": 0,
+      "blockHeight": 21.1
+    },
+    {
+      "id": "building-2-6-3",
+      "kind": "building",
+      "x": 268,
+      "y": 700,
+      "width": 12,
+      "height": 28,
+      "rotationDegrees": 0,
+      "blockHeight": 26.2
+    },
+    {
+      "id": "building-3-6-0",
+      "kind": "building",
+      "x": 334.5,
+      "y": 700,
+      "width": 48,
+      "height": 17,
+      "rotationDegrees": 90,
+      "blockHeight": 6.1
+    },
+    {
+      "id": "building-3-6-1",
+      "kind": "building",
+      "x": 358.5,
+      "y": 684,
+      "width": 16,
+      "height": 31,
+      "rotationDegrees": 90,
+      "blockHeight": 21.9
+    },
+    {
+      "id": "building-3-6-2",
+      "kind": "building",
+      "x": 358.5,
+      "y": 716,
+      "width": 16,
+      "height": 31,
+      "rotationDegrees": 90,
+      "blockHeight": 22
+    },
+    {
+      "id": "building-4-6-0",
+      "kind": "house",
+      "x": 450,
+      "y": 700,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 0,
+      "blockHeight": 6.3
+    },
+    {
+      "id": "building-5-6-0",
+      "kind": "building",
+      "x": 537.5,
+      "y": 700,
+      "width": 48,
+      "height": 23,
+      "rotationDegrees": 90,
+      "blockHeight": 11.5
+    },
+    {
+      "id": "building-5-6-1",
+      "kind": "tower",
+      "x": 558.5,
+      "y": 694,
+      "width": 19,
+      "height": 19,
+      "rotationDegrees": 90,
+      "blockHeight": 32.2
+    },
+    {
+      "id": "building-6-6-0",
+      "kind": "building",
+      "x": 632,
+      "y": 700,
+      "width": 12,
+      "height": 46,
+      "rotationDegrees": 0,
+      "blockHeight": 5.5
+    },
+    {
+      "id": "building-6-6-1",
+      "kind": "building",
+      "x": 644,
+      "y": 700,
+      "width": 12,
+      "height": 40,
+      "rotationDegrees": 0,
+      "blockHeight": 10.5
+    },
+    {
+      "id": "building-6-6-2",
+      "kind": "building",
+      "x": 656,
+      "y": 700,
+      "width": 12,
+      "height": 34,
+      "rotationDegrees": 0,
+      "blockHeight": 18
+    },
+    {
+      "id": "building-6-6-3",
+      "kind": "building",
+      "x": 668,
+      "y": 700,
+      "width": 12,
+      "height": 28,
+      "rotationDegrees": 0,
+      "blockHeight": 24.8
+    },
+    {
+      "id": "building-7-6-0",
+      "kind": "house",
+      "x": 750,
+      "y": 700,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 90,
+      "blockHeight": 7.7
+    },
+    {
+      "id": "building-8-6-0",
+      "kind": "building",
+      "x": 850,
+      "y": 710.5,
+      "width": 48,
+      "height": 27,
+      "rotationDegrees": 0,
+      "blockHeight": 11.3
+    },
+    {
+      "id": "building-8-6-1",
+      "kind": "building",
+      "x": 852,
+      "y": 686.5,
+      "width": 20,
+      "height": 21,
+      "rotationDegrees": 0,
+      "blockHeight": 26
+    },
+    {
+      "id": "building-9-6-0",
+      "kind": "building",
+      "x": 934.5,
+      "y": 700,
+      "width": 48,
+      "height": 17,
+      "rotationDegrees": 90,
+      "blockHeight": 9.9
+    },
+    {
+      "id": "building-9-6-1",
+      "kind": "building",
+      "x": 958.5,
+      "y": 683.5,
+      "width": 15,
+      "height": 31,
+      "rotationDegrees": 90,
+      "blockHeight": 24.1
+    },
+    {
+      "id": "building-9-6-2",
+      "kind": "building",
+      "x": 958.5,
+      "y": 716.5,
+      "width": 15,
+      "height": 31,
+      "rotationDegrees": 90,
+      "blockHeight": 21.3
+    },
+    {
+      "id": "building-10-6-0",
+      "kind": "building",
+      "x": 1068,
+      "y": 700,
+      "width": 12,
+      "height": 46,
+      "rotationDegrees": 0,
+      "blockHeight": 8.1
+    },
+    {
+      "id": "building-10-6-1",
+      "kind": "building",
+      "x": 1056,
+      "y": 700,
+      "width": 12,
+      "height": 40,
+      "rotationDegrees": 0,
+      "blockHeight": 13.5
+    },
+    {
+      "id": "building-10-6-2",
+      "kind": "building",
+      "x": 1044,
+      "y": 700,
+      "width": 12,
+      "height": 34,
+      "rotationDegrees": 0,
+      "blockHeight": 19.2
+    },
+    {
+      "id": "building-10-6-3",
+      "kind": "building",
+      "x": 1032,
+      "y": 700,
+      "width": 12,
+      "height": 28,
+      "rotationDegrees": 0,
+      "blockHeight": 27
+    },
+    {
+      "id": "building-11-6-0",
+      "kind": "building",
+      "x": 1137.5,
+      "y": 700,
+      "width": 48,
+      "height": 23,
+      "rotationDegrees": 90,
+      "blockHeight": 9.4
+    },
+    {
+      "id": "building-11-6-1",
+      "kind": "building",
+      "x": 1159,
+      "y": 705,
+      "width": 20,
+      "height": 20,
+      "rotationDegrees": 90,
+      "blockHeight": 25.4
+    },
+    {
+      "id": "building-0-7-0",
+      "kind": "house",
+      "x": 50,
+      "y": 800,
+      "width": 24,
+      "height": 20,
+      "rotationDegrees": 90,
+      "blockHeight": 9.6
+    },
+    {
+      "id": "building-1-7-0",
+      "kind": "building",
+      "x": 150,
+      "y": 812.5,
+      "width": 48,
+      "height": 23,
+      "rotationDegrees": 0,
+      "blockHeight": 12.5
+    },
+    {
+      "id": "building-1-7-1",
+      "kind": "tower",
+      "x": 137.5,
+      "y": 788.5,
+      "width": 23,
+      "height": 25,
+      "rotationDegrees": 0,
+      "blockHeight": 31.9
+    },
+    {
+      "id": "building-2-7-0",
+      "kind": "building",
+      "x": 234,
+      "y": 800,
+      "width": 48,
+      "height": 16,
+      "rotationDegrees": 90,
+      "blockHeight": 10.4
+    },
+    {
+      "id": "building-2-7-1",
+      "kind": "building",
+      "x": 258,
+      "y": 817,
+      "width": 14,
+      "height": 32,
+      "rotationDegrees": 90,
+      "blockHeight": 26.8
+    },
+    {
+      "id": "building-2-7-2",
+      "kind": "building",
+      "x": 258,
+      "y": 783,
+      "width": 14,
+      "height": 32,
+      "rotationDegrees": 90,
+      "blockHeight": 27.6
+    },
+    {
+      "id": "building-3-7-0",
+      "kind": "building",
+      "x": 334,
+      "y": 800,
+      "width": 16,
+      "height": 46,
+      "rotationDegrees": 0,
+      "blockHeight": 5.8
+    },
+    {
+      "id": "building-3-7-1",
+      "kind": "building",
+      "x": 350,
+      "y": 800,
+      "width": 16,
+      "height": 38,
+      "rotationDegrees": 0,
+      "blockHeight": 10.9
+    },
+    {
+      "id": "building-3-7-2",
+      "kind": "building",
+      "x": 366,
+      "y": 800,
+      "width": 16,
+      "height": 30,
+      "rotationDegrees": 0,
+      "blockHeight": 16
+    },
+    {
+      "id": "building-4-7-0",
+      "kind": "building",
+      "x": 450,
+      "y": 800,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 90,
+      "blockHeight": 23.3
+    },
+    {
+      "id": "building-5-7-0",
+      "kind": "building",
+      "x": 550,
+      "y": 800,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 0,
+      "blockHeight": 12.8
+    },
+    {
+      "id": "building-6-7-0",
+      "kind": "building",
+      "x": 650,
+      "y": 784,
+      "width": 16,
+      "height": 46,
+      "rotationDegrees": 90,
+      "blockHeight": 5.5
+    },
+    {
+      "id": "building-6-7-1",
+      "kind": "building",
+      "x": 650,
+      "y": 800,
+      "width": 16,
+      "height": 38,
+      "rotationDegrees": 90,
+      "blockHeight": 10.9
+    },
+    {
+      "id": "building-6-7-2",
+      "kind": "building",
+      "x": 650,
+      "y": 816,
+      "width": 16,
+      "height": 30,
+      "rotationDegrees": 90,
+      "blockHeight": 18.9
+    },
+    {
+      "id": "building-7-7-0",
+      "kind": "building",
+      "x": 768,
+      "y": 800,
+      "width": 12,
+      "height": 46,
+      "rotationDegrees": 0,
+      "blockHeight": 6.6
+    },
+    {
+      "id": "building-7-7-1",
+      "kind": "building",
+      "x": 756,
+      "y": 800,
+      "width": 12,
+      "height": 40,
+      "rotationDegrees": 0,
+      "blockHeight": 12.5
+    },
+    {
+      "id": "building-7-7-2",
+      "kind": "building",
+      "x": 744,
+      "y": 800,
+      "width": 12,
+      "height": 34,
+      "rotationDegrees": 0,
+      "blockHeight": 19.3
+    },
+    {
+      "id": "building-7-7-3",
+      "kind": "building",
+      "x": 732,
+      "y": 800,
+      "width": 12,
+      "height": 28,
+      "rotationDegrees": 0,
+      "blockHeight": 26.2
+    },
+    {
+      "id": "building-8-7-0",
+      "kind": "building",
+      "x": 837.5,
+      "y": 800,
+      "width": 48,
+      "height": 23,
+      "rotationDegrees": 90,
+      "blockHeight": 12.1
+    },
+    {
+      "id": "building-8-7-1",
+      "kind": "tower",
+      "x": 861.5,
+      "y": 784,
+      "width": 16,
+      "height": 25,
+      "rotationDegrees": 90,
+      "blockHeight": 31
+    },
+    {
+      "id": "building-9-7-0",
+      "kind": "building",
+      "x": 950,
+      "y": 813,
+      "width": 48,
+      "height": 22,
+      "rotationDegrees": 0,
+      "blockHeight": 9
+    },
+    {
+      "id": "building-9-7-1",
+      "kind": "tower",
+      "x": 958,
+      "y": 793,
+      "width": 20,
+      "height": 18,
+      "rotationDegrees": 0,
+      "blockHeight": 30.5
+    },
+    {
+      "id": "building-10-7-0",
+      "kind": "building",
+      "x": 1036.5,
+      "y": 800,
+      "width": 48,
+      "height": 21,
+      "rotationDegrees": 90,
+      "blockHeight": 10.8
+    },
+    {
+      "id": "building-10-7-1",
+      "kind": "building",
+      "x": 1060.5,
+      "y": 816,
+      "width": 16,
+      "height": 27,
+      "rotationDegrees": 90,
+      "blockHeight": 20.8
+    },
+    {
+      "id": "building-10-7-2",
+      "kind": "tower",
+      "x": 1060.5,
+      "y": 784,
+      "width": 16,
+      "height": 27,
+      "rotationDegrees": 90,
+      "blockHeight": 29.7
+    },
+    {
+      "id": "building-11-7-0",
+      "kind": "building",
+      "x": 1150,
+      "y": 800,
+      "width": 40,
+      "height": 34,
+      "rotationDegrees": 0,
+      "blockHeight": 13.8
     },
     {
       "id": "tree-0-0",
@@ -2286,36 +4186,6 @@
       "rotationDegrees": 0
     },
     {
-      "id": "house-1-0",
-      "kind": "house",
-      "x": 150,
-      "y": 100,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 90,
-      "blockHeight": 8
-    },
-    {
-      "id": "house-2-0",
-      "kind": "house",
-      "x": 250,
-      "y": 100,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 0,
-      "blockHeight": 6
-    },
-    {
-      "id": "building-3-0",
-      "kind": "building",
-      "x": 350,
-      "y": 100,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 90,
-      "blockHeight": 14
-    },
-    {
       "id": "tree-3-0",
       "kind": "tree",
       "x": 382,
@@ -2323,36 +4193,6 @@
       "width": 12,
       "height": 12,
       "rotationDegrees": 0
-    },
-    {
-      "id": "building-4-0",
-      "kind": "building",
-      "x": 450,
-      "y": 100,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 0,
-      "blockHeight": 20
-    },
-    {
-      "id": "house-5-0",
-      "kind": "house",
-      "x": 550,
-      "y": 100,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 90,
-      "blockHeight": 8
-    },
-    {
-      "id": "house-6-0",
-      "kind": "house",
-      "x": 650,
-      "y": 100,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 0,
-      "blockHeight": 6
     },
     {
       "id": "tree-6-0",
@@ -2364,36 +4204,6 @@
       "rotationDegrees": 0
     },
     {
-      "id": "building-7-0",
-      "kind": "building",
-      "x": 750,
-      "y": 100,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 90,
-      "blockHeight": 20
-    },
-    {
-      "id": "building-8-0",
-      "kind": "building",
-      "x": 850,
-      "y": 100,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 0,
-      "blockHeight": 26
-    },
-    {
-      "id": "house-9-0",
-      "kind": "house",
-      "x": 950,
-      "y": 100,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 90,
-      "blockHeight": 8
-    },
-    {
       "id": "tree-9-0",
       "kind": "tree",
       "x": 982,
@@ -2401,26 +4211,6 @@
       "width": 12,
       "height": 12,
       "rotationDegrees": 0
-    },
-    {
-      "id": "building-0-1",
-      "kind": "building",
-      "x": 50,
-      "y": 200,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 90,
-      "blockHeight": 20
-    },
-    {
-      "id": "building-1-1",
-      "kind": "building",
-      "x": 150,
-      "y": 200,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 0,
-      "blockHeight": 26
     },
     {
       "id": "tree-1-1",
@@ -2432,36 +4222,6 @@
       "rotationDegrees": 0
     },
     {
-      "id": "house-2-1",
-      "kind": "house",
-      "x": 250,
-      "y": 200,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 90,
-      "blockHeight": 6
-    },
-    {
-      "id": "house-3-1",
-      "kind": "house",
-      "x": 350,
-      "y": 200,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 0,
-      "blockHeight": 8
-    },
-    {
-      "id": "building-4-1",
-      "kind": "building",
-      "x": 450,
-      "y": 200,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 90,
-      "blockHeight": 26
-    },
-    {
       "id": "tree-4-1",
       "kind": "tree",
       "x": 482,
@@ -2469,36 +4229,6 @@
       "width": 12,
       "height": 12,
       "rotationDegrees": 0
-    },
-    {
-      "id": "building-5-1",
-      "kind": "building",
-      "x": 550,
-      "y": 200,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 0,
-      "blockHeight": 14
-    },
-    {
-      "id": "house-6-1",
-      "kind": "house",
-      "x": 650,
-      "y": 200,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 90,
-      "blockHeight": 6
-    },
-    {
-      "id": "house-7-1",
-      "kind": "house",
-      "x": 750,
-      "y": 200,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 0,
-      "blockHeight": 8
     },
     {
       "id": "tree-7-1",
@@ -2510,56 +4240,6 @@
       "rotationDegrees": 0
     },
     {
-      "id": "building-8-1",
-      "kind": "building",
-      "x": 850,
-      "y": 200,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 90,
-      "blockHeight": 14
-    },
-    {
-      "id": "building-9-1",
-      "kind": "building",
-      "x": 950,
-      "y": 200,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 0,
-      "blockHeight": 20
-    },
-    {
-      "id": "house-0-2",
-      "kind": "house",
-      "x": 50,
-      "y": 300,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 0,
-      "blockHeight": 6
-    },
-    {
-      "id": "building-1-2",
-      "kind": "building",
-      "x": 150,
-      "y": 300,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 90,
-      "blockHeight": 14
-    },
-    {
-      "id": "building-2-2",
-      "kind": "building",
-      "x": 250,
-      "y": 300,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 0,
-      "blockHeight": 20
-    },
-    {
       "id": "tree-2-2",
       "kind": "tree",
       "x": 282,
@@ -2567,36 +4247,6 @@
       "width": 12,
       "height": 12,
       "rotationDegrees": 0
-    },
-    {
-      "id": "house-3-2",
-      "kind": "house",
-      "x": 350,
-      "y": 300,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 90,
-      "blockHeight": 8
-    },
-    {
-      "id": "house-4-2",
-      "kind": "house",
-      "x": 450,
-      "y": 300,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 0,
-      "blockHeight": 6
-    },
-    {
-      "id": "building-5-2",
-      "kind": "building",
-      "x": 550,
-      "y": 300,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 90,
-      "blockHeight": 20
     },
     {
       "id": "tree-5-2",
@@ -2608,36 +4258,6 @@
       "rotationDegrees": 0
     },
     {
-      "id": "building-6-2",
-      "kind": "building",
-      "x": 650,
-      "y": 300,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 0,
-      "blockHeight": 26
-    },
-    {
-      "id": "house-7-2",
-      "kind": "house",
-      "x": 750,
-      "y": 300,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 90,
-      "blockHeight": 8
-    },
-    {
-      "id": "house-8-2",
-      "kind": "house",
-      "x": 850,
-      "y": 300,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 0,
-      "blockHeight": 6
-    },
-    {
       "id": "tree-8-2",
       "kind": "tree",
       "x": 882,
@@ -2645,36 +4265,6 @@
       "width": 12,
       "height": 12,
       "rotationDegrees": 0
-    },
-    {
-      "id": "building-9-2",
-      "kind": "building",
-      "x": 950,
-      "y": 300,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 90,
-      "blockHeight": 26
-    },
-    {
-      "id": "building-10-2",
-      "kind": "building",
-      "x": 1050,
-      "y": 300,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 0,
-      "blockHeight": 14
-    },
-    {
-      "id": "house-11-2",
-      "kind": "house",
-      "x": 1150,
-      "y": 300,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 90,
-      "blockHeight": 8
     },
     {
       "id": "tree-11-2",
@@ -2686,16 +4276,6 @@
       "rotationDegrees": 0
     },
     {
-      "id": "house-0-3",
-      "kind": "house",
-      "x": 50,
-      "y": 400,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 90,
-      "blockHeight": 6
-    },
-    {
       "id": "tree-0-3",
       "kind": "tree",
       "x": 82,
@@ -2703,26 +4283,6 @@
       "width": 12,
       "height": 12,
       "rotationDegrees": 0
-    },
-    {
-      "id": "building-2-3",
-      "kind": "building",
-      "x": 250,
-      "y": 400,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 90,
-      "blockHeight": 26
-    },
-    {
-      "id": "building-3-3",
-      "kind": "building",
-      "x": 350,
-      "y": 400,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 0,
-      "blockHeight": 14
     },
     {
       "id": "tree-3-3",
@@ -2734,36 +4294,6 @@
       "rotationDegrees": 0
     },
     {
-      "id": "house-4-3",
-      "kind": "house",
-      "x": 450,
-      "y": 400,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 90,
-      "blockHeight": 6
-    },
-    {
-      "id": "house-5-3",
-      "kind": "house",
-      "x": 550,
-      "y": 400,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 0,
-      "blockHeight": 8
-    },
-    {
-      "id": "building-6-3",
-      "kind": "building",
-      "x": 650,
-      "y": 400,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 90,
-      "blockHeight": 14
-    },
-    {
       "id": "tree-6-3",
       "kind": "tree",
       "x": 682,
@@ -2771,36 +4301,6 @@
       "width": 12,
       "height": 12,
       "rotationDegrees": 0
-    },
-    {
-      "id": "building-7-3",
-      "kind": "building",
-      "x": 750,
-      "y": 400,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 0,
-      "blockHeight": 20
-    },
-    {
-      "id": "house-8-3",
-      "kind": "house",
-      "x": 850,
-      "y": 400,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 90,
-      "blockHeight": 6
-    },
-    {
-      "id": "house-9-3",
-      "kind": "house",
-      "x": 950,
-      "y": 400,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 0,
-      "blockHeight": 8
     },
     {
       "id": "tree-9-3",
@@ -2812,66 +4312,6 @@
       "rotationDegrees": 0
     },
     {
-      "id": "building-10-3",
-      "kind": "building",
-      "x": 1050,
-      "y": 400,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 90,
-      "blockHeight": 20
-    },
-    {
-      "id": "building-11-3",
-      "kind": "building",
-      "x": 1150,
-      "y": 400,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 0,
-      "blockHeight": 26
-    },
-    {
-      "id": "building-0-4",
-      "kind": "building",
-      "x": 50,
-      "y": 500,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 0,
-      "blockHeight": 20
-    },
-    {
-      "id": "house-2-4",
-      "kind": "house",
-      "x": 250,
-      "y": 500,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 0,
-      "blockHeight": 6
-    },
-    {
-      "id": "building-3-4",
-      "kind": "building",
-      "x": 350,
-      "y": 500,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 90,
-      "blockHeight": 20
-    },
-    {
-      "id": "building-4-4",
-      "kind": "building",
-      "x": 450,
-      "y": 500,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 0,
-      "blockHeight": 26
-    },
-    {
       "id": "tree-4-4",
       "kind": "tree",
       "x": 482,
@@ -2879,36 +4319,6 @@
       "width": 12,
       "height": 12,
       "rotationDegrees": 0
-    },
-    {
-      "id": "house-5-4",
-      "kind": "house",
-      "x": 550,
-      "y": 500,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 90,
-      "blockHeight": 8
-    },
-    {
-      "id": "house-6-4",
-      "kind": "house",
-      "x": 650,
-      "y": 500,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 0,
-      "blockHeight": 6
-    },
-    {
-      "id": "building-7-4",
-      "kind": "building",
-      "x": 750,
-      "y": 500,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 90,
-      "blockHeight": 26
     },
     {
       "id": "tree-7-4",
@@ -2920,36 +4330,6 @@
       "rotationDegrees": 0
     },
     {
-      "id": "building-8-4",
-      "kind": "building",
-      "x": 850,
-      "y": 500,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 0,
-      "blockHeight": 14
-    },
-    {
-      "id": "house-9-4",
-      "kind": "house",
-      "x": 950,
-      "y": 500,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 90,
-      "blockHeight": 8
-    },
-    {
-      "id": "house-10-4",
-      "kind": "house",
-      "x": 1050,
-      "y": 500,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 0,
-      "blockHeight": 6
-    },
-    {
       "id": "tree-10-4",
       "kind": "tree",
       "x": 1082,
@@ -2957,46 +4337,6 @@
       "width": 12,
       "height": 12,
       "rotationDegrees": 0
-    },
-    {
-      "id": "building-11-4",
-      "kind": "building",
-      "x": 1150,
-      "y": 500,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 90,
-      "blockHeight": 14
-    },
-    {
-      "id": "building-0-5",
-      "kind": "building",
-      "x": 50,
-      "y": 600,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 90,
-      "blockHeight": 26
-    },
-    {
-      "id": "building-1-5",
-      "kind": "building",
-      "x": 150,
-      "y": 600,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 0,
-      "blockHeight": 14
-    },
-    {
-      "id": "house-2-5",
-      "kind": "house",
-      "x": 250,
-      "y": 600,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 90,
-      "blockHeight": 6
     },
     {
       "id": "tree-2-5",
@@ -3008,36 +4348,6 @@
       "rotationDegrees": 0
     },
     {
-      "id": "house-3-5",
-      "kind": "house",
-      "x": 350,
-      "y": 600,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 0,
-      "blockHeight": 8
-    },
-    {
-      "id": "building-4-5",
-      "kind": "building",
-      "x": 450,
-      "y": 600,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 90,
-      "blockHeight": 14
-    },
-    {
-      "id": "building-5-5",
-      "kind": "building",
-      "x": 550,
-      "y": 600,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 0,
-      "blockHeight": 20
-    },
-    {
       "id": "tree-5-5",
       "kind": "tree",
       "x": 582,
@@ -3045,36 +4355,6 @@
       "width": 12,
       "height": 12,
       "rotationDegrees": 0
-    },
-    {
-      "id": "house-6-5",
-      "kind": "house",
-      "x": 650,
-      "y": 600,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 90,
-      "blockHeight": 6
-    },
-    {
-      "id": "house-7-5",
-      "kind": "house",
-      "x": 750,
-      "y": 600,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 0,
-      "blockHeight": 8
-    },
-    {
-      "id": "building-8-5",
-      "kind": "building",
-      "x": 850,
-      "y": 600,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 90,
-      "blockHeight": 20
     },
     {
       "id": "tree-8-5",
@@ -3086,36 +4366,6 @@
       "rotationDegrees": 0
     },
     {
-      "id": "building-9-5",
-      "kind": "building",
-      "x": 950,
-      "y": 600,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 0,
-      "blockHeight": 26
-    },
-    {
-      "id": "house-10-5",
-      "kind": "house",
-      "x": 1050,
-      "y": 600,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 90,
-      "blockHeight": 6
-    },
-    {
-      "id": "house-11-5",
-      "kind": "house",
-      "x": 1150,
-      "y": 600,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 0,
-      "blockHeight": 8
-    },
-    {
       "id": "tree-11-5",
       "kind": "tree",
       "x": 1182,
@@ -3123,16 +4373,6 @@
       "width": 12,
       "height": 12,
       "rotationDegrees": 0
-    },
-    {
-      "id": "house-0-6",
-      "kind": "house",
-      "x": 50,
-      "y": 700,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 0,
-      "blockHeight": 6
     },
     {
       "id": "tree-0-6",
@@ -3144,36 +4384,6 @@
       "rotationDegrees": 0
     },
     {
-      "id": "building-1-6",
-      "kind": "building",
-      "x": 150,
-      "y": 700,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 90,
-      "blockHeight": 20
-    },
-    {
-      "id": "building-2-6",
-      "kind": "building",
-      "x": 250,
-      "y": 700,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 0,
-      "blockHeight": 26
-    },
-    {
-      "id": "house-3-6",
-      "kind": "house",
-      "x": 350,
-      "y": 700,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 90,
-      "blockHeight": 8
-    },
-    {
       "id": "tree-3-6",
       "kind": "tree",
       "x": 382,
@@ -3181,36 +4391,6 @@
       "width": 12,
       "height": 12,
       "rotationDegrees": 0
-    },
-    {
-      "id": "house-4-6",
-      "kind": "house",
-      "x": 450,
-      "y": 700,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 0,
-      "blockHeight": 6
-    },
-    {
-      "id": "building-5-6",
-      "kind": "building",
-      "x": 550,
-      "y": 700,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 90,
-      "blockHeight": 26
-    },
-    {
-      "id": "building-6-6",
-      "kind": "building",
-      "x": 650,
-      "y": 700,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 0,
-      "blockHeight": 14
     },
     {
       "id": "tree-6-6",
@@ -3222,36 +4402,6 @@
       "rotationDegrees": 0
     },
     {
-      "id": "house-7-6",
-      "kind": "house",
-      "x": 750,
-      "y": 700,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 90,
-      "blockHeight": 8
-    },
-    {
-      "id": "house-8-6",
-      "kind": "house",
-      "x": 850,
-      "y": 700,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 0,
-      "blockHeight": 6
-    },
-    {
-      "id": "building-9-6",
-      "kind": "building",
-      "x": 950,
-      "y": 700,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 90,
-      "blockHeight": 14
-    },
-    {
       "id": "tree-9-6",
       "kind": "tree",
       "x": 982,
@@ -3259,46 +4409,6 @@
       "width": 12,
       "height": 12,
       "rotationDegrees": 0
-    },
-    {
-      "id": "building-10-6",
-      "kind": "building",
-      "x": 1050,
-      "y": 700,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 0,
-      "blockHeight": 20
-    },
-    {
-      "id": "house-11-6",
-      "kind": "house",
-      "x": 1150,
-      "y": 700,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 90,
-      "blockHeight": 8
-    },
-    {
-      "id": "house-0-7",
-      "kind": "house",
-      "x": 50,
-      "y": 800,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 90,
-      "blockHeight": 6
-    },
-    {
-      "id": "house-1-7",
-      "kind": "house",
-      "x": 150,
-      "y": 800,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 0,
-      "blockHeight": 8
     },
     {
       "id": "tree-1-7",
@@ -3310,36 +4420,6 @@
       "rotationDegrees": 0
     },
     {
-      "id": "building-2-7",
-      "kind": "building",
-      "x": 250,
-      "y": 800,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 90,
-      "blockHeight": 14
-    },
-    {
-      "id": "building-3-7",
-      "kind": "building",
-      "x": 350,
-      "y": 800,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 0,
-      "blockHeight": 20
-    },
-    {
-      "id": "house-4-7",
-      "kind": "house",
-      "x": 450,
-      "y": 800,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 90,
-      "blockHeight": 6
-    },
-    {
       "id": "tree-4-7",
       "kind": "tree",
       "x": 482,
@@ -3347,36 +4427,6 @@
       "width": 12,
       "height": 12,
       "rotationDegrees": 0
-    },
-    {
-      "id": "house-5-7",
-      "kind": "house",
-      "x": 550,
-      "y": 800,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 0,
-      "blockHeight": 8
-    },
-    {
-      "id": "building-6-7",
-      "kind": "building",
-      "x": 650,
-      "y": 800,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 90,
-      "blockHeight": 20
-    },
-    {
-      "id": "building-7-7",
-      "kind": "building",
-      "x": 750,
-      "y": 800,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 0,
-      "blockHeight": 26
     },
     {
       "id": "tree-7-7",
@@ -3388,36 +4438,6 @@
       "rotationDegrees": 0
     },
     {
-      "id": "house-8-7",
-      "kind": "house",
-      "x": 850,
-      "y": 800,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 90,
-      "blockHeight": 6
-    },
-    {
-      "id": "house-9-7",
-      "kind": "house",
-      "x": 950,
-      "y": 800,
-      "width": 24,
-      "height": 20,
-      "rotationDegrees": 0,
-      "blockHeight": 8
-    },
-    {
-      "id": "building-10-7",
-      "kind": "building",
-      "x": 1050,
-      "y": 800,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 90,
-      "blockHeight": 26
-    },
-    {
       "id": "tree-10-7",
       "kind": "tree",
       "x": 1082,
@@ -3425,16 +4445,6 @@
       "width": 12,
       "height": 12,
       "rotationDegrees": 0
-    },
-    {
-      "id": "building-11-7",
-      "kind": "building",
-      "x": 1150,
-      "y": 800,
-      "width": 40,
-      "height": 34,
-      "rotationDegrees": 0,
-      "blockHeight": 14
     }
   ],
   "style": {

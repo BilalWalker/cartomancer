@@ -60,10 +60,13 @@ describe("city areas and props", () => {
 
   it("has a moderate number of props with block heights on buildings and houses", () => {
     expect(layout.props.length).toBeGreaterThanOrEqual(60);
-    expect(layout.props.length).toBeLessThanOrEqual(150);
+    // Composite buildings are 2 to 4 parts each, so the count is higher than with one prop per block.
+    expect(layout.props.length).toBeLessThanOrEqual(260);
     expect(new Set(layout.props.map((p) => p.id)).size).toBe(layout.props.length);
     const kinds = new Set(layout.props.map((p) => p.kind));
-    expect(kinds).toEqual(new Set(["building", "house", "tree"]));
+    for (const kind of kinds) expect(["building", "house", "tower", "tree"]).toContain(kind);
+    expect(kinds.has("building")).toBe(true);
+    expect(kinds.has("tree")).toBe(true);
     for (const p of layout.props) {
       expect(p.width).toBeGreaterThan(0);
       expect(p.height).toBeGreaterThan(0);
@@ -71,7 +74,9 @@ describe("city areas and props", () => {
       expect(p.x).toBeLessThan(WORLD_WIDTH);
       expect(p.y).toBeGreaterThan(0);
       expect(p.y).toBeLessThan(WORLD_HEIGHT);
-      if (p.kind === "building" || p.kind === "house") expect(p.blockHeight).toBeGreaterThan(0);
+      if (p.kind === "building" || p.kind === "house" || p.kind === "tower") {
+        expect(p.blockHeight).toBeGreaterThan(0);
+      }
     }
   });
 

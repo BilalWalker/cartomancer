@@ -8,6 +8,7 @@ import type {
   RoadData,
   RoadKind,
 } from "@kit/index.js";
+import { buildBuildings, type BuildingSite } from "./building-generator.js";
 
 export interface CityLayout {
   nodes: NodeData[];
@@ -159,44 +160,38 @@ const BLOCKED_AREAS: BlockedAreaData[] = [
 /** Blocks (columns 0 to 11, rows 0 to 7) that the lake or ridge touches. */
 const NO_PROP_BLOCKS = new Set<string>(["1-3", "1-4", "10-0", "10-1", "11-0", "11-1"]);
 
-function buildProps(): PropData[] {
-  const props: PropData[] = [];
+/** Seed of the building generator. Changing it changes the town's buildings. */
+export const CITY_SEED = 1;
+
+/** One site per street block that the lake and ridge leave free. */
+function buildSites(): BuildingSite[] {
+  const sites: BuildingSite[] = [];
   for (let row = 0; row < GRID_ROWS - 1; row += 1) {
     for (let col = 0; col < GRID_COLUMNS - 1; col += 1) {
       if (NO_PROP_BLOCKS.has(`${col}-${row}`)) continue;
-      // Centre of the block between four streets.
-      const cx = col * SPACING + SPACING / 2;
-      const cy = MARGIN_Y + row * SPACING + SPACING / 2;
-      const tall = (col * 3 + row * 5) % 4 < 2;
-      if (tall) {
-        props.push({
-          id: `building-${col}-${row}`,
-          kind: "building",
-          x: cx,
-          y: cy,
-          width: 40,
-          height: 34,
-          rotationDegrees: (col + row) % 2 === 0 ? 0 : 90,
-          blockHeight: 14 + ((col + row) % 3) * 6,
-        });
-      } else {
-        props.push({
-          id: `house-${col}-${row}`,
-          kind: "house",
-          x: cx,
-          y: cy,
-          width: 24,
-          height: 20,
-          rotationDegrees: (col + row) % 2 === 0 ? 0 : 90,
-          blockHeight: 6 + (col % 2) * 2,
-        });
-      }
+      sites.push({
+        id: `building-${col}-${row}`,
+        // Centre of the block between four streets.
+        cx: col * SPACING + SPACING / 2,
+        cy: MARGIN_Y + row * SPACING + SPACING / 2,
+        rotationDegrees: (col + row) % 2 === 0 ? 0 : 90,
+      });
+    }
+  }
+  return sites;
+}
+
+function buildTrees(): PropData[] {
+  const trees: PropData[] = [];
+  for (let row = 0; row < GRID_ROWS - 1; row += 1) {
+    for (let col = 0; col < GRID_COLUMNS - 1; col += 1) {
+      if (NO_PROP_BLOCKS.has(`${col}-${row}`)) continue;
       if ((col + 2 * row) % 3 === 0) {
-        props.push({
+        trees.push({
           id: `tree-${col}-${row}`,
           kind: "tree",
-          x: cx + 32,
-          y: cy + 32,
+          x: col * SPACING + SPACING / 2 + 32,
+          y: MARGIN_Y + row * SPACING + SPACING / 2 + 32,
           width: 12,
           height: 12,
           rotationDegrees: 0,
@@ -204,13 +199,27 @@ function buildProps(): PropData[] {
       }
     }
   }
-  return props;
+  return trees;
+}
+
+const NODES = buildNodes();
+const ROADS = buildRoads();
+
+/** The town's props (building parts, then trees) for one generator seed. */
+export function buildProps(seed: number): PropData[] {
+  const buildings = buildBuildings(buildSites(), seed, {
+    nodes: NODES,
+    roads: ROADS,
+    blockedAreas: BLOCKED_AREAS,
+  });
+  const parts: PropData[] = buildings.flatMap((b) => b.parts.map((part) => ({ ...part })));
+  return [...parts, ...buildTrees()];
 }
 
 export const layout: CityLayout = {
-  nodes: buildNodes(),
-  roads: buildRoads(),
+  nodes: NODES,
+  roads: ROADS,
   places: PLACES,
   blockedAreas: BLOCKED_AREAS,
-  props: buildProps(),
+  props: buildProps(CITY_SEED),
 };
