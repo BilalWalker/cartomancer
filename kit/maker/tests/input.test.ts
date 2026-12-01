@@ -369,3 +369,30 @@ describe("select, choose and onChange (what the panels use)", () => {
     expect(seen).toHaveLength(3);
   });
 });
+
+describe("open clears the selection (early look finding F2)", () => {
+  it("forgets a selected road even when the opened map has a road with the same id", () => {
+    const changes: Array<{ id: string | null }> = [];
+    const t = setup((change) => void changes.push({ id: change.selection?.id ?? null }));
+    t.key("R");
+    t.tap({ x: 200, y: 300 }, 1000);
+    t.tap({ x: 600, y: 300 }, 2000);
+    t.tap({ x: 600, y: 300 }, 2100);
+    const road = t.doc().roads[0]!;
+    t.toolButtons.select.click();
+    t.tap({ x: 400, y: 300 }, 5000);
+    expect(t.input.state.selection).toEqual({ type: "road", id: road.id });
+
+    // The opened map holds a road and nodes with the same ids at other places.
+    const opened = {
+      ...blankDocument(SIZE),
+      nodes: t.doc().nodes.map((n) => ({ ...n, y: n.y + 100 })),
+      roads: [road],
+    };
+    t.input.commit(opened, { clearSelection: true, fit: true });
+
+    expect(t.input.state.selection).toBeNull();
+    expect(t.announce.textContent).toBe(status.nothingSelected);
+    expect(changes[changes.length - 1]).toEqual({ id: null });
+  });
+});

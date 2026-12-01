@@ -1,0 +1,63 @@
+import type { Page } from "@playwright/test";
+
+import { counts, expect, openFile, openMaker, selection, test, worldToPage } from "./helpers";
+
+// Checks for the fixes of the early look (task 3.2), one per finding.
+
+const WALLED = {
+  formatVersion: 1,
+  nodes: [
+    { id: "n1", x: 100, y: 300 },
+    { id: "n2", x: 500, y: 300 },
+    { id: "n3", x: 100, y: 500 },
+    { id: "n4", x: 500, y: 500 },
+    { id: "n5", x: 650, y: 120 },
+  ],
+  roads: [
+    { id: "r1", fromNodeId: "n1", toNodeId: "n2", width: 12, kind: "main" },
+    { id: "r2", fromNodeId: "n3", toNodeId: "n4", width: 12, kind: "side" },
+  ],
+  places: [],
+  blockedAreas: [
+    {
+      id: "a1",
+      kind: "wall",
+      polygon: [
+        { x: 280, y: 220 },
+        { x: 320, y: 220 },
+        { x: 320, y: 400 },
+        { x: 280, y: 400 },
+      ],
+    },
+  ],
+  props: [],
+  style: { colors: {}, lineStyles: {} },
+};
+
+async function openWalled(page: Page): Promise<void> {
+  await openFile(page, {
+    name: "walled.map.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(WALLED)),
+  });
+  await expect(page.locator("#status-line")).toContainText("walled.map.json");
+}
+
+test("F2: opening a map forgets the selection, also when it has a road with the same id", async ({ page }) => {
+  await openMaker(page);
+  await page.click("#tool-road");
+  const a = await worldToPage(page, 100, 300);
+  const b = await worldToPage(page, 500, 300);
+  await page.mouse.click(a.x, a.y);
+  await page.mouse.click(b.x, b.y);
+  await page.keyboard.press("Enter");
+  await page.click("#tool-select");
+  const on = await worldToPage(page, 300, 300);
+  await page.mouse.click(on.x, on.y);
+  expect(await selection(page)).toMatchObject({ type: "road", id: "r1" });
+
+  await openWalled(page);
+  expect(await counts(page)).toMatchObject({ roads: 2 });
+  expect(await selection(page)).toBeNull();
+  await expect(page.locator("#details-body")).toHaveText("Nothing is selected.");
+});
