@@ -72,6 +72,14 @@ export interface SnapOptions {
   size: WorkAreaSize;
 }
 
+/** A plain remark a command returns next to the new Document. */
+export interface EditNote {
+  code: "overlap" | "doubled-point";
+  at: Pt;
+}
+
+export type EditError = { error: "bad-number" };
+
 export type ProblemCode =
   | "kit-error"
   | "blocked-road"
