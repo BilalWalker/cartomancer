@@ -87,12 +87,7 @@ button[aria-pressed="true"] {
 
 /* Touch: targets of 44 px */
 
-@media (pointer: coarse) {
-  button {
-    min-height: 44px;
-    min-width: 44px;
-  }
-}
+/* The rule for fingers is at the end of the file, after the fields' own rules. */
 
 /* Header, Tool bar, status line */
 
@@ -350,4 +345,18 @@ html[data-editing="false"][data-view="try"] #editor {
 html[data-editing="false"] #editor-canvas {
   height: 50vh;
   min-height: 12rem;
+}
+
+/* Touch: targets of 44 px. This comes last so it wins over the rules above. */
+
+@media (pointer: coarse) {
+  button,
+  select,
+  input[type="text"] {
+    min-height: 44px;
+  }
+
+  button {
+    min-width: 44px;
+  }
 }

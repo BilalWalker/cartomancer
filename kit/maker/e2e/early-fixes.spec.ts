@@ -59,6 +59,23 @@ test("F3: a selected blocked road keeps its red", async ({ page }) => {
   expect(after).toBeGreaterThan(before * 0.7);
 });
 
+test.describe("F6: touch targets", () => {
+  test.use({ viewport: { width: 820, height: 1180 }, hasTouch: true });
+
+  test("buttons, selects and text fields are at least 44 px high", async ({ page }) => {
+    await openMaker(page);
+    const heights = await page.evaluate(() =>
+      Array.from(document.querySelectorAll("button, select, input[type=text]"))
+        .map((el) => ({ id: el.id, box: el.getBoundingClientRect() }))
+        .filter((item) => item.box.width > 0 && item.box.height > 0)
+        .map((item) => ({ id: item.id, height: Math.round(item.box.height) })),
+    );
+    expect(heights.some((h) => h.id === "grid-step")).toBe(true);
+    expect(heights.some((h) => h.id === "save-name")).toBe(true);
+    expect(heights.filter((h) => h.height < 44)).toEqual([]);
+  });
+});
+
 test("F2: opening a map forgets the selection, also when it has a road with the same id", async ({ page }) => {
   await openMaker(page);
   await page.click("#tool-road");
