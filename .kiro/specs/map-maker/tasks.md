@@ -2,29 +2,32 @@
 
 ## Overview
 
-Block F builds the Map_Maker in `kit/maker/`, from the kit's spec template adapted to a tool (Requirement 27). The plan has 14 task groups (0 to 13) in four Stages, each ending with a stop task that gives a short Stage_Report and waits for the user's answer "go":
+Block F builds the Map_Maker in `kit/maker/`, from the kit's spec template adapted to a tool (Requirement 27). Stage 1 (groups 0 to 5) is finished. The remaining work is in this order, and everything in it stays inside `kit/maker/`:
 
-1. Group 0, setup: scaffold, kit support log, the planned `saveMap` export (KS0), kit change decision, Timing_Harness, scans.
-2. Stage 1, core (groups 1 to 5): pure core, page with roads, select, move, delete, pan, zoom, undo, redo, live check, export, import; then the Early_Look (3.1), the "fixes from the look" slot (3.2), the City Run rider (4) and the Stage 1 stop (5).
-3. Stage 2, things on the map (groups 6 to 9): the generator moves into the kit (6), places, blocked areas, block props, the building tool, the background picture (7), browser checks and fixes (8), the Stage 2 stop (9).
-4. Stage 3, try it (groups 10 and 11): Try_It session and panel, browser checks and fixes (10), the Stage 3 stop (11).
-5. Stage 4, comfort (groups 12 and 13): autosave and start over, keyboard, help, small screen, speed measurement, hook check, docs, Template_Notes (12), the final stop (13).
+1. Group 6, review fixes: no list of product names anywhere (6.1), a cheap build test (6.2), a one-line hint for the active tool (6.3).
+2. Group 7, part A: the Place tool.
+3. Group 8, part B: the Try it panel in full, followed by a stop task (8.5): short report, wait for "go".
+4. Group 9, part C: the blocked area tool and the block prop tool, with browser checks.
+5. Group 10, part D: autosave and start over, keyboard use for every tool, help panel, small-screen layout, then speed measurement, hook check, docs and Template_Notes, followed by the final stop task (10.10): short report, wait for "go".
 
-The design refers to tasks by the ids of this file: kit support log 0.2, `saveMap` export 0.3, defect decision 0.4, Timing_Harness 0.5, test probe 2.6, Early_Look 3.1, fixes from the look 3.2, generator move 6.1, hide and show checks 8.1 and 10.3, hook check 12.7, Template_Notes 12.9.
+Out of scope here: built later by the user on another branch (credits are short): the move of the building generator into the kit (KS1), the building tool and the background picture. They are removed from this plan and from the requirements and design. No remaining task touches `apps/`, `kit/engine/` or `kit/starter/`.
+
+The design refers to tasks by the ids of this file: kit support log 0.2, `saveMap` export 0.3, defect decision 0.4, Timing_Harness 0.5, test probe 2.6, Early_Look 3.1, fixes from the look 3.2, hide and show checks 9.3 and 8.3, hook check 10.8, Template_Notes 10.9.
 
 ## Working rules
 
 - Each task ends with its own commit that holds the code and its tests. A task with several sub-tasks of the same parent may commit them together; sub-tasks of different parents never share a commit. Every commit builds and passes the Default_Suite.
-- Before each commit run, each as its own command: `npm test` in `kit/maker/`; also `npm --prefix kit/engine run test` and, in `kit/`, `npm run test:kit` before a commit that touches `kit/`; `npm test` in `apps/city-run/` before a commit that touches City Run. Before a commit that adds a property test, run `npm run test:timing` in `kit/maker/` and write the alone time of each new property test in the commit body.
-- Commit subject `Area: what changed` (`Maker:`, `City Run:`, `Starter:`, `Specs:`), at most 72 characters, body wrapped at 72 characters saying why and how it was verified. Branch `wip/build` only; never switch branches and never touch `main`. Stage by path (`git add <path>`), never `git add -A` or `git add .`. Never use `git reset`; fix staging with `git restore --staged <path>`. No attribution lines. Never push.
-- Only these may change files outside `kit/maker/`: the `saveMap` export (0.3: `kit/engine/src/index.ts`, the engine API doc, the kit steering file `kit/.kiro/steering/` and its facts test, one commit of its own), the generator move (6.1: `kit/starter/`, City Run imports, kit docs), the City Run rider (4: `apps/city-run/`), a kit defect or missing export fix (0.4: `kit/engine/`, own commit, own test, doc line), and the spec files. No other task touches `kit/` or `apps/`. No file under `kit/.kiro/templates/` is changed.
-- The Map_Maker imports the kit through `@kit/index.js` (and `@starter/...` after 6.1) only. Pure_Code under `src/model/` reads no clock, no DOM, no storage.
+- Before each commit run, each as its own command: `npm test` in `kit/maker/`. Before a commit that adds a property test, run `npm run test:timing` in `kit/maker/` and write the alone time of each new property test in the commit body.
+- Commit subject `Area: what changed` (`Maker:`, `Specs:`), at most 72 characters, body wrapped at 72 characters saying why and how it was verified. Branch `wip/build` only; never switch branches and never touch `main`. Stage by path (`git add <path>`), never `git add -A` or `git add .`. Never use `git reset`; fix staging with `git restore --staged <path>`. No attribution lines. Never push.
+- Files outside `kit/maker/` may change only in these cases: the spec files, and the one line of the root steering file in 6.1. History, finished and not to be repeated: the `saveMap` export (0.3) and the City Run rider (4.1) changed files outside `kit/maker/`. No remaining task touches `apps/`, `kit/engine/`, `kit/starter/` or `kit/.kiro/templates/`.
+- Stop at once and report if a fault needs a change outside `kit/maker/`. Make no such change.
+- The Map_Maker imports the kit through `@kit/index.js` only. Pure_Code under `src/model/` reads no clock, no DOM, no storage.
 - Every property test uses `numRuns` of at least 100, small generated Documents, and runs alone in under 1 second and also in the three-at-once run of the Timing_Harness. No test is skipped, no time limit is raised, no threshold is loosened. A test that cannot be made to pass is reported, not changed.
-- Status marks in this file and in `tasks.meta.json` are committed only at the Stage stops (5, 9, 11, 13), in one commit. A spec amendment is one commit for requirements, design and tasks together.
+- Status marks in this file and in `tasks.meta.json` are committed only at the stops (8.5 and 10.10), in one commit. A spec amendment is one commit for requirements, design and tasks together.
 - Shell: one command per call, no chains with `;` or `&&`, no pipes. Files are created and edited with file tools. Long-running servers (`vite`, `vite preview`) are started as background processes, never as foreground commands.
 - A finding of an Early_Look or of a browser check is turned into a task or listed as open at once; it is never left only in a log.
 - Effort: aim for 600 credits and stop and report at 700, wherever the work is. This line is the only place a figure appears; no credit figure goes into a report, a commit or any other file.
-- At each Stage stop give: the real `git status` output, the commits of the Stage, test results with times (Default_Suite, Timing_Harness, E2E_Suite), what works, what is not done or not verified, said plainly. Then wait for "go".
+- At each stop give: the real `git status` output, the commits since the last stop, test results with times (Default_Suite, Timing_Harness, E2E_Suite), what works, what is not done or not verified, said plainly. Then wait for "go".
 
 ## Tasks
 
@@ -103,82 +106,71 @@ The design refers to tasks by the ids of this file: kit support log 0.2, `saveMa
   - [x] 5.1 Run the Default_Suite, `npm run test:timing` (alone and three at once), the E2E_Suite of the maker and of City Run, `npm --prefix kit/engine run test` and `npm run test:kit` in `kit/`. Mark the finished tasks of groups 0 to 4 in `tasks.md` and `tasks.meta.json` and commit them: `Specs: mark map-maker stage 1 tasks done`. Give the Stage_Report: what works (new map, roads with junctions, select, move, delete, pan, zoom, undo, redo, live check, export, import of both shipped maps, the rider), the kit change KS0 (the `saveMap` export) with its commit, the Early_Look findings and what was fixed or left open, the commits, the test results with times, and anything not done or not verified. Then stop and wait for "go".
     - _Requirements: 25.1, 25.2, 25.5_
 
-- [ ] 6. Stage 2: generator into the kit
-  - [~] 6.1 Move the Building_Generator (kit change KS1). Create `kit/starter/` (`package.json`, `tsconfig.json`, `vitest.config.ts`, `README.md`); move `apps/city-run/src/building-generator.ts` and `apps/city-run/src/run/rng.ts` to `kit/starter/src/` with the move tool; make `apps/city-run/src/run/rng.ts` a one-line re-export of `@starter/rng.js`; add the alias `@starter` to City Run's `vite.config.ts`, `vitest.config.ts` and `tsconfig.json` and to the maker's; change the imports in City Run's `src/city-layout.ts` and in the three City Run tests that import the generator. Add `kit/starter/tests/` (determinism by seed, parts inside the 48 envelope, simple share between 25 and 40 percent, `PlacementContext` rejection). Add a line to `kit/README.md` and a run line to `kit/.kiro/steering/application-rules.md`, and update the steering facts test where it checks that text. Run `npm install` in `kit/starter/`, then `npm --prefix kit/starter run test`, `npm --prefix kit/engine run test`, `npm run test:kit` in `kit/`, `npm test` and `npm run test:e2e` in `apps/city-run/`. The City Run city map must be byte-identical afterwards (the existing `city-buildings-map` test covers it). One commit: `Starter: move building generator into the kit`.
-    - _Requirements: 14.1, 23.1, 23.2, 23.5_
+- [ ] 6. Review fixes (inside `kit/maker/` only)
+  - [ ] 6.1 Remove the real product and game name list. In `kit/maker/tests/scans.test.ts` delete the name word list and the product-name scan test; keep the import scan and the clock scan. Search `kit/maker/` (source, tests, docs, scripts, README) for any real product or game name and remove each one found, so the repository holds no such name anywhere, test files and docs included; the search term list is typed once into the search call and is not saved in any file. Add one line to the root steering file `.kiro/steering/project-rules.md` (it exists): no list of real product or game names may be kept anywhere in the repository, including tests. Requirement 1.5 is already reworded in the spec (names simply do not appear; no scan). Run `npm test` in `kit/maker/`. Commit: `Maker: remove product name list and its scan`.
+    - _Requirements: 1.2, 1.5, 1.6_
+  - [ ] 6.2 Make the build-output test cheap. In `tests/page.test.ts`, the test "makes static files with relative paths and no absolute URL" runs a full build inside the test body and is slow when three suites run at once. Build once outside the test body (at module level, at collection time, or in a Vitest `globalSetup`), or move the build-output check into the browser-check run (`npm run test:e2e`); the test must pass in the three-at-once run of `npm run test:timing`. No time limit is raised and no assertion is loosened or skipped. Run `npm test` and `npm run test:timing`. Commit: `Maker: make the build output test cheap`.
+    - _Requirements: 1.1, 22.2, 22.3_
+  - [ ] 6.3 One-line hint for the active tool. While drawing, show a one-line hint near the canvas for the active tool; for the Road tool: "Click to add points. Enter finishes. Escape cancels." The words live in `src/voice.ts` (a hint for every tool that is wired now: Select and Road; each later tool task adds its own hint with its own test). A unit test checks that every wired tool has a hint, that the hint changes with the tool, and that the Road hint reads as above; an e2e check chooses the Road tool and sees the hint near the canvas. Run `npm test` and `npm run test:e2e`. Commit: `Maker: show a one-line hint for the active tool`.
+    - _Requirements: 19.5, 3.8, 21.3_
 
-- [ ] 7. Stage 2: things on the map
-  - [~] 7.1 Places. Commands in `src/model/places.ts` (add, rename, category, move, delete; name 1 to 60 characters not only spaces; category list and free text of 1 to 30 characters), the Place Tool in the tool machine (key P), the add-Place dialog (name, category), the Details panel for a Place, the `same-name` hint, the voice words. Unit tests and the tool-machine table for the Place Tool; property: any sequence of Place commands leaves a Document that the Engine loads. Commit: `Maker: add places`.
-    - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 18.1_
-  - [~] 7.2 Blocked areas. Commands in `src/model/areas.ts` (add with at least 3 points, kind, move vertex, move whole, delete), the Area Tool (key A, finish with Enter or double click, plain message for fewer than 3 points), vertex handles and a whole-area drag, the Details panel, the kinds `mountain`, `water`, `wall`. Unit tests and the tool-machine table; a test that a Road through an area is listed by the Check and marked red (kit notice); property: area commands leave a loadable Document. Commit: `Maker: add blocked areas`.
-    - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 8.3_
-  - [~] 7.3 Block props. Commands in `src/model/props.ts` (add with the kind defaults of Requirement 13.2, set width, depth, `blockHeight`, rotation, move, delete; bad numbers keep the old value), the Block Tool (key B), the Details panel fields, imported Props of other kinds kept and listed as unchanged. Unit tests; property: Prop commands leave a loadable Document and never touch Props of other kinds. Commit: `Maker: add block props with a height`.
-    - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5_
-  - [~] 7.4 Building tool. `placeBuilding` and `buildingGroupOf` in `src/model/building.ts` using `@starter/building-generator.js`, the Building Tool (key G, preview of the footprint, "Another shape" next seed, the "no room" message), group select and group delete as one History step. Unit tests (no room next to a Road or an area, group pattern, import keeps the parts as ordinary Props). Property: Property 15 (a Building is one step). Commit: `Maker: add building tool using the kit generator`.
-    - **Property 15: A Building is one step**
-    - _Requirements: 14.2, 14.3, 14.4, 14.5, 14.6, 14.7_
-  - [~] 7.5 Background picture. `src/ui/picture.ts` (read, decode, `asImageHandle`, types and the 20 MB limit, plain errors), the Picture Tool and panel (key I; scale, opacity from 0.1 to 1, Remove), `setBackground` and `removeBackground` commands, the `images` lookup passed to the editor layers, the missing-picture note and chooser on import, the "no position in the format" line. Unit tests for the commands and the lookup; K9 is confirmed in 8.1. Commit: `Maker: add background picture`.
-    - _Requirements: 15.1, 15.2, 15.3, 15.4, 15.5, 15.6, 15.7, 10.6, 9.6_
+- [ ] 7. Part A: places
+  - [ ] 7.1 Places. Commands in `src/model/places.ts` (add, rename, category, move, delete; name 1 to 60 characters not only spaces; category list and free text of 1 to 30 characters), the Place Tool in the tool machine (key P), the add-Place dialog (name, category), the Details panel for a Place, the `same-name` hint, the voice words, and the Place Tool's one-line hint (6.3). Unit tests and the tool-machine table for the Place Tool; property: any sequence of Place commands leaves a Document that the Engine loads. Commit: `Maker: add places`.
+    - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 18.1, 19.5_
 
-- [ ] 8. Stage 2: browser checks and fixes
-  - [~] 8.1 Browser checks for Stage 2: a Place added by mouse and named, a Blocked_Area drawn by keyboard, a Block_Prop and a Building dropped by touch at 820, group delete and undo of a Building, a picture chosen through the file chooser and traced over (K9 pixel check), the editor canvas hidden and shown (`display: none` at 1280, tab switch at 375) with pixels after the show and no leftover error note (design: hidden and zero-size views), export of the whole map loaded by `Engine.loadMap` with a route from one Place to another. Confirm K9 in `docs/kit-support.md`. Commit: `Maker: add browser checks for stage 2`.
-    - _Requirements: 22.4, 27.4, 15.3_
-  - [~] 8.2 Fixes from the Stage 2 browser checks (reserved, empty at first). Same rule as 3.2: each finding becomes a sub-task with its fix and test in one commit, or is listed as open at once. If there is nothing to fix, write "nothing to fix" in `docs/stage-notes.md` and make no commit here.
-    - _Requirements: 27.3_
-
-- [ ] 9. Stage 2 stop
-  - [~] 9.1 Run all suites as in 5.1. Mark the finished tasks of groups 6 to 8 and commit the status files: `Specs: mark map-maker stage 2 tasks done`. Give the Stage_Report (what works: places, blocked areas, block props, building tool, background picture; the kit change KS1 with its commit; findings fixed or open; test results with times; not done or not verified). Stop and wait for "go".
-    - _Requirements: 25.1, 25.2, 25.5_
-
-- [ ] 10. Stage 3: Try it
-  - [~] 10.1 Add `src/model/try-session.ts` (`TrySession` as in the design: `load`, `setStart`, `setDestination`, `snapshot`, default start). Unit tests: first load, a changed map keeps start and destination, a deleted destination Place clears with a note, a refused load keeps the old map and gives the message, no route when there is no way with the Engine's message. Property: Property 14 (Try_It stays consistent after edits). Commit: `Maker: add try-it session with consistency property`.
+- [ ] 8. Part B: Try it
+  - [ ] 8.1 Add `src/model/try-session.ts` (`TrySession` as in the design: `load`, `setStart`, `setDestination`, `snapshot`, default start). Unit tests: first load, a changed map keeps start and destination, a deleted destination Place clears with a note, a refused load keeps the old map and gives the message, no route when there is no way with the Engine's message. Property: Property 14 (Try_It stays consistent after edits). Commit: `Maker: add try-it session with consistency property`.
     - **Property 14: Try_It stays consistent after edits**
     - _Requirements: 16.3, 16.4, 16.6, 16.7, 16.8, 16.9_
-  - [~] 10.2 Try_It panel `src/ui/try-panel.ts`: `mountFullMap` on its canvas with `onSelect`, `onNotice`, `liveRegion` and `images`; the Flat or Tilted switch (destroy then mount again, or two canvases if K5 fails); Start and Destination Place lists; "Next click sets Destination or Start" through `onSelect` (or the list-only fallback if K6 fails); the guidance line and the live region; the no-way message; the 250 ms update from the Document through the Debouncer; "Fit"; the wrapper that waits for a size. Unit tests with fake mounts: options passed, switch, update, no-way, `ViewError` shown while the editor goes on. Commit: `Maker: add try-it panel with flat and tilted views`.
+  - [ ] 8.2 Try_It panel `src/ui/try-panel.ts`: `mountFullMap` on its canvas with `onSelect`, `onNotice` and `liveRegion`; the Flat or Tilted switch (destroy then mount again, or two canvases if K5 fails); Start and Destination Place lists; "Next click sets Destination or Start" through `onSelect` (or the list-only fallback if K6 fails); the guidance line and the live region; the no-way message; the 250 ms update from the Document through the Debouncer; "Fit"; the wrapper that waits for a size. Unit tests with fake mounts: options passed, switch, update, no-way, `ViewError` shown while the editor goes on. Commit: `Maker: add try-it panel with flat and tilted views`.
     - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5, 16.6, 16.7, 16.9, 16.10, 16.11_
-  - [~] 10.3 Browser checks for Stage 3: draw two roads and two Places, press Try it, pick start and destination, see the route line (pixels) and the guidance text; delete a road and see the route change or the no-way message within a second; switch to tilted with a Building on the map and see raised blocks (pixels); hide and show the Try_It region at 1280 and at 375 (tab switch) and see it draw again with no error note (design: hidden and zero-size views); start by click works or the fallback is used; Try_It at 375 by 667 has no horizontal scroll. Confirm K5 to K8 in `docs/kit-support.md`. Commit: `Maker: add browser checks for try it`.
+  - [ ] 8.3 Browser checks for Try it: draw two roads and two Places, press Try it, pick start and destination, see the route line (pixels) and the guidance text; delete a road and see the route change or the no-way message within a second; switch to tilted with block props on the map (an imported test map holds them) and see raised blocks (pixels); hide and show the Try_It region at 1280 and at 375 (tab switch) and see it draw again with no error note (design: hidden and zero-size views); start by click works or the fallback is used; Try_It at 375 by 667 has no horizontal scroll. Confirm K5 to K8 in `docs/kit-support.md`. Commit: `Maker: add browser checks for try it`.
     - _Requirements: 22.4, 27.4, 16.2, 16.7, 16.10, 16.11_
-  - [~] 10.4 Fixes from the Stage 3 browser checks (reserved, empty at first). Same rule as 3.2. If there is nothing to fix, write "nothing to fix" in `docs/stage-notes.md` and make no commit here.
+  - [ ] 8.4 Fixes from the Try it browser checks (reserved, empty at first). Same rule as 3.2: each finding becomes a sub-task with its fix and test in one commit, or is listed as open at once. If there is nothing to fix, write "nothing to fix" in `docs/stage-notes.md` and make no commit here.
     - _Requirements: 27.3_
-
-- [ ] 11. Stage 3 stop
-  - [~] 11.1 Run all suites as in 5.1. Mark the finished tasks of groups 10 and 11 and commit the status files: `Specs: mark map-maker stage 3 tasks done`. Give the Stage_Report (what works in Try_It, which K points were confirmed or not, findings, test results with times, not done or not verified). Stop and wait for "go".
+  - [ ] 8.5 Stop after part B. Run the Default_Suite, `npm run test:timing` (alone and three at once) and the E2E_Suite of the maker. Mark the finished tasks of groups 6 to 8 in `tasks.md` and `tasks.meta.json` and commit them: `Specs: mark map-maker tasks done after try it`. Give a short report: the real `git status`, the commits since the last stop, test results with times, what works in Try_It, which K points were confirmed or not, findings, what is not done or not verified. Then stop and wait for "go".
     - _Requirements: 25.1, 25.2, 25.5_
 
-- [ ] 12. Stage 4: comfort, measurement and documents
-  - [~] 12.1 Add `src/model/autosave.ts` (`save`, `load`, versioned JSON, storage injected, bad text and refused write handled, picture only up to 1,000,000 characters) and `startOver` as an undoable command. Unit tests with a fake storage: first run, unknown version kept in storage, refused write, 1 MB picture limit. Property: Property 13 (round trip and bad text). Commit: `Maker: add autosave and start over with properties`.
-    - **Property 13: Autosave round trip and bad text**
-    - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5, 17.7, 17.8_
-  - [~] 12.2 Wire the Autosave to the page: write 1000 ms after the last change through the Scheduler, load on open with the plain note, the "last saved" line, the "Start over" button and its confirmation dialog, the not-kept notes. Tests with stub elements and a fake storage and Scheduler. Commit: `Maker: wire autosave and start over to the page`.
-    - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5, 17.6, 17.8_
-  - [~] 12.3 Keyboard for every Tool: the keyboard cursor in the Area, Place, Block, Building and Picture Tools, Tab to the next item on the canvas, Shift for ten steps, the focus mark and tab order of all controls. Tests: a test that every Tool in the key table has a key and a keyboard way to its main action, and that each key of the table is listed in the help text; tool-machine tables for the keyboard path of each Tool. Commit: `Maker: finish keyboard use for every tool`.
-    - _Requirements: 18.1, 18.2, 18.3, 18.4, 18.6, 18.7_
-  - [~] 12.4 Help panel: `?` and the Help button open it; Escape and Close close it and return focus; at most 150 words per Tool; the key list built from `src/keys.ts`; the limits of the maker from Requirement 26; the first-visit hint. Tests: word counts, focus return, every limit line present, every key listed. Commit: `Maker: add help panel`.
-    - _Requirements: 18.5, 19.1, 19.2, 19.3, 19.4, 26.1, 26.2, 26.3, 26.4, 26.5, 26.6, 26.7, 26.8, 26.9, 26.10_
-  - [~] 12.5 Small screen: below the Editing_Width the page shows the plain note, the Draw view and Try_It as two tabs, pan and zoom by touch, the Check list, Save and Open, and no Tool buttons; at or above it every Tool is offered. Tests: the layout choice as a pure function of the width, the tab wiring with stubs. Commit: `Maker: add small-screen mode with tabs`.
-    - _Requirements: 20.1, 20.2, 20.3, 20.4, 20.5_
-  - [~] 12.6 Speed measurement. Add `scripts/measure.ts` (`npm run measure`): generate a map of 5,000 roads, report the time of `runCheck`, `documentToText` and `textToDocument`; add `e2e/frame-time.spec.ts` that loads the same map into the page and reports the editor frame time and the Try_It frame time. Report the numbers and the machine; set no pass or fail threshold. Test: the generator makes exactly 5,000 roads and a loadable map. Commit: `Maker: measure check, export and frame times on 5,000 roads`.
-    - _Requirements: 22.7_
-  - [~] 12.7 Hook check. Save a map file in the editor and finish one spec task, then record for each kit hook (`check-map-file`, `kit-tests-after-task`) whether it fired, the workspace folder and the output in `kit/maker/docs/hook-log.md`; if a hook did not fire, run its command by hand as in `kit/README.md` and record it as manual, with the line that the hooks fire when `kit/` is the workspace folder. Test: the log has an entry for each hook. Commit: `Maker: record kit hook check`.
-    - _Requirements: 27.6_
-  - [~] 12.8 Documents. Write `kit/maker/README.md` (what it is, run, build, test, test:timing, test:e2e, measure, the stages, the limits of Requirement 26, how the shipped maps open in it, where the logs and screenshots are; no existing product named) and add a line about `maker/` to `kit/README.md`. Test: the README mentions every script in `package.json`. Commit: `Maker: add README and kit README line`.
-    - _Requirements: 1.5, 26.1_
-  - [~] 12.9 Browser checks for Stage 4 and Template_Notes. Browser checks: draw, reload, find the map again with the plain note; Start over and undo it; the whole page at 375 by 667 (no horizontal scroll, tabs, targets 44 px, view, Try_It, Save, Open); a full keyboard-only session from a new map to a saved file. Then write the Template_Notes in `design.md` from the git log, `docs/kit-support.md`, `docs/early-look.md`, `docs/hook-log.md` and the checks: for each lesson of Requirement 27 say what helped, what was done and whether the template still lacks it, with proposals, and change no template file. Commit: `Maker: add browser checks for stage 4` and `Specs: record template notes for the map maker` (one commit each).
-    - _Requirements: 22.4, 27.1, 27.8, 20.1, 17.2, 18.4_
+- [ ] 9. Part C: blocked areas and block props
+  - [ ] 9.1 Blocked areas. Commands in `src/model/areas.ts` (add with at least 3 points, kind, move vertex, move whole, delete), the Area Tool (key A, finish with Enter or double click, plain message for fewer than 3 points), vertex handles and a whole-area drag, the Details panel, the kinds `mountain`, `water`, `wall`, and the Area Tool's one-line hint (6.3). Unit tests and the tool-machine table; a test that a Road through an area is listed by the Check and marked red (kit notice); property: area commands leave a loadable Document. Commit: `Maker: add blocked areas`.
+    - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 8.3, 19.5_
+  - [ ] 9.2 Block props. Commands in `src/model/props.ts` (add with the kind defaults of Requirement 13.2, set width, depth, `blockHeight`, rotation, move, delete; bad numbers keep the old value), the Block Tool (key B), the Details panel fields, imported Props of other kinds kept and listed as unchanged, and the Block Tool's one-line hint (6.3). Unit tests; property: Prop commands leave a loadable Document and never touch Props of other kinds. Commit: `Maker: add block props with a height`.
+    - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5, 19.5_
+  - [ ] 9.3 Browser checks for part C: a Place added by mouse and named, a Blocked_Area drawn by keyboard, a Block_Prop dropped by touch at 820, the editor canvas hidden and shown (`display: none` at 1280, tab switch at 375) with pixels after the show and no leftover error note (design: hidden and zero-size views), export of the whole map loaded by `Engine.loadMap` with a route from one Place to another. Commit: `Maker: add browser checks for areas and block props`.
+    - _Requirements: 22.4, 27.4, 11.1, 12.2, 13.1_
+  - [ ] 9.4 Fixes from the part C browser checks (reserved, empty at first). Same rule as 3.2. If there is nothing to fix, write "nothing to fix" in `docs/stage-notes.md` and make no commit here.
+    - _Requirements: 27.3_
 
-- [ ] 13. Stage 4 stop and final report
-  - [~] 13.1 Run all suites as in 5.1, and `npm run measure`. Mark the finished tasks of groups 12 and 13 and commit the status files: `Specs: mark map-maker stage 4 tasks done`. Give the final report: real `git status`; the commit list of all four Stages; test results with times (Default_Suite, Timing_Harness alone and three at once, E2E_Suite of the maker and City Run, engine tests, `test:kit`, starter tests); the measured speeds with the machine; every change under `kit/` and `apps/` with its commit; which map-format features the maker does not cover (Requirement 26); every decision made on the user's behalf (design, "Decisions taken on the user's behalf"); what would be cut first; anything not done or not verified. Then stop.
+- [ ] 10. Part D: comfort, measurement and documents
+  - [ ] 10.1 Add `src/model/autosave.ts` (`save`, `load`, versioned JSON, storage injected, bad text and refused write handled) and `startOver` as an undoable command. Unit tests with a fake storage: first run, unknown version kept in storage, refused write. Property: Property 13 (round trip and bad text). Commit: `Maker: add autosave and start over with properties`.
+    - **Property 13: Autosave round trip and bad text**
+    - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5_
+  - [ ] 10.2 Wire the Autosave to the page: write 1000 ms after the last change through the Scheduler, load on open with the plain note, the "last saved" line, the "Start over" button and its confirmation dialog, the not-kept note. Tests with stub elements and a fake storage and Scheduler. Commit: `Maker: wire autosave and start over to the page`.
+    - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5, 17.6_
+  - [ ] 10.3 Keyboard for every tool: the keyboard cursor in the Area, Place and Block Tools, Tab to the next item on the canvas, Shift for ten steps, the focus mark and tab order of all controls. Tests: every wired Tool in the key table has a key and a keyboard way to its main action, and each key of the table is listed in the help text; tool-machine tables for the keyboard path of each Tool. Commit: `Maker: finish keyboard use for every tool`.
+    - _Requirements: 18.1, 18.2, 18.3, 18.4, 18.6, 18.7_
+  - [ ] 10.4 Help panel: `?` and the Help button open it; Escape and Close close it and return focus; at most 150 words per Tool; the key list built from `src/keys.ts`; the limits of the maker from Requirement 26; the first-visit hint. Tests: word counts, focus return, every limit line present, every key listed. Commit: `Maker: add help panel`.
+    - _Requirements: 18.5, 19.1, 19.2, 19.3, 19.4, 26.1, 26.2, 26.3, 26.4, 26.5, 26.6, 26.7, 26.8, 26.9, 26.10_
+  - [ ] 10.5 Small screen: below the Editing_Width the page shows the plain note, the Draw view and Try_It as two tabs, pan and zoom by touch, the Check list, Save and Open, and no Tool buttons; at or above it every Tool is offered. Tests: the layout choice as a pure function of the width, the tab wiring with stubs. Commit: `Maker: add small-screen mode with tabs`.
+    - _Requirements: 20.1, 20.2, 20.3, 20.4, 20.5_
+  - [ ] 10.6 Browser checks for part D: draw, reload, find the map again with the plain note; Start over and undo it; the whole page at 375 by 667 (no horizontal scroll, tabs, targets 44 px, view, Try_It, Save, Open); a full keyboard-only session from a new map to a saved file. Commit: `Maker: add browser checks for comfort`.
+    - _Requirements: 22.4, 20.1, 17.2, 18.4_
+  - [ ] 10.7 Speed measurement. Add `scripts/measure.ts` (`npm run measure`): generate a map of 5,000 roads, report the time of `runCheck`, `documentToText` and `textToDocument`; add `e2e/frame-time.spec.ts` that loads the same map into the page and reports the editor frame time and the Try_It frame time. Report the numbers and the machine; set no pass or fail threshold. Test: the generator makes exactly 5,000 roads and a loadable map. Commit: `Maker: measure check, export and frame times on 5,000 roads`.
+    - _Requirements: 22.7_
+  - [ ] 10.8 Hook check. Save a map file in the editor and finish one spec task, then record for each kit hook (`check-map-file`, `kit-tests-after-task`) whether it fired, the workspace folder and the output in `kit/maker/docs/hook-log.md`; if a hook did not fire, run its command by hand as in `kit/README.md` and record it as manual, with the line that the hooks fire when `kit/` is the workspace folder. Test: the log has an entry for each hook. Commit: `Maker: record kit hook check`.
+    - _Requirements: 27.6_
+  - [ ] 10.9 Documents and Template_Notes. Write `kit/maker/README.md` (what it is, run, build, test, test:timing, test:e2e, measure, the parts built, the limits of Requirement 26, how the shipped maps open in it, where the logs and screenshots are; no existing product named; a line that the building tool and the background picture are built elsewhere). Do not edit `kit/README.md` (outside `kit/maker/`). Test: the README mentions every script in `package.json`. Then write the Template_Notes in `design.md` from the git log, `docs/kit-support.md`, `docs/early-look.md`, `docs/hook-log.md` and the checks: for each lesson of Requirement 27 say what helped, what was done and whether the template still lacks it, with proposals, and change no template file. Commits: `Maker: add README` and `Specs: record template notes for the map maker` (one commit each).
+    - _Requirements: 1.5, 26.1, 27.1, 27.8_
+  - [ ] 10.10 Final stop after part D. Run all suites as in 8.5, and `npm run measure`. Mark the finished tasks of groups 9 and 10 and commit the status files: `Specs: mark map-maker tasks done after comfort`. Give the final report: real `git status`; the commit list since the last stop; test results with times (Default_Suite, Timing_Harness alone and three at once, E2E_Suite); the measured speeds with the machine; which map-format features the maker does not cover (Requirement 26, and the three parts built elsewhere); every decision made on the user's behalf (design, "Decisions taken on the user's behalf"); anything not done or not verified. Then stop and wait for "go".
     - _Requirements: 25.1, 25.2, 23.5_
 
 ## Notes
 
-- Property tests are written inside the task of the code they test and share its commit, each annotated with its property number. Property 2 is an example check on the two shipped maps. Property 17 belongs to the City Run rider (task 4.1).
-- Tasks 0.2, 0.4 and 3.2, 8.2, 10.4 are the places where a finding can turn into a kit change or a fix. A kit defect found anywhere else sends the work back to 0.4 before any task that depends on the fix.
-- The planned kit changes are KS0 (task 0.3, the `saveMap` export, before 1.5) and KS1 (task 6.1, the generator move); neither is a defect. The only planned change outside `kit/maker/` besides KS1 is the City Run rider (task 4.1).
-- Tasks 3.2, 8.2 and 10.4 are empty slots by design. They produce a commit only when a finding exists; otherwise they write one line in a notes file.
-- The Stage stops (5.1, 9.1, 11.1, 13.1) give a report and wait for "go". No later task starts before the answer.
-- Cut order, if effort runs short (design, "What would be cut first"): the Flat or Tilted switch (part of 10.2), the background picture (7.5), the building tool (7.4) with the generator move (6.1), one-way editing (part of 1.3 and 2.5), "Join crossings" (part of 1.2 and 2.5), the per-Tool help text (part of 12.4).
-- Commit plan: about 45 commits for the four Stages (group 0: 5 to 6, group 1: 7, group 2: 7, group 3: 1 plus fixes, group 4: 1, group 6: 1, group 7: 5, group 8: 1 plus fixes, group 10: 3 plus fixes, group 12: 10, and 4 status and report commits at the stops).
+- Property tests are written inside the task of the code they test and share its commit, each annotated with its property number. Property 2 is an example check on the two shipped maps. Property 17 belongs to the City Run rider (task 4.1). Property 15 (the building tool) is out of scope here.
+- Out of scope here: built later by the user on another branch: the generator move (KS1), the building tool, the background picture. They are not in this plan.
+- Tasks 3.2, 8.4 and 9.4 are empty slots by design. They produce a commit only when a finding exists; otherwise they write one line in a notes file. A fault that needs a change outside `kit/maker/` stops the work and is reported.
+- The stops (8.5 and 10.10) give a report and wait for "go". No later task starts before the answer.
+- Cut order, if effort runs short (design, "What would be cut first"): the Flat or Tilted switch (part of 8.2), one-way editing (part of 1.3 and 2.5), "Join crossings" (part of 1.2 and 2.5), the per-Tool help text (part of 10.4).
 - Aim for 600 credits and stop and report at 700; no credit figure goes into the repository.
 
 ## Task Dependency Graph
@@ -211,29 +203,28 @@ The design refers to tasks by the ids of this file: kit support log 0.2, `saveMa
     { "id": 22, "tasks": ["4.1"] },
     { "id": 23, "tasks": ["5.1"] },
     { "id": 24, "tasks": ["6.1"] },
-    { "id": 25, "tasks": ["7.1"] },
-    { "id": 26, "tasks": ["7.2"] },
-    { "id": 27, "tasks": ["7.3"] },
-    { "id": 28, "tasks": ["7.4"] },
-    { "id": 29, "tasks": ["7.5"] },
-    { "id": 30, "tasks": ["8.1"] },
-    { "id": 31, "tasks": ["8.2"] },
-    { "id": 32, "tasks": ["9.1"] },
-    { "id": 33, "tasks": ["10.1"] },
-    { "id": 34, "tasks": ["10.2"] },
-    { "id": 35, "tasks": ["10.3"] },
-    { "id": 36, "tasks": ["10.4"] },
-    { "id": 37, "tasks": ["11.1"] },
-    { "id": 38, "tasks": ["12.1"] },
-    { "id": 39, "tasks": ["12.2"] },
-    { "id": 40, "tasks": ["12.3"] },
-    { "id": 41, "tasks": ["12.4"] },
-    { "id": 42, "tasks": ["12.5"] },
-    { "id": 43, "tasks": ["12.6"] },
-    { "id": 44, "tasks": ["12.7"] },
-    { "id": 45, "tasks": ["12.8"] },
-    { "id": 46, "tasks": ["12.9"] },
-    { "id": 47, "tasks": ["13.1"] }
+    { "id": 25, "tasks": ["6.2"] },
+    { "id": 26, "tasks": ["6.3"] },
+    { "id": 27, "tasks": ["7.1"] },
+    { "id": 28, "tasks": ["8.1"] },
+    { "id": 29, "tasks": ["8.2"] },
+    { "id": 30, "tasks": ["8.3"] },
+    { "id": 31, "tasks": ["8.4"] },
+    { "id": 32, "tasks": ["8.5"] },
+    { "id": 33, "tasks": ["9.1"] },
+    { "id": 34, "tasks": ["9.2"] },
+    { "id": 35, "tasks": ["9.3"] },
+    { "id": 36, "tasks": ["9.4"] },
+    { "id": 37, "tasks": ["10.1"] },
+    { "id": 38, "tasks": ["10.2"] },
+    { "id": 39, "tasks": ["10.3"] },
+    { "id": 40, "tasks": ["10.4"] },
+    { "id": 41, "tasks": ["10.5"] },
+    { "id": 42, "tasks": ["10.6"] },
+    { "id": 43, "tasks": ["10.7"] },
+    { "id": 44, "tasks": ["10.8"] },
+    { "id": 45, "tasks": ["10.9"] },
+    { "id": 46, "tasks": ["10.10"] }
   ]
 }
 ```

@@ -4,14 +4,18 @@
 
 The Map_Maker is a page in `kit/maker/` where a person draws a map and gets a Map_File that the kit loads. It is Block F of the Skeleton Crew entry and the proof that the kit is a starter and not two fixed demos: draw a map, press "Try it", and navigation works on it at once. There is no server, no network request after the page has loaded, no AI model at run time, no real-world map data, and no name of an existing product or game anywhere.
 
-The Map_Maker uses the kit's public API only, as the two applications do (`@kit/index.js`). It is built in four Stages, each usable when it ends. After each Stage the work stops and a short report is given; the next Stage starts when the user answers "go".
+The Map_Maker uses the kit's public API only, as the two applications do (`@kit/index.js`). It is built in stages, each usable when it ends. Stage 1 (core) is finished. The rest is built in this order, with a short report and a wait for the user's answer "go" after part B and after part D:
 
-1. Stage 1, core: new map with a size, roads with snapping and junctions, select, move, delete, pan, zoom, undo, redo, live check, export, import.
-2. Stage 2, things on the map: places, blocked areas, block props, a building tool, a background picture.
-3. Stage 3, try it: a Try_It panel that mounts the kit views on the map being drawn.
-4. Stage 4, comfort: autosave and start over, keyboard use for every tool, a help panel, a small-screen layout.
+1. Stage 1, core (done): new map with a size, roads with snapping and junctions, select, move, delete, pan, zoom, undo, redo, live check, export, import.
+2. Review fixes (inside `kit/maker/` only): no list of product names anywhere, a cheap build test, a one-line hint per tool.
+3. Part A, places: the Place tool.
+4. Part B, try it: a Try_It panel that mounts the kit views on the map being drawn. Stop and report.
+5. Part C, things on the map: blocked areas and block props.
+6. Part D, comfort: autosave and start over, keyboard use for every tool, a help panel, a small-screen layout. Stop and report.
 
-One City Run change (Requirement 24) rides along as its own task. Kit changes are allowed only for a real defect, a missing export, the planned export of the kit's `saveMap`, or the planned move of the building generator into the kit (Requirement 23). This spec is built from the kit's spec template `kit/.kiro/templates/new-application/`, adapted to a tool: the template's Goal, Timer and Score parts do not apply, and Requirement 27 records how each lesson left open by City Run and Room Finder is applied.
+Out of scope here, built later by the user on another branch: the move of the building generator into the kit, the building tool (Requirement 14) and the background picture (Requirement 15). All remaining work stays inside `kit/maker/`: no remaining task touches `apps/`, `kit/engine/` or `kit/starter/`.
+
+One City Run change (Requirement 24) and the export of the kit's `saveMap` (Requirement 23) were made in finished tasks and stand as history. The remaining work makes no kit or application change; a fault that needs one stops the work and is reported. This spec is built from the kit's spec template `kit/.kiro/templates/new-application/`, adapted to a tool: the template's Goal, Timer and Score parts do not apply, and Requirement 27 records how each lesson left open by City Run and Room Finder is applied.
 
 ## Glossary
 
@@ -26,11 +30,9 @@ One City Run change (Requirement 24) rides along as its own task. Kit changes ar
 - **Grid_Step**: the distance between Grid points, 10 world units by default.
 - **Snap**: moving a pointer position to a nearby Node, to the nearest point on a nearby Road, or to a Grid point, in that order of priority.
 - **Snap_Radius**: the pointer distance within which a Node or a Road attracts the pointer, 12 CSS pixels.
-- **Tool**: one drawing or editing mode: Select, Road, Place, Area, Block, Building, Picture.
+- **Tool**: one drawing or editing mode: Select, Road, Place, Area, Block. (The Building and Picture Tools are out of scope here.)
 - **Block_Prop**: a Prop of kind `building`, `house`, `tower` or `wall-block` that has a `blockHeight`.
-- **Building**: several Block_Props placed together by the Building_Generator, with ids of the form `bld-<number>-<index>`.
-- **Building_Generator**: the seeded pure code `buildBuildings` that City Run uses for its buildings, moved into the kit as `kit/starter/` (Requirement 14).
-- **Background_Picture**: the picture the Map_File names in `backgroundPicture`, drawn with its top left corner at the world origin.
+- **Building**, **Building_Generator**, **Background_Picture**: out of scope here (Requirements 14 and 15); built later by the user on another branch. An imported file that holds a `backgroundPicture` or Props with `bld-` ids keeps them unchanged.
 - **History**: the undo and redo stack of the Document.
 - **Check**: the live validation of the Document.
 - **Problem**: one finding of the Check, written in plain words, naming an item and marked on the canvas.
@@ -59,10 +61,10 @@ One City Run change (Requirement 24) rides along as its own task. Kit changes ar
 #### Acceptance Criteria
 
 1. THE Map_Maker SHALL live in `kit/maker/` as a Vite and TypeScript (strict) project that builds to static files with relative paths.
-2. THE Map_Maker SHALL import from the kit only through `@kit/index.js` and, for the Building_Generator, through the kit's starter alias (Requirement 14); a test SHALL fail when a source file imports any other kit path.
+2. THE Map_Maker SHALL import from the kit only through `@kit/index.js`; a test SHALL fail when a source file imports any other kit path.
 3. WHEN the page has loaded, THE Map_Maker SHALL make no network request; a browser check SHALL record every request and expect none beyond the page's own build files.
 4. THE Map_Maker SHALL contain no server code, no account, no AI model call and no real-world map data.
-5. THE Map_Maker SHALL name no existing product or game in its code, text, docs or write-up; a test SHALL scan `kit/maker/` for a word list kept in the test file only.
+5. THE Map_Maker SHALL name no existing product or game in its code, text, docs, tests or write-up. No scan and no word list of such names is kept anywhere in the repository, test files included; the names simply do not appear.
 6. THE Map_Maker SHALL keep its Pure_Code free of clock reads; a test SHALL fail when a Pure_Code file uses `Date.now`, `new Date`, `performance.now`, `setTimeout` or `localStorage`.
 
 ### Requirement 2: New map and size
@@ -146,7 +148,7 @@ One City Run change (Requirement 24) rides along as its own task. Kit changes ar
 1. WHEN the user presses Ctrl+Z or the Undo button, THE Map_Maker SHALL restore the Document as it was before the last History step.
 2. WHEN the user presses Ctrl+Y, Ctrl+Shift+Z or the Redo button, THE Map_Maker SHALL restore the last undone step.
 3. WHEN the user makes a change while undone steps exist, THE Map_Maker SHALL drop the undone steps.
-4. THE Map_Maker SHALL record one drawn road, one finished drag, one deletion, one building and one import each as a single History step.
+4. THE Map_Maker SHALL record one drawn road, one finished drag, one deletion and one import each as a single History step.
 5. THE Map_Maker SHALL keep at least the last 200 steps.
 6. WHILE no step can be undone or redone, THE Map_Maker SHALL show the matching button as disabled.
 
@@ -178,7 +180,7 @@ One City Run change (Requirement 24) rides along as its own task. Kit changes ar
 3. IF the Check has a kit error, THEN THE Map_Maker SHALL refuse the download and say which Problem to fix.
 4. WHEN the Check has only other Problems, THE Map_Maker SHALL still download the file and SHALL say how many Problems it holds.
 5. THE Map_Maker SHALL show a short "use it in your page" snippet beside the export that loads the downloaded file with `Engine.loadMap`.
-6. WHERE the Background_Picture exists, THE Map_Maker SHALL write only its file name as `ref` and SHALL tell the user that the picture file goes next to the map file.
+6. WHERE an imported file holds a `backgroundPicture`, THE Map_Maker SHALL write it back unchanged (Requirement 15 is out of scope here).
 
 ### Requirement 10: Import
 
@@ -191,7 +193,7 @@ One City Run change (Requirement 24) rides along as its own task. Kit changes ar
 3. THE Map_Maker SHALL keep the `style` object of an imported file unchanged and write it back unchanged.
 4. WHEN the imported file has fields that the format does not list, THE Map_Maker SHALL tell the user in plain words that these fields are not kept.
 5. WHEN the imported items reach outside the Document's Work_Area_Size, THE Map_Maker SHALL set the Work_Area_Size to the smallest size that holds every item plus a margin of 50 world units, rounded up to a multiple of 100.
-6. WHEN the file names a background picture the Map_Maker does not have, THE Map_Maker SHALL say which picture file is missing and let the user choose it.
+6. (Out of scope here: choosing a missing background picture file; see Requirement 15.)
 7. WHEN the maps `apps/city-run/maps/city.map.json` and `apps/room-finder/maps/clinic.map.json` are opened and saved again, THE Map_Maker SHALL write a file with the same content as the original, field by field.
 8. IF the file is not text, is larger than 20 MB, or is not valid JSON, THEN THE Map_Maker SHALL say so in plain words and keep the current Document.
 
@@ -233,33 +235,23 @@ One City Run change (Requirement 24) rides along as its own task. Kit changes ar
 4. IF a typed size is not a number above 0, or a `blockHeight` is not a number of 0 or more, THEN THE Map_Maker SHALL say what is wrong in plain words and keep the old value.
 5. THE Map_Maker SHALL keep Props of other kinds that an imported file holds, and SHALL list them as unchanged items in the selection text.
 
-### Requirement 14: Building tool and the generator
+### Requirement 14: Building tool and the generator (out of scope here)
 
-**User Story:** As a map author, I want to drop a whole building made of several boxes, so that a town looks varied without placing every box.
-
-#### Acceptance Criteria
-
-1. THE kit SHALL hold the Building_Generator and its random number helper in `kit/starter/`, moved from `apps/city-run/src/` as its own commit with its tests, a doc line in the kit's docs and a working City_Run afterwards.
-2. WHILE the Building tool is active, WHEN the user clicks or taps a point, THE Map_Maker SHALL call the Building_Generator for a site at the Snapped point with the Document's nodes, roads and blocked areas as placement context, and SHALL add the resulting Block_Props as one History step.
-3. THE Map_Maker SHALL give the added Block_Props ids of the form `bld-<number>-<index>` that are unique in the Document.
-4. WHEN the user presses "Another shape" before the next click, THE Map_Maker SHALL use the next seed and show a preview of the footprint at the pointer.
-5. IF the Building_Generator returns no building because the spot is too close to a Road or a Blocked_Area, THEN THE Map_Maker SHALL say so in plain words and add nothing.
-6. WHEN the user selects or deletes a Block_Prop whose id has the Building form, THE Map_Maker SHALL select or delete every Block_Prop of the same Building as one History step.
-7. THE Map_Maker SHALL import and export Building parts as ordinary Props.
-
-### Requirement 15: Background picture
-
-**User Story:** As a map author, I want to trace over a picture such as a floor plan, so that I can draw a map of a place that exists as a drawing.
+**User Story:** As a map author, I want to drop a whole building made of several boxes; this is built later by the user on another branch.
 
 #### Acceptance Criteria
 
-1. WHEN the user chooses "Background picture" and picks a PNG, JPEG, WebP or SVG file of 20 MB or less, THE Map_Maker SHALL decode it and show it with its top left corner at the world origin.
-2. THE Map_Maker SHALL let the user set its scale (a number above 0) and its opacity (0 to 1), and SHALL write them with the file name as `ref` in `backgroundPicture`.
-3. THE Map_Maker SHALL give the picture to the kit views through the `images` option, keyed by `ref`.
-4. IF the picture cannot be decoded or has a type that is not listed, THEN THE Map_Maker SHALL say so in plain words and keep the current picture.
-5. WHEN the user chooses "Remove picture", THE Map_Maker SHALL remove `backgroundPicture` from the Document as one History step.
-6. THE Map_Maker SHALL let the user trace over the picture at any opacity from 0.1 to 1 and SHALL keep the picture below every other layer.
-7. THE Map_Maker SHALL tell the user in plain words that the map format holds no picture position, so the picture sits at the top left corner.
+1. THIS requirement is out of scope here (the move of the building generator into the kit and the building tool). No task of this spec implements it.
+2. Building parts in an imported file are ordinary Props and SHALL be kept unchanged.
+
+### Requirement 15: Background picture (out of scope here)
+
+**User Story:** As a map author, I want to trace over a picture such as a floor plan; this is built later by the user on another branch.
+
+#### Acceptance Criteria
+
+1. THIS requirement is out of scope here. No task of this spec implements it.
+2. An imported `backgroundPicture` field SHALL be kept unchanged (Requirement 9.6).
 
 ### Requirement 16: Try it
 
@@ -291,8 +283,7 @@ One City Run change (Requirement 24) rides along as its own task. Kit changes ar
 4. IF local storage refuses a write, THEN THE Map_Maker SHALL tell the user in plain words that the work is not being kept and to save a file.
 5. WHEN the user chooses "Start over" and confirms, THE Map_Maker SHALL replace the Document with an empty one of the same Work_Area_Size, record it as one History step, and write the Autosave.
 6. THE Map_Maker SHALL show the time of the last Autosave in plain words.
-7. WHERE the Background_Picture is 1 MB or less after encoding, THE Map_Maker SHALL keep it in the Autosave.
-8. IF the Background_Picture is larger than 1 MB, THEN THE Map_Maker SHALL say in plain words that the picture is not kept between visits.
+7. (Out of scope here: keeping a background picture in the Autosave; see Requirement 15.)
 
 ### Requirement 18: Keyboard
 
@@ -300,7 +291,7 @@ One City Run change (Requirement 24) rides along as its own task. Kit changes ar
 
 #### Acceptance Criteria
 
-1. THE Map_Maker SHALL give each Tool a key: V for Select, R for Road, P for Place, A for Area, B for Block, G for Building and I for Picture.
+1. THE Map_Maker SHALL give each Tool a key: V for Select, R for Road, P for Place, A for Area and B for Block. (G and I, for the out-of-scope Building and Picture Tools, are not offered or tested here.)
 2. WHILE a drawing Tool is active and the canvas has focus, THE Map_Maker SHALL show a keyboard cursor that moves by one Grid_Step with the arrow keys, by ten with Shift and arrow keys, and that places a point with Space.
 3. THE Map_Maker SHALL let the keyboard reach every button, field and list item in a sensible tab order with a visible focus mark.
 4. THE Map_Maker SHALL offer a keyboard way for select (Tab inside the canvas moves to the next item), move (arrow keys), delete (Delete), undo and redo, finish (Enter), cancel (Escape), pan and zoom.
@@ -318,6 +309,7 @@ One City Run change (Requirement 24) rides along as its own task. Kit changes ar
 2. THE help panel SHALL explain in at most 150 words per Tool how to draw, finish, cancel and undo, and SHALL list every key.
 3. WHEN the page opens for the first time with an empty Document, THE Map_Maker SHALL show a one-line hint to draw a first road.
 4. THE help panel SHALL state the limits of the Map_Maker (Requirement 26) in plain words.
+5. WHILE a Tool is active, THE Map_Maker SHALL show a one-line hint for that Tool near the canvas, with words from the Voice_File, for every Tool that is wired; the hint for the Road Tool SHALL read "Click to add points. Enter finishes. Escape cancels."
 
 ### Requirement 20: Small screen
 
@@ -363,10 +355,10 @@ One City Run change (Requirement 24) rides along as its own task. Kit changes ar
 
 #### Acceptance Criteria
 
-1. THE Map_Maker SHALL change nothing under `kit/engine/` except for a real defect or a missing export found while building, each as its own commit with a test and a line in the kit docs.
-2. THE planned kit changes SHALL be the export of the kit's `saveMap` from `kit/engine/src/index.ts` (own commit, with a test and a line in the engine API doc and in the kit steering file) and the move of the Building_Generator to `kit/starter/` (Requirement 14); no other kit change is planned.
-3. WHEN a kit defect is found, THE work SHALL decide it in task 0.4 before the tasks that depend on it, and a second kit defect SHALL be reported to the user before any further kit change.
-4. IF the maker needs a kit behaviour that is missing and is not a defect or a missing export, THEN THE Map_Maker SHALL work without it, record the gap in the Template_Notes and change no kit file.
+1. THE Map_Maker SHALL change nothing under `kit/engine/`, `kit/starter/` or `apps/` in the remaining work; the earlier changes (the `saveMap` export and the City Run rider) are finished history.
+2. THE only planned kit change, the export of the kit's `saveMap` from `kit/engine/src/index.ts` (own commit, with a test and a line in the engine API doc and in the kit steering file), is finished. No further change under `kit/` or `apps/` is planned, and the remaining tasks change files under `kit/maker/` only (and spec files, and one line of the root steering file).
+3. IF a fault needs a change outside `kit/maker/`, THEN THE work SHALL stop at once and report it to the user, and SHALL make no such change.
+4. IF the maker needs a kit behaviour that is missing, THEN THE Map_Maker SHALL work without it, record the gap in the Template_Notes and change no kit file.
 5. THE Stage_Report and the final report SHALL list every change under `kit/` and `apps/` made by this spec, with its commit.
 
 ### Requirement 24: City Run full-map opening
@@ -388,11 +380,11 @@ One City Run change (Requirement 24) rides along as its own task. Kit changes ar
 
 #### Acceptance Criteria
 
-1. THE work SHALL follow the Stage order 1, 2, 3, 4, and each Stage SHALL end with a stop task that gives a short Stage_Report and waits for the user's answer "go".
+1. THE work SHALL follow the order: Stage 1 (finished), review fixes, part A (places), part B (try it), part C (blocked areas and block props), part D (comfort); and a stop task after part B and after part D SHALL give a short Stage_Report and wait for the user's answer "go".
 2. THE Stage_Report SHALL contain the real `git status` output, the commits of the Stage, the test results with times, what works and what is not done or not verified, said plainly, and no credit figures.
 3. THE commits SHALL be one logical change each, with the subject `Area: what changed` of at most 72 characters, a body wrapped at 72 characters that says why and how it was verified, no attribution lines, staged by path, never pushed, all on branch `wip/build`.
 4. THE code of a task and its tests SHALL be in one commit, and every commit SHALL build and pass the Default_Suite.
-5. THE status marks of `tasks.md` and `tasks.meta.json` SHALL be committed at the Stage stops only.
+5. THE status marks of `tasks.md` and `tasks.meta.json` SHALL be committed at the stops (after part B and after part D) only.
 6. THE work SHALL aim for 600 credits and SHALL stop and report at 700 wherever it is, and no credit figure SHALL be written in any file of the repository, in a commit or in a Stage_Report.
 7. THE shell use SHALL be one command per call, with no chains and no pipes, and files SHALL be created and edited with file tools.
 

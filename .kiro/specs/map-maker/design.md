@@ -2,7 +2,7 @@
 
 ## Overview
 
-The Map_Maker is a static page built with Vite and TypeScript (strict) in `kit/maker/`. It follows the layout of the two applications: a pure core with property tests, a thin DOM layer, one palette file, one voice file, and Playwright checks for what only a browser can show. It imports the kit through `@kit/index.js` only (alias to `kit/engine/src`), plus the Building_Generator through the alias `@starter` (to `kit/starter/src`) once that code has moved into the kit (Stage 2).
+The Map_Maker is a static page built with Vite and TypeScript (strict) in `kit/maker/`. It follows the layout of the two applications: a pure core with property tests, a thin DOM layer, one palette file, one voice file, and Playwright checks for what only a browser can show. It imports the kit through `@kit/index.js` only (alias to `kit/engine/src`). The building tool, the generator move into the kit and the background picture are out of scope here (built later by the user on another branch); everything left stays inside `kit/maker/`.
 
 The central idea: the Document is plain immutable data, every edit is a pure function `Document -> Document`, and the kit is used as the judge. Checking, importing and trying all go through `Engine.loadMap(text)` on the text the Map_Maker itself writes. If the Engine accepts what the Map_Maker writes, the kit loads what the Map_Maker saves.
 
@@ -12,7 +12,7 @@ The central idea: the Document is plain immutable data, every edit is a pure fun
         ui/input.ts (DOM) --> model/tool-machine.ts (pure state machine)
                                       |  commands
                                       v
-   model/edit, junction, snap, places, areas, props, building  (pure)
+   model/edit, junction, snap, places, areas, props  (pure)
                                       |
                                       v
               model/history.ts  (snapshots: undo, redo)
@@ -51,11 +51,11 @@ Read from `kit/engine/src/index.ts`, `kit/engine/docs/*.md` and the engine sourc
 | K2 | `getMap()` after loading `city.map.json` and `clinic.map.json` holds the same file fields as the files (so import loses only unknown fields) | Node test |
 | K3 | `setDestination({ placeId })` after `feedPosition` at a Place's coordinates returns a `Route` or a `NoWayResult` with a message, also when the position is off any road | Node test |
 | K4 | `drawBelowGroup` and `drawAboveGroup` draw ground, picture, areas, props, roads, red marks for left-out roads, places and names onto a canvas, with a `Camera` the maker owns (`createCamera`, `panCamera`, `zoomCamera`, `screenToWorld`) | Node test with a recording canvas; pixels in the Early_Look browser check |
-| K5 | `mountFullMap` followed by `destroy()` and a second `mountFullMap` on the same canvas works (flat and tilted switch) | browser check, stage 3 |
-| K6 | the `onSelect` option receives the clicked place or point, and the click has already set the Engine's destination (so "next click sets the start" can restore the old destination) | browser check, stage 3 |
-| K7 | a hidden or zero-size canvas waits without error (documented in `views-api.md`) and draws when shown | browser check, stage 3 |
-| K8 | `loadMap` of a changed map keeps the Full_Map camera and `fit()` fits again | browser check, stage 3 |
-| K9 | the `images` option accepts the decoded background picture keyed by `ref` | browser check, stage 2 |
+| K5 | `mountFullMap` followed by `destroy()` and a second `mountFullMap` on the same canvas works (flat and tilted switch) | browser check, Try it (8.3) |
+| K6 | the `onSelect` option receives the clicked place or point, and the click has already set the Engine's destination (so "next click sets the start" can restore the old destination) | browser check, Try it (8.3) |
+| K7 | a hidden or zero-size canvas waits without error (documented in `views-api.md`) and draws when shown | browser check, Try it (8.3) |
+| K8 | `loadMap` of a changed map keeps the Full_Map camera and `fit()` fits again | browser check, Try it (8.3) |
+| K9 | (out of scope here: the `images` option and the background picture) | not applicable |
 | K10 | `FullMapHandle` has no camera getter, so the Probe has no camera field and Try_It start-by-click goes through K6 | known, no change |
 | K11 | `saveMap(map: EngineMap): string` is exported from `@kit/index.js`, and both shipped maps load and save to the same parsed content | Node test of the export task (0.3) |
 
@@ -67,8 +67,8 @@ Files of `kit/maker/`, with the layer each belongs to:
 
 ```
 src/model/      Pure_Code: types, ids, geometry, snap, junction, edit, places, areas, props,
-                building, history, serialize, check, debounce, tool-machine, try-session, autosave
-src/ui/         DOM layer: editor-view, input, panels, try-panel, picture, scheduler
+                history, serialize, check, debounce, tool-machine, try-session, autosave
+src/ui/         DOM layer: editor-view, input, panels, try-panel, scheduler
 src/            main.ts, keys.ts, palette.ts, voice.ts, theme.ts, styles.css, test-probe.ts
 tests/          Default_Suite (Vitest, fast-check), generators.ts
 e2e/            E2E_Suite (Playwright)
@@ -76,7 +76,7 @@ scripts/        timing.ts (Timing_Harness), measure.ts (speed)
 docs/           kit-support.md, kit-defects.md, early-look.md, early-look/, hook-log.md, stage-notes.md
 ```
 
-The dependency rule: `ui/` may import `model/`; `model/` imports only the kit (`@kit/index.js`, `@starter/*`) and itself. A scan test enforces both (task 0.6).
+The dependency rule: `ui/` may import `model/`; `model/` imports only the kit (`@kit/index.js`) and itself. A scan test enforces both (task 0.6).
 
 ## Components and Interfaces
 
@@ -133,12 +133,12 @@ For each consecutive pair `(a, b)`:
 
 Junction invariant (Property 5): after any `addRoadPath`, no two Roads cross except at a shared Node, no Node lies in the interior of a Road, and no two Roads join the same pair of Nodes.
 
-## Editing commands (`model/edit.ts`, `places.ts`, `areas.ts`, `props.ts`, `building.ts`)
+## Editing commands (`model/edit.ts`, `places.ts`, `areas.ts`, `props.ts`)
 
-- `moveNode`, `moveItem` (place, prop, area, vertex), `deleteItem` (a Node deletes its Roads; a Building part deletes the whole Building), `setRoad` (kind, width above 0, `oneWay`), `reverseRoad` (swaps `fromNodeId` and `toNodeId`), `renamePlace`, `setPlaceCategory`, `setAreaKind`, `setProp` (width, depth, `blockHeight`, rotation), `setBackground`, `removeBackground`.
+- `moveNode`, `moveItem` (place, prop, area, vertex), `deleteItem` (a Node deletes its Roads), `setRoad` (kind, width above 0, `oneWay`), `reverseRoad` (swaps `fromNodeId` and `toNodeId`), `renamePlace`, `setPlaceCategory`, `setAreaKind`, `setProp` (width, depth, `blockHeight`, rotation).
 - Each command validates its arguments and returns `{ error }` with a plain code (`bad-number`, `name-empty`, `too-few-points`, ...) and the unchanged Document. The Voice_File words the error.
-- `placeBuilding(doc, site, seed)` calls `buildBuildings([site], seed, context)` from `@starter/building-generator.js`, with `context = { nodes, roads, blockedAreas }` of the Document. It assigns ids `bld-<k>-<i>` (the Generator's own ids are replaced), adds all parts at once, and returns `{ error: "no-room" }` when the Generator returns none. `buildingGroupOf(propId)` is a pattern match on `bld-<k>-<i>`; it needs no extra field in the file, so a Building survives export and import.
-- Props of other kinds, picture props and unknown fields of the Document are never touched by any command.
+- The building tool (`placeBuilding`) is out of scope here: built later by the user on another branch.
+- Props of other kinds, picture props, an imported `backgroundPicture` and unknown fields of the Document are never touched by any command.
 
 ## History (`model/history.ts`)
 
@@ -184,7 +184,7 @@ Key table (`src/keys.ts`, the one list; the help text is built from it and a tes
 
 | Key | Action |
 | --- | --- |
-| V R P A B G I | Select, Road, Place, Area, Block, Building, Picture |
+| V R P A B | Select, Road, Place, Area, Block (G and I, for the out-of-scope Building and Picture Tools, are not offered or tested here) |
 | Space | place a point (drawing Tools), hold for pan |
 | Enter, double click | finish the road or area |
 | Escape | cancel the drawing, close a panel, back to Select |
@@ -205,19 +205,19 @@ Key table (`src/keys.ts`, the one list; the help text is built from it and a tes
 - Default start: the first Place, else the middle of the first Road, else none (the panel says "Draw a road first").
 - `feedPosition` needs a timestamp: the panel passes the frame time; the session reads no clock.
 
-The panel mounts `mountFullMap(canvas, engine, { onSelect, onNotice, liveRegion, images, tilted })`. The Flat/Tilted switch calls `destroy()` and mounts again on the same canvas (K5); if K5 fails the panel uses two stacked canvases and shows one. "Next click sets: Destination | Start" works through `onSelect` (K6): in start mode the selected point or Place becomes the start and the previous destination is set again. Without K6 the panel uses the two Place lists and "Use clicked spot as start" buttons only, and says so in the Template_Notes.
+The panel mounts `mountFullMap(canvas, engine, { onSelect, onNotice, liveRegion, tilted })`. The Flat/Tilted switch calls `destroy()` and mounts again on the same canvas (K5); if K5 fails the panel uses two stacked canvases and shows one. "Next click sets: Destination | Start" works through `onSelect` (K6): in start mode the selected point or Place becomes the start and the previous destination is set again. Without K6 the panel uses the two Place lists and "Use clicked spot as start" buttons only, and says so in the Template_Notes.
 
 Updating on edits: the panel subscribes to the History's present through the same Debouncer (250 ms) as the Check, calls `session.load(documentToText(doc))` and, when the map size changed, offers "Fit". The guidance line shows `getGuidanceSentence()` and the live region gets the same text on change. A refused load keeps the last working map and shows `voice.tryItKeptOldMap(message)`.
 
 ## Autosave (`model/autosave.ts`)
 
-`save(storage, doc, nowMs, picture?)` and `load(storage)`; `storage` is `{ getItem, setItem, removeItem }` (the browser's `localStorage` in `main.ts`, a fake in tests). One key, `cartomancer-maker.autosave.v1`, holds JSON: `{ kind: "cartomancer-maker-autosave", version: 1, savedAtMs, size, mapText, picture?: { name, dataUrl } }`. `load` returns `{ doc, savedAtMs, picture? }`, `{ none: true }` or `{ error }` (unreadable, unknown `kind` or `version`); in the error case the stored value is left alone (Requirement 17.3). A `setItem` that throws returns `{ error: "storage-refused" }` and the page shows the not-kept note. The picture is stored only when `dataUrl.length` is at most 1,000,000 characters.
+`save(storage, doc, nowMs)` and `load(storage)`; `storage` is `{ getItem, setItem, removeItem }` (the browser's `localStorage` in `main.ts`, a fake in tests). One key, `cartomancer-maker.autosave.v1`, holds JSON: `{ kind: "cartomancer-maker-autosave", version: 1, savedAtMs, size, mapText }`. `load` returns `{ doc, savedAtMs }`, `{ none: true }` or `{ error }` (unreadable, unknown `kind` or `version`); in the error case the stored value is left alone (Requirement 17.3). A `setItem` that throws returns `{ error: "storage-refused" }` and the page shows the not-kept note.
 
 "Start over" asks in a dialog that names what will be lost, then pushes an empty Document of the same size as one History step. The write is the same debounced Autosave (1000 ms).
 
-## Background picture (`ui/picture.ts`)
+## Background picture (out of scope here)
 
-The file is read with `FileReader`, decoded with an `Image` and `decode()`, wrapped with `asImageHandle`, and held as `{ [ref]: { image, width, height } }` for the `images` option of the editor layers and of Try_It. The Document stores `{ ref: file.name, scale, opacity }`. Because the picture is not part of the Map_File, the export shows "Put `<name>` next to the map file" and the snippet's `images` line. On import with a `ref` and no picture, the page shows `voice.pictureMissing(ref)` with a file chooser. The position is the world origin (Requirement 26.3); the help text says so.
+Out of scope here (Requirement 15): built later by the user on another branch. An imported `backgroundPicture` field is kept unchanged and written back unchanged.
 
 ## Look, palette and voice
 
@@ -301,9 +301,10 @@ For any Document, every Problem that names an item names one that exists, every 
 For any Document, any Start_Point and Destination Place, and any sequence of edits followed by `load`, the Engine's map version rises once per accepted load; when a route exists it begins at the start and ends at the destination; when the destination Place is gone the destination is cleared; when no way exists no route is returned.
 **Validates: Requirements 16.4, 16.6, 16.7, 16.8**
 
-### Property 15: A Building is one step
-`placeBuilding` adds between 1 and 4 parts with unique `bld-` ids as one History step; undo removes all; deleting any part removes all parts of that Building and no other Prop.
-**Validates: Requirements 14.2, 14.3, 14.6**
+### Property 15: Not used here
+For any placement the building tool makes, the placement is one step. This property belongs to the building tool, which the user builds later on another branch; the number is kept so that the other numbers do not change.
+
+**Validates: Requirements 14.1**
 
 ### Property 16: Imported items fit the Work_Area_Size
 For any Document, after `textToDocument` every item lies inside the Work_Area_Size, and the size is a multiple of 100 not above 4000 unless the items need more.
@@ -335,18 +336,11 @@ Task 3.1 runs after the Stage 1 code (groups 1 and 2) is complete and before any
 | Id | Change | Kind | Commit |
 | --- | --- | --- | --- |
 | KS0 | Export `saveMap` from `kit/engine/src/index.ts`, with a line in `kit/engine/docs/api.md`, a line in the kit steering file in `kit/.kiro/steering/` (and its facts test) and a test of the export and of both shipped maps | planned, own commit `Engine: export saveMap from the public API` (Requirement 23.2) | task 0.3 |
-| KS1 | Move `building-generator.ts` and `run/rng.ts` from `apps/city-run/src/` to `kit/starter/src/`, with `kit/starter/package.json`, tests, a README doc line and a steering run line | planned, own commit (Requirement 14.1) | task 6.1 |
+| KS1 | The move of the building generator into the kit | out of scope here: built later by the user on another branch | none |
 | KD | A kit defect found while building | conditional, one reserved, own commit with test and doc line | task 0.4 |
 | KX | Another missing kit export found while building | conditional, own commit with test and doc line | task 0.4 |
 
-KS1 details:
-
-- New folder `kit/starter/` with `package.json` (scripts `test` and `typecheck`, devDependencies `vitest`, `fast-check`, `typescript` like the engine), `tsconfig.json`, `vitest.config.ts`, `src/building-generator.ts`, `src/rng.ts`, `README.md`, `tests/`.
-- `rng.ts` moves with the generator because the generator imports it. City Run's `src/run/rng.ts` becomes a one-line re-export from `@starter/rng.js`, so `game.ts` and `run/picker.ts` do not change.
-- City Run and the maker get the alias `@starter` in `vite.config.ts`, `vitest.config.ts` and `tsconfig.json`.
-- The existing City Run tests `building-generator.test.ts`, `building-generator.property.test.ts` and `city-buildings-map.test.ts` import City Run's layout constants, so they stay in City Run and change only their import path. New tests in `kit/starter/tests/` cover what needs no layout: determinism by seed, parts inside the 48 envelope, the simple-share between 25 and 40 percent, and `PlacementContext` rejection.
-- Doc lines: `kit/README.md` (what is in `starter/`), `kit/.kiro/steering/application-rules.md` (run line `npm --prefix starter run test`), and the steering facts test is updated where it checks that text.
-- No change under `kit/engine/` in this task; the engine change is KS0.
+KS1 (the generator move, task 6.1 of the earlier plan) is cut from this spec: the user builds the generator move, the building tool and the background picture in parallel on another branch, because credits are short. From here on, no task changes `apps/`, `kit/engine/` or `kit/starter/`. If a fault needs such a change, the work stops at once and reports it.
 
 ## City Run opening zoom (rider)
 
@@ -364,12 +358,12 @@ Files (all in `apps/city-run/`): `src/open-zoom.ts` (pure), `src/views.ts`, `src
 - Property tests use `numRuns` of 100 or more with small generators in `tests/generators.ts`; every one is timed alone by the Timing_Harness, and the alone time is written in its commit body.
 - Timing_Harness (`scripts/timing.ts`, `npm run test:timing`): runs `vitest --run --reporter=json` once alone and then three processes at once, reads each test's duration from the JSON, and exits non-zero when any single test took 1000 ms or more. It changes no limit and skips nothing. It is run before every commit that adds a property test and at every Stage stop.
 - E2E_Suite (`npm run test:e2e`, Playwright, Chromium, `vite preview`): real mouse, keyboard and touch (`hasTouch`, `touchscreen.tap`); drawing with a junction, select, move, delete, undo, redo; export (download captured) and import of both shipped maps through the file chooser; Try_It; Autosave after reload; hide and show; 375 px; no network; no console error.
-- Speed (Requirement 22.7): `scripts/measure.ts` generates a map of 5,000 roads (a grid), then reports the time of `runCheck`, of `documentToText`, of `textToDocument`, and the frame time of the editor view in the browser (`e2e/frame-time.spec.ts`). The numbers go in the Stage 4 report with the machine they ran on; there is no pass or fail threshold, and the Debouncer keeps the Check off the pointer path.
+- Speed (Requirement 22.7): `scripts/measure.ts` generates a map of 5,000 roads (a grid), then reports the time of `runCheck`, of `documentToText`, of `textToDocument`, and the frame time of the editor view in the browser (`e2e/frame-time.spec.ts`). The numbers go in the final report (after part D) with the machine they ran on; there is no pass or fail threshold, and the Debouncer keeps the Check off the pointer path.
 - No test is skipped, no time limit is raised, no threshold is loosened. A test that cannot be made to pass is reported.
 
 ## Kit hooks
 
-As in the two applications, the hooks in `kit/.kiro/hooks/` fire when `kit/` is the workspace folder. Here the workspace root is the repository root, so the hook check (task 12.7) most likely runs both by hand and records them as manual in `kit/maker/docs/hook-log.md`.
+As in the two applications, the hooks in `kit/.kiro/hooks/` fire when `kit/` is the workspace folder. Here the workspace root is the repository root, so the hook check (task 10.8) most likely runs both by hand and records them as manual in `kit/maker/docs/hook-log.md`.
 
 ## Decisions taken on the user's behalf
 
@@ -384,24 +378,23 @@ Recorded here and in the final report so the user can overrule them.
 7. **Try_It has no walking.** Start and Destination are chosen; the kit views and rerouting still show.
 8. **Try_It start by click** goes through `onSelect`, with a fallback to Place lists.
 9. **Moving a Node does not create Junctions;** the Check flags crossings and "Join crossings" repairs them.
-10. **Picture persistence** is limited to 1 MB encoded.
-11. **The City Run rider** is placed at the end of Stage 1, before the Stage 1 stop, and is reported there.
-12. **The generator move** is placed at the start of Stage 2, where it is first needed.
-13. **Only the four raised kinds** (`building`, `house`, `tower`, `wall-block`) are offered for Block_Props; there is no tree or other decoration kind.
-14. **Credits:** the aim of 600 and stop at 700 appear in `tasks.md` as a working rule only; no figure appears in reports, commits or other files.
+10. **The City Run rider** was placed at the end of Stage 1, before the Stage 1 stop, and was reported there (finished).
+11. **The generator move, the building tool and the background picture are cut** from this spec (credits are short); the user builds them in parallel on another branch.
+12. **Order after Stage 1:** review fixes, places (A), try it (B, stop and report), blocked areas and block props (C), comfort (D, final stop and report).
+13. **No list of real product or game names is kept anywhere**, test files included; the old name scan test is removed (task 6.1).
+14. **Only the four raised kinds** (`building`, `house`, `tower`, `wall-block`) are offered for Block_Props; there is no tree or other decoration kind.
+15. **Credits:** the aim of 600 and stop at 700 appear in `tasks.md` as a working rule only; no figure appears in reports, commits or other files.
 
 ## What would be cut first
 
 In this order, each cut leaving the rest usable:
 
 1. The Flat/Tilted switch in Try_It (flat only).
-2. The Background picture (Requirement 15; the last item of Stage 2).
-3. The Building tool (Requirement 14; plain Block_Props stay), and with it the move of the generator into the kit.
-4. One-way and Reverse editing (import and export still keep the flag).
-5. "Join crossings" and the crossing and same-name hints.
-6. The help panel's per-Tool text (the key list stays).
+2. One-way and Reverse editing (import and export still keep the flag).
+3. "Join crossings" and the crossing and same-name hints.
+4. The help panel's per-Tool text (the key list stays).
 
-Stages 1, 3 and the keyboard and small-screen parts are not cut: they are what the request calls the proof that the kit is a starter. The City Run rider is a separate request and is cut only on the user's word.
+(The background picture, the building tool and the generator move are already cut from this spec.) Try_It and the keyboard and small-screen parts are not cut: they are what the request calls the proof that the kit is a starter. The City Run rider is a separate request and is cut only on the user's word.
 
 ## Not covered by the maker
 
@@ -411,15 +404,15 @@ From Requirement 26: editing `style`; creating picture Props; placing the pictur
 
 ### Template_Notes
 
-Filled in at task 12.9, after the build, from the git log on `wip/build`, `docs/kit-support.md`, `docs/early-look.md` and `docs/hook-log.md`. Each lesson that Room Finder's notes listed as still short is answered here in turn (Requirement 27.8): did the template help, what the maker did, and whether the template still lacks it. No file under `kit/.kiro/templates/` is changed.
+Filled in at task 10.9, after the build, from the git log on `wip/build`, `docs/kit-support.md`, `docs/early-look.md` and `docs/hook-log.md`. Each lesson that Room Finder's notes listed as still short is answered here in turn (Requirement 27.8): did the template help, what the maker did, and whether the template still lacks it. No file under `kit/.kiro/templates/` is changed.
 
 1. **The six-task count.** Plan: named parts, no cap. Tasks 0 to 13 here have well over six top-level groups.
-2. **No slot for a kit change found during a build.** Plan: group 0 holds the planned list (KS0, KS1), the defect decision and the late-gap line.
+2. **No slot for a kit change found during a build.** Plan: group 0 holds the planned list (KS0; KS1 was cut), the defect decision and the late-gap line.
 3. **No early real-browser look, and no slot for repairs.** Plan: task 3.1 (look) and 3.2 (fixes from the look, empty at first).
-4. **Views mounted in hidden or zero-size areas.** Plan: the wrapper rules above and the hide-and-show browser check (tasks 8.1 and 10.3).
+4. **Views mounted in hidden or zero-size areas.** Plan: the wrapper rules above and the hide-and-show browser check (tasks 9.3 and 8.3).
 5. **Slow property tests.** Plan: the Timing_Harness (task 0.5) with the three-at-once run.
-6. **The hook scope.** Plan: task 12.7 records the result as manual when it is.
+6. **The hook scope.** Plan: task 10.8 records the result as manual when it is.
 7. **A test-only probe.** Plan: the Probe fields are checked against the public API first (task 2.6).
 8. **Other gaps from Room Finder.** Status marks committed at stops only (stated in `tasks.md`); a task whose finished work needs a fix after the look (3.2 names the reopening).
 
-The "what happened" for each point is added at task 12.9.
+The "what happened" for each point is added at task 10.9.
