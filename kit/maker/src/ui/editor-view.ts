@@ -482,6 +482,27 @@ export function drawNodeHandles(canvas: CanvasInterface, camera: Camera, doc: Do
   canvas.restore();
 }
 
+/** Space between a selected road's edge and the selection line, in CSS pixels. */
+export const SELECTION_GAP_PX = 3;
+
+/** The four corners of a band around a road, `SELECTION_GAP_PX` outside its drawn width. */
+export function selectionBand(a: Pt, b: Pt, drawnWidth: number): Pt[] {
+  const length = Math.hypot(b.x - a.x, b.y - a.y);
+  const ux = length > 0 ? (b.x - a.x) / length : 1;
+  const uy = length > 0 ? (b.y - a.y) / length : 0;
+  const half = Math.max(2, drawnWidth / 2) + SELECTION_GAP_PX;
+  const nx = -uy * half;
+  const ny = ux * half;
+  const ex = ux * SELECTION_GAP_PX;
+  const ey = uy * SELECTION_GAP_PX;
+  return [
+    { x: a.x - ex + nx, y: a.y - ey + ny },
+    { x: b.x + ex + nx, y: b.y + ey + ny },
+    { x: b.x + ex - nx, y: b.y + ey - ny },
+    { x: a.x - ex - nx, y: a.y - ey - ny },
+  ];
+}
+
 export function drawSelection(canvas: CanvasInterface, camera: Camera, outline: SelectionOutline): void {
   canvas.save();
   canvas.setStrokeColor(palette.blue);
@@ -505,12 +526,9 @@ export function drawSelection(canvas: CanvasInterface, camera: Camera, outline: 
     }
     canvas.stroke();
   } else if (outline.kind === "segment") {
-    const a = project(camera, outline.a);
-    const b = project(camera, outline.b);
-    canvas.setLineWidth(Math.max(4, outline.width * camera.zoom + 4));
-    canvas.setLineCap("round");
-    canvas.setGlobalAlpha(0.55);
-    polylinePath(canvas, [a, b], false);
+    // Only the edge is drawn, outside the road, so the road's own colour
+    // (the red of a blocked road) stays visible inside it.
+    polylinePath(canvas, selectionBand(project(camera, outline.a), project(camera, outline.b), outline.width * camera.zoom), true);
     canvas.stroke();
   } else {
     canvas.setLineDash([6, 4]);

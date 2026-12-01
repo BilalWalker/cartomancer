@@ -1,6 +1,8 @@
 import type { Page } from "@playwright/test";
 
-import { counts, expect, openFile, openMaker, selection, test, worldToPage } from "./helpers";
+import { countPixels, counts, expect, openFile, openMaker, selection, test, worldToPage } from "./helpers";
+
+const BLOCKED_ROAD_RED = { r: 0xb3, g: 0x26, b: 0x1e };
 
 // Checks for the fixes of the early look (task 3.2), one per finding.
 
@@ -42,6 +44,20 @@ async function openWalled(page: Page): Promise<void> {
   });
   await expect(page.locator("#status-line")).toContainText("walled.map.json");
 }
+
+test("F3: a selected blocked road keeps its red", async ({ page }) => {
+  await openMaker(page);
+  await openWalled(page);
+  await expect.poll(() => countPixels(page, BLOCKED_ROAD_RED, 8)).toBeGreaterThan(200);
+  const before = await countPixels(page, BLOCKED_ROAD_RED, 8);
+  await page.click("#tool-select");
+  const on = await worldToPage(page, 200, 300);
+  await page.mouse.click(on.x, on.y);
+  expect(await selection(page)).toMatchObject({ type: "road", id: "r1" });
+  await page.mouse.move(0, 0);
+  const after = await countPixels(page, BLOCKED_ROAD_RED, 8);
+  expect(after).toBeGreaterThan(before * 0.7);
+});
 
 test("F2: opening a map forgets the selection, also when it has a road with the same id", async ({ page }) => {
   await openMaker(page);

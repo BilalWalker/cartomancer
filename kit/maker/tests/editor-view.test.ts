@@ -15,6 +15,7 @@ import {
   drawGridDots,
   drawKeyboardCursor,
   drawProblemMarks,
+  drawSelection,
   drawSnapMarker,
   gridDotPoints,
   markShapeOf,
@@ -245,6 +246,20 @@ describe("Problem marks", () => {
     expect(diamond.of("lineTo")).toHaveLength(3);
     expect(diamond.of("setFillColor")[0]!.args[0]).toBe(palette.amber);
     expect(diamond.of("drawText")[0]!.args[0]).toBe("1");
+  });
+});
+
+describe("selected road", () => {
+  it("draws only an edge outside the road, so the road's red stays visible (finding F3)", () => {
+    const s = new FakeSurface();
+    drawSelection(s, camera(), { kind: "segment", a: { x: 100, y: 100 }, b: { x: 500, y: 100 }, width: 8 });
+    expect(s.of("setGlobalAlpha")).toHaveLength(0);
+    const widths = s.of("setLineWidth").map((c) => c.args[0] as number);
+    expect(Math.max(...widths)).toBeLessThanOrEqual(3);
+    const points = [...s.of("moveTo"), ...s.of("lineTo")].map((c) => c.args as [number, number]);
+    expect(points.length).toBe(4);
+    // Every corner of the line is farther from the middle of the road than the road's half width plus the line.
+    for (const [, y] of points) expect(Math.abs(y - 100)).toBeGreaterThan(4 + 1.5);
   });
 });
 
