@@ -152,6 +152,7 @@ button[aria-pressed="true"] {
 
 #editor-canvas {
   display: block;
+  touch-action: none;
   width: 100%;
   height: 60vh;
   min-height: 18rem;

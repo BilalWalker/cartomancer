@@ -16,6 +16,7 @@ export const palette = {
   onTeal: "#ffffff",
   // Hints.
   amber: "#8a4b00",
+  onAmber: "#ffffff",
   // Problems.
   red: "#a02a20",
   onRed: "#ffffff",
@@ -53,6 +54,8 @@ export const textPairs: readonly ColourPair[] = [
   { name: "red problem on page", foreground: palette.red, background: palette.page },
   { name: "red problem on panel", foreground: palette.red, background: palette.panel },
   { name: "white on red number", foreground: palette.onRed, background: palette.red },
+  { name: "red number on white mark", foreground: palette.red, background: palette.onRed },
+  { name: "white on amber number", foreground: palette.onAmber, background: palette.amber },
   { name: "blue selection text on page", foreground: palette.blue, background: palette.page },
 ];
 

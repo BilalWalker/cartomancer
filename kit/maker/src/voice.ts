@@ -90,7 +90,13 @@ export const status = {
   roadAdded: "Road added.",
   crossingsJoined: "Crossings joined.",
   tryItLater: "Try it comes in a later step.",
+  zoomLimitIn: "You can't zoom in any closer.",
+  zoomLimitOut: "You can't zoom out any further.",
 } as const;
+
+export function statusViewProblem(message: string): string {
+  return `The map could not be drawn. ${message}`;
+}
 
 export function statusDrawing(points: number): string {
   return points === 1

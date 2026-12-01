@@ -7,7 +7,7 @@ What the map maker relies on from the kit, checked one point at a time. Points K
 | K1 | `loadMap` returns every format error, not only the first, and a blocked-road notice for each left-out Road | confirmed | `tests/kit-support.test.ts`, group K1 |
 | K2 | `getMap()` after loading `city.map.json` and `clinic.map.json` holds the same file fields as the files | confirmed | `tests/kit-support.test.ts`, group K2 |
 | K3 | `setDestination({ placeId })` after `feedPosition` gives a `Route` or a `NoWayResult` with a message, also off any road | confirmed | `tests/kit-support.test.ts`, group K3 |
-| K4 | `drawBelowGroup` and `drawAboveGroup` draw every layer with a camera the maker owns | pending browser check | task 2.7 (pixels in the Early_Look: task 3.1) |
+| K4 | `drawBelowGroup` and `drawAboveGroup` draw every layer with a camera the maker owns | confirmed in Node (calls); pixels pending browser check | `tests/editor-view.test.ts` (recording surface: road outline and blocked-road colours, place name after the border); pixels in task 2.7 and the Early_Look (3.1) |
 | K5 | `mountFullMap`, `destroy()`, then `mountFullMap` again on the same canvas | pending browser check | task 10.3 (stage 3) |
 | K6 | `onSelect` receives the click, and the click has already set the destination | pending browser check | task 10.3 (stage 3) |
 | K7 | a hidden or zero-size canvas waits without error and draws when shown | pending browser check | tasks 8.1 and 10.3 |
@@ -21,6 +21,12 @@ What the map maker relies on from the kit, checked one point at a time. Points K
 - K1: a map with a bad road and a bad place gives at least two errors in one load; a map missing two required fields names both fields; two roads that cross two walls give exactly one notice each, and `getBlockedRoads()` lists the same two roads.
 - K2: after loading each shipped map, `getMap()` without `usableRoadIds` and `blockedRoads` deep-equals the parsed file. Import therefore loses only fields the format does not know.
 - K3: from a Place's coordinates the destination gives a `Route`. From a position far from any road the call still returns a `Route` or a `NoWayResult` with a message. A place in a separate part of the map gives a `NoWayResult` with a message, no route, and the same result from `getLastNoWayResult()`.
+
+## What task 2.3 showed about K4
+
+- The kit layers can be used as they are; the maker draws none of them itself and changes no kit file.
+- `DrawMapLayersInput.visible` is a `VisibleSet`, but `computeVisibleSet` is not exported. The maker builds the same shape (four id sets and `roadsTested`) holding every item, so the kit draws all of the map and does no culling for the editor. This is enough for the editor; a very large map may want culling, which would need an export (not a defect, recorded here only).
+- `drawBelowGroup` also draws the red marks of left-out roads, from `map.blockedRoads` of the scratch Engine's `getMap()`.
 
 ## Not confirmed, sent to task 0.4
 
