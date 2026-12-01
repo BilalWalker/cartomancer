@@ -1,0 +1,90 @@
+// Document model of the Map_Maker. Pure data, never mutated: a command
+// copies the arrays it changes and shares the rest.
+
+import type {
+  BackgroundPictureData,
+  BlockedAreaData,
+  NodeData,
+  PlaceData,
+  PropData,
+  RoadData,
+  StyleData,
+} from "@kit/index.js";
+
+export type { BackgroundPictureData, BlockedAreaData, NodeData, PlaceData, PropData, RoadData, StyleData };
+
+export interface Pt {
+  x: number;
+  y: number;
+}
+
+export interface WorkAreaSize {
+  width: number;
+  height: number;
+}
+
+/** Next number to try for each kind of id. */
+export interface Counters {
+  node: number;
+  road: number;
+  place: number;
+  area: number;
+  prop: number;
+  building: number;
+}
+
+export interface Document {
+  size: WorkAreaSize;
+  nodes: NodeData[];
+  roads: RoadData[];
+  places: PlaceData[];
+  blockedAreas: BlockedAreaData[];
+  props: PropData[];
+  backgroundPicture?: BackgroundPictureData;
+  style: StyleData;
+  counters: Counters;
+}
+
+/** The lists of a Document that hold items with ids. */
+export type ListKind = "node" | "road" | "place" | "area" | "prop";
+
+export interface ItemRef {
+  type: ListKind;
+  id: string;
+  /** Vertex index, for area vertices only. */
+  vertex?: number;
+}
+
+export type SnapKind = "node" | "road" | "grid" | "free";
+
+export interface SnapResult {
+  kind: SnapKind;
+  point: Pt;
+  nodeId?: string;
+  roadId?: string;
+}
+
+export interface SnapOptions {
+  /** Snap radius in world units (the view converts 12 px). */
+  radiusWorld: number;
+  /** Grid step in world units, or null when the Grid is off. */
+  gridStep: number | null;
+  size: WorkAreaSize;
+}
+
+export type ProblemCode =
+  | "kit-error"
+  | "blocked-road"
+  | "cut-off-place"
+  | "far-place"
+  | "no-road"
+  | "loose-node"
+  | "crossing"
+  | "same-name";
+
+export interface Problem {
+  code: ProblemCode;
+  item?: ItemRef;
+  at: Pt;
+  params: Record<string, string | number>;
+}
