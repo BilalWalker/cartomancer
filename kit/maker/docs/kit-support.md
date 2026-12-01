@@ -7,7 +7,7 @@ What the map maker relies on from the kit, checked one point at a time. Points K
 | K1 | `loadMap` returns every format error, not only the first, and a blocked-road notice for each left-out Road | confirmed | `tests/kit-support.test.ts`, group K1 |
 | K2 | `getMap()` after loading `city.map.json` and `clinic.map.json` holds the same file fields as the files | confirmed | `tests/kit-support.test.ts`, group K2 |
 | K3 | `setDestination({ placeId })` after `feedPosition` gives a `Route` or a `NoWayResult` with a message, also off any road | confirmed | `tests/kit-support.test.ts`, group K3 |
-| K4 | `drawBelowGroup` and `drawAboveGroup` draw every layer with a camera the maker owns | confirmed in Node (calls); pixels pending browser check | `tests/editor-view.test.ts` (recording surface: road outline and blocked-road colours, place name after the border); pixels in task 2.7 and the Early_Look (3.1) |
+| K4 | `drawBelowGroup` and `drawAboveGroup` draw every layer with a camera the maker owns | confirmed in Node (calls); pixels confirmed in Chromium | `tests/editor-view.test.ts` (recording surface); `e2e/stage1.spec.ts` (task 2.7): road fill pixels after drawing with mouse and touch, and red blocked-road pixels (`#b3261e`) for a road through a wall |
 | K5 | `mountFullMap`, `destroy()`, then `mountFullMap` again on the same canvas | pending browser check | task 10.3 (stage 3) |
 | K6 | `onSelect` receives the click, and the click has already set the destination | pending browser check | task 10.3 (stage 3) |
 | K7 | a hidden or zero-size canvas waits without error and draws when shown | pending browser check | tasks 8.1 and 10.3 |
