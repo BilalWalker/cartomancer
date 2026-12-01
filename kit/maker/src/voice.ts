@@ -223,6 +223,43 @@ export const saveErrors = {
     `Fix this problem before you save: ${message || "see the Problems list."}`,
 };
 
+// --- page shell --------------------------------------------------------------
+
+/**
+ * Text of the static page, by key. `index.html` holds no words: an element
+ * with `data-text="key"` gets its text, and one with `data-label="key"` gets
+ * its `aria-label`, from this table at start-up.
+ */
+export const pageText = {
+  title: titles.app,
+  tools: titles.tools,
+  draw: titles.draw,
+  details: titles.details,
+  problems: titles.problems,
+  tryIt: titles.tryIt,
+  drawView: titles.drawView,
+  views: "Views",
+  narrowNote,
+  noProblems,
+  statusReady: status.ready,
+  nothingSelected: status.nothingSelected,
+  newMap: buttons.newMap,
+  open: buttons.open,
+  save: buttons.save,
+  undo: buttons.undo,
+  redo: buttons.redo,
+  help: buttons.help,
+  toolSelect: toolNames.select,
+  toolRoad: toolNames.road,
+  toolPlace: toolNames.place,
+  toolArea: toolNames.area,
+  toolBlock: toolNames.block,
+  toolBuilding: toolNames.building,
+  toolPicture: toolNames.picture,
+} as const satisfies Record<string, string>;
+
+export type PageTextKey = keyof typeof pageText;
+
 // --- help ------------------------------------------------------------------
 
 export interface HelpRow {

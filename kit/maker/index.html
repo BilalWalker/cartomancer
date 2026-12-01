@@ -1,12 +1,60 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-editing="true" data-view="draw">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Map Maker</title>
+    <title>Map maker</title>
+    <link rel="stylesheet" href="./src/styles.css" />
   </head>
   <body>
-    <main></main>
+    <header id="page-header">
+      <h1 data-text="title"></h1>
+      <div id="file-actions" role="group" data-label="title">
+        <button type="button" id="btn-new" data-text="newMap"></button>
+        <button type="button" id="btn-open" data-text="open"></button>
+        <button type="button" id="btn-save" data-text="save"></button>
+        <button type="button" id="btn-undo" data-text="undo"></button>
+        <button type="button" id="btn-redo" data-text="redo"></button>
+        <button type="button" id="btn-help" data-text="help"></button>
+      </div>
+    </header>
+
+    <p id="narrow-note" data-text="narrowNote" hidden></p>
+
+    <div id="view-tabs" role="tablist" data-label="views">
+      <button type="button" role="tab" id="tab-draw" aria-selected="true" data-text="drawView"></button>
+      <button type="button" role="tab" id="tab-try" aria-selected="false" data-text="tryIt"></button>
+    </div>
+
+    <div id="toolbar" role="toolbar" data-label="tools">
+      <button type="button" id="tool-select" data-text="toolSelect"></button>
+      <button type="button" id="tool-road" data-text="toolRoad"></button>
+      <button type="button" id="tool-place" data-text="toolPlace"></button>
+      <button type="button" id="tool-area" data-text="toolArea"></button>
+      <button type="button" id="tool-block" data-text="toolBlock"></button>
+      <button type="button" id="tool-building" data-text="toolBuilding"></button>
+      <button type="button" id="tool-picture" data-text="toolPicture"></button>
+    </div>
+
+    <main id="page-main">
+      <section id="editor" aria-labelledby="editor-title">
+        <h2 id="editor-title" class="visually-hidden" data-text="draw"></h2>
+        <canvas id="editor-canvas" tabindex="0" data-label="draw"></canvas>
+      </section>
+      <section id="try-it" data-label="tryIt" hidden></section>
+      <section id="details" aria-labelledby="details-title">
+        <h2 id="details-title" data-text="details"></h2>
+        <p id="details-body" data-text="nothingSelected"></p>
+      </section>
+      <section id="problems" aria-labelledby="problems-title">
+        <h2 id="problems-title" data-text="problems"></h2>
+        <p id="problems-body" data-text="noProblems"></p>
+      </section>
+    </main>
+
+    <footer id="page-footer">
+      <p id="status-line" role="status" data-text="statusReady"></p>
+    </footer>
     <script type="module" src="./src/main.ts"></script>
   </body>
 </html>
