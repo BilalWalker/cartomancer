@@ -16,7 +16,7 @@ export default defineConfig({
     {
       name: "desktop",
       testMatch:
-        /.*(load|run-desktop|drive-keys|map-keyboard|drag-map|layout|no-network|frame-time)\.spec\.ts/,
+        /.*(load|run-desktop|drive-keys|map-keyboard|drag-map|layout|no-network|frame-time|fit-overlay)\.spec\.ts/,
       use: {
         browserName: "chromium",
         viewport: { width: 1280, height: 800 },
@@ -24,7 +24,7 @@ export default defineConfig({
     },
     {
       name: "phone",
-      testMatch: /.*(load|run-phone|press-gas|layout|frame-time)\.spec\.ts/,
+      testMatch: /.*(load|run-phone|press-gas|layout|frame-time|fit-overlay)\.spec\.ts/,
       use: {
         browserName: "chromium",
         viewport: { width: 375, height: 667 },
