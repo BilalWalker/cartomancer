@@ -1,4 +1,4 @@
-// Tool state machine for the Select and Road Tools.
+// Tool state machine for the Select, Road and Place Tools.
 //
 // `step(state, event) -> { state, commands, hints }` is pure: no clock, no
 // DOM, no storage. Events carry world points already converted by the view.
@@ -13,6 +13,8 @@ import type { KeyAction, KeyInput, ToolId } from "../keys.js";
 import { deleteItem, moveNode } from "./edit.js";
 import { distance, EPS, projectToSegment } from "./geometry.js";
 import { addRoadPath } from "./junction.js";
+import { addPlace, movePlace } from "./places.js";
+import type { PlaceErrorCode } from "./places.js";
 import { clampToSize, snapPoint } from "./snap.js";
 import type { Document, ItemRef, Pt, SnapResult } from "./types.js";
 
@@ -54,7 +56,9 @@ export interface ToolState {
 export type ToolEvent =
   | { type: "pointerDown" | "pointerMove" | "pointerUp" | "doubleClick"; point: Pt }
   | ({ type: "key" } & KeyInput)
-  | { type: "choose"; choice: Choice };
+  | { type: "choose"; choice: Choice }
+  /** The page's answer to `askPlace`: the name and category the user gave. */
+  | { type: "addPlace"; at: Pt; name: string; category: string };
 
 export type Choice =
   | { tool: ToolId }
@@ -63,10 +67,12 @@ export type Choice =
   | { gridStep: number | null }
   | { radiusWorld: number };
 
-export type CommitLabel = "road" | "move" | "delete";
+export type CommitLabel = "road" | "move" | "delete" | "place";
 
 export type ToolCommand =
   | { type: "commit"; doc: Document; label: CommitLabel }
+  /** The Place Tool was used at `at`: the page asks for a name and a category. */
+  | { type: "askPlace"; at: Pt }
   | { type: "working"; doc: Document }
   | { type: "undo" }
   | { type: "redo" }
@@ -74,7 +80,13 @@ export type ToolCommand =
   | { type: "pan"; dx: number; dy: number }
   | { type: "help" };
 
-export type HintCode = "doubled-point" | "overlap" | "outside-area" | "road-needs-two-points" | "bad-number";
+export type HintCode =
+  | "doubled-point"
+  | "overlap"
+  | "outside-area"
+  | "road-needs-two-points"
+  | "bad-number"
+  | PlaceErrorCode;
 
 export interface Hint {
   code: HintCode;
@@ -133,6 +145,31 @@ function samePoint(a: Pt, b: Pt): boolean {
 
 function snapAt(state: ToolState, p: Pt): SnapResult {
   return snapPoint(state.doc, p, { ...state.options, size: state.doc.size });
+}
+
+/** Where a Place goes: on the Grid when it is on, else where the pointer is. It does not snap to Nodes or Roads. */
+function placeSnapAt(state: ToolState, p: Pt): SnapResult {
+  return snapPoint({ ...state.doc, nodes: [], roads: [] }, p, { ...state.options, size: state.doc.size });
+}
+
+function askPlaceAt(state: ToolState, snap: SnapResult): StepResult {
+  return {
+    state: { ...state, cursor: snap.point, pointer: snap },
+    commands: [{ type: "askPlace", at: snap.point }],
+    hints: [],
+  };
+}
+
+function addPlaceFromPage(state: ToolState, at: Pt, name: string, category: string): StepResult {
+  const result = addPlace(state.doc, at, name, category);
+  if ("error" in result) return none(state, [{ code: result.error }]);
+  const place = result.place;
+  if (!place) return none(state);
+  return {
+    state: { ...state, doc: result.doc, selection: { type: "place", id: place.id } },
+    commands: [{ type: "commit", doc: result.doc, label: "place" }],
+    hints: [],
+  };
 }
 
 // --- hit test for Select -----------------------------------------------
@@ -200,6 +237,8 @@ export function step(state: ToolState, event: ToolEvent): StepResult {
       return state.tool === "road" ? finishRoad(state) : none(state);
     case "choose":
       return choose(state, event.choice);
+    case "addPlace":
+      return addPlaceFromPage(state, event.at, event.name, event.category);
     case "key": {
       const action = actionFor(event);
       return action ? onAction(state, action) : none(state);
@@ -244,10 +283,11 @@ function pointerDown(state: ToolState, p: Pt): StepResult {
     return none(state, [{ code: "outside-area" }]);
   }
   if (state.tool === "road") return addDrawingPoint(state, snapAt(state, p));
+  if (state.tool === "place") return askPlaceAt(state, placeSnapAt(state, p));
   if (state.tool !== "select") return none(state);
   const hit = hitTest(state.doc, p, state.options.radiusWorld);
   const next: ToolState = { ...state, selection: hit, cursor: p };
-  if (hit && hit.type === "node") {
+  if (hit && (hit.type === "node" || hit.type === "place")) {
     return none({ ...next, drag: { item: hit, start: p, startDoc: state.doc, moved: false } });
   }
   return none(next);
@@ -256,8 +296,10 @@ function pointerDown(state: ToolState, p: Pt): StepResult {
 function pointerMove(state: ToolState, p: Pt): StepResult {
   if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) return none(state);
   if (state.tool === "road") return none({ ...state, pointer: snapAt(state, p) });
+  if (state.tool === "place") return none({ ...state, pointer: placeSnapAt(state, p) });
   const drag = state.drag;
   if (!drag) return none(state);
+  if (drag.item.type === "place") return dragPlace(state, drag, p);
   // Snap to the other Nodes and Roads, not to the Node being moved.
   const others: Document = {
     ...drag.startDoc,
@@ -268,6 +310,19 @@ function pointerMove(state: ToolState, p: Pt): StepResult {
   const moved = moveNode(drag.startDoc, drag.item.id, target.point);
   if ("error" in moved) return none(state, [{ code: moved.error }]);
   const origin = drag.startDoc.nodes.find((n) => n.id === drag.item.id);
+  const isMoved = !!origin && !samePoint(origin, target.point);
+  return {
+    state: { ...state, doc: moved.doc, pointer: target, drag: { ...drag, moved: isMoved } },
+    commands: [{ type: "working", doc: moved.doc }],
+    hints: [],
+  };
+}
+
+function dragPlace(state: ToolState, drag: DragState, p: Pt): StepResult {
+  const target = placeSnapAt({ ...state, doc: drag.startDoc }, p);
+  const moved = movePlace(drag.startDoc, drag.item.id, target.point);
+  if ("error" in moved) return none(state, [{ code: moved.error }]);
+  const origin = drag.startDoc.places.find((x) => x.id === drag.item.id);
   const isMoved = !!origin && !samePoint(origin, target.point);
   return {
     state: { ...state, doc: moved.doc, pointer: target, drag: { ...drag, moved: isMoved } },
@@ -320,7 +375,10 @@ function onAction(state: ToolState, action: KeyAction): StepResult {
     case "tool":
       return setTool(state, action.tool);
     case "point":
-      return state.tool === "road" && !state.drag ? addDrawingPoint(state, snapAt(state, state.cursor)) : none(state);
+      if (state.drag) return none(state);
+      if (state.tool === "road") return addDrawingPoint(state, snapAt(state, state.cursor));
+      if (state.tool === "place") return askPlaceAt(state, placeSnapAt(state, state.cursor));
+      return none(state);
     case "finish":
       return state.tool === "road" ? finishRoad(state) : none(state);
     case "cancel":
@@ -349,14 +407,18 @@ function arrow(state: ToolState, a: Extract<KeyAction, { type: "arrow" }>): Step
     const cursor = clampToSize({ x: state.cursor.x + a.dx * d, y: state.cursor.y + a.dy * d }, state.doc.size);
     return none({ ...state, cursor, pointer: snapAt(state, cursor) });
   }
+  if (state.tool === "place") {
+    const cursor = clampToSize({ x: state.cursor.x + a.dx * d, y: state.cursor.y + a.dy * d }, state.doc.size);
+    return none({ ...state, cursor, pointer: placeSnapAt(state, cursor) });
+  }
   const sel = state.selection;
   if (!sel) return { state, commands: [{ type: "pan", dx: a.dx * d, dy: a.dy * d }], hints: [] };
-  if (sel.type !== "node") return none(state);
-  const node = state.doc.nodes.find((n) => n.id === sel.id);
-  if (!node) return none(state);
-  const to = clampToSize({ x: node.x + a.dx * d, y: node.y + a.dy * d }, state.doc.size);
-  if (samePoint(node, to)) return none(state);
-  const moved = moveNode(state.doc, node.id, to);
+  if (sel.type !== "node" && sel.type !== "place") return none(state);
+  const item = sel.type === "node" ? state.doc.nodes.find((n) => n.id === sel.id) : state.doc.places.find((n) => n.id === sel.id);
+  if (!item) return none(state);
+  const to = clampToSize({ x: item.x + a.dx * d, y: item.y + a.dy * d }, state.doc.size);
+  if (samePoint(item, to)) return none(state);
+  const moved = sel.type === "node" ? moveNode(state.doc, item.id, to) : movePlace(state.doc, item.id, to);
   if ("error" in moved) return none(state, [{ code: moved.error }]);
   return {
     state: { ...state, doc: moved.doc, cursor: to },

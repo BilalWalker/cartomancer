@@ -200,7 +200,98 @@ describe("select tool", () => {
   it("a tool key switches the tool; tools not wired yet are ignored", () => {
     const s = selectState();
     expect(step(s, key("r")).state.tool).toBe("road");
-    expect(step(s, key("p")).state.tool).toBe("select");
+    expect(step(s, key("p")).state.tool).toBe("place");
+    expect(step(s, key("a")).state.tool).toBe("select");
+  });
+});
+
+describe("place tool", () => {
+  const placeState = () => step(createToolState(emptyDocument()), key("p")).state;
+  const asks = (r: Run) => r.commands.filter((c) => c.type === "askPlace");
+  const named = (at = { x: 120, y: 80 }): ToolEvent => ({ type: "addPlace", at, name: "Bank", category: "service" });
+
+  it("the key P and the tool choice switch to the Place Tool", () => {
+    expect(placeState().tool).toBe("place");
+    expect(step(createToolState(emptyDocument()), { type: "choose", choice: { tool: "place" } }).state.tool).toBe("place");
+  });
+
+  it("a click asks for a name at that point and changes nothing yet", () => {
+    const s = placeState();
+    const r = run(s, [down(120, 80)]);
+    expect(r.commands).toEqual([{ type: "askPlace", at: { x: 120, y: 80 } }]);
+    expect(r.state.doc).toBe(s.doc);
+  });
+
+  it("the answer adds one Place as one History step and selects it", () => {
+    const r = run(placeState(), [down(120, 80), named()]);
+    expect(commits(r)).toHaveLength(1);
+    expect(commits(r)[0]).toMatchObject({ label: "place" });
+    expect(r.state.doc.places).toEqual([{ id: "p1", name: "Bank", category: "service", x: 120, y: 80 }]);
+    expect(r.state.selection).toEqual({ type: "place", id: "p1" });
+    expect(r.state.tool).toBe("place");
+  });
+
+  it("a bad name gives a hint, no step and the same Document", () => {
+    const s = placeState();
+    const bad: ToolEvent = { type: "addPlace", at: { x: 1, y: 1 }, name: "   ", category: "shop" };
+    const r = run(s, [bad, { ...bad, name: "n".repeat(61) }, { ...bad, name: "A", category: "" }]);
+    expect(r.hints).toEqual(["name-empty", "name-long", "category-empty"]);
+    expect(commits(r)).toHaveLength(0);
+    expect(r.state.doc).toBe(s.doc);
+  });
+
+  it("a click outside the area is ignored with a hint", () => {
+    const r = run(placeState(), [down(-5, 10)]);
+    expect(asks(r)).toHaveLength(0);
+    expect(r.hints).toEqual(["outside-area"]);
+  });
+
+  it("with the Grid on the point is on the Grid, and a Node or Road does not pull it", () => {
+    const withRoad = withDocument(placeState(), oneRoad());
+    const s = step(withRoad, { type: "choose", choice: { gridStep: 20 } }).state;
+    const r = run(s, [down(103, 96)]);
+    expect(r.commands).toEqual([{ type: "askPlace", at: { x: 100, y: 100 } }]);
+    const off = run(withRoad, [down(103, 96)]);
+    expect(off.commands).toEqual([{ type: "askPlace", at: { x: 103, y: 96 } }]);
+  });
+
+  it("the pointer shows where the Place would go", () => {
+    const r = run(placeState(), [move(33, 44)]);
+    expect(r.state.pointer?.point).toEqual({ x: 33, y: 44 });
+    expect(r.commands).toEqual([]);
+  });
+
+  it("arrows move the cursor and Space asks at the cursor", () => {
+    const r = run(placeState(), [key("ArrowRight", { shift: true }), key("ArrowDown"), key(" ")]);
+    expect(r.commands).toEqual([{ type: "askPlace", at: { x: 500, y: 310 } }]);
+  });
+
+  it("Escape goes back to Select", () => {
+    expect(run(placeState(), [key("Escape")]).state.tool).toBe("select");
+  });
+
+  it("Select: a click selects a Place, a drag moves it as one step, Escape restores it", () => {
+    const placed = run(placeState(), [named()]).state;
+    const select = step({ ...placed, tool: "select", selection: null }, key("Escape")).state;
+    const picked = run(select, [down(122, 82)]);
+    expect(picked.state.selection).toEqual({ type: "place", id: "p1" });
+    const dragged = run(select, [down(120, 80), move(200, 220), move(250, 300), up(250, 300)]);
+    expect(commits(dragged)).toHaveLength(1);
+    expect(dragged.state.doc.places[0]).toMatchObject({ id: "p1", name: "Bank", x: 250, y: 300 });
+    const escaped = run(select, [down(120, 80), move(250, 300), key("Escape")]);
+    expect(commits(escaped)).toHaveLength(0);
+    expect(escaped.state.doc).toBe(select.doc);
+    const clicked = run(select, [down(120, 80), up(120, 80)]);
+    expect(commits(clicked)).toHaveLength(0);
+  });
+
+  it("Select: arrows move the selected Place and Delete removes it", () => {
+    const placed = run(placeState(), [named()]).state;
+    const moved = run({ ...placed, tool: "select" }, [key("ArrowLeft", { shift: true })]);
+    expect(moved.state.doc.places[0]).toMatchObject({ x: 20, y: 80 });
+    expect(commits(moved)).toHaveLength(1);
+    const gone = run(moved.state, [key("Delete")]);
+    expect(gone.state.doc.places).toEqual([]);
   });
 });
 

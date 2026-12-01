@@ -96,6 +96,8 @@ export interface InputDeps {
   redoButton: ButtonLike;
   helpButton?: ButtonLike;
   onHelp?: () => void;
+  /** The Place Tool was used at a point: ask for a name and a category, then call `addPlace`. */
+  onAskPlace?: (at: Pt) => void;
   gridStep?: number | null;
   /** Called after the shown Document or the selection changed (also by a drag preview). */
   onChange?: (change: { doc: Document; selection: ItemRef | null }) => void;
@@ -121,6 +123,8 @@ export interface InputController {
   select(ref: ItemRef | null): void;
   /** Passes a choice (Grid on, off, step) to the tool machine. */
   choose(choice: Choice): void;
+  /** Adds a Place with the name and category the user gave, as one History step. */
+  addPlace(at: Pt, name: string, category: string): void;
   destroy(): void;
 }
 
@@ -148,6 +152,7 @@ const labelText: Record<CommitLabel, string> = {
   road: status.roadAdded,
   move: status.moved,
   delete: status.deleted,
+  place: status.placeAdded,
 };
 
 /** The status line for a state. A hint wins over a message, a message over the state. */
@@ -214,6 +219,9 @@ export function mountInput(canvas: InputCanvas, deps: InputDeps): InputControlle
         return labelText[command.label];
       case "working":
         return null;
+      case "askPlace":
+        deps.onAskPlace?.(command.at);
+        return null;
       case "undo": {
         const doc = history.undo();
         if (doc === undefined) return status.nothingToUndo;
@@ -255,7 +263,7 @@ export function mountInput(canvas: InputCanvas, deps: InputDeps): InputControlle
       selection: state.selection,
       drawing: state.drawing,
       pointer: state.pointer,
-      cursor: cursorVisible && state.tool === "road" ? state.cursor : null,
+      cursor: cursorVisible && (state.tool === "road" || state.tool === "place") ? state.cursor : null,
       gridStep: state.options.gridStep,
     });
     deps.undoButton.disabled = !history.canUndo();
@@ -477,6 +485,9 @@ export function mountInput(canvas: InputCanvas, deps: InputDeps): InputControlle
     },
     choose(choice: Choice): void {
       feed({ type: "choose", choice }, true);
+    },
+    addPlace(at: Pt, name: string, category: string): void {
+      feed({ type: "addPlace", at, name, category });
     },
     destroy(): void {
       for (const [type, fn] of listeners) canvas.removeEventListener(type, fn);

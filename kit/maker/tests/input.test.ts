@@ -47,6 +47,7 @@ function setup(onChange?: NonNullable<Parameters<typeof mountInput>[1]["onChange
   const helpButton = new FakeButton();
   let editor: MountedEditor | undefined;
   let helped = 0;
+  const asked: Pt[] = [];
   // The input first, then the editor, as the page does.
   const input: InputController = mountInput(canvas, {
     document: blankDocument(SIZE),
@@ -59,6 +60,7 @@ function setup(onChange?: NonNullable<Parameters<typeof mountInput>[1]["onChange
     redoButton,
     helpButton,
     onHelp: () => void (helped += 1),
+    onAskPlace: (at) => void asked.push(at),
     ...(onChange !== undefined ? { onChange } : {}),
   });
   const mounted = mountEditorView(canvas, {
@@ -87,7 +89,7 @@ function setup(onChange?: NonNullable<Parameters<typeof mountInput>[1]["onChange
   const doc = () => input.history.present;
   return {
     canvas, statusLine, announce, toolHint, toolButtons, undoButton, redoButton, helpButton, input, mounted,
-    px, pointer, tap, key, doc, helped: () => helped,
+    px, pointer, tap, key, doc, helped: () => helped, asked,
   };
 }
 
@@ -117,6 +119,56 @@ describe("tool hint", () => {
     expect(t.toolHint.textContent).toBe(toolHints.select);
   });
 });
+
+describe("place tool wiring", () => {
+  it("a click asks, the answer adds a Place, and Select drags it", () => {
+    const t = setup();
+    t.key("p");
+    expect(t.input.state.tool).toBe("place");
+    expect(t.toolHint.textContent).toBe(toolHints.place);
+    t.tap({ x: 300, y: 200 }, 1000);
+    expect(t.asked).toHaveLength(1);
+    expect(t.asked[0]!.x).toBeCloseTo(300, 1);
+    expect(t.doc().places).toHaveLength(0);
+
+    t.input.addPlace(t.asked[0]!, "Bank", "service");
+    expect(t.doc().places).toHaveLength(1);
+    expect(t.doc().places[0]).toMatchObject({ id: "p1", name: "Bank", category: "service" });
+    expect(t.statusLine.textContent).toBe(status.placeAdded);
+    expect(t.input.history.undoDepth).toBe(1);
+
+    t.key("v");
+    const from = t.doc().places[0]!;
+    canvasDrag(t, { x: from.x, y: from.y }, { x: 500, y: 400 });
+    expect(t.doc().places[0]).toMatchObject({ id: "p1" });
+    expect(t.doc().places[0]!.x).toBeCloseTo(500, 1);
+    expect(t.input.history.undoDepth).toBe(2);
+  });
+
+  it("a bad name says why in the status line and adds nothing", () => {
+    const t = setup();
+    t.key("p");
+    t.input.addPlace({ x: 10, y: 10 }, "  ", "shop");
+    expect(t.statusLine.textContent).toBe(hint("name-empty"));
+    expect(t.doc().places).toHaveLength(0);
+    expect(t.input.history.undoDepth).toBe(0);
+  });
+
+  it("Space asks at the keyboard cursor", () => {
+    const t = setup();
+    t.key("p");
+    t.key("ArrowRight", { shiftKey: true });
+    t.key(" ");
+    expect(t.asked).toEqual([{ x: 500, y: 300 }]);
+  });
+});
+
+function canvasDrag(t: ReturnType<typeof setup>, from: Pt, to: Pt): void {
+  t.canvas.fire("pointerdown", t.pointer(1, from, { timeStamp: 10 }));
+  t.canvas.fire("pointermove", t.pointer(1, { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }));
+  t.canvas.fire("pointermove", t.pointer(1, to));
+  t.canvas.fire("pointerup", t.pointer(1, to, { timeStamp: 40 }));
+}
 
 describe("mouse", () => {
   it("draws a road with a junction, then selects, moves and deletes", () => {
@@ -304,7 +356,8 @@ describe("keyboard", () => {
     expect(t.undoButton.disabled).toBe(true);
     expect(t.redoButton.disabled).toBe(true);
     expect(t.toolButtons.select.disabled).toBe(false);
-    expect(t.toolButtons.place.disabled).toBe(true);
+    expect(t.toolButtons.place.disabled).toBe(false);
+    expect(t.toolButtons.area.disabled).toBe(true);
     t.key("z", { ctrlKey: true });
     expect(t.statusLine.textContent).toBe(status.nothingToUndo);
   });

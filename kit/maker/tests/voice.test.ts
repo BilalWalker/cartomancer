@@ -78,7 +78,17 @@ describe("voice", () => {
   });
 
   it("words every tool-machine hint and edit error", () => {
-    const hints: HintCode[] = ["doubled-point", "overlap", "outside-area", "road-needs-two-points", "bad-number"];
+    const hints: HintCode[] = [
+      "doubled-point",
+      "overlap",
+      "outside-area",
+      "road-needs-two-points",
+      "bad-number",
+      "name-empty",
+      "name-long",
+      "category-empty",
+      "category-long",
+    ];
     for (const code of hints) expect(voice.hint(code).length, code).toBeGreaterThan(10);
     expect(voice.editError("bad-number").length).toBeGreaterThan(10);
   });

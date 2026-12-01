@@ -234,9 +234,17 @@ select:disabled {
   gap: 0.5rem;
 }
 
-#road-error {
+#road-error,
+#place-error,
+#place-add-error {
   color: var(--maker-red);
   font-weight: bold;
+}
+
+#place-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 
 #problems-list {
@@ -263,7 +271,8 @@ input[aria-invalid="true"] {
   gap: 0.5rem;
 }
 
-#new-dialog {
+#new-dialog,
+#place-dialog {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;

@@ -6,7 +6,7 @@ import type { CanvasLike } from "@kit/index.js";
 import { blankDocument } from "./model/blank.js";
 import { SavedMark } from "./model/saved-mark.js";
 import { DEFAULT_SIZE } from "./model/serialize.js";
-import type { Document, ItemRef } from "./model/types.js";
+import type { Document, ItemRef, Pt } from "./model/types.js";
 import { applyTheme } from "./theme.js";
 import { installProbe } from "./test-probe.js";
 import type { ProbeTarget } from "./test-probe.js";
@@ -17,6 +17,8 @@ import { mountDetailsPanel } from "./ui/details-panel.js";
 import type { BoxLike, CheckLike, ChoiceFieldLike, FieldLike, FileFieldLike, NoteLike } from "./ui/dom-like.js";
 import { copyText, downloadText } from "./ui/download.js";
 import { mountGridPanel } from "./ui/grid-panel.js";
+import { mountPlaceDetails } from "./ui/place-details.js";
+import { mountPlaceDialog } from "./ui/place-dialog.js";
 import { domRowFactory, mountProblemsPanel } from "./ui/problems-panel.js";
 import type { ListLike, RowFactoryDocument } from "./ui/problems-panel.js";
 import { mountInput } from "./ui/input.js";
@@ -60,7 +62,10 @@ function start(): void {
   const canvas = byId("editor-canvas");
   let editor: MountedEditor | undefined;
   // The panels are made after the input, which reports to them through this.
-  const hooks: { changed?: (doc: Document, selection: ItemRef | null) => void } = {};
+  const hooks: {
+    changed?: (doc: Document, selection: ItemRef | null) => void;
+    askPlace?: (at: Pt) => void;
+  } = {};
   const button = (id: string): ButtonLike => byId(id) as unknown as ButtonLike;
   const controller = mountInput(canvas as unknown as InputCanvas, {
     document: doc,
@@ -86,6 +91,7 @@ function start(): void {
     onHelp: () => {
       statusLine.textContent = helpIntro;
     },
+    onAskPlace: (at) => hooks.askPlace?.(at),
     onChange: (change) => hooks.changed?.(change.doc, change.selection),
   });
   const makeEngine = (): Engine => new Engine();
@@ -144,6 +150,28 @@ function start(): void {
     getDocument: shown,
     commit: (next) => void controller.commit(next),
   });
+  const placeDetails = mountPlaceDetails({
+    form: byId("place-form") as unknown as BoxLike,
+    nameField: byId("place-name") as unknown as FieldLike,
+    categoryField: byId("place-category") as unknown as FieldLike,
+    deleteButton: button("place-delete"),
+    errorLine: byId("place-error") as unknown as NoteLike,
+    statusLine,
+    getDocument: shown,
+    commit: (next) => void controller.commit(next),
+  });
+  const placeDialog = mountPlaceDialog({
+    box: byId("place-dialog") as unknown as BoxLike,
+    nameField: byId("place-add-name") as unknown as FieldLike,
+    categoryField: byId("place-add-category") as unknown as FieldLike,
+    errorLine: byId("place-add-error") as unknown as NoteLike,
+    addButton: button("place-add-confirm"),
+    cancelButton: button("place-add-cancel"),
+    statusLine,
+    add: (at, name, category) => controller.addPlace(at, name, category),
+    restoreFocus: () => canvas.focus(),
+  });
+  hooks.askPlace = (at) => placeDialog.open(at);
   const problems = mountProblemsPanel({
     scheduler: browserScheduler(window),
     makeEngine,
@@ -171,6 +199,7 @@ function start(): void {
   let lastDoc: Document | undefined;
   hooks.changed = (changedDoc, selection) => {
     details.show(changedDoc, selection);
+    placeDetails.show(changedDoc, selection);
     if (changedDoc !== lastDoc) {
       lastDoc = changedDoc;
       problems.documentChanged(changedDoc);

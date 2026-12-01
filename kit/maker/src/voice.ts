@@ -4,6 +4,8 @@
 
 import { MAX_MAP_SIZE, MIN_MAP_SIZE } from "./model/new-map.js";
 import type { SizeErrorCode, SizeField, SizeProblem } from "./model/new-map.js";
+import { MAX_CATEGORY_LENGTH, MAX_NAME_LENGTH } from "./model/places.js";
+import type { PlaceErrorCode } from "./model/places.js";
 import type { ImportNote } from "./model/serialize.js";
 import type { HintCode } from "./model/tool-machine.js";
 import type { Document, EditErrorCode, ItemRef, ListKind, Problem, ProblemCode } from "./model/types.js";
@@ -38,6 +40,8 @@ export const buttons = {
   discard: "Start a new map",
   joinCrossings: "Join crossings",
   reverse: "Reverse direction",
+  addPlace: "Add place",
+  deletePlace: "Delete place",
   gridOn: "Grid on",
   gridOff: "Grid off",
   copySnippet: "Copy snippet",
@@ -68,6 +72,8 @@ export const fieldLabels = {
   mapWidth: "Map width",
   mapHeight: "Map height",
   fileName: "File name",
+  placeName: "Name of the place",
+  placeCategory: "Category",
 } as const;
 
 // --- tool hints and status ---------------------------------------------------
@@ -75,7 +81,7 @@ export const fieldLabels = {
 export const toolHints: Record<ToolId, string> = {
   select: "Click to select. Drag to move. Delete removes.",
   road: "Click to add points. Enter finishes. Escape cancels.",
-  place: "Click to name a place.",
+  place: "Click where the place is, then name it. Space uses the cursor.",
   area: "Click each corner of the area. Press Enter to finish.",
   block: "Click to drop a block.",
   building: "Click an empty spot to build.",
@@ -95,6 +101,10 @@ export const status = {
   crossingsJoined: "Crossings joined.",
   roadChanged: "Road changed.",
   roadReversed: "Road turned around.",
+  placeAdded: "Place added.",
+  placeRenamed: "Place renamed.",
+  placeCategoryChanged: "Place category changed.",
+  placeAddCancelled: "No place was added.",
   nothingToJoin: "No roads cross without a shared point, so nothing was joined.",
   tryItLater: "Try it comes in a later step.",
   zoomLimitIn: "You can't zoom in any closer.",
@@ -294,6 +304,20 @@ export function editError(code: EditErrorCode): string {
   return editErrors[code];
 }
 
+/** What is wrong with a Place's name or category, in plain words. */
+export const placeErrors: Record<PlaceErrorCode, string> = {
+  "name-empty": `The name is empty. Type 1 to ${MAX_NAME_LENGTH} characters that are not only spaces.`,
+  "name-long": `The name is longer than ${MAX_NAME_LENGTH} characters. Make it shorter.`,
+  "category-empty": `The category is empty. Pick one from the list, or type 1 to ${MAX_CATEGORY_LENGTH} characters.`,
+  "category-long": `The category is longer than ${MAX_CATEGORY_LENGTH} characters. Make it shorter.`,
+  "bad-number": editErrors["bad-number"],
+};
+
+/** The error for the add dialog or the Details panel; it says that nothing changed. */
+export function placeError(code: PlaceErrorCode, when: "add" | "change"): string {
+  return `${placeErrors[code]} ${when === "add" ? status.placeAddCancelled : "The place is unchanged."}`;
+}
+
 /** Hints the tool machine gives while you draw. */
 export const toolMachineHints: Record<HintCode, string> = {
   "doubled-point": "You clicked the same spot twice, so one click was ignored.",
@@ -301,6 +325,10 @@ export const toolMachineHints: Record<HintCode, string> = {
   "outside-area": "That spot is outside your map. Click inside the border.",
   "road-needs-two-points": "A road needs at least two different points. Keep clicking, or press Escape to stop.",
   "bad-number": editErrors["bad-number"],
+  "name-empty": placeErrors["name-empty"],
+  "name-long": placeErrors["name-long"],
+  "category-empty": placeErrors["category-empty"],
+  "category-long": placeErrors["category-long"],
 };
 
 export function hint(code: HintCode): string {
@@ -371,6 +399,12 @@ export const pageText = {
   toolBlock: toolNames.block,
   toolBuilding: toolNames.building,
   toolPicture: toolNames.picture,
+  placeDialogTitle: "Add a place",
+  placeDetails: "Place",
+  placeName: fieldLabels.placeName,
+  placeCategory: fieldLabels.placeCategory,
+  addPlace: buttons.addPlace,
+  deletePlace: buttons.deletePlace,
   newMapTitle: titles.newMap,
   newMapConfirm: "You have changes that are not saved. A new map replaces them. You can still undo this.",
   mapWidth: fieldLabels.mapWidth,

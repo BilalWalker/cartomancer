@@ -43,6 +43,36 @@
       </div>
     </section>
 
+    <section id="place-dialog" role="group" aria-labelledby="place-dialog-title" hidden>
+      <h2 id="place-dialog-title" data-text="placeDialogTitle"></h2>
+      <div class="field">
+        <label for="place-add-name" data-text="placeName"></label>
+        <input type="text" id="place-add-name" autocomplete="off" aria-describedby="place-add-error" />
+      </div>
+      <div class="field">
+        <label for="place-add-category" data-text="placeCategory"></label>
+        <input
+          type="text"
+          id="place-add-category"
+          list="place-categories"
+          autocomplete="off"
+          aria-describedby="place-add-error"
+        />
+      </div>
+      <p id="place-add-error" role="alert" hidden></p>
+      <div class="actions">
+        <button type="button" id="place-add-confirm" data-text="addPlace"></button>
+        <button type="button" id="place-add-cancel" data-text="cancel"></button>
+      </div>
+    </section>
+    <datalist id="place-categories">
+      <option value="shop"></option>
+      <option value="home"></option>
+      <option value="service"></option>
+      <option value="room"></option>
+      <option value="other"></option>
+    </datalist>
+
     <div id="view-tabs" role="tablist" data-label="views">
       <button type="button" role="tab" id="tab-draw" aria-selected="true" data-text="drawView"></button>
       <button type="button" role="tab" id="tab-try" aria-selected="false" data-text="tryIt"></button>
@@ -99,6 +129,24 @@
           </div>
           <p id="road-error" role="alert" hidden></p>
           <button type="button" id="road-reverse" data-text="reverse"></button>
+        </div>
+        <div id="place-form" role="group" data-label="placeDetails" hidden>
+          <div class="field">
+            <label for="place-name" data-text="placeName"></label>
+            <input type="text" id="place-name" autocomplete="off" aria-describedby="place-error" />
+          </div>
+          <div class="field">
+            <label for="place-category" data-text="placeCategory"></label>
+            <input
+              type="text"
+              id="place-category"
+              list="place-categories"
+              autocomplete="off"
+              aria-describedby="place-error"
+            />
+          </div>
+          <p id="place-error" role="alert" hidden></p>
+          <button type="button" id="place-delete" data-text="deletePlace"></button>
         </div>
       </section>
       <section id="problems" aria-labelledby="problems-title">
