@@ -501,6 +501,8 @@ export class FullMap {
     this.camera = { ...this.camera, viewportWidth: width, viewportHeight: height };
     this.refreshDefaultLimits();
     this.camera = { ...this.camera, zoom: clamp(this.camera.zoom, this.zoomMin, this.zoomMax) };
+    // Under tilt a new size fits the city again (Requirement 21.4); flat views keep their camera.
+    if (this.tilt.tilted) this.camera = this.fitCamera(this.camera) ?? this.camera;
     this.cameraVersion++;
     this.viewportVersion++;
     return undefined;
@@ -778,7 +780,10 @@ export class FullMap {
       this.camera.viewportWidth,
       this.camera.viewportHeight,
       FIT_MARGIN_FRACTION,
-      Math.min(flat * 4, ZOOM_RANGE_MAX),
+      // Under a low tilt the projected map is much shorter than the flat one, so
+      // the fit zoom can be several times the flat fit zoom.
+      Math.min(flat * 16, ZOOM_RANGE_MAX),
+      this.maxLift,
     );
   }
 
@@ -794,6 +799,7 @@ export class FullMap {
           zoom,
           this.camera.viewportWidth,
           this.camera.viewportHeight,
+          this.maxLift,
         )
       : { x: (extent.minX + extent.maxX) / 2, y: (extent.minY + extent.maxY) / 2 };
     return { ...camera, rotationDegrees: 0, centerX: centre.x, centerY: centre.y, zoom };
@@ -815,7 +821,7 @@ export class FullMap {
     // centre (the near edge is wider on the screen). The allowed range is widened by
     // that offset on each side, so the fitted camera is never moved by the clamp.
     const fitCentre = this.tilt.tilted
-      ? tiltedFitCentre(extent, this.tilt.tiltAngleDegrees, camera.zoom, camera.viewportWidth, camera.viewportHeight)
+      ? tiltedFitCentre(extent, this.tilt.tiltAngleDegrees, camera.zoom, camera.viewportWidth, camera.viewportHeight, this.maxLift)
       : undefined;
     const axis = (
       centre: number,
