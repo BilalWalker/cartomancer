@@ -1,0 +1,387 @@
+// Tool state machine for the Select and Road Tools.
+//
+// `step(state, event) -> { state, commands, hints }` is pure: no clock, no
+// DOM, no storage. Events carry world points already converted by the view.
+// The state holds the Document the machine works on; a command of type
+// `commit` is one History step, `working` is a drag preview that is not in
+// the History. After an undo or redo the caller gives the machine the
+// Document back with `withDocument`.
+
+import type { RoadKind } from "@kit/index.js";
+import { actionFor, WIRED_TOOLS } from "../keys.js";
+import type { KeyAction, KeyInput, ToolId } from "../keys.js";
+import { deleteItem, moveNode } from "./edit.js";
+import { distance, EPS, projectToSegment } from "./geometry.js";
+import { addRoadPath } from "./junction.js";
+import { clampToSize, snapPoint } from "./snap.js";
+import type { Document, ItemRef, Pt, SnapResult } from "./types.js";
+
+/** Grid_Step used for the arrow keys when the Grid is off. */
+export const DEFAULT_KEY_STEP = 10;
+
+export interface ToolOptions {
+  /** Snap and hit radius in world units (the view converts 12 px). */
+  radiusWorld: number;
+  /** Grid step in world units, or null when the Grid is off. */
+  gridStep: number | null;
+}
+
+export interface DragState {
+  item: ItemRef;
+  start: Pt;
+  /** The Document when the pointer went down; Escape restores it. */
+  startDoc: Document;
+  moved: boolean;
+}
+
+export interface ToolState {
+  doc: Document;
+  options: ToolOptions;
+  tool: ToolId;
+  selection: ItemRef | null;
+  /** The road being drawn. */
+  drawing: SnapResult[];
+  /** What the pointer would snap to, for the marker. */
+  pointer: SnapResult | null;
+  drag: DragState | null;
+  /** The keyboard cursor, in world units. */
+  cursor: Pt;
+  roadKind: RoadKind;
+  /** null: the default width of the kind. */
+  roadWidth: number | null;
+}
+
+export type ToolEvent =
+  | { type: "pointerDown" | "pointerMove" | "pointerUp" | "doubleClick"; point: Pt }
+  | ({ type: "key" } & KeyInput)
+  | { type: "choose"; choice: Choice };
+
+export type Choice =
+  | { tool: ToolId }
+  | { roadKind: RoadKind }
+  | { roadWidth: number | null }
+  | { gridStep: number | null }
+  | { radiusWorld: number };
+
+export type CommitLabel = "road" | "move" | "delete";
+
+export type ToolCommand =
+  | { type: "commit"; doc: Document; label: CommitLabel }
+  | { type: "working"; doc: Document }
+  | { type: "undo" }
+  | { type: "redo" }
+  | { type: "zoom"; dir: "in" | "out" | "fit" }
+  | { type: "pan"; dx: number; dy: number }
+  | { type: "help" };
+
+export type HintCode = "doubled-point" | "overlap" | "outside-area" | "road-needs-two-points" | "bad-number";
+
+export interface Hint {
+  code: HintCode;
+  at?: Pt;
+}
+
+export interface StepResult {
+  state: ToolState;
+  commands: ToolCommand[];
+  hints: Hint[];
+}
+
+export function createToolState(doc: Document, options?: Partial<ToolOptions>): ToolState {
+  return {
+    doc,
+    options: { radiusWorld: options?.radiusWorld ?? 12, gridStep: options?.gridStep ?? null },
+    tool: "select",
+    selection: null,
+    drawing: [],
+    pointer: null,
+    drag: null,
+    cursor: { x: doc.size.width / 2, y: doc.size.height / 2 },
+    roadKind: "side",
+    roadWidth: null,
+  };
+}
+
+/** The same machine on a new Document (after undo, redo, new or open). */
+export function withDocument(state: ToolState, doc: Document): ToolState {
+  const selection = state.selection && itemExists(doc, state.selection) ? state.selection : null;
+  return { ...state, doc, selection, drawing: [], drag: null, pointer: null };
+}
+
+export function itemExists(doc: Document, ref: ItemRef): boolean {
+  return itemsOf(doc).some((r) => r.type === ref.type && r.id === ref.id);
+}
+
+/** Every item in the order Tab visits them. */
+export function itemsOf(doc: Document): ItemRef[] {
+  return [
+    ...doc.nodes.map((x): ItemRef => ({ type: "node", id: x.id })),
+    ...doc.places.map((x): ItemRef => ({ type: "place", id: x.id })),
+    ...doc.props.map((x): ItemRef => ({ type: "prop", id: x.id })),
+    ...doc.roads.map((x): ItemRef => ({ type: "road", id: x.id })),
+    ...doc.blockedAreas.map((x): ItemRef => ({ type: "area", id: x.id })),
+  ];
+}
+
+function inArea(doc: Document, p: Pt): boolean {
+  return p.x >= 0 && p.x <= doc.size.width && p.y >= 0 && p.y <= doc.size.height;
+}
+
+function samePoint(a: Pt, b: Pt): boolean {
+  return a.x === b.x && a.y === b.y;
+}
+
+function snapAt(state: ToolState, p: Pt): SnapResult {
+  return snapPoint(state.doc, p, { ...state.options, size: state.doc.size });
+}
+
+// --- hit test for Select -----------------------------------------------
+
+const PRIORITY: Record<ItemRef["type"], number> = { node: 0, place: 1, prop: 2, road: 3, area: 4 };
+
+function insidePolygon(p: Pt, poly: readonly Pt[]): boolean {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i]!;
+    const b = poly[j]!;
+    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
+  }
+  return inside;
+}
+
+/** The nearest item within `radius` of `p`; equal distances go by type, then id. */
+export function hitTest(doc: Document, p: Pt, radius: number): ItemRef | null {
+  let best: { ref: ItemRef; d: number } | null = null;
+  const offer = (ref: ItemRef, d: number): void => {
+    if (!(d <= radius)) return;
+    if (
+      !best ||
+      d < best.d ||
+      (d === best.d &&
+        (PRIORITY[ref.type] < PRIORITY[best.ref.type] ||
+          (ref.type === best.ref.type && ref.id < best.ref.id)))
+    ) {
+      best = { ref, d };
+    }
+  };
+  for (const n of doc.nodes) offer({ type: "node", id: n.id }, distance(p, n));
+  for (const x of doc.places) offer({ type: "place", id: x.id }, distance(p, x));
+  for (const x of doc.props) offer({ type: "prop", id: x.id }, distance(p, x));
+  const nodes = new Map(doc.nodes.map((n) => [n.id, n]));
+  for (const r of doc.roads) {
+    const a = nodes.get(r.fromNodeId);
+    const b = nodes.get(r.toNodeId);
+    if (a && b) offer({ type: "road", id: r.id }, projectToSegment(p, a, b).distance);
+  }
+  for (const area of doc.blockedAreas) {
+    const poly = area.polygon;
+    let d = Infinity;
+    for (let i = 0; i < poly.length; i++) {
+      d = Math.min(d, projectToSegment(p, poly[i]!, poly[(i + 1) % poly.length]!).distance);
+    }
+    offer({ type: "area", id: area.id }, insidePolygon(p, poly) ? 0 : d);
+  }
+  return best ? (best as { ref: ItemRef }).ref : null;
+}
+
+// --- step ----------------------------------------------------------------
+
+const none = (state: ToolState, hints: Hint[] = []): StepResult => ({ state, commands: [], hints });
+
+export function step(state: ToolState, event: ToolEvent): StepResult {
+  switch (event.type) {
+    case "pointerDown":
+      return pointerDown(state, event.point);
+    case "pointerMove":
+      return pointerMove(state, event.point);
+    case "pointerUp":
+      return pointerUp(state);
+    case "doubleClick":
+      return state.tool === "road" ? finishRoad(state) : none(state);
+    case "choose":
+      return choose(state, event.choice);
+    case "key": {
+      const action = actionFor(event);
+      return action ? onAction(state, action) : none(state);
+    }
+  }
+}
+
+function choose(state: ToolState, choice: Choice): StepResult {
+  if ("tool" in choice) return setTool(state, choice.tool);
+  if ("roadKind" in choice) return none({ ...state, roadKind: choice.roadKind });
+  if ("roadWidth" in choice) {
+    const w = choice.roadWidth;
+    if (w !== null && !(Number.isFinite(w) && w > 0)) return none(state, [{ code: "bad-number" }]);
+    return none({ ...state, roadWidth: w });
+  }
+  if ("gridStep" in choice) {
+    const g = choice.gridStep;
+    if (g !== null && !(Number.isFinite(g) && g > 0)) return none(state, [{ code: "bad-number" }]);
+    return none({ ...state, options: { ...state.options, gridStep: g } });
+  }
+  if (!(Number.isFinite(choice.radiusWorld) && choice.radiusWorld > 0)) return none(state, [{ code: "bad-number" }]);
+  return none({ ...state, options: { ...state.options, radiusWorld: choice.radiusWorld } });
+}
+
+function setTool(state: ToolState, tool: ToolId): StepResult {
+  if (!WIRED_TOOLS.includes(tool) || state.drag) return none(state);
+  return none({ ...state, tool, drawing: [], pointer: null });
+}
+
+function addDrawingPoint(state: ToolState, snap: SnapResult): StepResult {
+  const last = state.drawing[state.drawing.length - 1];
+  const next = { ...state, cursor: snap.point, pointer: snap };
+  if (last && distance(last.point, snap.point) < EPS) {
+    return none(next, [{ code: "doubled-point", at: snap.point }]);
+  }
+  return none({ ...next, drawing: [...state.drawing, snap] });
+}
+
+function pointerDown(state: ToolState, p: Pt): StepResult {
+  if (state.drag) return none(state);
+  if (!Number.isFinite(p.x) || !Number.isFinite(p.y) || !inArea(state.doc, p)) {
+    return none(state, [{ code: "outside-area" }]);
+  }
+  if (state.tool === "road") return addDrawingPoint(state, snapAt(state, p));
+  if (state.tool !== "select") return none(state);
+  const hit = hitTest(state.doc, p, state.options.radiusWorld);
+  const next: ToolState = { ...state, selection: hit, cursor: p };
+  if (hit && hit.type === "node") {
+    return none({ ...next, drag: { item: hit, start: p, startDoc: state.doc, moved: false } });
+  }
+  return none(next);
+}
+
+function pointerMove(state: ToolState, p: Pt): StepResult {
+  if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) return none(state);
+  if (state.tool === "road") return none({ ...state, pointer: snapAt(state, p) });
+  const drag = state.drag;
+  if (!drag) return none(state);
+  // Snap to the other Nodes and Roads, not to the Node being moved.
+  const others: Document = {
+    ...drag.startDoc,
+    nodes: drag.startDoc.nodes.filter((n) => n.id !== drag.item.id),
+    roads: drag.startDoc.roads.filter((r) => r.fromNodeId !== drag.item.id && r.toNodeId !== drag.item.id),
+  };
+  const target = snapPoint(others, p, { ...state.options, size: state.doc.size });
+  const moved = moveNode(drag.startDoc, drag.item.id, target.point);
+  if ("error" in moved) return none(state, [{ code: moved.error }]);
+  const origin = drag.startDoc.nodes.find((n) => n.id === drag.item.id);
+  const isMoved = !!origin && !samePoint(origin, target.point);
+  return {
+    state: { ...state, doc: moved.doc, pointer: target, drag: { ...drag, moved: isMoved } },
+    commands: [{ type: "working", doc: moved.doc }],
+    hints: [],
+  };
+}
+
+function pointerUp(state: ToolState): StepResult {
+  const drag = state.drag;
+  if (!drag) return none(state);
+  const next = { ...state, drag: null };
+  if (!drag.moved) return none({ ...next, doc: drag.startDoc });
+  return { state: next, commands: [{ type: "commit", doc: state.doc, label: "move" }], hints: [] };
+}
+
+function finishRoad(state: ToolState): StepResult {
+  if (state.drawing.length < 2) return none(state, [{ code: "road-needs-two-points" }]);
+  const result = addRoadPath(state.doc, state.drawing, {
+    kind: state.roadKind,
+    ...(state.roadWidth !== null ? { width: state.roadWidth } : {}),
+  });
+  const cleared = { ...state, drawing: [] as SnapResult[], pointer: null };
+  if ("error" in result) return none(cleared, [{ code: result.error }]);
+  const hints: Hint[] = result.notes.map((n) => ({ code: n.code, at: n.at }));
+  if (result.doc === state.doc) return none(cleared, hints);
+  return {
+    state: { ...cleared, doc: result.doc },
+    commands: [{ type: "commit", doc: result.doc, label: "road" }],
+    hints,
+  };
+}
+
+function cancel(state: ToolState): StepResult {
+  if (state.drawing.length > 0) return none({ ...state, drawing: [], pointer: null });
+  if (state.drag) {
+    const doc = state.drag.startDoc;
+    return { state: { ...state, doc, drag: null }, commands: [{ type: "working", doc }], hints: [] };
+  }
+  if (state.tool !== "select") return none({ ...state, tool: "select", pointer: null });
+  return none({ ...state, selection: null });
+}
+
+function keyStep(state: ToolState): number {
+  return state.options.gridStep ?? DEFAULT_KEY_STEP;
+}
+
+function onAction(state: ToolState, action: KeyAction): StepResult {
+  switch (action.type) {
+    case "tool":
+      return setTool(state, action.tool);
+    case "point":
+      return state.tool === "road" && !state.drag ? addDrawingPoint(state, snapAt(state, state.cursor)) : none(state);
+    case "finish":
+      return state.tool === "road" ? finishRoad(state) : none(state);
+    case "cancel":
+      return cancel(state);
+    case "arrow":
+      return arrow(state, action);
+    case "next":
+      return nextItem(state, action.backwards);
+    case "delete":
+      return deleteSelection(state);
+    case "undo":
+      return { state, commands: [{ type: "undo" }], hints: [] };
+    case "redo":
+      return { state, commands: [{ type: "redo" }], hints: [] };
+    case "zoom":
+      return { state, commands: [{ type: "zoom", dir: action.dir }], hints: [] };
+    case "help":
+      return { state, commands: [{ type: "help" }], hints: [] };
+  }
+}
+
+function arrow(state: ToolState, a: Extract<KeyAction, { type: "arrow" }>): StepResult {
+  if (state.drag) return none(state);
+  const d = keyStep(state) * a.steps;
+  if (state.tool === "road") {
+    const cursor = clampToSize({ x: state.cursor.x + a.dx * d, y: state.cursor.y + a.dy * d }, state.doc.size);
+    return none({ ...state, cursor, pointer: snapAt(state, cursor) });
+  }
+  const sel = state.selection;
+  if (!sel) return { state, commands: [{ type: "pan", dx: a.dx * d, dy: a.dy * d }], hints: [] };
+  if (sel.type !== "node") return none(state);
+  const node = state.doc.nodes.find((n) => n.id === sel.id);
+  if (!node) return none(state);
+  const to = clampToSize({ x: node.x + a.dx * d, y: node.y + a.dy * d }, state.doc.size);
+  if (samePoint(node, to)) return none(state);
+  const moved = moveNode(state.doc, node.id, to);
+  if ("error" in moved) return none(state, [{ code: moved.error }]);
+  return {
+    state: { ...state, doc: moved.doc, cursor: to },
+    commands: [{ type: "commit", doc: moved.doc, label: "move" }],
+    hints: [],
+  };
+}
+
+function nextItem(state: ToolState, backwards: boolean): StepResult {
+  if (state.tool !== "select" || state.drag) return none(state);
+  const items = itemsOf(state.doc);
+  if (items.length === 0) return none(state);
+  const sel = state.selection;
+  const at = sel ? items.findIndex((r) => r.type === sel.type && r.id === sel.id) : -1;
+  const to = at < 0 ? (backwards ? items.length - 1 : 0) : (at + (backwards ? -1 : 1) + items.length) % items.length;
+  return none({ ...state, selection: items[to]! });
+}
+
+function deleteSelection(state: ToolState): StepResult {
+  const sel = state.selection;
+  if (!sel || state.drag || state.drawing.length > 0) return none(state);
+  const result = deleteItem(state.doc, sel);
+  return {
+    state: { ...state, doc: result.doc, selection: null },
+    commands: [{ type: "commit", doc: result.doc, label: "delete" }],
+    hints: [],
+  };
+}
