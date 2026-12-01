@@ -209,6 +209,14 @@ select:disabled {
   align-items: center;
 }
 
+/* The Grid button, its label and its step stay together when the bar wraps. */
+#grid-group {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .check {
   display: flex;
   align-items: center;

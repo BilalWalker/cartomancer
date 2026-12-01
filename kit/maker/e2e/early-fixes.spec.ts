@@ -94,6 +94,21 @@ test("F8: the page does not scroll at 1280 by 800 or 1100 by 700, also with a lo
   }
 });
 
+test.describe("F9: Tool bar at 820", () => {
+  test.use({ viewport: { width: 820, height: 1180 }, hasTouch: true });
+
+  test("the Grid step select shares a line with the Grid button", async ({ page }) => {
+    await openMaker(page);
+    const tops = await page.evaluate(() => {
+      const top = (id: string): number => document.getElementById(id)!.getBoundingClientRect().top;
+      const bar = document.getElementById("toolbar")!.getBoundingClientRect();
+      return { grid: top("btn-grid"), step: top("grid-step"), label: top("grid-group"), barHeight: bar.height };
+    });
+    // The select is centred on the button's line: its top is within one button height of the button's top.
+    expect(Math.abs(tops.step - tops.grid)).toBeLessThanOrEqual(6);
+  });
+});
+
 test("F2: opening a map forgets the selection, also when it has a road with the same id", async ({ page }) => {
   await openMaker(page);
   await page.click("#tool-road");
