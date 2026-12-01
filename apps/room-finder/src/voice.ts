@@ -128,8 +128,12 @@ export function stepTurn(turn: Turn, distanceText: string): string {
   return `Walk ${distanceText}, then ${then}.`;
 }
 
-export function stepArrival(name: string): string {
-  return `${name} is on your side. You are there.`;
+/** Which side of the last stretch of the route a Room is on. */
+export type ArrivalSide = "left" | "right" | "ahead";
+
+export function stepArrival(name: string, side: ArrivalSide): string {
+  const where = side === "ahead" ? "is ahead" : `is on your ${side}`;
+  return `${name} ${where}. You are there.`;
 }
 
 // Distance line and Step_List announcement.
@@ -276,7 +280,9 @@ export const VOICE_PHRASES: readonly string[] = [
   "You have arrived.",
   "keep straight on",
   "turn around",
-  "is on your side. You are there.",
+  "is on your left. You are there.",
+  "is on your right. You are there.",
+  "is ahead. You are there.",
   " left to walk.",
   "The step list was replaced and now has ",
   "Step forward",

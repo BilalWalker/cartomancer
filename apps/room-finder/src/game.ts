@@ -1,8 +1,8 @@
 // Game core: owns the Engine, the Rooms, and the visitor's two choices
 // (where I am, where I go). Pure of DOM and clock: every call that moves the
 // position takes `nowMs` from the caller (main.ts supplies it).
-import { Engine, isNoUsableRoad, snapToRoad } from "@kit/index.js";
-import type { FullMapSelection, PlaceData, Position } from "@kit/index.js";
+import { Engine, headingOfSegment, isNoUsableRoad, snapToRoad } from "@kit/index.js";
+import type { FullMapSelection, PlaceData, Position, Route } from "@kit/index.js";
 
 import { ENGINE_OPTIONS } from "./engine-options.js";
 import { buildRouteLink, parseRouteLink } from "./link/route-link.js";
@@ -81,6 +81,8 @@ export class Game {
   private readonly rerouteDetector: RerouteDetector;
   /** The engine message of the last refused position, to tell it once. */
   private lastMoveProblem: string | undefined;
+  /** The time of the last position the engine accepted. */
+  private lastFeedMs = 0;
 
   constructor(deps: GameDeps) {
     this.engine = deps.engine ?? new Engine(ENGINE_OPTIONS);
@@ -116,10 +118,7 @@ export class Game {
     this.started = true;
     const entrance = this.rooms.find((room) => room.id === ENTRANCE_ID);
     if (entrance !== undefined) {
-      this.engine.feedPosition(
-        { x: entrance.x, y: entrance.y, headingDegrees: CHOSEN_HEADING_DEGREES },
-        nowMs,
-      );
+      this.feedEngine({ x: entrance.x, y: entrance.y, headingDegrees: CHOSEN_HEADING_DEGREES }, nowMs);
       this.startRoomId = entrance.id;
       this.linkFromId = entrance.id;
     }
@@ -194,10 +193,7 @@ export class Game {
     this.lastUsedChooser = "start";
     const room = this.findRoom(roomId);
     if (room === undefined) return this.refuse(unknownPlace(roomId));
-    this.engine.feedPosition(
-      { x: room.x, y: room.y, headingDegrees: CHOSEN_HEADING_DEGREES },
-      nowMs,
-    );
+    this.feedEngine({ x: room.x, y: room.y, headingDegrees: CHOSEN_HEADING_DEGREES }, nowMs);
     this.startRoomId = room.id;
     this.linkFromId = room.id;
     return this.plan(startSetTo(room.name));
@@ -231,10 +227,7 @@ export class Game {
     if (snapped === undefined || isNoUsableRoad(snapped)) return this.refuse(tapNotOnFloor());
     this.lastUsedChooser = which;
     if (which === "start") {
-      this.engine.feedPosition(
-        { x: snapped.x, y: snapped.y, headingDegrees: CHOSEN_HEADING_DEGREES },
-        nowMs,
-      );
+      this.feedEngine({ x: snapped.x, y: snapped.y, headingDegrees: CHOSEN_HEADING_DEGREES }, nowMs);
       this.startRoomId = undefined;
       this.linkFromId = undefined;
       return this.plan(startSnapped(snapped.x, snapped.y));
@@ -324,10 +317,7 @@ export class Game {
     if (to === undefined) lines.push(unknownPlace(parsed.to));
     if (from === undefined && to === undefined) return this.refuse(lines.join(" "));
     if (from !== undefined) {
-      this.engine.feedPosition(
-        { x: from.x, y: from.y, headingDegrees: CHOSEN_HEADING_DEGREES },
-        nowMs,
-      );
+      this.feedEngine({ x: from.x, y: from.y, headingDegrees: CHOSEN_HEADING_DEGREES }, nowMs);
       this.startRoomId = from.id;
       this.linkFromId = from.id;
       lines.push(startSetTo(from.name));
@@ -354,7 +344,7 @@ export class Game {
   }
 
   private feed(position: Position, nowMs: number, leftRoom: boolean): MoveOutcome {
-    const error = this.engine.feedPosition(position, nowMs);
+    const error = this.feedEngine(position, nowMs);
     if (error !== undefined) {
       // The page feeds the position every frame, so the same refusal can
       // repeat; each message is told once until a position is accepted.
@@ -373,7 +363,7 @@ export class Game {
     }
     const route = this.engine.getRoute();
     const name = this.destinationName();
-    this.steps = route !== undefined && name !== undefined ? buildSteps(route, name) : [];
+    this.steps = route !== undefined && name !== undefined ? this.stepsFor(route, name) : [];
     return {
       message: rerouteNotice(),
       steps: this.steps,
@@ -393,14 +383,40 @@ export class Game {
     const snapped = map === undefined || target === undefined ? undefined : snapToRoad(map, target);
     if (snapped === undefined || isNoUsableRoad(snapped)) return this.refuse(tapNotOnFloor());
     const heading = this.engine.getPosition()?.headingDegrees ?? CHOSEN_HEADING_DEGREES;
-    const error = this.engine.feedPosition(
-      { x: snapped.x, y: snapped.y, headingDegrees: heading },
-      nowMs,
-    );
+    const error = this.feedEngine({ x: snapped.x, y: snapped.y, headingDegrees: heading }, nowMs);
     if (error !== undefined) return this.refuse(moveProblem(error.message));
     this.startRoomId = room?.id;
     this.linkFromId = room?.id;
     return this.plan(room !== undefined ? startSetTo(room.name) : startSnapped(snapped.x, snapped.y));
+  }
+
+  /** Feed to the engine and remember the time, so a later heading change can be fed at the same time. */
+  private feedEngine(position: Position, nowMs: number): ReturnType<Engine["feedPosition"]> {
+    const error = this.engine.feedPosition(position, nowMs);
+    if (error === undefined) this.lastFeedMs = nowMs;
+    return error;
+  }
+
+  /**
+   * A route was just set or replaced and the visitor has not walked along
+   * it: turn the visitor to face the first stretch. The place does not
+   * change, so the position stays on the route and no reroute can start.
+   */
+  private headAlongRoute(route: Route): void {
+    const position = this.engine.getPosition();
+    if (position === undefined) return;
+    const first = route.parts.find(
+      (part) => part.end.x !== part.start.x || part.end.y !== part.start.y,
+    );
+    if (first === undefined) return;
+    const headingDegrees = headingOfSegment(first.start, first.end);
+    this.feedEngine({ x: position.x, y: position.y, headingDegrees }, this.lastFeedMs);
+  }
+
+  private stepsFor(route: Route, destinationName: string): Step[] {
+    const room =
+      this.destinationRoomId === undefined ? undefined : this.findRoom(this.destinationRoomId);
+    return buildSteps(route, destinationName, room === undefined ? undefined : { x: room.x, y: room.y });
   }
 
   private findRoom(roomId: string): PlaceData | undefined {
@@ -436,7 +452,8 @@ export class Game {
     const found = this.engine.setDestination(target);
     this.rerouteDetector.reset();
     if ("parts" in found) {
-      this.steps = buildSteps(found, destinationName);
+      this.headAlongRoute(found);
+      this.steps = this.stepsFor(found, destinationName);
       return { message: choiceLine, steps: this.steps, routeFound: true };
     }
     if ("reason" in found) {

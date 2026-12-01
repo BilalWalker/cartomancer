@@ -124,7 +124,9 @@ describe("Route_Link", () => {
     expect(game.getStartRoomId()).toBe("reception");
     expect(game.getDestinationRoomId()).toBe("waiting-north");
     expect(outcome.routeFound).toBe(true);
-    expect(outcome.steps.at(-1)!.text).toBe(voice.stepArrival(nameOf(game, "waiting-north")));
+    expect(outcome.steps.at(-1)!.text).toMatch(
+      new RegExp(`^${nameOf(game, "waiting-north")} (is ahead|is on your (left|right))\\. You are there\\.$`),
+    );
     expect(game.getEngine()!.getRoute()).toBeDefined();
   });
 

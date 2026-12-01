@@ -49,7 +49,9 @@ const everyLine: string[] = [
   voice.stepTurn("right", "1 m"),
   voice.stepTurn("turn-back", "1 m"),
   voice.stepTurn("straight-on", "1 m"),
-  voice.stepArrival("A"),
+  voice.stepArrival("A", "left"),
+  voice.stepArrival("A", "right"),
+  voice.stepArrival("A", "ahead"),
   voice.distanceLeftLine(40),
   voice.stepsReplaced(1),
   voice.stepsReplaced(3),
@@ -101,6 +103,13 @@ describe("voice lines", () => {
   it("the unit label is m: the layout is written in metres", () => {
     expect(voice.DISTANCE_UNIT_LABEL).toBe("m");
     expect(voice.distanceLeftLine(40)).toBe("40 m left to walk.");
+  });
+
+  it("the arrival line names the side and never says 'on your side'", () => {
+    expect(voice.stepArrival("Room 3", "left")).toBe("Room 3 is on your left. You are there.");
+    expect(voice.stepArrival("Room 3", "right")).toBe("Room 3 is on your right. You are there.");
+    expect(voice.stepArrival("Room 3", "ahead")).toBe("Room 3 is ahead. You are there.");
+    expect(voice.VOICE_PHRASES.some((p) => p.includes("on your side"))).toBe(false);
   });
 
   it("every phrase in VOICE_PHRASES really occurs in a voice line", () => {

@@ -26,12 +26,40 @@ function distanceText(worldUnits: number): string {
   return `${Math.round(worldUnits)} ${voice.DISTANCE_UNIT_LABEL}`;
 }
 
-export function buildSteps(route: Route, destinationName: string): Step[] {
+/**
+ * Which side of the last stretch the Room is on, from the heading of that
+ * stretch and the direction from the end of the route to the Room. A Room
+ * level with the end of the route, or in line with the stretch, is ahead; a
+ * Room behind the walker is named by the side it lies on.
+ */
+function arrivalSide(
+  lastHeading: number,
+  routeEnd: { x: number; y: number },
+  room: { x: number; y: number } | undefined,
+): voice.ArrivalSide {
+  if (room === undefined || (room.x === routeEnd.x && room.y === routeEnd.y)) return "ahead";
+  const delta = headingChange(lastHeading, headingOfSegment(routeEnd, room));
+  const turn = classifyTurn(delta);
+  if (turn === "left" || turn === "right") return turn;
+  if (turn === "turn-back") return delta < 0 ? "left" : "right";
+  return "ahead";
+}
+
+/**
+ * `roomPosition` is where the destination Room stands; without it (a tapped
+ * spot has no Room) the arrival line says the spot is ahead.
+ */
+export function buildSteps(
+  route: Route,
+  destinationName: string,
+  roomPosition?: { x: number; y: number },
+): Step[] {
   const steps: Step[] = [];
   if (route.parts.length === 0) return steps;
 
   let walked = 0;
   let previousHeading: number | undefined;
+  let routeEnd = route.parts[0]!.start;
   for (const part of route.parts) {
     const length = Math.hypot(part.end.x - part.start.x, part.end.y - part.start.y);
     // A part without length has no heading and cannot start a turn.
@@ -50,7 +78,9 @@ export function buildSteps(route: Route, destinationName: string): Step[] {
     }
     walked += length;
     previousHeading = heading;
+    routeEnd = part.end;
   }
-  steps.push({ distanceWorldUnits: walked, text: voice.stepArrival(destinationName) });
+  const side = previousHeading === undefined ? "ahead" : arrivalSide(previousHeading, routeEnd, roomPosition);
+  steps.push({ distanceWorldUnits: walked, text: voice.stepArrival(destinationName, side) });
   return steps;
 }

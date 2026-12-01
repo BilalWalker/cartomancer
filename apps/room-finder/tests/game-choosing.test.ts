@@ -33,7 +33,9 @@ describe("chooseDestination", () => {
     expect(outcome.routeFound).toBe(true);
     expect(outcome.message).toBe(voice.destinationSetTo(nameOf(game, "waiting-north")));
     expect(outcome.steps.length).toBeGreaterThan(0);
-    expect(outcome.steps.at(-1)!.text).toBe(voice.stepArrival(nameOf(game, "waiting-north")));
+    expect(outcome.steps.at(-1)!.text).toMatch(
+      new RegExp(`^${nameOf(game, "waiting-north")} (is ahead|is on your (left|right))\\. You are there\\.$`),
+    );
     expect(game.getEngine()!.getRoute()).toBeDefined();
     expect(game.getSteps()).toBe(outcome.steps);
     expect(game.getLastUsedChooser()).toBe("destination");
@@ -127,7 +129,7 @@ describe("applySelection", () => {
     expect(outcome.routeFound).toBe(true);
     expect(outcome.message).toBe(voice.destinationSnapped(25, 10));
     expect(game.getDestinationRoomId()).toBeUndefined();
-    expect(outcome.steps.at(-1)!.text).toBe(voice.stepArrival(voice.tappedSpotName()));
+    expect(outcome.steps.at(-1)!.text).toBe(voice.stepArrival(voice.tappedSpotName(), "ahead"));
   });
 
   it("snaps a tapped spot for the start, feeds it, and announces the point used", () => {

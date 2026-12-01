@@ -12,7 +12,9 @@ const names = fc.string({ minLength: 1, maxLength: 40 }).filter((s) => s.trim().
 const nameFunctions: Array<[string, (name: string) => string]> = [
   ["alreadyThere", voice.alreadyThere],
   ["arrived", voice.arrived],
-  ["stepArrival", voice.stepArrival],
+  ["stepArrival (left)", (n) => voice.stepArrival(n, "left")],
+  ["stepArrival (right)", (n) => voice.stepArrival(n, "right")],
+  ["stepArrival (ahead)", (n) => voice.stepArrival(n, "ahead")],
   ["unknownPlace", voice.unknownPlace],
   ["noWay", (n) => voice.noWay("no-usable-road", n)],
   ["noWay (blocked)", (n) => voice.noWay("blocked-roads-cut-the-way", n)],
