@@ -78,7 +78,9 @@ export interface EditNote {
   at: Pt;
 }
 
-export type EditError = { error: "bad-number" };
+export type EditErrorCode = "bad-number";
+
+export type EditError = { error: EditErrorCode };
 
 export type ProblemCode =
   | "kit-error"
