@@ -44,6 +44,12 @@ The map file format does not change. A building stays a set of ordinary `block` 
 - **Route_Link**: the `#from=<id>&to=<id>` part of the Room_Finder address.
 - **Engine_Word_Bans**: the existing checks on the words that engine source and engine messages may not use.
 - **Changed_Test_List**: the list, in the report, of every existing test changed on purpose, with the reason for each.
+- **Fix_Round**: task group 7, added after the first review of groups 1 to 6; it holds Requirements 18 to 21.
+- **Slow_Test**: a test added in this spec that takes 1 second or more when run alone.
+- **Drag**: a pointer press, move and release on the Full_Map that pans the map.
+- **Drag_Handling**: the kit's input state machine (`input-state-machine`) and the input binding that feeds it to the Full_Map.
+- **Fitted_Extent**: the map extent, with the heights of the raised Blocks included, that the fit command puts on the screen.
+- **Margin_Box**: the canvas rectangle inset by the existing 5 percent fit margin on each side.
 
 ## Requirements
 
@@ -274,7 +280,7 @@ The map file format does not change. A building stays a set of ordinary `block` 
 
 #### Acceptance Criteria
 
-1. THE work SHALL use at most 6 task groups and at most 15 commits, on branch `wip/build` only.
+1. THE work SHALL use at most 7 task groups and at most 21 commits, on branch `wip/build` only (groups 1 to 6 and commits 1 to 14 as first planned, then the Fix_Round: group 7 and commits 15 to 21).
 2. THE kit changes SHALL each come with their own tests and API document lines, in the same commit as the code.
 3. THE kit engine source SHALL pass the Engine_Word_Bans.
 4. THE work SHALL skip no test, raise no time limit and loosen no threshold.
@@ -283,3 +289,55 @@ The map file format does not change. A building stays a set of ordinary `block` 
 7. THE work SHALL aim at 150 credits and SHALL stop and report at 180.
 8. IF the work finds something in the scope too big for the budget, THEN THE report SHALL say so plainly and SHALL name the part that was cut or not done.
 9. AT the end, THE report SHALL give real `git status` output, the commit list, test results with time, the speeds before and after, and what was not done or not verified.
+
+### Requirement 18: Property tests of this spec run fast
+
+**User Story:** As a maintainer, I want every test added in this spec to be quick, so that three suites run at once without timeouts.
+
+#### Acceptance Criteria
+
+1. THE property tests added in this spec SHALL each run in under 1 second when run alone, with the same number of runs (at least 100), the same assertions and the same time limit as before.
+2. THE Fix_Round SHALL make a slow property test fast only by smaller generated cases or less work per case, and SHALL NOT raise a timeout, lower a number of runs or loosen a threshold.
+3. THE Fix_Round SHALL make Property 15 in `kit/engine/tests/views/full-map-tilted-select.test.ts` run in under 1 second alone.
+4. THE Fix_Round SHALL make Property 4 in `apps/city-run/tests/city-buildings-map.test.ts` run in under 1 second alone, by building a small layout per run instead of the whole city, which shows the same thing.
+5. THE Fix_Round SHALL time every other test added in this spec alone, and THE report SHALL list each Slow_Test with its time.
+6. IF a Slow_Test is a property test, THEN THE Fix_Round SHALL fix it under criterion 2.
+7. WHEN the engine, City Run and Room Finder suites run at the same time in three rounds, THE suites SHALL show no test timeout of 5 seconds in any round.
+
+### Requirement 19: Dragging the full map keeps the ground under the pointer
+
+**User Story:** As a player, I want the map to follow my mouse during a drag, so that the spot I grabbed stays under the pointer.
+
+#### Acceptance Criteria
+
+1. WHEN a Drag moves the pointer on the flat Full_Map, THE Full_Map SHALL keep the ground point under the pointer at the start of the Drag under the pointer within 0.001 CSS pixels.
+2. WHEN a Drag moves the pointer on the Tilted_Full_Map, THE Full_Map SHALL keep the ground point under the pointer at the start of the Drag under the pointer within 0.001 CSS pixels.
+3. WHEN the Drag_Handling reports a Drag, THE Drag_Handling SHALL pass the pointer start point of the Drag to `FullMap.pan` as the `from` argument.
+4. WHEN a pan comes from the keyboard, THE Drag_Handling SHALL keep using the viewport centre as the `from` point.
+5. THE kit SHALL test criteria 1 to 4 in Node with a property test or an example test.
+6. THE kit SHALL check one real mouse Drag in a browser, flat or tilted, and the check SHALL fail when the ground point moves away from the pointer.
+
+### Requirement 20: The drive-keys check is not flaky
+
+**User Story:** As a reviewer, I want the City Run drive-keys check to pass every time for a stated reason, so that a pass means something.
+
+#### Acceptance Criteria
+
+1. THE Fix_Round SHALL find the cause of the failure of `apps/city-run/e2e/drive-keys.spec.ts` at line 24 (moved 2.3 against a limit of 5), and SHALL write the cause down in the commit body before the check is changed.
+2. IF the check races the first frames, THEN THE check SHALL wait on a state that the page reports and SHALL NOT wait on time.
+3. THE check SHALL keep the distance it asks for, and SHALL change it only when the commit body states the reason.
+4. WHEN the check is run three times in a row, THE check SHALL pass each time.
+
+### Requirement 21: The tilted view fits the city to the canvas
+
+**User Story:** As a player, I want the tilted town to fill the screen, so that no large empty bands sit above and below it.
+
+#### Acceptance Criteria
+
+1. WHILE `tilted` is true, THE Full_Map SHALL fit the Fitted_Extent, which includes the heights of the raised Blocks, inside the Margin_Box.
+2. WHILE `tilted` is true, THE Full_Map SHALL make the projected Fitted_Extent touch the Margin_Box within a small tolerance on at least one axis in each direction pair (top and bottom, or left and right) and SHALL keep the projected Fitted_Extent inside the Margin_Box.
+3. WHEN the City Run full map overlay loads with `tilted` true, THE Full_Map SHALL fit as in criteria 1 and 2.
+4. WHEN the canvas is resized, THE Full_Map SHALL fit again as in criteria 1 and 2.
+5. WHEN the fit command runs under tilt, THE Full_Map SHALL fit as in criteria 1 and 2.
+6. THE City Run full map overlay SHALL show no large empty band above or below the city after criteria 3 and 4.
+7. THE kit SHALL test criteria 1 and 2 with a property test, and SHALL test criteria 3 and 4 with an example or browser check.

@@ -595,7 +595,8 @@ pointer afterward within 0.001 CSS pixels, and the world point under a zoom anch
 ### Property 13: Fit covers the whole extent under tilt
 
 For all generated map extents, after `fit()` on a tilted Full_Map, projecting every extent corner (at
-height 0) onto the screen lands within the viewport bounds.
+height 0) onto the screen lands within the viewport bounds. (Fix_Round: Property 26 adds the tight-fit
+and block-height part; this property stays as written.)
 
 **Validates: Requirements 8.7**
 
@@ -690,6 +691,25 @@ page.
 
 **Validates: Requirements 16.1, 16.2**
 
+### Property 25: A drag keeps the grabbed ground point under the pointer
+
+For all generated Full_Map cameras (flat and tilted, north-up), drag start points on the ground (near side of
+the horizon) and pointer moves, panning with `from` set to the drag's start point leaves the ground point
+that was under the start point under the moved pointer within 0.001 CSS pixels; and for all drag event
+sequences fed to the input state machine, the `from` argument passed to `FullMap.pan` equals the pointer
+start point of the drag, while a keyboard pan passes the viewport centre.
+
+**Validates: Requirements 19.1, 19.2, 19.3, 19.4**
+
+### Property 26: Fit under tilt fills the margin box and stays inside it
+
+For all generated map extents (with block heights), canvas sizes and tilt angles from 20 to 70, after `fit()`
+on a tilted Full_Map the projected Fitted_Extent lies inside the Margin_Box (within the same small tolerance
+used for the touch test), and in at least one direction pair (top and bottom, or left and right) both sides
+touch the Margin_Box edges within that tolerance.
+
+**Validates: Requirements 21.1, 21.2, 21.5**
+
 ## Error Handling
 
 - **Bad `tiltAngleDegrees` on `FullMap`/`Minimap` (new, mirrors the existing `TiltedView` rule):** a value
@@ -771,3 +791,38 @@ footprints" coverage the requirements explicitly ask for (Requirement 1.11, 3.5,
 budget (Requirement 17.4/11.7); the `Route_Benchmark` and `Frame_Gate_Test` (browser, Playwright) stay
 separate commands, unchanged in their pass/fail thresholds (Requirement 11.4, 11.5), and are re-measured
 with `Block_Detail_Options` off and on for the report (Requirement 11.6).
+
+## Fix Round Notes (task group 7, Requirements 18 to 21)
+
+Added after the first review. No new files in the map format; no change to loader or types.
+
+**Test speed (Requirement 18).** Each property keeps its `numRuns` (at least 100), its assertions and its
+time limit. Only the generated cases shrink or the work per case drops.
+- `kit/engine/tests/views/full-map-tilted-select.test.ts`, Property 15: fewer places and smaller maps per
+  case, a small canvas, no per-case map build beyond what the assertion reads.
+- `apps/city-run/tests/city-buildings-map.test.ts`, Property 4: build a small layout (few sites, few roads)
+  per run through the same `buildLayout(seed)` path instead of the whole city; the same-seed and
+  different-seed statements show the same on a small layout. The whole-city file check stays an example test.
+- Every other test added in this spec is timed alone (`vitest --run <file>`, one file per call, the test
+  name filter for single properties). Any 1 s or more is listed in the commit body and the report; a
+  property test among them is fixed the same way. Three-suite timing is checked in the checkpoint (7.6).
+
+**Drag (Requirement 19).** `FullMap.pan` already takes a `from` argument for the anchored ground point.
+The input state machine reports the pointer start point with a drag, and the input binding passes it as
+`from`. Keyboard pan keeps the viewport centre. The Node test drives the state machine and a `FullMap`
+(flat and tilted) with generated drags and compares the ground point under the pointer before and after
+(Property 25). One Playwright check does a real `page.mouse` drag on City Run's full map and compares the
+ground point under the pointer through the page's test probe.
+
+**Drive-keys (Requirement 20).** Cause first: read the failing run's trace and the page's first frames
+(is the player moved before the car has a state, or does the key press land before the first frame?).
+The cause goes into the commit body. If it is a race, the check waits on a page-reported state (for
+example a ready flag in the test probe) and not on a timeout. The asked distance (5) stays unless the
+commit body gives the reason.
+
+**Tilted fit (Requirement 21).** The fit for a tilted Full_Map takes the Fitted_Extent as the map extent
+corners at height 0 plus the same corners raised by the greatest block height, projects them through the
+tilted projection at the current tilt, and picks the zoom and centre so the projected box fills the Margin_Box
+(5 percent) on the limiting axis and is centred on the other. It runs on load, on every resize and for the
+fit command, through the same function. A small tolerance (a fraction of a CSS pixel) is used in
+Property 26 for the touch test; the inside test uses the same tolerance.

@@ -2,7 +2,7 @@
 
 ## Overview
 
-Six task groups, 14 planned commits (limit 15, one spare), all on branch `wip/build`. Each commit holds code and its tests together, builds, and passes the Default_Suite. Sub-tasks of different parent groups never share a commit. Task status files (`tasks.md`, `tasks.meta.json`) are committed only at the two status commits named below. All tests, property tests included, are required; none is optional.
+Seven task groups, 21 planned commits (groups 1 to 6: commits 1 to 14; fix round, group 7: commits 15 to 21; limit 21, see Requirement 17.1), all on branch `wip/build`. Each commit holds code and its tests together, builds, and passes the Default_Suite. Sub-tasks of different parent groups never share a commit. Task status files (`tasks.md`, `tasks.meta.json`) are committed only at the two status commits named below. All tests, property tests included, are required; none is optional.
 
 Language: TypeScript (strict), Vitest with fast-check (at least 100 runs per property), Playwright for browser checks.
 
@@ -24,6 +24,13 @@ Commit plan:
 | 12 | `Room Finder: fit the whole floor at 375 px` | 6.1 |
 | 13 | `Room Finder: apply address changes without a reload` | 6.2, 6.3 |
 | 14 | `Spec: city-buildings task status at final checkpoint` | 6.4 |
+| 15 | `Spec: city-buildings add fix round as task group 7` | spec amendment (requirements, design, tasks in one commit) |
+| 16 | `Kit tests: make tilted select Property 15 fast` | 7.1 |
+| 17 | `City Run tests: make map Property 4 fast, time added tests` | 7.2 |
+| 18 | `Kit views: pass the drag start point to pan` | 7.3 |
+| 19 | `City Run e2e: fix the drive-keys check` | 7.4 |
+| 20 | `Kit views: fit the tilted full map to the canvas` | 7.5 |
+| 21 | `Spec: city-buildings task status at fix round checkpoint` | 7.6 |
 
 Budget: aim for 150 credits. Stop and report at 180, naming what was cut or not done (Requirement 17.7, 17.8). Report no credit figures in checkpoint reports.
 
@@ -228,8 +235,50 @@ Working rules for every task: stage by path, never push, never touch `main`, one
     - Write the report: real `git status` output, the commit list, test results with time, speeds before and after (detail options off and on, per view, 5,000-road map), the early look findings, both minimap screenshots with the decision, whether the full map is tilted or flat in City Run and why, the Changed_Test_List, the failing-before output of both Room Finder tests, and what was not done or not verified, plainly. No credit figures. If 180 credits is reached earlier, stop and report, naming the cut parts.
     - _Requirements: 11.4, 11.5, 11.6, 11.7, 13.2, 10.7, 17.1, 17.4, 17.5, 17.6, 17.7, 17.8, 17.9_
 
+- [ ] 7. Fix round: test speed, drag, drive-keys, tilted fit
+  - [ ] 7.1 Make Property 15 of full-map-tilted-select fast (commit 16)
+    - In `kit/engine/tests/views/full-map-tilted-select.test.ts` make Property 15 run in under 1 s alone: smaller generated maps and fewer places per case, less work per case. Keep `numRuns` (at least 100), the assertions and the time limit unchanged.
+    - Time the test alone before and after; put both numbers in the commit body.
+    - _Requirements: 18.1, 18.2, 18.3_
+
+  - [ ] 7.2 Make City Run map Property 4 fast and time every other added test (commit 17)
+    - In `apps/city-run/tests/city-buildings-map.test.ts` make Property 4 build a small layout per run through `buildLayout(seed)` instead of the whole city; keep a whole-city example test for the written file. Same `numRuns`, assertions and time limit.
+    - Time every other test added in this spec alone (one file per call). List each Slow_Test (1 s or more) with its time in the commit body; fix each one that is a property test the same way (smaller cases or less work per case, nothing loosened).
+    - _Requirements: 18.1, 18.2, 18.4, 18.5, 18.6_
+
+  - [ ] 7.3 Pass the pointer start point through drag handling (commit 18)
+    - In the kit's input state machine and input binding make a drag pass its pointer start point to `FullMap.pan` as `from`; keyboard pan keeps the viewport centre. Update the line in `kit/engine/docs/views-api.md` if it names the `from` rule.
+    - Add a Node test for flat and tilted maps and for keyboard pan.
+    - Add one Playwright check with a real mouse drag on the full map; it fails when the ground point moves away from the pointer. Run it on the unfixed code first and keep the failing output for the report.
+    - _Requirements: 19.1, 19.2, 19.3, 19.4, 19.5, 19.6_
+
+    - **Property 25: A drag keeps the grabbed ground point under the pointer** (property test in the same commit 18)
+    - **Validates: Requirements 19.1, 19.2, 19.3, 19.4**
+
+  - [ ] 7.4 Find the cause of the drive-keys failure and fix the check (commit 19)
+    - Find the cause of the failure of `apps/city-run/e2e/drive-keys.spec.ts:24` (moved 2.3 against a limit of 5) first. Write the cause in the commit body.
+    - If the check races the first frames, wait on a state the page reports (not on time). Keep the asked distance unless the commit body states the reason.
+    - Run the check three times in a row; all three pass.
+    - _Requirements: 20.1, 20.2, 20.3, 20.4_
+
+  - [ ] 7.5 Fit under tilt so the projected city fills the canvas (commit 20)
+    - In the tilted `FullMap` fit use the Fitted_Extent (corners at height 0 and raised by the greatest block height), projected under the current tilt, to fill the Margin_Box (5 percent). Use the same function on load, on every resize and for the fit command.
+    - Check City Run's overlay on load and after a resize with an example or browser test: no large empty band above or below the city. Keep a screenshot for the report.
+    - _Requirements: 21.1, 21.3, 21.4, 21.5, 21.6, 21.7_
+
+    - **Property 26: Fit under tilt fills the margin box and stays inside it** (property test in the same commit 20)
+    - **Validates: Requirements 21.1, 21.2, 21.5**
+
+  - [ ] 7.6 Checkpoint 7 and status commit (commit 21)
+    - Ensure all tests pass, ask the user if questions arise.
+    - Run the engine, City Run and Room Finder suites at the same time, three rounds; show no 5 s timeouts and give each round's time. Run the City Run drive-keys check three times.
+    - Report: real `git status` output, the commit list, test results with time, every Slow_Test with its time, and what was not done or not verified, plainly. No credit figures.
+    - Commit the status marks for group 7 (`tasks.md` and `tasks.meta.json`, by path) as `Spec: city-buildings task status at fix round checkpoint`.
+    - _Requirements: 18.5, 18.7, 17.6, 17.9_
+
 ## Notes
 
+- Fix round (group 7): commit 15 is the spec amendment itself. Tasks 7.1 to 7.6 each end with their own commit; a property test and its code share one commit.
 - Property tests are required sub-tasks of the commit they belong to and are not marked optional. Each property is its own `fast-check` test with at least 100 runs.
 - Tasks 1.6 and 4.3 make no commit. They produce screenshots and notes under `.work/` for the report.
 - Commit count: 14 planned of 15 allowed. If the early look (1.6) forces a map-script change, it goes into commit 3's files before that commit is made, or into commit 5 if it concerns drawing order. Only the spare commit may be used for anything beyond that.
@@ -264,7 +313,12 @@ Working rules for every task: stage by path, never push, never touch `main`, one
     { "id": 19, "tasks": ["5.1"] },
     { "id": 20, "tasks": ["6.1"] },
     { "id": 21, "tasks": ["6.2"] },
-    { "id": 22, "tasks": ["6.3"] }
+    { "id": 22, "tasks": ["6.3"] },
+    { "id": 23, "tasks": ["7.1"] },
+    { "id": 24, "tasks": ["7.2"] },
+    { "id": 25, "tasks": ["7.3"] },
+    { "id": 26, "tasks": ["7.4"] },
+    { "id": 27, "tasks": ["7.5"] }
   ]
 }
 ```
