@@ -12,6 +12,8 @@ import {
   KEY_ZOOM_FACTOR,
   MARK_OFFSET_PX,
   PanZoomGestures,
+  SNAP_RING_RADIUS_PX,
+  SNAP_SQUARE_HALF_PX,
   drawGridDots,
   drawKeyboardCursor,
   drawProblemMarks,
@@ -277,6 +279,19 @@ describe("overlay shapes", () => {
     drawSnapMarker(q, camera(), { kind: "road", point: { x: 10, y: 10 } });
     expect(q.of("arc")).toHaveLength(0);
     expect(q.of("closePath")).toHaveLength(1);
+  });
+
+  it("draws a snap marker larger than the node handle, on a road end and on a road (finding F4)", () => {
+    const end = new FakeSurface();
+    drawSnapMarker(end, camera(), { kind: "node", point: { x: 10, y: 10 } });
+    expect(end.of("arc")[0]!.args[2]).toBe(SNAP_RING_RADIUS_PX);
+    expect(SNAP_RING_RADIUS_PX).toBeGreaterThanOrEqual(14);
+    expect(SNAP_SQUARE_HALF_PX).toBeGreaterThanOrEqual(8);
+    expect(end.of("setLineWidth")[0]!.args[0]).toBeGreaterThanOrEqual(3);
+    const road = new FakeSurface();
+    drawSnapMarker(road, camera(), { kind: "road", point: { x: 10, y: 10 } });
+    const xs = road.of("lineTo").map((c) => c.args[0] as number);
+    expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThanOrEqual(2 * SNAP_SQUARE_HALF_PX);
   });
 
   it("draws every Grid dot in one fill and nothing for no dots", () => {

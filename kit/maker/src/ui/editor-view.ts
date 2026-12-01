@@ -542,30 +542,36 @@ export function drawSelection(canvas: CanvasInterface, camera: Camera, outline: 
   canvas.restore();
 }
 
+/** Snap marker sizes in CSS pixels: a ring on a point (also a road end), a square on a road, a dot elsewhere. */
+export const SNAP_RING_RADIUS_PX = 15;
+export const SNAP_SQUARE_HALF_PX = 9;
+export const SNAP_DOT_RADIUS_PX = 5;
+
 export function drawSnapMarker(canvas: CanvasInterface, camera: Camera, snap: SnapResult): void {
   const p = project(camera, snap.point);
   const shape = snapMarkerShape(snap.kind);
   canvas.save();
   canvas.setStrokeColor(palette.snapMarker);
   canvas.setFillColor(palette.snapMarker);
-  canvas.setLineWidth(2);
+  canvas.setLineWidth(3);
   if (shape === "ring") {
-    circlePath(canvas, p.x, p.y, 9);
+    circlePath(canvas, p.x, p.y, SNAP_RING_RADIUS_PX);
     canvas.stroke();
   } else if (shape === "square") {
+    const h = SNAP_SQUARE_HALF_PX;
     polylinePath(
       canvas,
       [
-        { x: p.x - 5, y: p.y - 5 },
-        { x: p.x + 5, y: p.y - 5 },
-        { x: p.x + 5, y: p.y + 5 },
-        { x: p.x - 5, y: p.y + 5 },
+        { x: p.x - h, y: p.y - h },
+        { x: p.x + h, y: p.y - h },
+        { x: p.x + h, y: p.y + h },
+        { x: p.x - h, y: p.y + h },
       ],
       true,
     );
     canvas.stroke();
   } else {
-    circlePath(canvas, p.x, p.y, 3);
+    circlePath(canvas, p.x, p.y, SNAP_DOT_RADIUS_PX);
     canvas.fill();
   }
   canvas.restore();
