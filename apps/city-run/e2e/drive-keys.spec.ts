@@ -55,6 +55,18 @@ test("real arrow keys drive and steer the car, and do not scroll the page", asyn
       { timeout: 10_000 },
     )
     .toBeGreaterThanOrEqual(10);
+  // The turn can reach 10 degrees after only ~2 units of travel (the car
+  // is still accelerating), so wait on the page's own car position until
+  // it has covered the asked distance, with both keys still held.
+  await expect
+    .poll(
+      async () => {
+        const c = (await state(page)).car;
+        return Math.hypot(c.x - s0.x, c.y - s0.y);
+      },
+      { timeout: 10_000 },
+    )
+    .toBeGreaterThan(5);
   const s1 = (await state(page)).car;
 
   const moved = Math.hypot(s1.x - s0.x, s1.y - s0.y);
