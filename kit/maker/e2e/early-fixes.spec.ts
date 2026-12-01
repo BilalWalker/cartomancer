@@ -76,6 +76,24 @@ test.describe("F6: touch targets", () => {
   });
 });
 
+test("F8: the page does not scroll at 1280 by 800 or 1100 by 700, also with a long Problems list", async ({ page }) => {
+  for (const size of [
+    { width: 1280, height: 800 },
+    { width: 1100, height: 700 },
+  ]) {
+    await page.setViewportSize(size);
+    await openMaker(page);
+    const fits = (): Promise<{ doc: number; view: number }> =>
+      page.evaluate(() => ({ doc: document.documentElement.scrollHeight, view: window.innerHeight }));
+    const empty = await fits();
+    expect(empty.doc, `${size.width}x${size.height}`).toBeLessThanOrEqual(empty.view);
+    await openWalled(page);
+    await expect.poll(() => counts(page).then((c) => c.blockedAreas)).toBe(1);
+    const walled = await fits();
+    expect(walled.doc, `${size.width}x${size.height} with problems`).toBeLessThanOrEqual(walled.view);
+  }
+});
+
 test("F2: opening a map forgets the selection, also when it has a road with the same id", async ({ page }) => {
   await openMaker(page);
   await page.click("#tool-road");
