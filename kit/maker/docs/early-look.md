@@ -17,6 +17,24 @@ What was done: at 1280 and 820 three roads were drawn with the mouse (a T juncti
 
 ## Findings
 
+Status after task 3.2 (one commit per fix, checks in `tests/` and `e2e/early-fixes.spec.ts`):
+
+| # | Status | What was done |
+| --- | --- | --- |
+| F1 | fixed | Rows say where the item is ("near x, y") next to the id; the kit's sentence moved to the row's tooltip. |
+| F2 | not reproduced, closed | Open already clears the selection. Replaying the look's steps in Chromium showed no stale selection, and the two screenshots agree. Tests now pin the behaviour. No code change. |
+| F3 | fixed | A selected road is drawn as a thin line around the road, so its red stays visible. |
+| F4 | fixed | Snap marker larger (ring 15 px radius, square 18 px, dot 5 px, 3 px line). Touch still has no hover, so no marker there. |
+| F5 | fixed | A leader line and a small ring tie each mark to its item. |
+| F6 | fixed | The touch rule came before the field rules and lost; it now comes last and covers select and text fields. |
+| F7 | open | Later tasks 7.1 to 7.5. |
+| F8 | fixed | Cause was the right column (658 px), not the canvas. The column now scrolls by itself from 1100 px wide. |
+| F9 | fixed | The Grid button, label and select form one group that wraps as a unit. |
+| F10, F11 | open | Later tasks (10.2, 12.x, 8.1, 10.3). |
+| F12, F13 | open | Need a real touch device; design choice for 12.x. |
+
+Original findings:
+
 | # | Finding | Handled by |
 | --- | --- | --- |
 | F1 | **Problem text is long and repeats itself.** Each blocked-road entry says "Road r1 runs through a blocked area, so nobody can use it. Move the road or the area." and then adds the kit's own sentence ("Road "r1" meets the blocked area "a1" (wall), so this road is left out of routing."). It also names items by id (r1, a1, n5), which a person cannot see on the canvas. | 3.2 (shorten, drop the kit sentence from the list or show it as detail; say where the item is) |
