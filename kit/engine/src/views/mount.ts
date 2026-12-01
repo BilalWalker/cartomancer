@@ -139,6 +139,12 @@ export interface MinimapMountOptions extends BaseMountOptions {
   maxZoom?: number;
   /** First zoom, inside the limits. Default 1. */
   zoom?: number;
+  /** Draw the minimap tilted, heading up, with raised blocks. Default false. */
+  tilted?: boolean;
+  /** Tilt angle in degrees, 20 to 70. Default 35. Read only when `tilted` is `true`. */
+  tiltAngleDegrees?: number;
+  /** Detail of the raised blocks when tilted: only `shadow` is drawn; `windows` and `roofRim` are ignored. */
+  blockDetail?: BlockDetailOptions;
 }
 
 /** Options of `mountFullMap`. */
@@ -448,6 +454,10 @@ function minimapZoomPlan(options: MinimapMountOptions): { min: number; max: numb
   if (options.minZoom !== undefined && !zoomInRange(options.minZoom)) return outOfRange("minZoom", rule);
   if (options.maxZoom !== undefined && !zoomInRange(options.maxZoom)) return outOfRange("maxZoom", rule);
   if (options.zoom !== undefined && !zoomInRange(options.zoom)) return outOfRange("zoom", rule);
+  if (options.tilted === true && options.tiltAngleDegrees !== undefined) {
+    const tiltError = validateTilt(options.tiltAngleDegrees);
+    if (tiltError) return tiltError;
+  }
   const zoom = options.zoom;
   const min = options.minZoom ?? Math.min(DEFAULT_MINIMAP_ZOOM_MIN, zoom ?? Infinity);
   const max = options.maxZoom ?? Math.max(DEFAULT_MINIMAP_ZOOM_MAX, zoom ?? -Infinity);
@@ -873,6 +883,9 @@ export function mountMinimap(
           smoothingDurationMs: options?.smoothingDurationMs,
           images: options?.images,
           playerMarker: options?.playerMarker,
+          tilted: options?.tilted,
+          tiltAngleDegrees: options?.tiltAngleDegrees,
+          blockDetail: options?.blockDetail,
         });
         if (isViewError(minimap)) return minimap;
         const limitsError = minimap.setZoomLimits(plan.min, plan.max);

@@ -8,14 +8,22 @@ import type { EngineMap, Position, Route } from "../types.js";
 import type { Camera, Point } from "./camera.js";
 import { validateCamera } from "./camera.js";
 import type { CanvasInterface } from "./canvas-interface.js";
-import { drawMapLayersCached, StillLayerCache } from "./still-layer-cache.js";
+import { drawMapLayersCached, drawTiltedMapLayersCached, StillLayerCache } from "./still-layer-cache.js";
+import {
+  blockDetailKey,
+  resolveBlockDetail,
+  type BlockDetailOptions,
+  type ResolvedBlockDetail,
+} from "./block-drawing.js";
+import { largestBlockHeight } from "./block-height.js";
+import { DEFAULT_TILT_DEGREES, tiltedVisibleRegion, validateTilt } from "./tilted-projection.js";
 import { drawIfDue, FrameGate } from "./frame-gate.js";
 import {
   buildImagesSignature,
   collectPictureReferences,
   type ImageLookup,
 } from "./image-lookup.js";
-import { validatePosition } from "./layers-route.js";
+import { ROUTE_LINE_MAX_WIDTH_PX, ROUTE_LINE_MIN_WIDTH_PX, validatePosition } from "./layers-route.js";
 import { inspectMap } from "./map-inspect.js";
 import { DEFAULT_PLAYER_MARKER, validatePlayerMarker, type PlayerMarker } from "./player-marker.js";
 import {
@@ -130,6 +138,20 @@ export interface MinimapOptions {
   images?: ImageLookup;
   /** The shape drawn for the player. Default "arrow". */
   playerMarker?: PlayerMarker;
+  /** Draw the map tilted, heading up, with raised blocks. Default false. */
+  tilted?: boolean;
+  /** The tilt angle in degrees, 20 to 70. Default 35. Read only when `tilted` is true. */
+  tiltAngleDegrees?: number;
+  /** Detail of the raised blocks when tilted. Only `shadow` is drawn; `windows` and `roofRim` are ignored. */
+  blockDetail?: BlockDetailOptions;
+}
+
+/** The tilted settings of a Minimap, fixed when it is created. */
+interface MinimapTilt {
+  tilted: boolean;
+  tiltAngleDegrees: number;
+  /** `windows` and `roofRim` are always false here. */
+  blockDetail: ResolvedBlockDetail;
 }
 
 /** What one frame shows. */
@@ -161,6 +183,10 @@ export class Minimap {
   private zoomMax = DEFAULT_MINIMAP_ZOOM_MAX;
   private smoothingDurationMs: number;
   private reducedMotion: boolean;
+  private readonly tilt: MinimapTilt;
+  /** The largest block height and the widest road of the map, for the tilted visible region. */
+  private maxLift = 0;
+  private widestRoad = 0;
 
   private camera: Camera | undefined;
   private lastPosition: Position | undefined;
@@ -184,9 +210,11 @@ export class Minimap {
     resolved: ReturnType<typeof resolveStyle>,
     notices: Notice[],
     options: Required<Pick<MinimapOptions, "width" | "height" | "zoom" | "smoothingDurationMs" | "reducedMotion">> &
-      Pick<MinimapOptions, "images"> & { playerMarker: PlayerMarker },
+      Pick<MinimapOptions, "images"> & { playerMarker: PlayerMarker; tilt: MinimapTilt },
   ) {
     this.playerMarker = options.playerMarker;
+    this.tilt = options.tilt;
+    this.noteMapSizes(map);
     this.map = map;
     this.index = index;
     this.style = resolved.resolved;
@@ -213,6 +241,12 @@ export class Minimap {
       const markerError = validatePlayerMarker(options.playerMarker);
       if (markerError) return markerError;
     }
+    const tilted = options.tilted === true;
+    const tiltAngleDegrees = options.tiltAngleDegrees ?? DEFAULT_TILT_DEGREES;
+    if (tilted) {
+      const tiltError = validateTilt(tiltAngleDegrees);
+      if (tiltError) return tiltError;
+    }
     const probe = validateCamera({
       centerX: 0,
       centerY: 0,
@@ -234,7 +268,23 @@ export class Minimap {
       reducedMotion: options.reducedMotion ?? false,
       images: options.images,
       playerMarker: options.playerMarker ?? DEFAULT_PLAYER_MARKER,
+      tilt: {
+        tilted,
+        tiltAngleDegrees,
+        // Small marks are unreadable at this size: no wall marks and no roof rim, ever.
+        blockDetail: { ...resolveBlockDetail(options.blockDetail), windows: false, roofRim: false },
+      },
     });
+  }
+
+  /** The largest block height and the widest road, read again whenever the map is set. */
+  private noteMapSizes(map: EngineMap): void {
+    this.maxLift = largestBlockHeight(map.props, {});
+    let widest = 0;
+    for (const road of map.roads) {
+      if (Number.isFinite(road.width) && road.width > widest) widest = road.width;
+    }
+    this.widestRoad = widest;
   }
 
   /** The player marker this view was built with. */
@@ -258,6 +308,7 @@ export class Minimap {
     if (!("notices" in inspected)) return inspected;
     const resolved = resolveStyle(map.style);
     this.map = map;
+    this.noteMapSizes(map);
     this.index = buildSpatialIndex(map);
     this.style = resolved.resolved;
     this.notices = [...inspected.notices, ...resolved.notices];
@@ -424,7 +475,19 @@ export class Minimap {
     if (camera.viewportWidth < MIN_MINIMAP_SIZE_PX || camera.viewportHeight < MIN_MINIMAP_SIZE_PX) {
       return [notice(`The minimap needs at least ${MIN_MINIMAP_SIZE_PX} by ${MIN_MINIMAP_SIZE_PX} CSS pixels, so no circle was drawn.`)];
     }
-    const region = visibleRegion(camera, 0);
+    const { tilted, tiltAngleDegrees, blockDetail } = this.tilt;
+    let region;
+    if (tilted) {
+      const fill = Math.min(
+        ROUTE_LINE_MAX_WIDTH_PX,
+        Math.max(ROUTE_LINE_MIN_WIDTH_PX, this.style.routeLineStyle.widthPx),
+      );
+      const routePx = fill + 2 * this.style.routeLineOutlineStyle.widthPx;
+      const margin = Math.max(this.widestRoad, routePx / (0.5 * camera.zoom));
+      region = tiltedVisibleRegion(camera, tiltAngleDegrees, this.maxLift, margin);
+    } else {
+      region = visibleRegion(camera, 0);
+    }
     if (isViewError(region)) return [notice(`${region.message} Nothing was drawn.`)];
     const visible = computeVisibleSet(this.index, region);
     const radius = this.radius();
@@ -436,30 +499,34 @@ export class Minimap {
     canvas.arc(cx, cy, radius, 0, Math.PI * 2);
     canvas.closePath();
     canvas.clip();
-    const notices = drawMapLayersCached(
-      canvas,
-      {
-        map: this.map,
-        style: this.style,
-        camera,
-        visible,
-        remainingRoute: state.remainingRoute,
-        position: state.position,
-        destinationPlaceId: state.destinationPlaceId,
-        images: this.images,
-        playerMarker: this.playerMarker,
-      },
-      this.cache,
-      {
-        mapVersion: this.mapVersion,
-        styleVersion: this.styleVersion,
-        camera,
-        pixelRatio: canvas.getPixelRatio(),
-        imagesSignature,
-        destinationPlaceId: state.destinationPlaceId,
-      },
-      useCache,
-    );
+    const layers = {
+      map: this.map,
+      style: this.style,
+      camera,
+      visible,
+      remainingRoute: state.remainingRoute,
+      position: state.position,
+      destinationPlaceId: state.destinationPlaceId,
+      images: this.images,
+      playerMarker: this.playerMarker,
+    };
+    const keys = {
+      mapVersion: this.mapVersion,
+      styleVersion: this.styleVersion,
+      camera,
+      pixelRatio: canvas.getPixelRatio(),
+      imagesSignature,
+      destinationPlaceId: state.destinationPlaceId,
+    };
+    const notices = tilted
+      ? drawTiltedMapLayersCached(
+          canvas,
+          { ...layers, tiltAngleDegrees, blockDetail },
+          this.cache,
+          { ...keys, tiltAngleDegrees, blockDetailKey: blockDetailKey(blockDetail) },
+          useCache,
+        )
+      : drawMapLayersCached(canvas, layers, this.cache, keys, useCache);
     canvas.restore();
 
     // The rim and the North_Mark are drawn in screen coordinates, outside the clip.

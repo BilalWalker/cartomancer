@@ -27,7 +27,7 @@ Create with `new Engine(options?)`. Methods:
 
 Each mount function takes a canvas element, an `Engine` and optional options, and returns a handle or a `ViewError`. Mount once; load maps into the engine later. The view reads the engine every animation frame, so an application only feeds positions. A canvas with a CSS width or height of 0 at mount is not an error: the view waits, draws nothing and starts when the size is 1 to 16384 each way. Any other size outside that range is a `ViewError`.
 
-- `mountMinimap(canvas, engine, options?)`: round map that turns with the player. Handle: `setZoom`, `setZoomLimits`, `resize`, `destroy`.
+- `mountMinimap(canvas, engine, options?)`: round map that turns with the player. Handle: `setZoom`, `setZoomLimits`, `resize`, `destroy`. Options `tilted` (`false` by default), `tiltAngleDegrees` (20 to 70, 35 by default) and `blockDetail` (only `shadow` is drawn) draw it tilted, heading up.
 - `mountFullMap(canvas, engine, options?)`: pan, zoom, click to set a destination. Handle: `pan`, `zoomAt`, `fit`, `follow`, `select`, `selectPlace`, `resize`, `destroy`. Options `tilted` (`false` by default), `tiltAngleDegrees` (20 to 70, 35 by default) and `blockDetail` draw the map tilted, north up.
 - `mountTiltedView(canvas, engine, options?)`: buildings as raised blocks. Handle: `setTiltAngle`, `setHeightFactor`, `resize`, `destroy`. Option `blockDetail` takes `windows`, `roofRim` and `shadow`, each `false` by default.
 
