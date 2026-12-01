@@ -8,25 +8,32 @@
   <body>
     <header id="page-header">
       <h1 id="page-title"></h1>
-      <p id="one-floor-line"></p>
-      <p id="cannot-locate-line"></p>
       <p id="help-text"></p>
+      <details id="about-details">
+        <summary id="about-summary"></summary>
+        <p id="one-floor-line"></p>
+        <p id="cannot-locate-line"></p>
+      </details>
     </header>
     <main id="page-main">
       <p id="page-error" role="alert" hidden></p>
-      <section id="choosers"></section>
-      <section id="guidance" aria-live="polite"></section>
-      <section id="step-list-region">
-        <ol id="step-list"></ol>
-      </section>
-      <section id="position-controls"></section>
-      <section id="link-controls"></section>
-      <section id="map-region">
-        <p id="map-alternative" class="visually-hidden"></p>
-        <div id="map-container">
-          <canvas id="map-canvas"></canvas>
+      <div id="page-grid">
+        <section id="map-region">
+          <p id="map-alternative" class="visually-hidden"></p>
+          <div id="map-container">
+            <canvas id="map-canvas"></canvas>
+          </div>
+        </section>
+        <div id="side-column">
+          <section id="choosers"></section>
+          <section id="guidance" aria-live="polite"></section>
+          <section id="step-list-region">
+            <ol id="step-list"></ol>
+          </section>
+          <section id="position-controls"></section>
+          <section id="link-controls"></section>
         </div>
-      </section>
+      </div>
       <p id="live-region" role="status" aria-live="polite"></p>
       <p id="view-live-region" class="visually-hidden"></p>
     </main>

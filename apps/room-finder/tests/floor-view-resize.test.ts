@@ -102,6 +102,72 @@ describe("floor view resize while hidden", () => {
   });
 });
 
+// The text of the kit's viewNotReady error, which fit() returns while the
+// canvas has a CSS width or height of 0.
+const NOT_READY: ViewError = {
+  message:
+    "The view is not ready: the canvas has a CSS width or height of 0, so fit has nothing to act on yet. It starts when the canvas gets a size.",
+  field: "canvas",
+};
+
+describe("a view that waits for a size is not an error", () => {
+  function waitingSetup(options: { pictureFails?: boolean; fitResult?: ViewError } = {}) {
+    const game = new Game({ mapText: clinicText });
+    game.start(0);
+    const state = { sized: false, onResize: (): void => {} };
+    const shown: string[] = [];
+    let cleared = 0;
+    const handle = {
+      fit: (): ViewError | undefined => options.fitResult ?? (state.sized ? undefined : NOT_READY),
+      resize: (): undefined => undefined,
+    };
+    const mount = (() => handle) as unknown as typeof mountFullMap;
+    const ready = mountFloorView({
+      engine: game.getEngine()!,
+      canvas: {} as HTMLCanvasElement,
+      liveRegion: {} as HTMLElement,
+      loadPicture: options.pictureFails
+        ? () => Promise.reject(new Error("gone"))
+        : () => Promise.resolve(pictureEntry),
+      show: (text) => shown.push(text),
+      clear: () => void (cleared += 1),
+      hasSize: () => state.sized,
+      watchResize: (callback) => void (state.onResize = callback),
+      mount,
+    });
+    return { state, shown, cleared: () => cleared, ready };
+  }
+
+  it("shows nothing for the fit answer of a canvas with no size, then nothing when it is shown", async () => {
+    const s = waitingSetup();
+    await s.ready;
+    expect(s.shown).toEqual([]);
+    s.state.sized = true;
+    s.state.onResize();
+    expect(s.shown).toEqual([]);
+    expect(s.cleared()).toBe(0);
+  });
+
+  it("still shows a fit error of a canvas that has a size", async () => {
+    const real: ViewError = { message: "The map has no usable extent.", field: "map" };
+    const s = waitingSetup({ fitResult: real });
+    s.state.sized = true;
+    await s.ready;
+    expect(s.shown).toEqual([viewNotice(real.message)]);
+  });
+
+  it("clears a note that was shown when the view draws, and keeps the missing-picture line", async () => {
+    const real: ViewError = { message: "The map has no usable extent.", field: "map" };
+    const s = waitingSetup({ fitResult: real, pictureFails: true });
+    s.state.sized = true;
+    await s.ready;
+    expect(s.shown).toEqual([pictureMissing(), viewNotice(real.message)]);
+    s.state.onResize();
+    expect(s.cleared()).toBe(1);
+    expect(s.shown.at(-1)).toBe(pictureMissing());
+  });
+});
+
 describe("kit notices while hidden", () => {
   function noticeSetup() {
     const game = new Game({ mapText: clinicText });

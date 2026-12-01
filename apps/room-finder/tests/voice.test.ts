@@ -25,6 +25,7 @@ const everyLine: string[] = [
   voice.pageTitle(),
   voice.oneFloorLine(),
   voice.cannotLocateLine(),
+  voice.aboutSummary(),
   voice.chooserLabel("start"),
   voice.chooserLabel("destination"),
   voice.chooserHelp("start"),

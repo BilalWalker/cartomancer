@@ -32,6 +32,11 @@ export function cannotLocateLine(): string {
   return "A browser cannot tell where you are indoors, so you say where you are.";
 }
 
+/** The title of the closed details element that holds the two facts above. */
+export function aboutSummary(): string {
+  return "About this guide";
+}
+
 // Choosing.
 
 export function chooserLabel(which: ChooserKind): string {
@@ -262,6 +267,7 @@ export const VOICE_PHRASES: readonly string[] = [
   "Room Finder: clinic floor guide",
   "This guide covers one floor of the clinic.",
   "A browser cannot tell where you are indoors",
+  "About this guide",
   "I want to go to",
   "Type to narrow the list, then pick the room you are standing in",
   "Type to narrow the list, then pick the room you are looking for.",

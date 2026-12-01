@@ -71,16 +71,18 @@ describe("built page", () => {
 
   describe("reading order and tab order", () => {
     it("lists the regions in reading order, which is the DOM order the tab order follows", () => {
+      // Since the page layout of group 9 the floor plan comes first, then the
+      // Choosers, the guidance line, the Step_List and the compact controls.
       const ids = [
         "page-header",
         "page-main",
+        "map-region",
+        "map-canvas",
         "choosers",
         "guidance",
         "step-list-region",
         "position-controls",
         "link-controls",
-        "map-region",
-        "map-canvas",
       ];
       const positions = ids.map((id) => html.indexOf(`id="${id}"`));
       for (const [index, position] of positions.entries()) {
@@ -146,10 +148,45 @@ describe("built page", () => {
       expect(squash(blockAfter(css, /(^|[}\s,])button,\s*input\s*\{/) ?? "")).toContain("max-width:100%");
     });
 
-    it("keeps each room list in a box of bounded height that scrolls", () => {
+    it("keeps each room list to about five rows high and lets it scroll", () => {
       const body = squash(blockAfter(css, /#choosers\s+ul\s*\{/) ?? "");
-      expect(body).toMatch(/max-height:\d+(\.\d+)?rem/);
+      expect(body).toMatch(/max-height:calc\(5\*\(var\(--row-height\)\+var\(--row-gap\)\)/);
       expect(body).toContain("overflow-y:auto");
+    });
+
+    it("makes a list row at least 48 pixels high under a coarse pointer", () => {
+      const media = squash(blockAfter(css, /@media\s*\(\s*pointer\s*:\s*coarse\s*\)/) ?? "");
+      expect(media).toMatch(/--row-height:max\(3rem,48px\)/);
+    });
+
+    it("puts the floor plan left and sticky from 900 pixels, in one column below", () => {
+      // The build may write the query as (min-width: 900px) or (width >= 900px)
+      // and may reorder the declarations of a rule.
+      const wide = squash(
+        blockAfter(css, /@media\s*\(\s*(min-width\s*:\s*|width\s*>=\s*)900px\s*\)/) ?? "",
+      );
+      expect(squash(blockAfter(wide, /#page-grid\s*\{/) ?? "")).toContain(
+        "grid-template-columns:minmax(0,3fr)minmax(320px,2fr)",
+      );
+      const sticky = squash(blockAfter(wide, /#map-region\s*\{/) ?? "");
+      expect(sticky).toContain("position:sticky");
+      expect(sticky).toContain("top:8px");
+      const narrow = squash(blockAfter(css, /#page-grid\s*\{/) ?? "");
+      expect(narrow).toContain("grid-template-columns:minmax(0,1fr)");
+    });
+
+    it("keeps the one-floor and cannot-locate lines in a closed details element", () => {
+      const details = /<details id="about-details">([\s\S]*?)<\/details>/.exec(html)?.[1] ?? "";
+      expect(details).toContain('<summary id="about-summary">');
+      expect(details).toContain('id="one-floor-line"');
+      expect(details).toContain('id="cannot-locate-line"');
+      expect(html).not.toMatch(/<details[^>]*\sopen/);
+    });
+
+    it("has one intro line under the heading", () => {
+      const header = /<header id="page-header">([\s\S]*?)<\/header>/.exec(html)?.[1] ?? "";
+      const outside = header.replace(/<details[\s\S]*?<\/details>/, "");
+      expect(outside.match(/<p\b/g)?.length).toBe(1);
     });
 
     it("sets no fixed width wider than 375 pixels", () => {

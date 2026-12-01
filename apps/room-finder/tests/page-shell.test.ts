@@ -61,7 +61,9 @@ describe("theme", () => {
   });
 
   it("styles.css uses only custom properties the theme sets", () => {
-    const names = new Set(Object.keys(themeVariables()));
+    // Sizes (not colours) are declared in the style sheet itself.
+    const ownSizes = [...css.matchAll(/(--(?:row-height|row-gap))\s*:/g)].map((m) => m[1]!);
+    const names = new Set([...Object.keys(themeVariables()), ...ownSizes]);
     const used = [...css.matchAll(/var\((--[a-z-]+)\)/g)].map((m) => m[1]!);
     expect(used.length).toBeGreaterThan(0);
     for (const name of used) expect(names.has(name)).toBe(true);
@@ -80,6 +82,8 @@ describe("page shell text", () => {
     fillShell(doc);
     expect(doc.title).toBe(voice.pageTitle());
     expect(doc.elements.get(SHELL_IDS.title)!.textContent).toBe(voice.pageTitle());
+    expect(doc.elements.get(SHELL_IDS.aboutSummary)!.textContent).toBe(voice.aboutSummary());
+    expect(voice.aboutSummary()).toBe("About this guide");
     expect(doc.elements.get(SHELL_IDS.oneFloor)!.textContent).toBe(voice.oneFloorLine());
     expect(doc.elements.get(SHELL_IDS.cannotLocate)!.textContent).toBe(voice.cannotLocateLine());
   });

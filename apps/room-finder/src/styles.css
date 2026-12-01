@@ -23,21 +23,72 @@ body {
 
 #page-header,
 #page-main {
-  max-width: 960px;
+  max-width: 1400px;
   margin: 0 auto;
 }
 
 h1 {
-  margin: 0 0 8px;
-  font-size: 1.5rem;
+  margin: 0 0 4px;
+  font-size: 1.25rem;
+  line-height: 1.3;
 }
 
 p {
   margin: 0 0 8px;
 }
 
+#help-text {
+  margin-bottom: 4px;
+}
+
+/* The two facts about the guide are tucked away, closed until asked for. */
+#about-details {
+  margin: 0 0 8px;
+}
+
+#about-details summary {
+  display: inline-block;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+#about-details p {
+  margin: 4px 0 0;
+}
+
 #cannot-locate-line {
   color: var(--page-text-muted);
+}
+
+/* One column in source order: floor plan first, then the rest. From 900
+   pixels the floor plan takes the left column and stays in view while the
+   right column scrolls. */
+#page-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+#side-column {
+  min-width: 0;
+}
+
+@media (min-width: 900px) {
+  h1 {
+    font-size: 1.5rem;
+  }
+
+  #page-grid {
+    grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr);
+    gap: 16px;
+    align-items: start;
+  }
+
+  #map-region {
+    position: sticky;
+    top: 8px;
+    margin: 0;
+  }
 }
 
 #page-error {
@@ -116,40 +167,75 @@ label {
 
 #choosers {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 12px;
+}
+
+#choosers p {
+  margin: 0 0 4px;
 }
 
 #clear-route-box {
   grid-column: 1 / -1;
 }
 
+/* One option per row. A row is one button plus the gap under it; a list shows
+   about five rows and scrolls inside its own box, so the plan is not pushed
+   far down a phone. The buttons in it take focus, so the keyboard reaches
+   it. Under a coarse pointer a row is taller (see the end of this file). */
+:root {
+  --row-height: 2.5rem;
+  --row-gap: 0.25rem;
+}
+
 #choosers ul {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-direction: column;
+  gap: var(--row-gap);
   margin: 8px 0 0;
-  padding: 4px;
+  padding: var(--row-gap);
   list-style: none;
-  /* A long list scrolls inside its own box, so the plan is not pushed far
-     down a phone. The buttons in it take focus, so the keyboard reaches it. */
-  max-height: 12rem;
+  max-height: calc(5 * (var(--row-height) + var(--row-gap)) + var(--row-gap));
   overflow-y: auto;
   border: 1px solid var(--page-text-muted);
+}
+
+#choosers li button {
+  width: 100%;
+  min-height: var(--row-height);
+  text-align: left;
+}
+
+/* The controls under the Step_List are small; a coarse pointer still gets
+   48 by 48 pixels (see the end of this file). */
+#position-controls,
+#link-controls {
+  margin-bottom: 8px;
+}
+
+#position-controls button,
+#link-controls button {
+  padding: 2px 8px;
+}
+
+#position-controls p,
+#link-controls label {
+  margin: 0 0 4px;
+  font-size: 0.875rem;
 }
 
 #position-group {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin: 0 0 8px;
+  gap: 4px;
+  margin: 0 0 4px;
 }
 
 #link-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 4px 8px;
 }
 
 #link-controls label {
@@ -191,9 +277,19 @@ label {
 
 /* Touch: every button and field is at least 48 by 48 CSS pixels. */
 @media (pointer: coarse) {
+  :root {
+    --row-height: max(3rem, 48px);
+  }
+
   button,
-  input {
+  input,
+  summary {
     min-width: 48px;
     min-height: 48px;
+  }
+
+  #about-details summary {
+    display: inline-flex;
+    align-items: center;
   }
 }

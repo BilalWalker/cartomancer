@@ -59,13 +59,31 @@ export async function mountFloorView(deps: FloorViewDeps): Promise<FloorView> {
     deps.show(pictureMissing());
   }
 
+  const sized = (): boolean => deps.hasSize === undefined || deps.hasSize();
+
+  // View notes are the notices and errors that come from the view itself.
+  // The missing-picture line is not one: it stays until the page is reloaded.
+  // The kit gives no draw callback, so the size arriving (a resize or a fit
+  // that works on a canvas with a size) is the sign that the view draws.
+  let viewNoteShown = false;
+  const showNote = (text: string): void => {
+    viewNoteShown = true;
+    deps.show(text);
+  };
+  const clearViewNotes = (): void => {
+    if (!viewNoteShown) return;
+    viewNoteShown = false;
+    deps.clear?.();
+    if (!pictureLoaded) deps.show(pictureMissing());
+  };
+
   const result = mount(deps.canvas, deps.engine, {
     playerMarker: "arrow",
     onNotice: (notice) => {
-      // A hidden canvas has no size and the kit says so; nobody can see the
-      // view then, and the message would stay on the page after it returns.
-      if (deps.hasSize !== undefined && !deps.hasSize()) return;
-      deps.show(viewNotice(notice.message));
+      // A canvas without a size is a view that waits, not an error for the
+      // visitor; the note would also stay on the page after the size returns.
+      if (!sized()) return;
+      showNote(viewNotice(notice.message));
     },
     liveRegion: deps.liveRegion,
     images,
@@ -78,21 +96,18 @@ export async function mountFloorView(deps: FloorViewDeps): Promise<FloorView> {
   }
   const handle = result as FullMapHandle;
 
+  // While the canvas has no size the kit answers fit() with "The view is not
+  // ready ..." (kit `viewNotReady`). That is a wait, so it is not shown.
   const fitMessage = messageOf(handle.fit());
-  if (fitMessage !== undefined) deps.show(viewNotice(fitMessage));
+  if (fitMessage !== undefined && sized()) showNote(viewNotice(fitMessage));
 
-  // Only a message this resize watcher put on the page is taken away again by
-  // it; a missing picture or a mount notice stays.
-  let resizeErrorShown = false;
   deps.watchResize(() => {
-    if (deps.hasSize !== undefined && !deps.hasSize()) return;
+    if (!sized()) return;
     const resizeMessage = messageOf(handle.resize());
     if (resizeMessage !== undefined) {
-      resizeErrorShown = true;
-      deps.show(viewError(resizeMessage));
-    } else if (resizeErrorShown) {
-      resizeErrorShown = false;
-      deps.clear?.();
+      showNote(viewError(resizeMessage));
+    } else {
+      clearViewNotes();
     }
   });
   return { handle, pictureLoaded };

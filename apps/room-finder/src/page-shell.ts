@@ -1,6 +1,7 @@
 // Fills the static landmarks of index.html with text from the voice layer.
 // Pure of globals: the caller passes the document.
 import {
+  aboutSummary,
   cannotLocateLine,
   helpText,
   mapAlternative,
@@ -24,6 +25,7 @@ export interface ShellDocument {
 /** Element ids of the landmarks in index.html. */
 export const SHELL_IDS = {
   title: "page-title",
+  aboutSummary: "about-summary",
   oneFloor: "one-floor-line",
   cannotLocate: "cannot-locate-line",
   helpText: "help-text",
@@ -48,6 +50,7 @@ export function fillShell(doc: ShellDocument): void {
     if (el) el.textContent = text;
   };
   set(SHELL_IDS.title, pageTitle());
+  set(SHELL_IDS.aboutSummary, aboutSummary());
   set(SHELL_IDS.oneFloor, oneFloorLine());
   set(SHELL_IDS.cannotLocate, cannotLocateLine());
   set(SHELL_IDS.helpText, helpText());
