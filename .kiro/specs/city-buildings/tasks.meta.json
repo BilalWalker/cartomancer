@@ -560,6 +560,103 @@
         "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
         "timestamp": 1795803229962
       }
+    ],
+    "7.1 Make Property 15 of full-map-tilted-select fast (commit 16)": [
+      {
+        "executionId": "e685877a-6b19-4b58-a895-96bb2e78d3df",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795842032512
+      },
+      {
+        "executionId": "e685877a-6b19-4b58-a895-96bb2e78d3df",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795842037484
+      },
+      {
+        "executionId": "e685877a-6b19-4b58-a895-96bb2e78d3df",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795842213441
+      }
+    ],
+    "7.2 Make City Run map Property 4 fast and time every other added test (commit 17)": [
+      {
+        "executionId": "e685877a-6b19-4b58-a895-96bb2e78d3df",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795842032752
+      },
+      {
+        "executionId": "e685877a-6b19-4b58-a895-96bb2e78d3df",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795842213659
+      },
+      {
+        "executionId": "e685877a-6b19-4b58-a895-96bb2e78d3df",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795842592095
+      }
+    ],
+    "7.3 Pass the pointer start point through drag handling (commit 18)": [
+      {
+        "executionId": "e685877a-6b19-4b58-a895-96bb2e78d3df",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795842032966
+      },
+      {
+        "executionId": "e685877a-6b19-4b58-a895-96bb2e78d3df",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795842592245
+      },
+      {
+        "executionId": "e685877a-6b19-4b58-a895-96bb2e78d3df",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795842887833
+      }
+    ],
+    "7.4 Find the cause of the drive-keys failure and fix the check (commit 19)": [
+      {
+        "executionId": "e685877a-6b19-4b58-a895-96bb2e78d3df",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795842033195
+      },
+      {
+        "executionId": "e685877a-6b19-4b58-a895-96bb2e78d3df",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795842888261
+      },
+      {
+        "executionId": "e685877a-6b19-4b58-a895-96bb2e78d3df",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795843489147
+      }
+    ],
+    "7.5 Fit under tilt so the projected city fills the canvas (commit 20)": [
+      {
+        "executionId": "e685877a-6b19-4b58-a895-96bb2e78d3df",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795842033359
+      },
+      {
+        "executionId": "e685877a-6b19-4b58-a895-96bb2e78d3df",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795843489542
+      },
+      {
+        "executionId": "e685877a-6b19-4b58-a895-96bb2e78d3df",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795844179262
+      }
+    ],
+    "7.6 Checkpoint 7 and status commit (commit 21)": [
+      {
+        "executionId": "e685877a-6b19-4b58-a895-96bb2e78d3df",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795842033507
+      },
+      {
+        "executionId": "e685877a-6b19-4b58-a895-96bb2e78d3df",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795844179502
+      }
     ]
   }
 }
