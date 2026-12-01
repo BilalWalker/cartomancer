@@ -1,0 +1,424 @@
+{
+  "pbtResults": {
+    "1.3 Write property tests for the generator (same commit 2)": {
+      "status": "passed",
+      "lastRunTimestamp": 1795795681266
+    },
+    "2.2 Write the recorded-call equality property test (same commit 4)": {
+      "status": "passed",
+      "lastRunTimestamp": 1795796579393
+    },
+    "2.4 Write the face-order property test (same commit 5)": {
+      "status": "passed",
+      "lastRunTimestamp": 1795798295801
+    },
+    "2.6 Write property tests for the details and style keys (same commit 6)": {
+      "status": "passed",
+      "lastRunTimestamp": 1795798913497
+    }
+  },
+  "executionHistory": {
+    "1.1 Commit the spec documents (commit 1)": [
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795367423
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795377897
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795435109
+      }
+    ],
+    "1.2 Build the seeded building generator (commit 2)": [
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795367570
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795440449
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795617451
+      }
+    ],
+    "1.3 Write property tests for the generator (same commit 2)": [
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795367683
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795621440
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795694264
+      }
+    ],
+    "1.4 Wire the generator into the city layout and regenerate the map (commit 3)": [
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795367768
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795698145
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795873295
+      }
+    ],
+    "1.5 Write property tests for the written map (same commit 3)": [
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795367869
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795878594
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795932862
+      }
+    ],
+    "1.6 Record the speed baseline and take the early real-browser look (no commit)": [
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795367967
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795933296
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795796106489
+      }
+    ],
+    "1.7 Checkpoint 1 - Ensure all tests pass, ask the user if questions arise.": [
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795368064
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795796107024
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795796257373
+      }
+    ],
+    "2.1 Extract Block_Drawing from the tilted view (commit 4)": [
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795368159
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795796265546
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795796518301
+      }
+    ],
+    "2.2 Write the recorded-call equality property test (same commit 4)": [
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795368252
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795796518844
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795796588054
+      }
+    ],
+    "2.3 Sort touching blocks by shared edge (commit 5)": [
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795368336
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795796588550
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795796910685
+      }
+    ],
+    "2.4 Write the face-order property test (same commit 5)": [
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795368433
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795796911157
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795798397147
+      }
+    ],
+    "2.5 Add window rows, roof rim, shadow, style keys and docs (commit 6)": [
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795368561
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795798397752
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795798984952
+      }
+    ],
+    "2.6 Write property tests for the details and style keys (same commit 6)": [
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795368765
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795798985184
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795799111150
+      }
+    ],
+    "2.7 Checkpoint 2 - Ensure all tests pass, ask the user if questions arise.": [
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795368960
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795799111501
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795799173267
+      }
+    ],
+    "3.1 Draw the full map tilted, with cache keys (commit 7)": [
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795369237
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795799173530
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795799814601
+      }
+    ],
+    "3.2 Write property tests for tilted pan, zoom, fit and the cache key (same commit 7)": [
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795369423
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795799815061
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795800190911
+      }
+    ],
+    "3.3 Pick places and roads under tilt (commit 8)": [
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795369754
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795800191522
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795800365185
+      }
+    ],
+    "3.4 Write property tests for picking (same commit 8)": [
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795370008
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795800365442
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795800590207
+      }
+    ],
+    "3.5 Checkpoint 3 and status commit (commit 9)": [
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795370193
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795800590668
+      }
+    ],
+    "4.1 Add the tilted option to the minimap (commit 10)": [
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795370376
+      }
+    ],
+    "4.2 Write property tests for the tilted minimap (same commit 10)": [
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795370556
+      }
+    ],
+    "4.3 Take the two minimap screenshots and decide (no commit)": [
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795370760
+      }
+    ],
+    "4.4 Checkpoint 4 - Ensure all tests pass, ask the user if questions arise.": [
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795370995
+      }
+    ],
+    "5.1 Turn on the new look in City Run (commit 11)": [
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795371206
+      }
+    ],
+    "5.2 Checkpoint 5 - Ensure all tests pass, ask the user if questions arise.": [
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795371386
+      }
+    ],
+    "6.1 Fit the whole floor at 375 px (commit 12)": [
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795371594
+      }
+    ],
+    "6.2 Apply address changes without a reload (commit 13)": [
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795371807
+      }
+    ],
+    "6.3 Write the property test for address changes (same commit 13)": [
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795371994
+      }
+    ],
+    "6.4 Final checkpoint report and status commit (commit 14)": [
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795795372195
+      }
+    ],
+    "1. Composite buildings in City Run's map script, then an early real-browser look": [
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795796257566
+      }
+    ],
+    "2. Kit Block_Drawing: extraction, touching-block sorting, details and style keys": [
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795799173419
+      }
+    ]
+  }
+}

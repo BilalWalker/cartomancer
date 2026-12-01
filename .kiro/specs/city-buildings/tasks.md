@@ -80,7 +80,7 @@ Working rules for every task: stage by path, never push, never touch `main`, one
   - [x] 1.7 Checkpoint 1 - Ensure all tests pass, ask the user if questions arise.
     - Run the Default_Suite and the City Run browser check; confirm the suite time is under 60 seconds. No status commit here.
 
-- [ ] 2. Kit Block_Drawing: extraction, touching-block sorting, details and style keys
+- [x] 2. Kit Block_Drawing: extraction, touching-block sorting, details and style keys
   - [x] 2.1 Extract Block_Drawing from the tilted view (commit 4)
     - Create `kit/engine/src/views/block-drawing.ts` with `BlockDetailOptions`, `ResolvedBlockDetail`, `DEFAULT_BLOCK_DETAIL`, `resolveBlockDetail`, `blockDetailKey`, `RaisedBlock` and `drawRaisedBlocks`; move `facesTowardsEye` and `tracePolygon` from `tilted-view.ts` unchanged.
     - Make `TiltedView.drawRaisedBlocks` call it with `DEFAULT_BLOCK_DETAIL`; add `blockDetail?: BlockDetailOptions` to `TiltedViewMountOptions` in `mount.ts` (all fields false by default; no detail drawing yet).
@@ -100,13 +100,13 @@ Working rules for every task: stage by path, never push, never touch `main`, one
     - Extension (spec amendment after Property 8): order by the projection centre (ground point at `g = -f / cos t`), not `eyeGroundPoint`, and apply the same rule to separate blocks whose screen shapes overlap. The drawing order is a stable topological sort of `sortByDepth`'s order, so blocks whose old order was right keep their drawing calls; any recording that changes is listed in the Changed_Test_List.
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.7_
 
-  - [-] 2.4 Write the face-order property test (same commit 5)
+  - [x] 2.4 Write the face-order property test (same commit 5)
     - **Property 8: Face order holds for touching and separate blocks alike**
     - **Validates: Requirements 3.1, 3.2, 3.3, 3.4, 3.5**
     - Independent pairwise reference on `RecordingCanvas` calls, using world depth at the overlap, not the implementation's own sort. 2 to 4 blocks, north-up and rotated cameras, tilt 20 to 70.
     - Extension: the generated sets mix touching and separate blocks (including equal-depth rows and blocks a hair apart); the property is not loosened to pass.
 
-  - [~] 2.5 Add window rows, roof rim, shadow, style keys and docs (commit 6)
+  - [x] 2.5 Add window rows, roof rim, shadow, style keys and docs (commit 6)
     - In `block-drawing.ts` add window rows (floor height 4, none on a face under 6 CSS px wide, inside the face), roof rim (inset `min(1, shorterSide/4)`, none under 6 CSS px, stroked on the `raisedBlockTop` roof), and one shadow pass before all blocks (fixed world direction (+1,+1), length 0.5 × height, none at height 0), each behind its option.
     - In `style.ts` add colour keys `raisedBlockWindow`, `raisedBlockRoofRim`, `raisedBlockShadow` (`#rrggbbaa`), warm walls and light roofs, `STYLE_COLOR_KEYS` from 21 to 24; keep `raisedBlockTop` and the route colour unchanged.
     - Update `kit/engine/docs/map-file-format.md` (three rows with defaults), `kit/engine/docs/views-api.md` (one line per new option with default), and `kit/.kiro/steering/engine-api.md` (key list and count).
@@ -114,7 +114,7 @@ Working rules for every task: stage by path, never push, never touch `main`, one
     - Run `kit/scripts/steering-facts.test.ts` and the Engine_Word_Bans checks.
     - _Requirements: 4.1, 4.2, 4.3, 4.5, 4.6, 5.1, 5.2, 5.3, 5.4, 5.5, 6.1, 6.4, 6.5, 6.7, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 17.3_
 
-  - [~] 2.6 Write property tests for the details and style keys (same commit 6)
+  - [x] 2.6 Write property tests for the details and style keys (same commit 6)
     - **Property 9: Window row count follows the floor-height rule and stays inside its face**
     - **Validates: Requirements 4.2, 4.3, 4.4, 4.6, 4.7**
     - **Property 10: Roof rim is inset correctly and stays inside the top face**
@@ -124,18 +124,18 @@ Working rules for every task: stage by path, never push, never touch `main`, one
     - **Property 22: The style colour rule covers the three new keys**
     - **Validates: Requirements 7.3, 7.4, 7.5**
 
-  - [~] 2.7 Checkpoint 2 - Ensure all tests pass, ask the user if questions arise.
+  - [x] 2.7 Checkpoint 2 - Ensure all tests pass, ask the user if questions arise.
     - Run the Default_Suite, the Style_Key_List_Test, the steering-facts test and the Engine_Word_Bans checks. Report the commit list so far. No status commit here.
 
 - [ ] 3. Tilted full map: projection, pan and zoom, cache keys, picking
-  - [~] 3.1 Draw the full map tilted, with cache keys (commit 7)
+  - [x] 3.1 Draw the full map tilted, with cache keys (commit 7)
     - Create `kit/engine/src/views/draw-tilted-map-layers.ts` with the tilted below, route, above and player groups, calling the existing `tilted-ground.ts` functions and `drawRaisedBlocks`.
     - In `full-map.ts` add `tilted`, `tiltAngleDegrees` (20 to 70, plain-worded view error out of range) and `blockDetail` options; camera rotation stays 0; pan, zoom and fit stay on the same camera math; flat path calls stay exactly as today.
     - In `still-layer-cache.ts` add `tiltAngleDegrees` and `blockDetailKey` to `StillKeyInputs` and to `storeKey` / `sameKey`; add the options to `FullMapMountOptions` in `mount.ts`; document in `views-api.md`.
     - Add `kit/engine/tests/views/full-map-tilted.test.ts`: option default, flat recorded calls unchanged, only live layers redraw when route, player or destination changes, still layers redraw when tilt, a detail option or the camera changes.
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.7, 8.8, 8.9, 11.1, 11.2, 11.3, 7.6_
 
-  - [~] 3.2 Write property tests for tilted pan, zoom, fit and the cache key (same commit 7)
+  - [x] 3.2 Write property tests for tilted pan, zoom, fit and the cache key (same commit 7)
     - **Property 12: North stays up and the camera anchor is preserved under tilt**
     - **Validates: Requirements 8.3, 8.5, 8.6**
     - **Property 13: Fit covers the whole extent under tilt**
@@ -145,14 +145,14 @@ Working rules for every task: stage by path, never push, never touch `main`, one
     - **Property 21: The still-layer key changes exactly when a cache-relevant input changes**
     - **Validates: Requirements 11.1, 11.2, 11.3**
 
-  - [~] 3.3 Pick places and roads under tilt (commit 8)
+  - [x] 3.3 Pick places and roads under tilt (commit 8)
     - In `FullMap.select` add the tilted branch: project places with `projectTilted`, `hitTestPlace` unchanged, then `unprojectTilted` at height 0 and `snapToRoad`; a point at or above the horizon returns a view error and leaves the camera unchanged; focus order and announcements as the flat map.
     - State the roof and wall tap rule in `views-api.md` (one line).
     - Extend the camera generator of `tilted-round-trip.test.ts` for north-up full-map cameras (an extension, not a replacement; list in the Changed_Test_List if an existing assertion changes).
     - Add `kit/engine/tests/views/full-map-tilted-select.test.ts` with examples: marker tap, two markers in radius, road snap, horizon refusal, keyboard focus text equal to the flat map.
     - _Requirements: 8.10, 9.1, 9.2, 9.3, 9.4, 9.7, 9.8_
 
-  - [~] 3.4 Write property tests for picking (same commit 8)
+  - [x] 3.4 Write property tests for picking (same commit 8)
     - **Property 15: Projection and picking round-trip under tilt**
     - **Validates: Requirements 9.1, 9.5, 9.6, 9.7**
     - **Property 16: Place selection breaks ties by screen distance then id**
@@ -162,7 +162,7 @@ Working rules for every task: stage by path, never push, never touch `main`, one
     - **Property 18: A point above the horizon is refused without changing the camera**
     - **Validates: Requirements 8.10**
 
-  - [~] 3.5 Checkpoint 3 and status commit (commit 9)
+  - [-] 3.5 Checkpoint 3 and status commit (commit 9)
     - Ensure all tests pass, ask the user if questions arise.
     - Run the Default_Suite (under 60 seconds), the kit view frame-time check on the 5,000-road map and the Route_Benchmark; compare with `.work/speed-before.json`.
     - Commit the status marks for groups 1 to 3 (`tasks.md` and `tasks.meta.json`, by path) as `Spec: city-buildings task status at checkpoint 3`.
