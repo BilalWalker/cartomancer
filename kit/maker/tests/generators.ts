@@ -143,4 +143,39 @@ export function pointerFor(doc: Document): fc.Arbitrary<Pt> {
   return fc.oneof(anywhere, near);
 }
 
+const rect = fc
+  .tuple(
+    fc.integer({ min: 0, max: SIZE.width - 60 }),
+    fc.integer({ min: 0, max: SIZE.height - 60 }),
+    fc.integer({ min: 20, max: 60 }),
+    fc.integer({ min: 20, max: 60 }),
+  )
+  .map(([x, y, w, h]): Pt[] => [
+    { x, y },
+    { x: x + w, y },
+    { x: x + w, y: y + h },
+    { x, y: y + h },
+  ]);
+
+/**
+ * A small Document for the Check: up to 10 roads (some one-way), up to 5
+ * places with names from a short list, up to 2 blocked areas. Always loads.
+ */
+export const checkDocument: fc.Arbitrary<Document> = fc
+  .tuple(
+    smallDocument,
+    fc.array(fc.boolean(), { minLength: 10, maxLength: 10 }),
+    fc.array(fc.tuple(coord, fc.constantFrom("A", "B", "C", "D", "E")), { maxLength: 5 }),
+    fc.array(rect, { maxLength: 2 }),
+  )
+  .map(([base, oneWays, placeSpecs, areas]): Document => {
+    const doc: Document = {
+      ...base,
+      roads: base.roads.map((r, i) => (oneWays[i] ? { ...r, oneWay: true } : r)),
+      places: placeSpecs.map(([p, name], i) => ({ id: `p${i + 1}`, name, category: "shop", x: p.x, y: p.y })),
+      blockedAreas: areas.map((polygon, i) => ({ id: `a${i + 1}`, kind: "wall" as const, polygon })),
+    };
+    return { ...doc, counters: countersFromDocument(doc) };
+  });
+
 export const gridSteps: fc.Arbitrary<number | null> = fc.constantFrom<number | null>(null, 10, 20, 25, 50);
