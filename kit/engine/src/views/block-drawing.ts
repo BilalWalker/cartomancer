@@ -1,12 +1,15 @@
 // Block_Drawing: the one shared drawing code for raised blocks (buildings and
 // similar props) under the Perspective_Projection. Blocks are drawn farther
-// before nearer; each shows the side faces whose outward normal looks towards
-// the eye (back faces are culled), the farther face first, then the top face.
+// before nearer; blocks that touch, or whose screen shapes overlap, are ordered
+// by which side of a line between their footprints the projection centre lies
+// on, and a wall completely covered by a touching block is not drawn. Each shows the side faces whose outward normal
+// looks towards the eye (back faces are culled), the farther face first, then
+// the top face.
 // The detail options (windows, roof rim, shadow) are all off by default and
 // draw nothing yet. No browser code.
 
 import type { PropData } from "../types.js";
-import type { Camera, Point } from "./camera.js";
+import { screenToWorld, type Camera, type Point } from "./camera.js";
 import type { CanvasInterface } from "./canvas-interface.js";
 import type { ResolvedStyle } from "./style.js";
 import {
@@ -15,8 +18,8 @@ import {
   propFootprintCorners,
   type TiltedGroundView,
 } from "./tilted-ground.js";
-import { depthOf, eyeGroundPoint, projectTilted, sortByDepth } from "./tilted-projection.js";
-import { isViewError, notice, type Notice } from "./view-errors.js";
+import { depthOf, eyeGroundPoint, focalDistanceFor, projectTilted, sortByDepth } from "./tilted-projection.js";
+import { isViewError, notice, type Notice, type ViewError } from "./view-errors.js";
 
 /** The three detail options of the raised-block look, each a boolean, default false. */
 export interface BlockDetailOptions {
@@ -80,35 +83,60 @@ export function drawRaisedBlocks(
   if (isViewError(ordered)) return [notice(`${ordered.message} The raised blocks were not drawn.`)];
   const eye = eyeGroundPoint(camera, tiltDegrees);
   if (isViewError(eye)) return [notice(`${eye.message} The raised blocks were not drawn.`)];
+  const centre = projectionCentre(camera, tiltDegrees);
+  if (isViewError(centre)) return [notice(`${centre.message} The raised blocks were not drawn.`)];
+  const footprints = ordered.map((block) => propFootprintCorners(block.prop));
+  // Project every block first: the order needs the screen shapes.
+  const placed: (Placed | "near-clip" | "off-screen")[] = ordered.map((block, index) => {
+    if (footprintUnderNearClip(block.prop, view)) return "near-clip";
+    const base: Point[] = [];
+    const top: Point[] = [];
+    for (const corner of footprints[index]!) {
+      const b = projectTilted(corner, 0, tiltDegrees, camera);
+      const t = projectTilted(corner, block.height, tiltDegrees, camera);
+      if (isViewError(b) || isViewError(t)) return "off-screen";
+      base.push(b);
+      top.push(t);
+    }
+    return { base, top };
+  });
+  const hulls = placed.map((p) => (typeof p === "string" ? undefined : convexHull([...p.base, ...p.top])));
+  const { order, touching } = orderBlocks(footprints, hulls, centre);
+  const rank: number[] = new Array<number>(ordered.length).fill(0);
+  order.forEach((sortedIndex, position) => {
+    rank[sortedIndex] = position;
+  });
   const notices: Notice[] = [];
   canvas.save();
   canvas.setStrokeColor(style.roadOutlineColor);
   canvas.setLineWidth(style.propOutlineStyle.widthPx);
   canvas.setLineDash([]);
   canvas.setLineJoin("round");
-  for (const block of ordered) {
-    if (footprintUnderNearClip(block.prop, view)) {
+  for (const sortedIndex of order) {
+    const block = ordered[sortedIndex]!;
+    const shape = placed[sortedIndex]!;
+    if (shape === "near-clip") {
       notices.push(nearClipPropNotice(block.id));
       continue;
     }
-    const corners = propFootprintCorners(block.prop);
-    const base: Point[] = [];
-    const top: Point[] = [];
-    for (const corner of corners) {
-      const b = projectTilted(corner, 0, tiltDegrees, camera);
-      const t = projectTilted(corner, block.height, tiltDegrees, camera);
-      if (isViewError(b) || isViewError(t)) break;
-      base.push(b);
-      top.push(t);
-    }
-    if (base.length !== corners.length) {
+    if (shape === "off-screen") {
       notices.push(notice(`The prop "${block.id}" could not be placed on the screen, so it was not drawn.`));
       continue;
     }
+    const corners = footprints[sortedIndex]!;
+    const { base, top } = shape;
     if (block.height > 0) {
       canvas.setFillColor(style.raisedBlockSideColor);
+      // Only a touching block drawn later (and in view) can cover a wall.
+      const neighbours: Cover[] = [];
+      for (const k of touching.get(sortedIndex) ?? []) {
+        if (rank[k]! > rank[sortedIndex]! && placed[k] !== "near-clip") {
+          neighbours.push({ corners: footprints[k]!, height: ordered[k]!.height });
+        }
+      }
       for (const i of facesTowardsEye(corners, eye, camera)) {
         const j = (i + 1) % base.length;
+        if (neighbours.length > 0 && faceHiddenByNeighbour(corners, i, block.height, neighbours)) continue;
         tracePolygon(canvas, [base[i]!, base[j]!, top[j]!, top[i]!]);
         canvas.fill();
         canvas.stroke();
@@ -151,6 +179,394 @@ function facesTowardsEye(corners: readonly Point[], eye: Point, camera: Camera):
   }
   faces.sort((a, b) => a.depth - b.depth);
   return faces.map((f) => f.index);
+}
+
+/**
+ * The ground point every screen column fans out from. A screen column is
+ * `x = W/2 + f X / z` with `z = f + g cos(tilt)` and does not depend on height,
+ * so the columns meet where `z = 0`, at forward offset `g = -f / cos(tilt)`.
+ * Along one column, ground nearer this point is nearer the viewer at every
+ * height, which is what orders two touching blocks. (`eyeGroundPoint` lies at
+ * `-f cos(tilt)` and is kept for choosing the side faces, as before.)
+ */
+function projectionCentre(camera: Camera, tiltDegrees: number): Point | ViewError {
+  const f = focalDistanceFor(tiltDegrees, camera.viewportHeight);
+  if (isViewError(f)) return f;
+  const cos = Math.cos((tiltDegrees * Math.PI) / 180);
+  return screenToWorld(camera, {
+    x: camera.viewportWidth / 2,
+    y: camera.viewportHeight / 2 + f / cos,
+  });
+}
+
+/** Ground distances below this many world units count as touching. */
+const TOUCH_EPSILON = 1e-6;
+
+/** A touching block that may cover a wall: its footprint and height. */
+interface Cover {
+  corners: readonly Point[];
+  height: number;
+}
+
+/**
+ * How two footprints meet: undefined when they are apart or overlap in area;
+ * otherwise `nearer` is 0 when the first is nearer the eye, 1 when the second
+ * is, and -1 when the eye is on the shared line (no opinion).
+ *
+ * Both footprints are convex, so the separating-axis test on the edge normals
+ * is complete: a gap above the epsilon on any axis means apart; no gap but a
+ * zero-width contact on some axis means they share an edge or a corner and do
+ * not overlap in area. The eye's side of the contact line decides the order.
+ */
+export function touchingOrder(
+  a: readonly Point[],
+  b: readonly Point[],
+  eye: Point,
+): { nearer: -1 | 0 | 1 } | undefined {
+  let bestMargin = 0;
+  let nearer: -1 | 0 | 1 = -1;
+  let touched = false;
+  for (const poly of [a, b]) {
+    for (let i = 0; i < poly.length; i++) {
+      const p = poly[i]!;
+      const q = poly[(i + 1) % poly.length]!;
+      const length = Math.hypot(q.x - p.x, q.y - p.y);
+      if (length === 0) continue;
+      const nx = (q.y - p.y) / length;
+      const ny = -(q.x - p.x) / length;
+      const [a0, a1] = extentOn(a, nx, ny);
+      const [b0, b1] = extentOn(b, nx, ny);
+      const gapUp = b0 - a1; // b lies above a on this axis
+      const gapDown = a0 - b1; // a lies above b
+      const gap = Math.max(gapUp, gapDown);
+      if (gap > TOUCH_EPSILON) return undefined;
+      if (gap < -TOUCH_EPSILON) continue;
+      touched = true;
+      const line = gapUp >= gapDown ? (a1 + b0) / 2 : (a0 + b1) / 2;
+      const eyeOffset = nx * eye.x + ny * eye.y - line;
+      if (Math.abs(eyeOffset) > Math.max(bestMargin, TOUCH_EPSILON)) {
+        bestMargin = Math.abs(eyeOffset);
+        const eyeAboveLine = eyeOffset > 0;
+        const bIsAbove = gapUp >= gapDown;
+        nearer = eyeAboveLine === bIsAbove ? 1 : 0;
+      }
+    }
+  }
+  return touched ? { nearer } : undefined;
+}
+
+function extentOn(poly: readonly Point[], nx: number, ny: number): [number, number] {
+  let lo = Infinity;
+  let hi = -Infinity;
+  for (const c of poly) {
+    const v = c.x * nx + c.y * ny;
+    if (v < lo) lo = v;
+    if (v > hi) hi = v;
+  }
+  return [lo, hi];
+}
+
+/** A block projected to the screen: its footprint corners at the ground and at its height. */
+interface Placed {
+  base: Point[];
+  top: Point[];
+}
+
+/**
+ * Which of two footprints that do not overlap in area (touching or apart) is
+ * nearer the projection centre: 0 for the first, 1 for the second, -1 when the
+ * centre lies on (or between, for blocks apart) every separating line, where
+ * no screen column meets both. Undefined when they overlap in area.
+ *
+ * Every screen column is one ground line through the projection centre, and
+ * depth grows with the distance from the centre along it, so the footprint on
+ * the centre's side of a separating line is met first by every column that
+ * meets both. The separating line with the clearest margin decides.
+ */
+export function separatedOrder(
+  a: readonly Point[],
+  b: readonly Point[],
+  centre: Point,
+): { nearer: -1 | 0 | 1 } | undefined {
+  let bestMargin = TOUCH_EPSILON;
+  let nearer: -1 | 0 | 1 = -1;
+  let separated = false;
+  for (const poly of [a, b]) {
+    for (let i = 0; i < poly.length; i++) {
+      const p = poly[i]!;
+      const q = poly[(i + 1) % poly.length]!;
+      const length = Math.hypot(q.x - p.x, q.y - p.y);
+      if (length === 0) continue;
+      const nx = (q.y - p.y) / length;
+      const ny = -(q.x - p.x) / length;
+      const [a0, a1] = extentOn(a, nx, ny);
+      const [b0, b1] = extentOn(b, nx, ny);
+      const c = nx * centre.x + ny * centre.y;
+      let margin: number;
+      let first: 0 | 1;
+      if (b0 - a1 >= -TOUCH_EPSILON) {
+        // a below, b above on this axis
+        if (c <= a1) [margin, first] = [a1 - c, 0];
+        else if (c >= b0) [margin, first] = [c - b0, 1];
+        else [margin, first] = [0, 0];
+      } else if (a0 - b1 >= -TOUCH_EPSILON) {
+        if (c <= b1) [margin, first] = [b1 - c, 1];
+        else if (c >= a0) [margin, first] = [c - a0, 0];
+        else [margin, first] = [0, 0];
+      } else continue;
+      separated = true;
+      if (margin > bestMargin) {
+        bestMargin = margin;
+        nearer = first;
+      }
+    }
+  }
+  return separated ? { nearer } : undefined;
+}
+
+/** Screen distances below this many CSS pixels do not count as an overlap. */
+const SCREEN_EPSILON = 1e-6;
+
+/** Convex hull of screen points, counter-clockwise in screen coordinates (monotone chain). */
+function convexHull(points: readonly Point[]): Point[] {
+  const sorted = points.slice().sort((p, q) => p.x - q.x || p.y - q.y);
+  if (sorted.length < 3) return sorted;
+  const cross = (o: Point, p: Point, q: Point): number => (p.x - o.x) * (q.y - o.y) - (p.y - o.y) * (q.x - o.x);
+  const lower: Point[] = [];
+  for (const p of sorted) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2]!, lower[lower.length - 1]!, p) <= 0) lower.pop();
+    lower.push(p);
+  }
+  const upper: Point[] = [];
+  for (let i = sorted.length - 1; i >= 0; i--) {
+    const p = sorted[i]!;
+    while (upper.length >= 2 && cross(upper[upper.length - 2]!, upper[upper.length - 1]!, p) <= 0) upper.pop();
+    upper.push(p);
+  }
+  lower.pop();
+  upper.pop();
+  return lower.concat(upper);
+}
+
+/** True when two convex screen polygons share more than an edge (separating-axis test). */
+function hullsOverlap(a: readonly Point[], b: readonly Point[]): boolean {
+  if (a.length < 3 || b.length < 3) return false;
+  for (const poly of [a, b]) {
+    for (let i = 0; i < poly.length; i++) {
+      const p = poly[i]!;
+      const q = poly[(i + 1) % poly.length]!;
+      const length = Math.hypot(q.x - p.x, q.y - p.y);
+      if (length === 0) continue;
+      const nx = (q.y - p.y) / length;
+      const ny = -(q.x - p.x) / length;
+      const [a0, a1] = extentOn(a, nx, ny);
+      const [b0, b1] = extentOn(b, nx, ny);
+      if (b0 - a1 >= -SCREEN_EPSILON || a0 - b1 >= -SCREEN_EPSILON) return false;
+    }
+  }
+  return true;
+}
+
+interface Box {
+  minX: number;
+  maxX: number;
+  minY: number;
+  maxY: number;
+}
+
+function boxOf(poly: readonly Point[]): Box {
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (const p of poly) {
+    if (p.x < minX) minX = p.x;
+    if (p.x > maxX) maxX = p.x;
+    if (p.y < minY) minY = p.y;
+    if (p.y > maxY) maxY = p.y;
+  }
+  return { minX, maxX, minY, maxY };
+}
+
+/** Calls `visit(i, j)` with `i < j` for each pair of boxes that come within `slack` of each other. */
+function nearPairs(boxes: readonly (Box | undefined)[], slack: number, visit: (i: number, j: number) => void): void {
+  const present: number[] = [];
+  boxes.forEach((box, i) => {
+    if (box) present.push(i);
+  });
+  present.sort((i, j) => boxes[i]!.minX - boxes[j]!.minX);
+  for (let s = 0; s < present.length; s++) {
+    const i = present[s]!;
+    const bi = boxes[i]!;
+    for (let t = s + 1; t < present.length; t++) {
+      const j = present[t]!;
+      const bj = boxes[j]!;
+      if (bj.minX > bi.maxX + slack) break;
+      if (bj.minY > bi.maxY + slack || bi.minY > bj.maxY + slack) continue;
+      visit(Math.min(i, j), Math.max(i, j));
+    }
+  }
+}
+
+/**
+ * Orders the blocks (given in `sortByDepth` order) so that, for every pair
+ * that touches or whose screen shapes overlap, the block nearer the projection
+ * centre is drawn later. The order is a stable topological sort of the input:
+ * among the blocks free to go next, the earliest in the input goes first, so
+ * where the input order is already right it is kept as it is. A cycle (which
+ * rounding alone could make) is broken by taking the earliest remaining block.
+ * Returns the drawing order as indices into the input, and for each block the
+ * indices of the blocks it touches.
+ */
+function orderBlocks(
+  footprints: readonly (readonly Point[])[],
+  hulls: readonly (Point[] | undefined)[],
+  centre: Point,
+): { order: number[]; touching: Map<number, number[]> } {
+  const count = footprints.length;
+  const order = Array.from({ length: count }, (_, i) => i);
+  const touching = new Map<number, number[]>();
+  if (count < 2) return { order, touching };
+  // Edges point from the block drawn first to the block drawn later.
+  const after: number[][] = Array.from({ length: count }, () => []);
+  const waiting: number[] = new Array<number>(count).fill(0);
+  let misordered = false;
+  const decided = new Set<number>();
+  const addEdge = (lo: number, hi: number, nearer: -1 | 0 | 1): void => {
+    decided.add(lo * count + hi);
+    // Undecided pairs keep their input order (lo before hi).
+    const [from, to] = nearer === 0 ? [hi, lo] : [lo, hi];
+    if (from > to) misordered = true;
+    after[from]!.push(to);
+    waiting[to]! += 1;
+  };
+  nearPairs(footprints.map(boxOf), TOUCH_EPSILON, (lo, hi) => {
+    const result = touchingOrder(footprints[lo]!, footprints[hi]!, centre);
+    if (!result) return;
+    touching.set(lo, [...(touching.get(lo) ?? []), hi]);
+    touching.set(hi, [...(touching.get(hi) ?? []), lo]);
+    addEdge(lo, hi, result.nearer);
+  });
+  nearPairs(
+    hulls.map((h) => (h ? boxOf(h) : undefined)),
+    0,
+    (lo, hi) => {
+      if (decided.has(lo * count + hi)) return;
+      if (!hullsOverlap(hulls[lo]!, hulls[hi]!)) return;
+      const result = separatedOrder(footprints[lo]!, footprints[hi]!, centre);
+      if (!result) return;
+      addEdge(lo, hi, result.nearer);
+    },
+  );
+  if (!misordered) return { order, touching };
+  // Kahn's sort with the smallest free input index first.
+  const free = new MinHeap();
+  for (let i = 0; i < count; i++) if (waiting[i] === 0) free.push(i);
+  const done: boolean[] = new Array<boolean>(count).fill(false);
+  let scan = 0;
+  for (let k = 0; k < count; k++) {
+    let pick = free.pop();
+    // A block placed early to break a cycle may still be queued.
+    while (pick !== undefined && done[pick]) pick = free.pop();
+    if (pick === undefined) {
+      while (done[scan]) scan += 1;
+      pick = scan;
+    }
+    done[pick] = true;
+    order[k] = pick;
+    for (const next of after[pick]!) {
+      if (done[next]) continue;
+      waiting[next]! -= 1;
+      if (waiting[next] === 0) free.push(next);
+    }
+  }
+  return { order, touching };
+}
+
+/** A small binary min-heap of indices. */
+class MinHeap {
+  private readonly items: number[] = [];
+
+  push(value: number): void {
+    const items = this.items;
+    items.push(value);
+    let i = items.length - 1;
+    while (i > 0) {
+      const parent = (i - 1) >> 1;
+      if (items[parent]! <= value) break;
+      items[i] = items[parent]!;
+      i = parent;
+    }
+    items[i] = value;
+  }
+
+  pop(): number | undefined {
+    const items = this.items;
+    if (items.length === 0) return undefined;
+    const top = items[0]!;
+    const last = items.pop()!;
+    if (items.length > 0) {
+      let i = 0;
+      for (;;) {
+        const left = 2 * i + 1;
+        if (left >= items.length) break;
+        const right = left + 1;
+        const child = right < items.length && items[right]! < items[left]! ? right : left;
+        if (items[child]! >= last) break;
+        items[i] = items[child]!;
+        i = child;
+      }
+      items[i] = last;
+    }
+    return top;
+  }
+}
+
+/**
+ * True when the wall `index` of a footprint (height `height`) lies completely
+ * behind one touching block: that block has an edge along the whole wall, sits
+ * on the far side of it and is at least as tall. The wall then cannot be seen.
+ */
+function faceHiddenByNeighbour(
+  corners: readonly Point[],
+  index: number,
+  height: number,
+  neighbours: readonly Cover[],
+): boolean {
+  const p = corners[index]!;
+  const q = corners[(index + 1) % corners.length]!;
+  const dx = q.x - p.x;
+  const dy = q.y - p.y;
+  const length = Math.hypot(dx, dy);
+  if (length === 0) return false;
+  const ux = dx / length;
+  const uy = dy / length;
+  const sideOf = (pt: Point): number => ux * (pt.y - p.y) - uy * (pt.x - p.x);
+  const own = centroid(corners);
+  for (const other of neighbours) {
+    if (other.height < height - TOUCH_EPSILON) continue;
+    const middle = centroid(other.corners);
+    if (sideOf(own) * sideOf(middle) >= 0) continue; // not on the far side
+    for (let k = 0; k < other.corners.length; k++) {
+      const r = other.corners[k]!;
+      const s = other.corners[(k + 1) % other.corners.length]!;
+      if (Math.abs(sideOf(r)) > TOUCH_EPSILON || Math.abs(sideOf(s)) > TOUCH_EPSILON) continue;
+      const tr = (r.x - p.x) * ux + (r.y - p.y) * uy;
+      const ts = (s.x - p.x) * ux + (s.y - p.y) * uy;
+      if (Math.min(tr, ts) <= TOUCH_EPSILON && Math.max(tr, ts) >= length - TOUCH_EPSILON) return true;
+    }
+  }
+  return false;
+}
+
+function centroid(points: readonly Point[]): Point {
+  let x = 0;
+  let y = 0;
+  for (const c of points) {
+    x += c.x;
+    y += c.y;
+  }
+  return { x: x / points.length, y: y / points.length };
 }
 
 function tracePolygon(canvas: CanvasInterface, points: readonly Point[]): void {

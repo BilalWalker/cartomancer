@@ -38,8 +38,11 @@ describe("Tilted view depth order", () => {
             kind: "building",
             x: fx * d - fy * sideOffsets[i]!,
             y: fy * d + fx * sideOffsets[i]!,
-            width: 4,
-            height: 4,
+            // 3.5 is never a whole-number offset, so no two blocks share an edge or
+            // a corner: touching blocks are ordered by their shared edge instead
+            // (block-drawing-touching.test.ts), not by depth alone.
+            width: 3.5,
+            height: 3.5,
             rotationDegrees: 0,
           }));
           const view = makeView(mapWithBlocks(props));
