@@ -31,6 +31,35 @@ This writes static files to `dist/`. The paths are relative, so the folder can b
 - `npm run make-map` writes the map file again (see below).
 - `npm run route-time` measures route time on a generated map. Run it to get the numbers; they are not stated here.
 
+## Speed
+
+Measured in headless Chromium 159 at device pixel ratio 1, on an i9-12950HX with Node 24. Single runs; differences of a few tenths of a millisecond are noise. Draw time is the time to issue the drawing commands, measured around a wrapped 2D context; it does not include the browser's own rasterising. No threshold was changed.
+
+Before is the state before the city-buildings change; after is this commit.
+
+| Measure | Before | After |
+|---------|--------|-------|
+| Route time, 5,000-road map, median / 95th percentile | 6.14 / 9.67 ms | 6.19 / 10.72 ms |
+| Minimap draw, 5,000 roads, median | 0.70 ms | 0.30 ms |
+| Full map draw (fit), 5,000 roads, median | 3.20 ms | 1.60 ms |
+| Tilted view draw, 5,000 roads, no buildings, median | 1.10 ms | 0.40 ms |
+| City Run frame interval, real city map, desktop / phone, median | 16.7 / 16.7 ms | 16.7 / 16.7 ms |
+
+The same 5,000-road map with 4,802 raised blocks added (a throwaway test page, not part of the repository), 600 frames per view:
+
+| View | Draw median / 95th percentile | Frame interval median |
+|------|-------------------------------|-----------------------|
+| Minimap, flat | 0.9 / 1.2 ms | 16.7 ms |
+| Full map, flat, fit | 2.8 / 3.1 ms | 16.7 ms |
+| Full map, tilted, detail off, fit | 2.9 / 3.3 ms | 16.7 ms |
+| Full map, tilted, detail on, fit | 2.9 / 3.2 ms | 16.7 ms |
+| Tilted view, detail off | 4.8 / 5.5 ms | 16.7 ms |
+| Tilted view, detail on | 12.7 / 15.2 ms | 33.3 ms |
+
+Detail on means window rows, roof rim and shadow. On a map with this many blocks, detail on makes the tilted view about 2.6 times slower to draw and the frame interval doubles to 33 ms in headless Chromium. The real city map has far fewer blocks in view, and City Run keeps 16.7 ms there. The full map figures are for the cached layers at fit zoom, where blocks are only a few pixels wide.
+
+`npm run route-time` measures route time on the city map itself.
+
 ## Controls
 
 Keyboard:

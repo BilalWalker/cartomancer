@@ -22,6 +22,13 @@ import { viewError, viewNotice } from "./voice.js";
 /** Tilt of the driving view. The kit allows 20 to 70 degrees. */
 export const TILT_ANGLE_DEGREES = 50;
 
+/**
+ * Block detail for the main view and the full map overlay: window rows, a
+ * roof rim and ground shadows. The minimap stays flat (see the decision
+ * in .work/minimap-decision.md), so it gets neither `tilted` nor detail.
+ */
+export const BLOCK_DETAIL = { windows: true, roofRim: true, shadow: true } as const;
+
 /** The kit mount functions, injected so tests can use fakes. */
 export interface Mounts {
   mountTiltedView: typeof mountTiltedView;
@@ -89,6 +96,7 @@ export class Views {
     const tilted = this.mounts.mountTiltedView(canvases.main, engine, {
       tiltAngleDegrees: TILT_ANGLE_DEGREES,
       heightFactors: { building: 1.2 },
+      blockDetail: { ...BLOCK_DETAIL },
       playerMarker: "vehicle",
       onNotice: this.onNotice,
     });
@@ -116,6 +124,9 @@ export class Views {
     const { engine, hud, onSelect, liveRegion } = this.options;
     const result = this.mounts.mountFullMap(canvas, engine, {
       onSelect,
+      tilted: true,
+      tiltAngleDegrees: TILT_ANGLE_DEGREES,
+      blockDetail: { ...BLOCK_DETAIL },
       playerMarker: "vehicle",
       onNotice: this.onNotice,
       liveRegion,
