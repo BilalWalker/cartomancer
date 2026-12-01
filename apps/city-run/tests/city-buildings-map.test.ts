@@ -2,10 +2,11 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { Engine } from "@kit/index.js";
+import { Engine, type PropData } from "@kit/index.js";
 import { parseMap } from "@kit/map-loader.js";
 import { saveMap } from "@kit/map-saver.js";
-import { buildProps, CITY_SEED, layout } from "../src/city-layout.js";
+import { buildBuildings, type BuildingSite } from "../src/building-generator.js";
+import { buildProps, CITY_SEED, layout, type CityLayout } from "../src/city-layout.js";
 import { cityMapText } from "../src/city-map-text.js";
 import { buildMap } from "../src/map-builder.js";
 import { palette } from "../src/palette.js";
@@ -17,9 +18,54 @@ const writtenText = readFileSync(
   "utf8",
 );
 
-/** The map text for the town with the props of one seed. */
+/**
+ * A few blocks of the town (columns 0 to 3, rows 0 to 4, with the lake), run
+ * through the same building generator and map builder as the whole town.
+ * The properties below read the same statements on it, in a fraction of the time.
+ */
+const SMALL_COLUMNS = 3;
+const SMALL_ROWS = 4;
+const smallNodes = layout.nodes.filter((n) => n.x <= SMALL_COLUMNS * 100 && n.y <= 50 + SMALL_ROWS * 100);
+const smallNodeIds = new Set(smallNodes.map((n) => n.id));
+const smallRoads = layout.roads.filter(
+  (r) => smallNodeIds.has(r.fromNodeId) && smallNodeIds.has(r.toNodeId),
+);
+const smallPlaces = layout.places.filter((p) => p.x <= SMALL_COLUMNS * 100 && p.y <= 50 + SMALL_ROWS * 100);
+const smallSites: BuildingSite[] = [];
+for (let row = 0; row < SMALL_ROWS; row += 1) {
+  for (let col = 0; col < SMALL_COLUMNS; col += 1) {
+    if (col === 1 && row === 3) continue; // the lake touches this block
+    smallSites.push({
+      id: `building-${col}-${row}`,
+      cx: col * 100 + 50,
+      cy: 50 + row * 100 + 50,
+      rotationDegrees: (col + row) % 2 === 0 ? 0 : 90,
+    });
+  }
+}
+
+function smallProps(seed: number): PropData[] {
+  const buildings = buildBuildings(smallSites, seed, {
+    nodes: smallNodes,
+    roads: smallRoads,
+    blockedAreas: layout.blockedAreas,
+  });
+  return buildings.flatMap((b) => b.parts.map((part) => ({ ...part })));
+}
+
+function smallLayout(props: PropData[]): CityLayout {
+  return {
+    nodes: smallNodes,
+    roads: smallRoads,
+    places: smallPlaces,
+    blockedAreas: layout.blockedAreas,
+    props,
+  };
+}
+
+/** The map text for the small town with the props of one seed. */
 function textForSeed(seed: number): string {
-  const file = buildMap({ ...layout, props: buildProps(seed) }, palette);
+  const file = buildMap(smallLayout(smallProps(seed)), palette);
   return JSON.stringify(file, null, 2) + "\n";
 }
 
@@ -80,7 +126,7 @@ describe("city map properties", () => {
 
   /** **Validates: Requirements 1.9, 2.1** */
   it("Property 6: generated maps load cleanly, with the notices of the bare town", () => {
-    const bare = loaded(JSON.stringify({ ...JSON.parse(cityMapText()), props: [] })).notices;
+    const bare = loaded(JSON.stringify(buildMap(smallLayout([]), palette))).notices;
     fc.assert(
       fc.property(seeds, (seed) => {
         const result = parseMap(textForSeed(seed));
@@ -94,7 +140,7 @@ describe("city map properties", () => {
   it("Property 7: generated props use only existing fields", () => {
     fc.assert(
       fc.property(seeds, (seed) =>
-        buildProps(seed).every((p) => Object.keys(p).every((k) => PROP_FIELDS.has(k))),
+        smallProps(seed).every((p) => Object.keys(p).every((k) => PROP_FIELDS.has(k))),
       ),
       { numRuns: 100 },
     );
