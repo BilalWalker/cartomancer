@@ -31,7 +31,7 @@ export type { ControlsOverride, Page, PageDeps, PageDoc, PageWindow } from "./pa
 type KeyEvent = KeyEventLike & { shiftKey?: boolean };
 
 /** Keys the page handles itself, besides Enter. */
-const OVERLAY_KEYS: ReadonlySet<string> = new Set(["KeyM", "Escape", "Tab"]);
+const OVERLAY_KEYS: ReadonlySet<string> = new Set(["KeyM", "KeyF", "Escape", "Tab"]);
 
 function element<T>(doc: PageDoc, id: string): T {
   const found = doc.getElementById(id);
@@ -125,6 +125,10 @@ function wireGame(shared: Shared): Running {
       onClose: () => {
         views.closeFullMap();
         game.setOverlayOpen(false);
+      },
+      onMode: (mode) => {
+        if (mode === "whole") views.showWholeCity();
+        else views.followPlayer();
       },
     }),
   );

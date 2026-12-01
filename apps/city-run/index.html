@@ -47,7 +47,10 @@
     <div id="map-overlay" role="dialog" aria-modal="true" aria-label="Map" hidden>
       <canvas id="full-map" aria-label="Full map: choose a destination" tabindex="0"></canvas>
       <p id="map-live" aria-live="polite"></p>
-      <button id="map-close" type="button">Close (Esc)</button>
+      <div class="map-actions">
+        <button id="map-whole" type="button">Show whole city</button>
+        <button id="map-close" type="button">Close (Esc)</button>
+      </div>
     </div>
     <script type="module" src="./src/main.ts"></script>
   </body>

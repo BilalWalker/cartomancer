@@ -10,6 +10,7 @@
 // must show the overlay BEFORE it calls `openFullMap`, or the mount is
 // refused with a ViewError.
 import {
+  blockHeightValue,
   isViewError,
   mountFullMap,
   mountMinimap,
@@ -17,7 +18,37 @@ import {
 } from "@kit/index.js";
 import type { Engine, FullMapHandle, FullMapSelection } from "@kit/index.js";
 
+import { openingZoomFactor } from "./open-zoom.js";
+import type { OpenZoomExtent } from "./open-zoom.js";
 import { viewError, viewNotice } from "./voice.js";
+
+/** The tallest block of the map as the full map draws it (no height factors), in world units. */
+function tallestBlock(map: NonNullable<ReturnType<Engine["getMap"]>>): number {
+  let tallest = 0;
+  for (const prop of map.props) {
+    const h = blockHeightValue(prop);
+    if (Number.isFinite(h) && h > tallest) tallest = h;
+  }
+  return tallest;
+}
+
+/** The box that holds every node, place, prop and blocked-area corner of the map. */
+function extentOfMap(map: NonNullable<ReturnType<Engine["getMap"]>>): OpenZoomExtent {
+  const box = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
+  const add = (x: number, y: number, reach = 0): void => {
+    box.minX = Math.min(box.minX, x - reach);
+    box.maxX = Math.max(box.maxX, x + reach);
+    box.minY = Math.min(box.minY, y - reach);
+    box.maxY = Math.max(box.maxY, y + reach);
+  };
+  let halfRoad = 0;
+  for (const road of map.roads) if (Number.isFinite(road.width)) halfRoad = Math.max(halfRoad, road.width / 2);
+  for (const node of map.nodes) add(node.x, node.y, halfRoad);
+  for (const place of map.places) add(place.x, place.y);
+  for (const prop of map.props) add(prop.x, prop.y, Math.hypot(prop.width, prop.height) / 2);
+  for (const area of map.blockedAreas) for (const point of area.polygon) add(point.x, point.y);
+  return box;
+}
 
 /** Tilt of the driving view. The kit allows 20 to 70 degrees. */
 export const TILT_ANGLE_DEGREES = 50;
@@ -71,7 +102,10 @@ export class Views {
   private readonly options: ViewsOptions;
   private tilted: Handle | undefined;
   private minimap: Handle | undefined;
-  private fullMap: Handle | undefined;
+  private fullMap: FullMapHandle | undefined;
+  private fullMapCanvas: HTMLCanvasElement | undefined;
+  /** What the open full map shows; set by followPlayer and showWholeCity. */
+  private fullMapMode: "follow" | "whole" = "follow";
   private staticDone = false;
 
   constructor(options: ViewsOptions) {
@@ -130,6 +164,7 @@ export class Views {
       playerMarker: "vehicle",
       onNotice: this.onNotice,
       liveRegion,
+      services: { createResizeObserver: this.createResizeObserver },
     });
     const message = messageOf(result);
     if (message !== undefined) {
@@ -137,13 +172,90 @@ export class Views {
       return false;
     }
     this.fullMap = result as FullMapHandle;
+    this.fullMapCanvas = canvas;
+    this.followPlayer();
     return true;
+  }
+
+  /**
+   * Zooms the open full map in so the city covers the canvas, then follows the
+   * player. A ViewError from either call is shown as a note and the map stays
+   * on the kit's fit.
+   */
+  followPlayer(): void {
+    const handle = this.fullMap;
+    const canvas = this.fullMapCanvas;
+    if (handle === undefined || canvas === undefined) return;
+    this.fullMapMode = "follow";
+    const { engine, hud } = this.options;
+    const map = engine.getMap();
+    const position = engine.getPosition();
+    if (map === undefined || position === undefined) return;
+    const rect = canvas.getBoundingClientRect();
+    const factor = openingZoomFactor({
+      viewportWidth: rect.width,
+      viewportHeight: rect.height,
+      extent: extentOfMap(map),
+      centre: { x: position.x, y: position.y },
+      tiltAngleDegrees: TILT_ANGLE_DEGREES,
+      liftWorldUnits: tallestBlock(map),
+    });
+    // From the fit, so the factor applies to the zoom it was worked out for, however often this runs.
+    const fitted = handle.fit();
+    if (fitted !== undefined) {
+      hud.showNotice(viewNotice(fitted.message));
+      return;
+    }
+    const zoomed = handle.zoomAt({ x: rect.width / 2, y: rect.height / 2 }, factor);
+    if (zoomed !== undefined) {
+      hud.showNotice(viewNotice(zoomed.message));
+      return;
+    }
+    const followed = handle.follow();
+    if (followed !== undefined) hud.showNotice(viewNotice(followed.message));
+  }
+
+  /** The kit fits a tilted map again on every resize; in follow mode the opening zoom is put back. */
+  private afterFullMapResize(): void {
+    if (this.fullMap !== undefined && this.fullMapMode === "follow") this.followPlayer();
+  }
+
+  /** The kit's resize observer, with the opening zoom put back after each of its callbacks. */
+  private readonly createResizeObserver = (
+    callback: () => void,
+  ): { observe(element: unknown): void; disconnect(): void } => {
+    const Observer = (globalThis as { ResizeObserver?: typeof ResizeObserver }).ResizeObserver;
+    if (typeof Observer !== "function") return { observe(): void {}, disconnect(): void {} };
+    const observer = new Observer(() => {
+      callback();
+      this.afterFullMapResize();
+    });
+    return {
+      observe: (element) => observer.observe(element as Element),
+      disconnect: () => observer.disconnect(),
+    };
+  };
+
+  /** Fits the whole city in the open full map and stops following the player. */
+  showWholeCity(): void {
+    const handle = this.fullMap;
+    if (handle === undefined) return;
+    this.fullMapMode = "whole";
+    // A pan of nothing ends following, which would otherwise pull the fit back onto the player.
+    const stopped = handle.pan(0, 0);
+    if (stopped !== undefined) {
+      this.options.hud.showNotice(viewNotice(stopped.message));
+      return;
+    }
+    const fitted = handle.fit();
+    if (fitted !== undefined) this.options.hud.showNotice(viewNotice(fitted.message));
   }
 
   closeFullMap(): void {
     const handle = this.fullMap;
     if (handle === undefined) return;
     this.fullMap = undefined;
+    this.fullMapCanvas = undefined;
     handle.destroy();
   }
 
@@ -158,6 +270,7 @@ export class Views {
       const message = messageOf(handle.resize());
       if (message !== undefined) this.options.hud.showError(viewError(message));
     }
+    this.afterFullMapResize();
   }
 
   destroyAll(): void {

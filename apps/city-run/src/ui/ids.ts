@@ -28,6 +28,7 @@ export const ELEMENT_IDS = {
   mapOverlay: "map-overlay",
   fullMap: "full-map",
   mapLive: "map-live",
+  mapWhole: "map-whole",
   mapClose: "map-close",
 } as const;
 

@@ -6,7 +6,7 @@ import { collectProblems } from "./helpers";
 
 type ProbeWindow = Window & { __cityRun?: TestProbe };
 
-/** The share of the canvas width kept free on each side by the fit (5 percent) and the allowed slack. */
+/** The share of the canvas kept free on each side by the kit's fit (5 percent) and the allowed slack. */
 const MARGIN_FRACTION = 0.05;
 const SLACK_PX = 8;
 
@@ -61,6 +61,10 @@ function measure(page: Page): Promise<Content> {
   });
 }
 
+async function frames(page: Page): Promise<void> {
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+}
+
 async function openOverlay(page: Page): Promise<void> {
   await page.goto("/?test&seed=1");
   await page.waitForFunction(() => (window as ProbeWindow).__cityRun !== undefined);
@@ -68,42 +72,83 @@ async function openOverlay(page: Page): Promise<void> {
   await page.keyboard.press("m");
   await expect.poll(() => page.evaluate(() => document.getElementById("map-overlay")!.hidden), { timeout: 5_000 }).toBe(false);
   // A frame to draw the map.
-  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await frames(page);
 }
 
-/** The city fills the width inside the margin; the bands above and below are what the aspect ratio forces. */
-function expectFilled(content: Content): void {
-  const margin = MARGIN_FRACTION * content.width;
-  // Only the left side is measured: place names run to the right of their dots and
-  // may pass the right edge of the map, and road edges and shadows add a few pixels.
-  expect(content.left).toBeGreaterThanOrEqual(margin - SLACK_PX);
-  expect(content.left).toBeLessThanOrEqual(margin + 0.02 * content.width);
-  // Centred between top and bottom, and no band reaching beyond the half of the canvas that the shape cannot fill.
-  expect(Math.abs(content.top - content.bottom)).toBeLessThanOrEqual(0.06 * content.height);
-  expect(content.top).toBeLessThan(0.45 * content.height);
+/** After opening on the player the city reaches all four canvas edges: no empty bands. */
+function expectReachesEdges(content: Content): void {
+  expect(content.left).toBeLessThanOrEqual(SLACK_PX);
+  expect(content.right).toBeLessThanOrEqual(SLACK_PX);
+  expect(content.top).toBeLessThanOrEqual(SLACK_PX);
+  expect(content.bottom).toBeLessThanOrEqual(SLACK_PX);
 }
 
-test("the tilted full map fills the overlay on load and after a resize", async ({ page }, info) => {
+/** The whole city lies inside the margin the kit's fit leaves. */
+function expectWholeInsideMargin(content: Content): void {
+  const marginX = MARGIN_FRACTION * content.width - SLACK_PX;
+  const marginY = MARGIN_FRACTION * content.height - SLACK_PX;
+  // The right side is not measured: place names run to the right of their dots and may pass the right edge of the city.
+  expect(content.left).toBeGreaterThanOrEqual(marginX);
+  expect(content.top).toBeGreaterThanOrEqual(marginY);
+  expect(content.bottom).toBeGreaterThanOrEqual(marginY);
+}
+
+test("the full map opens on the player with the city reaching all four edges, F shows the whole city, F again returns", async ({ page }, info) => {
   const problems = collectProblems(page);
   const size = page.viewportSize()!;
   await openOverlay(page);
-  const loaded = await measure(page);
-  info.annotations.push({ type: "bands-on-load", description: JSON.stringify(loaded) });
-  console.log("fit-overlay on load", JSON.stringify(loaded));
-  await page.screenshot({ path: `test-results/fit-load-${size.width}.png` });
-  expectFilled(loaded);
+  const whole = page.locator("#map-whole");
+  await expect(whole).toHaveText("Show whole city");
 
-  // A new size: the map is fitted again.
-  const resized = { width: Math.round(size.width * 0.6), height: Math.round(size.height * 0.9) };
-  await page.setViewportSize(resized);
-  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-  const after = await measure(page);
-  info.annotations.push({ type: "bands-after-resize", description: JSON.stringify(after) });
-  console.log("fit-overlay after resize", JSON.stringify(after));
-  await page.screenshot({ path: `test-results/fit-resize-${resized.width}.png` });
-  expectFilled(after);
+  const opened = await measure(page);
+  info.annotations.push({ type: "on-open", description: JSON.stringify(opened) });
+  console.log("fit-overlay on open", JSON.stringify(opened));
+  await page.screenshot({ path: `test-results/fit-open-${size.width}.png` });
+  expectReachesEdges(opened);
+
+  await page.keyboard.press("f");
+  await frames(page);
+  await expect(whole).toHaveText("Follow me");
+  const wholeCity = await measure(page);
+  info.annotations.push({ type: "whole-city", description: JSON.stringify(wholeCity) });
+  console.log("fit-overlay whole city", JSON.stringify(wholeCity));
+  await page.screenshot({ path: `test-results/fit-whole-${size.width}.png` });
+  expectWholeInsideMargin(wholeCity);
+
+  await page.keyboard.press("f");
+  await frames(page);
+  await expect(whole).toHaveText("Show whole city");
+  const back = await measure(page);
+  info.annotations.push({ type: "back-on-player", description: JSON.stringify(back) });
+  console.log("fit-overlay back on player", JSON.stringify(back));
+  expectReachesEdges(back);
 
   expect(problems.consoleErrors).toEqual([]);
   expect(problems.pageErrors).toEqual([]);
   expect(problems.failedRequests).toEqual([]);
+});
+
+test("the Show whole city button does what F does, and Tab reaches it inside the overlay", async ({ page }) => {
+  const problems = collectProblems(page);
+  await openOverlay(page);
+  await page.locator("#map-whole").focus();
+  await page.keyboard.press("Enter");
+  await frames(page);
+  await expect(page.locator("#map-whole")).toHaveText("Follow me");
+  expectWholeInsideMargin(await measure(page));
+  // Tab from the button goes to Close, Tab again wraps to the map, so focus never leaves the overlay.
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#map-close")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#full-map")).toBeFocused();
+  // Escape closes the overlay and opening it again starts on the player.
+  await page.keyboard.press("Escape");
+  await expect.poll(() => page.evaluate(() => document.getElementById("map-overlay")!.hidden)).toBe(true);
+  await page.keyboard.press("m");
+  await expect.poll(() => page.evaluate(() => document.getElementById("map-overlay")!.hidden)).toBe(false);
+  await frames(page);
+  await expect(page.locator("#map-whole")).toHaveText("Show whole city");
+  expectReachesEdges(await measure(page));
+  expect(problems.consoleErrors).toEqual([]);
+  expect(problems.pageErrors).toEqual([]);
 });

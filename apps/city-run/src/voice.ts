@@ -48,6 +48,16 @@ export function mapLoadError(engineMessage: string): string {
   return `Dispatch lost the city map. ${reason} Reload the page to try again.`;
 }
 
+/** The label of the full-map button that shows the whole city. */
+export function showWholeCityLabel(): string {
+  return "Show whole city";
+}
+
+/** The label of the same button while the whole city is shown. */
+export function followMeLabel(): string {
+  return "Follow me";
+}
+
 export function viewError(message: string): string {
   return `A view would not start. ${message} Reload the page if a view stays blank.`;
 }
@@ -147,4 +157,6 @@ export const VOICE_PHRASES: readonly string[] = [
   "Hold Left and Right to steer",
   "How to play",
   "Distance left: ",
+  "Show whole city",
+  "Follow me",
 ];

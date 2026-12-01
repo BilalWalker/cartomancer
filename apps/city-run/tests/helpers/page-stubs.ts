@@ -38,6 +38,9 @@ export class El {
   contains(node: unknown): boolean {
     return this.inside.includes(node);
   }
+  getBoundingClientRect(): { width: number; height: number } {
+    return { width: 800, height: 600 };
+  }
   addEventListener(type: string, listener: Listener): void {
     const set = this.listeners.get(type) ?? new Set();
     set.add(listener);
@@ -59,6 +62,10 @@ export class El {
 interface FakeHandle {
   resize: ReturnType<typeof vi.fn>;
   destroy: ReturnType<typeof vi.fn>;
+  zoomAt: ReturnType<typeof vi.fn>;
+  follow: ReturnType<typeof vi.fn>;
+  fit: ReturnType<typeof vi.fn>;
+  pan: ReturnType<typeof vi.fn>;
 }
 
 export function setup(cityText: string = CITY) {
@@ -67,7 +74,7 @@ export function setup(cityText: string = CITY) {
   doc.activeElement = body;
   for (const id of Object.values(ELEMENT_IDS)) doc.els.set(id, new El(doc));
   const el = (id: string): El => doc.els.get(id)!;
-  el(ELEMENT_IDS.mapOverlay).inside = [el(ELEMENT_IDS.fullMap), el(ELEMENT_IDS.mapClose)];
+  el(ELEMENT_IDS.mapOverlay).inside = [el(ELEMENT_IDS.fullMap), el(ELEMENT_IDS.mapWhole), el(ELEMENT_IDS.mapClose)];
   el(ELEMENT_IDS.mapOverlay).hidden = true;
   el(ELEMENT_IDS.result).hidden = true;
   const docApi = {
@@ -90,7 +97,14 @@ export function setup(cityText: string = CITY) {
   const fake = (name: string) =>
     vi.fn((_canvas: unknown, _engine: unknown, opts: Record<string, unknown>) => {
       options[name]!.push(opts);
-      const handle = { resize: vi.fn(), destroy: vi.fn() };
+      const handle = {
+        resize: vi.fn(),
+        destroy: vi.fn(),
+        zoomAt: vi.fn(),
+        follow: vi.fn(),
+        fit: vi.fn(),
+        pan: vi.fn(),
+      };
       handles[name]!.push(handle);
       return handle;
     });

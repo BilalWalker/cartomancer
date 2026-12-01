@@ -5,6 +5,7 @@
 // Driving keys are NOT handled here. Contract (Req 3.3): while the overlay
 // is open the keyboard binding is inactive, so main.ts wires
 // `bindKeyboard(window, state, () => !overlay.isOpen())`.
+import { followMeLabel, showWholeCityLabel } from "../voice.js";
 import { ELEMENT_IDS } from "./ids.js";
 
 export interface Focusable {
@@ -21,6 +22,8 @@ export interface MapOverlayElements {
   canvas: Focusable;
   closeButton: ClickTarget;
   openButton: ClickTarget;
+  /** Switches between the whole city and the view that follows the player; its text names the next switch. */
+  wholeButton: ClickTarget & { textContent: string | null };
   doc: { activeElement: unknown };
   /**
    * The page runs game.setOverlayOpen(true), then views.openFullMap(canvas).
@@ -29,12 +32,17 @@ export interface MapOverlayElements {
   onOpen: () => boolean;
   /** The page runs views.closeFullMap(), then game.setOverlayOpen(false). */
   onClose: () => void;
+  /** The page shows the whole city ("whole") or zooms in on the player and follows ("follow"). */
+  onMode: (mode: OverlayMode) => void;
 }
+
+/** What the open full map shows. It opens on "follow". */
+export type OverlayMode = "follow" | "whole";
 
 /** Resolve the overlay elements by id; throws a plain Error naming a missing id. */
 export function mapOverlayElementsFrom(
   doc: { getElementById(id: string): unknown; activeElement: unknown },
-  handlers: { onOpen: () => boolean; onClose: () => void },
+  handlers: { onOpen: () => boolean; onClose: () => void; onMode: (mode: OverlayMode) => void },
 ): MapOverlayElements {
   const need = <T>(id: string): T => {
     const found = doc.getElementById(id);
@@ -46,9 +54,11 @@ export function mapOverlayElementsFrom(
     canvas: need(ELEMENT_IDS.fullMap),
     closeButton: need(ELEMENT_IDS.mapClose),
     openButton: need(ELEMENT_IDS.mapButton),
+    wholeButton: need(ELEMENT_IDS.mapWhole),
     doc,
     onOpen: handlers.onOpen,
     onClose: handlers.onClose,
+    onMode: handlers.onMode,
   };
 }
 
@@ -60,15 +70,36 @@ export class MapOverlay {
     this.open();
   };
   private readonly closeListener = (): void => this.close();
+  private readonly wholeListener = (): void => this.toggleMode();
+  private mode: OverlayMode = "follow";
 
   constructor(elements: MapOverlayElements) {
     this.els = elements;
     this.els.openButton.addEventListener("click", this.openListener);
     this.els.closeButton.addEventListener("click", this.closeListener);
+    this.els.wholeButton.addEventListener("click", this.wholeListener);
+    this.showLabel();
   }
 
   isOpen(): boolean {
     return this.opened;
+  }
+
+  getMode(): OverlayMode {
+    return this.mode;
+  }
+
+  /** Switches between the whole city and the player-centred view. Does nothing while closed. */
+  toggleMode(): void {
+    if (!this.opened) return;
+    this.mode = this.mode === "follow" ? "whole" : "follow";
+    this.showLabel();
+    this.els.onMode(this.mode);
+  }
+
+  /** The button names what pressing it does next. */
+  private showLabel(): void {
+    this.els.wholeButton.textContent = this.mode === "follow" ? showWholeCityLabel() : followMeLabel();
   }
 
   /** Returns true when the overlay is open afterwards. */
@@ -83,6 +114,9 @@ export class MapOverlay {
       return false;
     }
     this.opened = true;
+    // onOpen has already opened the map on the player.
+    this.mode = "follow";
+    this.showLabel();
     this.els.canvas.focus();
     return true;
   }
@@ -111,6 +145,11 @@ export class MapOverlay {
       this.close();
       return true;
     }
+    if (code === "KeyF") {
+      event.preventDefault();
+      this.toggleMode();
+      return true;
+    }
     if (code === "Tab") return this.trapTab(event);
     return false;
   }
@@ -118,6 +157,7 @@ export class MapOverlay {
   dispose(): void {
     this.els.openButton.removeEventListener("click", this.openListener);
     this.els.closeButton.removeEventListener("click", this.closeListener);
+    this.els.wholeButton.removeEventListener("click", this.wholeListener);
   }
 
   private trapTab(event: {

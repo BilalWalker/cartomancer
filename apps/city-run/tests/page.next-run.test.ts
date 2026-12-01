@@ -23,6 +23,9 @@ class El {
     this.doc.activeElement = this;
   }
   appendChild(): void {}
+  getBoundingClientRect(): { width: number; height: number } {
+    return { width: 800, height: 600 };
+  }
   setAttribute(name: string, value: string): void {
     this.attrs.set(name, value);
   }
@@ -55,7 +58,14 @@ function setup() {
   const win = new El(doc);
   let now = 1000;
   let pending: (() => void) | undefined;
-  const handle = () => ({ resize: () => {}, destroy: () => {} });
+  const handle = () => ({
+    resize: () => {},
+    destroy: () => {},
+    zoomAt: () => undefined,
+    follow: () => undefined,
+    fit: () => undefined,
+    pan: () => undefined,
+  });
   const engine = new Engine();
   const deps: PageDeps = {
     engine,

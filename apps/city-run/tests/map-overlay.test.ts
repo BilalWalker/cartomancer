@@ -4,6 +4,7 @@ import {
   mapOverlayElementsFrom,
   type MapOverlayElements,
 } from "../src/ui/map-overlay.js";
+import { followMeLabel, showWholeCityLabel } from "../src/voice.js";
 
 class Btn {
   listeners: Array<() => void> = [];
@@ -34,10 +35,11 @@ function setup(mounts = true) {
   const canvas = new Btn("canvas", doc, log);
   const closeButton = new Btn("close", doc, log);
   const openButton = new Btn("open", doc, log);
+  const wholeButton = Object.assign(new Btn("whole", doc, log), { textContent: "" as string | null });
   const overlay = {
     hidden: true,
     contains(n: unknown) {
-      return n === canvas || n === closeButton;
+      return n === canvas || n === closeButton || n === wholeButton;
     },
   };
   let opens = 0;
@@ -46,7 +48,9 @@ function setup(mounts = true) {
     canvas,
     closeButton,
     openButton,
+    wholeButton,
     doc,
+    onMode: (mode) => log.push(`onMode:${mode}`),
     onOpen: () => {
       opens += 1;
       log.push(`onOpen(hidden=${overlay.hidden})`);
@@ -60,7 +64,7 @@ function setup(mounts = true) {
     const e = { prevented: false, shiftKey: false, preventDefault() { e.prevented = true; } };
     return e;
   };
-  return { o, log, doc, body, canvas, closeButton, openButton, overlay, ev, opens: () => opens };
+  return { o, log, doc, body, canvas, closeButton, openButton, wholeButton, overlay, ev, opens: () => opens };
 }
 
 describe("MapOverlay", () => {
@@ -141,6 +145,50 @@ describe("MapOverlay", () => {
     expect(s.o.isOpen()).toBe(true);
   });
 
+  it("F and the button switch between the whole city and following, and the label names the next switch", () => {
+    const s = setup();
+    expect(s.wholeButton.textContent).toBe(showWholeCityLabel());
+    const closed = s.ev();
+    expect(s.o.handleKey("KeyF", closed)).toBe(false);
+    expect(closed.prevented).toBe(false);
+    s.o.open();
+    expect(s.o.getMode()).toBe("follow");
+    const e = s.ev();
+    expect(s.o.handleKey("KeyF", e)).toBe(true);
+    expect(e.prevented).toBe(true);
+    expect(s.o.getMode()).toBe("whole");
+    expect(s.wholeButton.textContent).toBe(followMeLabel());
+    s.wholeButton.click();
+    expect(s.o.getMode()).toBe("follow");
+    expect(s.wholeButton.textContent).toBe(showWholeCityLabel());
+    expect(s.log.filter((l) => l.startsWith("onMode"))).toEqual(["onMode:whole", "onMode:follow"]);
+  });
+
+  it("opens on follow again after closing in whole mode", () => {
+    const s = setup();
+    s.o.open();
+    s.o.handleKey("KeyF", s.ev());
+    s.o.close();
+    s.o.open();
+    expect(s.o.getMode()).toBe("follow");
+    expect(s.wholeButton.textContent).toBe(showWholeCityLabel());
+  });
+
+  it("the Tab trap leaves the whole button to the browser and still wraps at the close button", () => {
+    const s = setup();
+    s.o.open();
+    s.wholeButton.focus();
+    const forward = s.ev();
+    expect(s.o.handleKey("Tab", forward)).toBe(false);
+    const back = s.ev();
+    back.shiftKey = true;
+    expect(s.o.handleKey("Tab", back)).toBe(false);
+    s.closeButton.focus();
+    const wrap = s.ev();
+    expect(s.o.handleKey("Tab", wrap)).toBe(true);
+    expect(s.doc.activeElement).toBe(s.canvas);
+  });
+
   it("opening twice calls onOpen once", () => {
     const s = setup();
     s.o.open();
@@ -155,6 +203,7 @@ describe("MapOverlay", () => {
     expect(s.o.isOpen()).toBe(false);
     expect(s.openButton.listeners).toHaveLength(0);
     expect(s.closeButton.listeners).toHaveLength(0);
+    expect(s.wholeButton.listeners).toHaveLength(0);
   });
 });
 
@@ -162,7 +211,7 @@ describe("mapOverlayElementsFrom", () => {
   it("throws naming a missing id", () => {
     const doc = { getElementById: (id: string) => (id === "full-map" ? {} : null), activeElement: null };
     expect(() =>
-      mapOverlayElementsFrom(doc, { onOpen: () => true, onClose: () => {} }),
+      mapOverlayElementsFrom(doc, { onOpen: () => true, onClose: () => {}, onMode: () => {} }),
     ).toThrow(/map-overlay/);
   });
 });

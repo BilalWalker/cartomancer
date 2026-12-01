@@ -15,7 +15,7 @@ function mountAll() {
       return { resize: vi.fn(), destroy: vi.fn() };
     });
   const views = new Views({
-    engine: {} as never,
+    engine: { getMap: () => undefined, getPosition: () => undefined } as never,
     mountTiltedView: make("tilted") as never,
     mountMinimap: make("mini") as never,
     mountFullMap: make("full") as never,

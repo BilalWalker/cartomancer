@@ -136,6 +136,8 @@ describe("voice lines", () => {
       voice.resultTime("1"),
       voice.resultDistance("1"),
       voice.resultScore(1),
+      voice.showWholeCityLabel(),
+      voice.followMeLabel(),
     ].join("\n");
     expect(voice.VOICE_PHRASES.length).toBeGreaterThan(10);
     for (const phrase of voice.VOICE_PHRASES) expect(all).toContain(phrase);
