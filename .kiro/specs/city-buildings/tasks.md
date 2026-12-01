@@ -127,7 +127,7 @@ Working rules for every task: stage by path, never push, never touch `main`, one
   - [x] 2.7 Checkpoint 2 - Ensure all tests pass, ask the user if questions arise.
     - Run the Default_Suite, the Style_Key_List_Test, the steering-facts test and the Engine_Word_Bans checks. Report the commit list so far. No status commit here.
 
-- [ ] 3. Tilted full map: projection, pan and zoom, cache keys, picking
+- [x] 3. Tilted full map: projection, pan and zoom, cache keys, picking
   - [x] 3.1 Draw the full map tilted, with cache keys (commit 7)
     - Create `kit/engine/src/views/draw-tilted-map-layers.ts` with the tilted below, route, above and player groups, calling the existing `tilted-ground.ts` functions and `drawRaisedBlocks`.
     - In `full-map.ts` add `tilted`, `tiltAngleDegrees` (20 to 70, plain-worded view error out of range) and `blockDetail` options; camera rotation stays 0; pan, zoom and fit stay on the same camera math; flat path calls stay exactly as today.
@@ -162,20 +162,20 @@ Working rules for every task: stage by path, never push, never touch `main`, one
     - **Property 18: A point above the horizon is refused without changing the camera**
     - **Validates: Requirements 8.10**
 
-  - [-] 3.5 Checkpoint 3 and status commit (commit 9)
+  - [x] 3.5 Checkpoint 3 and status commit (commit 9)
     - Ensure all tests pass, ask the user if questions arise.
     - Run the Default_Suite (under 60 seconds), the kit view frame-time check on the 5,000-road map and the Route_Benchmark; compare with `.work/speed-before.json`.
     - Commit the status marks for groups 1 to 3 (`tasks.md` and `tasks.meta.json`, by path) as `Spec: city-buildings task status at checkpoint 3`.
     - _Requirements: 11.4, 11.5, 11.7, 17.6_
 
-- [ ] 4. Tilted minimap and the City Run minimap decision
-  - [~] 4.1 Add the tilted option to the minimap (commit 10)
+- [x] 4. Tilted minimap and the City Run minimap decision
+  - [x] 4.1 Add the tilted option to the minimap (commit 10)
     - In `minimap.ts` add `tilted`, `tiltAngleDegrees` and `blockDetail` options; heading-up camera as today; paint through the tilted below group and `drawRaisedBlocks` with `windows: false` and `roofRim: false` always, `shadow` only when asked; draw route line, player marker and place markers; keep the 40 by 40 CSS pixel rule and its notice; flat calls unchanged; use the Still_Layer_Cache with the new key fields.
     - Add the options to `MinimapMountOptions` in `mount.ts` and one line each in `views-api.md`.
     - Add `kit/engine/tests/views/minimap-tilted.test.ts`: default flat recorded calls unchanged, route, player and place markers present, live-only redraw.
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 11.1, 11.2, 11.3, 7.6_
 
-  - [~] 4.2 Write property tests for the tilted minimap (same commit 10)
+  - [x] 4.2 Write property tests for the tilted minimap (same commit 10)
     - **Property 19: The minimum-size rule holds for the tilted minimap**
     - **Validates: Requirements 10.4**
     - **Property 20: The minimap never draws windows or a roof rim, and draws shadows only when asked**
@@ -183,16 +183,16 @@ Working rules for every task: stage by path, never push, never touch `main`, one
     - **Property 21: The still-layer key changes exactly when a cache-relevant input changes** (minimap cases added)
     - **Validates: Requirements 11.1, 11.2, 11.3**
 
-  - [~] 4.3 Take the two minimap screenshots and decide (no commit)
+  - [x] 4.3 Take the two minimap screenshots and decide (no commit)
     - Write a Playwright script under `.work/` (not committed) that renders the flat Minimap and the Tilted_Minimap at City Run's minimap size on the City Run map in a real browser and saves `.work/minimap-flat.png` and `.work/minimap-tilted.png`.
     - Read both. Write which one City Run uses and why into `.work/minimap-decision.md`. Task 5.1 follows that decision.
     - _Requirements: 10.7, 12.4, 12.5_
 
-  - [~] 4.4 Checkpoint 4 - Ensure all tests pass, ask the user if questions arise.
+  - [x] 4.4 Checkpoint 4 - Ensure all tests pass, ask the user if questions arise.
     - Run the Default_Suite and the Engine_Word_Bans checks. No status commit here.
 
-- [ ] 5. City Run opts in, palette, speed numbers
-  - [~] 5.1 Turn on the new look in City Run (commit 11)
+- [x] 5. City Run opts in, palette, speed numbers
+  - [x] 5.1 Turn on the new look in City Run (commit 11)
     - In `apps/city-run/src/views.ts` turn on `windows`, `roofRim` and `shadow` for the main view; `tilted` plus the same options for the full map overlay; `tilted` on the minimap only if the 4.3 decision says it reads well, otherwise leave it flat. The full map overlay turns `tilted` on only if tasks 3.3 and 3.4 are done and tested; otherwise it stays flat and the report says so.
     - In `apps/city-run/src/palette.ts` hold the three new colours (warm walls, light roofs); keep route colour `#0b4fb3` and outline `#06285c`.
     - Add `apps/city-run/tests/views-options.test.ts`: the options passed to each view match the decision; the palette holds the new keys and the unchanged route colours.
@@ -201,27 +201,27 @@ Working rules for every task: stage by path, never push, never touch `main`, one
     - Check City Run texts, docs and code name no existing game or product.
     - _Requirements: 12.2, 12.3, 12.4, 12.5, 12.6, 12.7, 12.8, 12.9, 11.4, 11.5, 11.6_
 
-  - [~] 5.2 Checkpoint 5 - Ensure all tests pass, ask the user if questions arise.
+  - [x] 5.2 Checkpoint 5 - Ensure all tests pass, ask the user if questions arise.
     - Run the Default_Suite (under 60 seconds) and the City Run browser checks. No status commit here.
 
 - [ ] 6. Room Finder riders and final checkpoint report
-  - [~] 6.1 Fit the whole floor at 375 px (commit 12)
+  - [x] 6.1 Fit the whole floor at 375 px (commit 12)
     - In `apps/room-finder/src/floor-view.ts` retry `fit()` once the canvas has a real size and on every resize; wait while the canvas has no size.
     - Add a test in `apps/room-finder/tests/` that sets a canvas to 375 px width and checks the top of the floor extent is inside the canvas on load, after a resize, and when the canvas starts with no size. Run it on the unfixed code first and keep the failing output for the report; then apply the fix and run it again. Test and fix in this one commit.
     - Room Finder keeps its flat full map, with no `tilted` or `blockDetail`.
     - _Requirements: 15.1, 15.2, 15.3, 15.4, 15.5, 14.1, 14.2_
 
-  - [~] 6.2 Apply address changes without a reload (commit 13)
+  - [x] 6.2 Apply address changes without a reload (commit 13)
     - In `apps/room-finder/src/main.ts` add a `hashchange` listener that applies a new Route_Link as on load, tells the visitor in plain words about a place not on the floor and drops that half, keeps the current choice when the address has no Route_Link part, and ignores the page's own `replaceState` writes.
     - Add example tests in `apps/room-finder/tests/` that fail before the fix and pass after it; run them on the unfixed code first and keep the failing output. Tests and fix in this one commit.
     - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5, 16.6, 14.2_
 
-  - [~] 6.3 Write the property test for address changes (same commit 13)
+  - [x] 6.3 Write the property test for address changes (same commit 13)
     - **Property 24: A Room Finder route-link change applies the same way on load and in place**
     - **Validates: Requirements 16.1, 16.2**
     - Place id pairs drawn from the real floor's room list plus a few invented off-floor ids.
 
-  - [~] 6.4 Final checkpoint report and status commit (commit 14)
+  - [-] 6.4 Final checkpoint report and status commit (commit 14)
     - Ensure all tests pass, ask the user if questions arise.
     - Run the Default_Suite with its time (under 60 seconds), the Style_Key_List_Test, the steering-facts test, the Engine_Word_Bans checks, the Room Finder Default_Suite and E2E_Suite, and the City Run browser checks.
     - Commit the status marks for all groups (`tasks.md` and `tasks.meta.json`, by path) as `Spec: city-buildings task status at final checkpoint`.

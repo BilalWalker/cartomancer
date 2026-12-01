@@ -15,6 +15,14 @@
     "2.6 Write property tests for the details and style keys (same commit 6)": {
       "status": "passed",
       "lastRunTimestamp": 1795798913497
+    },
+    "4.2 Write property tests for the tilted minimap (same commit 10)": {
+      "status": "passed",
+      "lastRunTimestamp": 1795801242670
+    },
+    "6.3 Write the property test for address changes (same commit 13)": {
+      "status": "passed",
+      "lastRunTimestamp": 1795802672567
     }
   },
   "executionHistory": {
@@ -334,6 +342,11 @@
         "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
         "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
         "timestamp": 1795800590668
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795800757250
       }
     ],
     "4.1 Add the tilted option to the minimap (commit 10)": [
@@ -341,6 +354,16 @@
         "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
         "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
         "timestamp": 1795795370376
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795800762010
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795801126608
       }
     ],
     "4.2 Write property tests for the tilted minimap (same commit 10)": [
@@ -348,6 +371,16 @@
         "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
         "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
         "timestamp": 1795795370556
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795801127195
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795801268307
       }
     ],
     "4.3 Take the two minimap screenshots and decide (no commit)": [
@@ -355,6 +388,16 @@
         "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
         "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
         "timestamp": 1795795370760
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795801268838
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795801378474
       }
     ],
     "4.4 Checkpoint 4 - Ensure all tests pass, ask the user if questions arise.": [
@@ -362,6 +405,16 @@
         "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
         "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
         "timestamp": 1795795370995
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795801379087
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795801448020
       }
     ],
     "5.1 Turn on the new look in City Run (commit 11)": [
@@ -369,6 +422,16 @@
         "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
         "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
         "timestamp": 1795795371206
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795801448378
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795801954372
       }
     ],
     "5.2 Checkpoint 5 - Ensure all tests pass, ask the user if questions arise.": [
@@ -376,6 +439,16 @@
         "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
         "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
         "timestamp": 1795795371386
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795801954615
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795802076027
       }
     ],
     "6.1 Fit the whole floor at 375 px (commit 12)": [
@@ -383,6 +456,16 @@
         "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
         "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
         "timestamp": 1795795371594
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795802076692
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795802442913
       }
     ],
     "6.2 Apply address changes without a reload (commit 13)": [
@@ -390,6 +473,16 @@
         "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
         "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
         "timestamp": 1795795371807
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795802443073
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795802541342
       }
     ],
     "6.3 Write the property test for address changes (same commit 13)": [
@@ -397,6 +490,16 @@
         "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
         "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
         "timestamp": 1795795371994
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795802541879
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795802780788
       }
     ],
     "6.4 Final checkpoint report and status commit (commit 14)": [
@@ -404,6 +507,11 @@
         "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
         "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
         "timestamp": 1795795372195
+      },
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795802780960
       }
     ],
     "1. Composite buildings in City Run's map script, then an early real-browser look": [
@@ -418,6 +526,27 @@
         "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
         "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
         "timestamp": 1795799173419
+      }
+    ],
+    "3. Tilted full map: projection, pan and zoom, cache keys, picking": [
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795800757407
+      }
+    ],
+    "4. Tilted minimap and the City Run minimap decision": [
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795801448176
+      }
+    ],
+    "5. City Run opts in, palette, speed numbers": [
+      {
+        "executionId": "bff4037e-cec6-4314-a323-8dd33d0dae1f",
+        "chatSessionId": "sess_19b581d8-d9ad-4952-87c8-ba41231e41e7",
+        "timestamp": 1795802076218
       }
     ]
   }
