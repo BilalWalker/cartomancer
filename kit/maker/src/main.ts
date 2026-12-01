@@ -8,6 +8,8 @@ import { SavedMark } from "./model/saved-mark.js";
 import { DEFAULT_SIZE } from "./model/serialize.js";
 import type { Document, ItemRef } from "./model/types.js";
 import { applyTheme } from "./theme.js";
+import { installProbe } from "./test-probe.js";
+import type { ProbeTarget } from "./test-probe.js";
 import { helpIntro, status, statusViewProblem } from "./voice.js";
 import { mountEditorView } from "./ui/editor-view.js";
 import type { EditorCanvasElement, MountedEditor } from "./ui/editor-view.js";
@@ -188,6 +190,13 @@ function start(): void {
     return;
   }
   editor = mounted;
+  installProbe(window as unknown as ProbeTarget, window.location.search, {
+    getDocument: shown,
+    getSelection: () => controller.state.selection,
+    getTool: () => controller.state.tool,
+    getProblems: () => problems.problems,
+    getHistory: () => controller.history,
+  });
   lastDoc = doc;
   problems.runNow(doc);
 }

@@ -457,3 +457,8 @@ export function snippet(fileName: string): string {
     "",
   ].join("\n");
 }
+
+/** Test probe: parts that do not exist yet. */
+export const probeAutosaveNotAvailable = "Autosave is not available yet.";
+
+export const probeTryNotAvailable = "Try it is not available yet.";
