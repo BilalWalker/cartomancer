@@ -1,0 +1,420 @@
+// Input wiring: turns mouse, touch (pointer events) and keyboard events on
+// the editor canvas into tool-machine events, applies what the machine
+// answers (History steps, drag previews, undo and redo, zoom, pan, help,
+// hints) and keeps the page in step: status line, screen-reader text for the
+// selection, Tool bar and Undo/Redo buttons.
+//
+// Order matters in one place. The editor view (`mountEditorView`) decides on
+// pointer-down whether a drag pans. This module decides that with
+// `setPrimaryDragPans` (the Select tool on empty ground pans), so `mountInput`
+// must be called BEFORE `mountEditorView` on the same canvas, with `editor`
+// a function that returns the mounted editor once it exists. Its listeners
+// then run first.
+//
+// Road points are placed when the pointer goes up (a tap or a click that did
+// not move), so a pinch or a pan never leaves a stray point. Two taps in a
+// row on the same spot finish the road, for the mouse and for a finger.
+
+import { actionFor } from "../keys.js";
+import type { KeyInput, ToolId } from "../keys.js";
+import { WIRED_TOOLS } from "../keys.js";
+import { History } from "../model/history.js";
+import { createToolState, hitTest, itemsOf, step, withDocument } from "../model/tool-machine.js";
+import type { CommitLabel, HintCode, StepResult, ToolCommand, ToolEvent, ToolState } from "../model/tool-machine.js";
+import type { Document, Pt } from "../model/types.js";
+import {
+  hint as hintText,
+  itemKindNames,
+  selectionText,
+  status,
+  statusDrawing,
+  statusSelected,
+  statusTool,
+} from "../voice.js";
+import type { EditorView, LoadOutcome } from "./editor-view.js";
+
+/** Snap and hit radius on screen, in CSS pixels. */
+export const RADIUS_PX = 12;
+/** A pointer that moves farther than this between down and up is a drag, not a tap. */
+export const TAP_SLOP_PX = 8;
+/** Two taps within this time (milliseconds) and within `RADIUS_PX` finish a road. */
+export const DOUBLE_TAP_MS = 350;
+
+const LEFT_BUTTON = 0;
+const MIDDLE_BUTTON = 1;
+
+// --- what the module needs from the page --------------------------------------------
+
+export interface InputCanvas {
+  getBoundingClientRect(): { left: number; top: number };
+  setPointerCapture(id: number): void;
+  releasePointerCapture(id: number): void;
+  addEventListener(type: string, listener: (event: never) => void): void;
+  removeEventListener(type: string, listener: (event: never) => void): void;
+  focus?(): void;
+}
+
+export interface ButtonLike {
+  disabled: boolean;
+  setAttribute(name: string, value: string): void;
+  addEventListener(type: string, listener: () => void): void;
+  removeEventListener(type: string, listener: () => void): void;
+}
+
+export interface TextLike {
+  textContent: string | null;
+}
+
+/** The part of the mounted editor that this module uses. */
+export interface InputEditor {
+  view: Pick<EditorView, "camera" | "setScene" | "cameraChanged"> & {
+    loadDocument(doc: Document): LoadOutcome;
+  };
+  setPrimaryDragPans(value: boolean): void;
+}
+
+export interface InputDeps {
+  document: Document;
+  /** The mounted editor; called when an event comes, so it may be made after `mountInput`. */
+  editor: () => InputEditor;
+  statusLine: TextLike;
+  /** A polite live region for the selection. */
+  announce: TextLike;
+  toolButtons: Record<ToolId, ButtonLike>;
+  undoButton: ButtonLike;
+  redoButton: ButtonLike;
+  helpButton?: ButtonLike;
+  onHelp?: () => void;
+  gridStep?: number | null;
+}
+
+export interface InputController {
+  readonly state: ToolState;
+  readonly history: History<Document>;
+  destroy(): void;
+}
+
+interface PointerLike {
+  pointerId: number;
+  button: number;
+  clientX: number;
+  clientY: number;
+  timeStamp?: number;
+  preventDefault(): void;
+}
+
+interface KeyLike {
+  key: string;
+  ctrlKey?: boolean;
+  shiftKey?: boolean;
+  metaKey?: boolean;
+  altKey?: boolean;
+  preventDefault(): void;
+}
+
+// --- words for the status line ------------------------------------------------------
+
+const labelText: Record<CommitLabel, string> = {
+  road: status.roadAdded,
+  move: status.moved,
+  delete: status.deleted,
+};
+
+/** The status line for a state. A hint wins over a message, a message over the state. */
+export function statusText(state: ToolState, hint: HintCode | null, message: string | null): string {
+  if (hint !== null) return hintText(hint);
+  if (message !== null) return message;
+  if (state.drawing.length > 0) return statusDrawing(state.drawing.length);
+  const sel = state.selection;
+  if (sel !== null) return statusSelected(itemKindNames[sel.type], sel.id);
+  return statusTool(state.tool);
+}
+
+// --- the wiring ---------------------------------------------------------------------
+
+interface PointerRecord {
+  start: Pt;
+  /** Taken by a pan or a pinch, or not a primary button: the tools do not see it. */
+  owned: boolean;
+  moved: boolean;
+}
+
+function screenGap(a: Pt, b: Pt): number {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+export function mountInput(canvas: InputCanvas, deps: InputDeps): InputController {
+  let state = createToolState(deps.document, { gridStep: deps.gridStep ?? null });
+  const history = new History(deps.document);
+  let shown: Document = deps.document;
+  let cursorVisible = false;
+  let spaceHeld = false;
+  let announced = "";
+  let lastTap: { at: number; screen: Pt } | null = null;
+  const pointers = new Map<number, PointerRecord>();
+
+  const local = (event: { clientX: number; clientY: number }): Pt => {
+    const box = canvas.getBoundingClientRect();
+    return { x: event.clientX - box.left, y: event.clientY - box.top };
+  };
+
+  /** Keeps the hit radius at 12 screen pixels whatever the zoom. */
+  const refreshRadius = (): void => {
+    const zoom = deps.editor().view.camera.camera.zoom;
+    state = { ...state, options: { ...state.options, radiusWorld: RADIUS_PX / zoom } };
+  };
+
+  const toWorld = (screen: Pt): Pt => deps.editor().view.camera.toWorld(screen);
+
+  // --- applying what the machine answers
+
+  function applyCommand(command: ToolCommand): string | null {
+    const editor = deps.editor();
+    switch (command.type) {
+      case "commit":
+        history.push(command.doc);
+        return labelText[command.label];
+      case "working":
+        return null;
+      case "undo": {
+        const doc = history.undo();
+        if (doc === undefined) return status.nothingToUndo;
+        state = withDocument(state, doc);
+        return status.undone;
+      }
+      case "redo": {
+        const doc = history.redo();
+        if (doc === undefined) return status.nothingToRedo;
+        state = withDocument(state, doc);
+        return status.redone;
+      }
+      case "zoom": {
+        const cam = editor.view.camera;
+        const size = shown.size;
+        if (command.dir === "fit") cam.fit(size);
+        else cam.zoomAtCentre(command.dir === "in" ? 1.25 : 1 / 1.25);
+        editor.view.cameraChanged();
+        return null;
+      }
+      case "pan":
+        editor.view.camera.panByKeys(Math.sign(command.dx), Math.sign(command.dy));
+        editor.view.cameraChanged();
+        return null;
+      case "help":
+        deps.onHelp?.();
+        return null;
+    }
+  }
+
+  function syncPage(): void {
+    const editor = deps.editor();
+    if (state.doc !== shown) {
+      shown = state.doc;
+      editor.view.loadDocument(shown);
+    }
+    editor.view.setScene({
+      doc: shown,
+      selection: state.selection,
+      drawing: state.drawing,
+      pointer: state.pointer,
+      cursor: cursorVisible && state.tool === "road" ? state.cursor : null,
+      gridStep: state.options.gridStep,
+    });
+    deps.undoButton.disabled = !history.canUndo();
+    deps.redoButton.disabled = !history.canRedo();
+    for (const [tool, button] of Object.entries(deps.toolButtons) as Array<[ToolId, ButtonLike]>) {
+      button.disabled = !WIRED_TOOLS.includes(tool);
+      button.setAttribute("aria-pressed", String(tool === state.tool));
+    }
+    const sel = state.selection;
+    const text = sel === null ? (announced === "" ? "" : status.nothingSelected) : selectionText(shown, sel);
+    if (text !== announced) {
+      announced = text;
+      deps.announce.textContent = text;
+    }
+  }
+
+  /** Applies a machine answer. `quiet` leaves the status line alone (pointer moves). */
+  function run(result: StepResult, quiet = false): void {
+    state = result.state;
+    let message: string | null = null;
+    for (const command of result.commands) message = applyCommand(command) ?? message;
+    syncPage();
+    if (quiet && result.hints.length === 0) return;
+    const lastHint = result.hints[result.hints.length - 1];
+    const text = statusText(state, lastHint ? lastHint.code : null, message);
+    if (deps.statusLine.textContent !== text) deps.statusLine.textContent = text;
+  }
+
+  const feed = (event: ToolEvent, quiet = false): void => run(step(state, event), quiet);
+
+  // --- pointer
+
+  const onPointerDown = (event: PointerLike): void => {
+    cursorVisible = false;
+    const screen = local(event);
+    const alone = pointers.size === 0;
+    const record: PointerRecord = { start: screen, owned: false, moved: false };
+    pointers.set(event.pointerId, record);
+    if (!alone) {
+      // A second finger: a pinch. No tool action; a drag in progress is cancelled.
+      for (const other of pointers.values()) other.owned = true;
+      if (state.drag) feed({ type: "key", key: "Escape" });
+      return;
+    }
+    const pans = event.button === MIDDLE_BUTTON || (event.button === LEFT_BUTTON && spaceHeld);
+    if (pans || event.button !== LEFT_BUTTON) {
+      record.owned = true;
+      return;
+    }
+    refreshRadius();
+    const editor = deps.editor();
+    if (state.tool !== "select") {
+      editor.setPrimaryDragPans(false);
+      return;
+    }
+    const world = toWorld(screen);
+    const onEmptyGround = hitTest(state.doc, world, state.options.radiusWorld) === null;
+    editor.setPrimaryDragPans(onEmptyGround);
+    record.owned = onEmptyGround;
+    feed({ type: "pointerDown", point: world });
+    if (state.drag) canvas.setPointerCapture(event.pointerId);
+  };
+
+  const onPointerMove = (event: PointerLike): void => {
+    const record = pointers.get(event.pointerId);
+    if (record?.owned === true) return;
+    const screen = local(event);
+    if (record !== undefined && screenGap(record.start, screen) > TAP_SLOP_PX) record.moved = true;
+    cursorVisible = false;
+    refreshRadius();
+    feed({ type: "pointerMove", point: toWorld(screen) }, true);
+  };
+
+  const finishPointer = (event: PointerLike): PointerRecord | undefined => {
+    const record = pointers.get(event.pointerId);
+    pointers.delete(event.pointerId);
+    try {
+      canvas.releasePointerCapture(event.pointerId);
+    } catch {
+      // The pointer was not captured; nothing to release.
+    }
+    return record;
+  };
+
+  const onPointerUp = (event: PointerLike): void => {
+    const record = finishPointer(event);
+    if (record === undefined || record.owned) return;
+    if (state.tool === "select") {
+      feed({ type: "pointerUp", point: toWorld(local(event)) });
+      return;
+    }
+    if (record.moved) return;
+    const screen = local(event);
+    refreshRadius();
+    const world = toWorld(screen);
+    const at = event.timeStamp ?? 0;
+    const again = lastTap !== null && at - lastTap.at <= DOUBLE_TAP_MS && screenGap(lastTap.screen, screen) <= RADIUS_PX;
+    if (again) {
+      lastTap = null;
+      feed({ type: "doubleClick", point: world });
+    } else {
+      lastTap = { at, screen };
+      feed({ type: "pointerDown", point: world });
+    }
+  };
+
+  const onPointerCancel = (event: PointerLike): void => {
+    finishPointer(event);
+    if (state.drag) feed({ type: "key", key: "Escape" });
+  };
+
+  // --- keyboard
+
+  /** Tab leaves the canvas at the end of the list, so the keyboard is never trapped. */
+  const tabStays = (backwards: boolean): boolean => {
+    const items = itemsOf(state.doc);
+    if (state.tool !== "select" || items.length === 0) return false;
+    const sel = state.selection;
+    if (sel === null) return !backwards;
+    const at = items.findIndex((r) => r.type === sel.type && r.id === sel.id);
+    return backwards ? at > 0 : at >= 0 && at < items.length - 1;
+  };
+
+  const onKeyDown = (event: KeyLike): void => {
+    if (event.key === " ") spaceHeld = true;
+    if (event.altKey === true) return;
+    const input: KeyInput = {
+      key: event.key,
+      ctrl: event.ctrlKey === true,
+      shift: event.shiftKey === true,
+      meta: event.metaKey === true,
+    };
+    const action = actionFor(input);
+    // The editor view handles the zoom keys itself.
+    if (action === null || action.type === "zoom") return;
+    if (action.type === "next" && !tabStays(action.backwards)) return;
+    event.preventDefault();
+    if (action.type === "arrow" || action.type === "point") cursorVisible = true;
+    refreshRadius();
+    feed({ type: "key", ...input });
+  };
+
+  const onKeyUp = (event: KeyLike): void => {
+    if (event.key === " ") spaceHeld = false;
+  };
+
+  const onBlur = (): void => {
+    spaceHeld = false;
+    pointers.clear();
+    lastTap = null;
+    if (state.drag) feed({ type: "key", key: "Escape" });
+  };
+
+  const listeners: Array<[string, (event: never) => void]> = [
+    ["pointerdown", onPointerDown],
+    ["pointermove", onPointerMove],
+    ["pointerup", onPointerUp],
+    ["pointercancel", onPointerCancel],
+    ["keydown", onKeyDown],
+    ["keyup", onKeyUp],
+    ["blur", onBlur],
+  ];
+  for (const [type, fn] of listeners) canvas.addEventListener(type, fn);
+
+  // --- buttons
+
+  const buttonListeners: Array<[ButtonLike, () => void]> = [];
+  const onClick = (button: ButtonLike, fn: () => void): void => {
+    button.addEventListener("click", fn);
+    buttonListeners.push([button, fn]);
+  };
+  for (const [tool, button] of Object.entries(deps.toolButtons) as Array<[ToolId, ButtonLike]>) {
+    onClick(button, () => {
+      feed({ type: "choose", choice: { tool } });
+      canvas.focus?.();
+    });
+  }
+  onClick(deps.undoButton, () => run({ state, commands: [{ type: "undo" }], hints: [] }));
+  onClick(deps.redoButton, () => run({ state, commands: [{ type: "redo" }], hints: [] }));
+  if (deps.helpButton) onClick(deps.helpButton, () => run({ state, commands: [{ type: "help" }], hints: [] }));
+
+  // Buttons show their state before the first event.
+  deps.undoButton.disabled = true;
+  deps.redoButton.disabled = true;
+  for (const [tool, button] of Object.entries(deps.toolButtons) as Array<[ToolId, ButtonLike]>) {
+    button.disabled = !WIRED_TOOLS.includes(tool);
+    button.setAttribute("aria-pressed", String(tool === state.tool));
+  }
+
+  return {
+    get state(): ToolState {
+      return state;
+    },
+    history,
+    destroy(): void {
+      for (const [type, fn] of listeners) canvas.removeEventListener(type, fn);
+      for (const [button, fn] of buttonListeners) button.removeEventListener("click", fn);
+    },
+  };
+}

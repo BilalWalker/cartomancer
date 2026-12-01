@@ -3,7 +3,7 @@
 // source file writes a sentence (a test scans for that).
 
 import type { HintCode } from "./model/tool-machine.js";
-import type { EditErrorCode, Problem, ProblemCode } from "./model/types.js";
+import type { Document, EditErrorCode, ItemRef, ListKind, Problem, ProblemCode } from "./model/types.js";
 import type { ToolId } from "./keys.js";
 
 // --- titles and buttons ----------------------------------------------------
@@ -106,6 +106,55 @@ export function statusDrawing(points: number): string {
 
 export function statusSelected(kind: string, id: string): string {
   return `Selected ${kind} ${id}.`;
+}
+
+/** What each kind of item is called in a sentence. */
+export const itemKindNames: Record<ListKind, string> = {
+  node: "point",
+  road: "road",
+  place: "place",
+  area: "blocked area",
+  prop: "block",
+};
+
+/**
+ * The text a screen reader hears when the selection changes: what the item
+ * is and the facts needed to find it. Says nothing is selected when the item
+ * is gone.
+ */
+export function selectionText(doc: Document, ref: ItemRef): string {
+  const round = (n: number): number => Math.round(n);
+  switch (ref.type) {
+    case "node": {
+      const node = doc.nodes.find((n) => n.id === ref.id);
+      if (!node) return status.nothingSelected;
+      const roads = doc.roads.filter((r) => r.fromNodeId === node.id || r.toNodeId === node.id).length;
+      const joined = roads === 0 ? "No road meets here." : roads === 1 ? "1 road meets here." : `${roads} roads meet here.`;
+      return `Point ${node.id} at ${round(node.x)}, ${round(node.y)}. ${joined}`;
+    }
+    case "road": {
+      const road = doc.roads.find((r) => r.id === ref.id);
+      if (!road) return status.nothingSelected;
+      const way = road.oneWay === true ? ", one way" : "";
+      return `${roadKindNames[road.kind]} ${road.id}, ${round(road.width)} wide${way}, from point ${road.fromNodeId} to point ${road.toNodeId}.`;
+    }
+    case "place": {
+      const place = doc.places.find((p) => p.id === ref.id);
+      if (!place) return status.nothingSelected;
+      return `Place ${place.id}, "${place.name}", ${place.category}, at ${round(place.x)}, ${round(place.y)}.`;
+    }
+    case "area": {
+      const area = doc.blockedAreas.find((a) => a.id === ref.id);
+      if (!area) return status.nothingSelected;
+      if (ref.vertex !== undefined) return `Corner ${ref.vertex + 1} of ${area.kind} area ${area.id}.`;
+      return `Blocked area ${area.id}, ${area.kind}, ${area.polygon.length} corners.`;
+    }
+    case "prop": {
+      const prop = doc.props.find((p) => p.id === ref.id);
+      if (!prop) return status.nothingSelected;
+      return `Block ${prop.id}, ${prop.kind}, at ${round(prop.x)}, ${round(prop.y)}.`;
+    }
+  }
 }
 
 export function statusTool(tool: ToolId): string {
