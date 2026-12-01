@@ -66,7 +66,7 @@ describe("views public exports", () => {
     }
     expect(typeof views.asImageHandle).toBe("function");
     expect(typeof views.isUsableColor).toBe("function");
-    expect(views.STYLE_COLOR_KEYS.length).toBe(21);
+    expect(views.STYLE_COLOR_KEYS.length).toBe(24);
     expect(views.STYLE_LINE_KEYS.length).toBe(11);
   });
 

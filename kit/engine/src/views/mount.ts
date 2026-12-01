@@ -1030,6 +1030,7 @@ export function mountTiltedView(
           smoothingDurationMs: options?.smoothingDurationMs,
           images: options?.images,
           playerMarker: options?.playerMarker,
+          blockDetail: options?.blockDetail,
         });
         if (isViewError(view)) return view;
         if (plan.tilt !== undefined) {

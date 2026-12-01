@@ -11,7 +11,14 @@
 import type { EngineMap, Position, PropData, Route } from "../types.js";
 import type { Camera } from "./camera.js";
 import { validateCamera } from "./camera.js";
-import { DEFAULT_BLOCK_DETAIL, drawRaisedBlocks, type RaisedBlock } from "./block-drawing.js";
+import {
+  drawBlockShadows,
+  drawRaisedBlocks,
+  resolveBlockDetail,
+  type BlockDetailOptions,
+  type RaisedBlock,
+  type ResolvedBlockDetail,
+} from "./block-drawing.js";
 import { blockHeightOf, largestBlockHeight, RAISED_KINDS, validateHeightFactor } from "./block-height.js";
 import type { CanvasInterface } from "./canvas-interface.js";
 import { drawIfDue, FrameGate } from "./frame-gate.js";
@@ -89,6 +96,8 @@ export interface TiltedViewOptions {
   images?: ImageLookup;
   /** The shape drawn for the player. Default "arrow". */
   playerMarker?: PlayerMarker;
+  /** Detail of the raised blocks: `windows`, `roofRim` and `shadow`, each false by default. */
+  blockDetail?: BlockDetailOptions;
 }
 
 /** What one frame shows. */
@@ -113,6 +122,7 @@ export class TiltedView {
   private notices: Notice[];
   private images: ImageLookup | undefined;
   private readonly playerMarker: PlayerMarker;
+  private readonly blockDetail: ResolvedBlockDetail;
   private width: number;
   private height: number;
   private zoom: number;
@@ -142,9 +152,10 @@ export class TiltedView {
     resolved: ReturnType<typeof resolveStyle>,
     notices: Notice[],
     options: Required<Pick<TiltedViewOptions, "width" | "height" | "zoom" | "smoothingDurationMs" | "reducedMotion">> &
-      Pick<TiltedViewOptions, "images"> & { playerMarker: PlayerMarker },
+      Pick<TiltedViewOptions, "images"> & { playerMarker: PlayerMarker; blockDetail: ResolvedBlockDetail },
   ) {
     this.playerMarker = options.playerMarker;
+    this.blockDetail = options.blockDetail;
     this.map = map;
     this.index = buildSpatialIndex(map);
     this.widestRoad = widestRoadOf(map);
@@ -192,6 +203,7 @@ export class TiltedView {
       reducedMotion: options.reducedMotion ?? false,
       images: options.images,
       playerMarker: options.playerMarker ?? DEFAULT_PLAYER_MARKER,
+      blockDetail: resolveBlockDetail(options.blockDetail),
     });
   }
 
@@ -410,12 +422,14 @@ export class TiltedView {
     notices.push(...drawTiltedRoadOutlines(canvas, this.map, visible.roadIds, view, this.style));
     notices.push(...drawTiltedRoadFills(canvas, this.map, visible.roadIds, view, this.style));
     notices.push(...drawTiltedBlockedRoadMarks(canvas, this.map, visible.roadIds, view, this.style));
+    // Shadows go on the ground before the route line and the markers, so none is darkened by one.
+    drawBlockShadows(canvas, raised, view, this.style, this.blockDetail);
     notices.push(...drawTiltedRouteLine(canvas, state.remainingRoute, this.style, view));
     notices.push(...drawTiltedDestinationMarker(canvas, state.remainingRoute, this.style, view));
     notices.push(...drawTiltedPlaceMarkers(canvas, this.style, places, view));
     canvas.restore();
 
-    notices.push(...drawRaisedBlocks(canvas, raised, view, this.style, DEFAULT_BLOCK_DETAIL));
+    notices.push(...drawRaisedBlocks(canvas, raised, view, this.style, { ...this.blockDetail, shadow: false }));
 
     canvas.save();
     notices.push(...drawTiltedPlayerMarker(canvas, state.position, this.style, view, undefined, this.playerMarker));

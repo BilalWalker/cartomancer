@@ -203,6 +203,9 @@ Every option is optional.
 | `onSelect` | `mountFullMap` | a function called with each selection instead of setting the engine destination | none |
 | `tiltAngleDegrees` | `mountTiltedView` | finite number from 20 to 70 (degrees) | 35 |
 | `heightFactors` | `mountTiltedView` | an object from prop kind to a finite number from 0 to 100 | factor 1 for every kind |
+| `blockDetail.windows` | `mountTiltedView` | `true` or `false`: one row of dark marks on the side faces for each whole 4 world units of height, none on a face under 6 CSS pixels wide | `false` |
+| `blockDetail.roofRim` | `mountTiltedView` | `true` or `false`: a thin outline inset on the roof, none when the roof is under 6 CSS pixels in its shorter extent | `false` |
+| `blockDetail.shadow` | `mountTiltedView` | `true` or `false`: a ground shadow cast towards world (+1, +1), 0.5 times the block height long, drawn before the route line | `false` |
 
 `smoothingDurationMs` has no effect on the full map, which does not smooth its camera.
 
@@ -679,7 +682,7 @@ const minimap = mountMinimap(canvas, engine, { images });
 
 #### `DEFAULT_STYLE`, `STYLE_COLOR_KEYS`, `STYLE_LINE_KEYS`
 
-`DEFAULT_STYLE` is the built-in look. `STYLE_COLOR_KEYS` are the 21 colour keys and
+`DEFAULT_STYLE` is the built-in look. `STYLE_COLOR_KEYS` are the 24 colour keys and
 `STYLE_LINE_KEYS` the 11 line style keys that a map file may set; they are listed with their
 defaults in `map-file-format.md`.
 

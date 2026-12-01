@@ -97,9 +97,9 @@ function drift(text: string): string[] {
 }
 
 describe("style tables in the format document", () => {
-  it("has 21 colour rows and 11 line style rows", () => {
+  it("has 24 colour rows and 11 line style rows", () => {
     const section = styleSection(docText);
-    expect(tableRows(section, "### Colour keys")).toHaveLength(21);
+    expect(tableRows(section, "### Colour keys")).toHaveLength(24);
     expect(tableRows(section, "### Line style keys")).toHaveLength(11);
   });
 

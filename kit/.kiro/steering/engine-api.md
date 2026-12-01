@@ -29,18 +29,19 @@ Each mount function takes a canvas element, an `Engine` and optional options, an
 
 - `mountMinimap(canvas, engine, options?)`: round map that turns with the player. Handle: `setZoom`, `setZoomLimits`, `resize`, `destroy`.
 - `mountFullMap(canvas, engine, options?)`: pan, zoom, click to set a destination. Handle: `pan`, `zoomAt`, `fit`, `follow`, `select`, `selectPlace`, `resize`, `destroy`.
-- `mountTiltedView(canvas, engine, options?)`: buildings as raised blocks. Handle: `setTiltAngle`, `setHeightFactor`, `resize`, `destroy`.
+- `mountTiltedView(canvas, engine, options?)`: buildings as raised blocks. Handle: `setTiltAngle`, `setHeightFactor`, `resize`, `destroy`. Option `blockDetail` takes `windows`, `roofRim` and `shadow`, each `false` by default.
 
 Options common to all: `smoothingDurationMs`, `images`, `services`, `onNotice`, `onGuidance`, `liveRegion`, `playerMarker` (`"arrow"` by default, or `"vehicle"`).
 
 ## Style keys, colours
 
-The map file sets these in the colors object of its style, as #rgb, #rrggbb or #rrggbbaa. A key not set takes its default.
+The map file sets these in the colors object of its style, as #rgb, #rrggbb or #rrggbbaa. A key not set takes its default. There are 24 colour keys.
 
 - `road.main`, `road.side`, `road.footpath`, `road.corridor`
 - `roadOutline`, `ground`
 - `blockedArea.mountain`, `blockedArea.water`, `blockedArea.wall`
 - `blockedRoad`, `prop`, `raisedBlockTop`, `raisedBlockSide`
+- `raisedBlockWindow`, `raisedBlockRoofRim`, `raisedBlockShadow` (`#rrggbbaa`, see-through)
 - `routeLine`, `routeLineOutline`
 - `playerMarker`, `destinationMarker`
 - `placeLabelText`, `placeLabelBackground`

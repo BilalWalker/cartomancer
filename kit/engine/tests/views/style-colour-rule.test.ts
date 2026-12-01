@@ -115,13 +115,15 @@ describe("hex colour rule", () => {
     expect(fills[0]!.args[0]).toBe("#aabbcc80");
   });
 
-  it("keeps the default style to #rgb and #rrggbb only", () => {
-    const all = JSON.stringify(DEFAULT_STYLE).match(/#[0-9a-fA-F]+/g) ?? [];
+  it("keeps the default style to #rgb and #rrggbb, except the shadow, which carries an alpha part", () => {
+    const { raisedBlockShadowColor, ...rest } = DEFAULT_STYLE;
+    expect(raisedBlockShadowColor).toMatch(/^#[0-9a-f]{8}$/);
+    const all = JSON.stringify(rest).match(/#[0-9a-fA-F]+/g) ?? [];
     expect(all.length).toBeGreaterThan(0);
     for (const c of all) expect([4, 7]).toContain(c.length);
   });
 
-  it("lists 21 colour keys and 11 line style keys in table order", () => {
+  it("lists 24 colour keys and 11 line style keys in table order", () => {
     expect(STYLE_COLOR_KEYS).toEqual([
       "road.main",
       "road.side",
@@ -136,6 +138,9 @@ describe("hex colour rule", () => {
       "prop",
       "raisedBlockTop",
       "raisedBlockSide",
+      "raisedBlockWindow",
+      "raisedBlockRoofRim",
+      "raisedBlockShadow",
       "routeLine",
       "routeLineOutline",
       "playerMarker",

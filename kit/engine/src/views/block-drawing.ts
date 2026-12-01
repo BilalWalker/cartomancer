@@ -5,8 +5,8 @@
 // on, and a wall completely covered by a touching block is not drawn. Each shows the side faces whose outward normal
 // looks towards the eye (back faces are culled), the farther face first, then
 // the top face.
-// The detail options (windows, roof rim, shadow) are all off by default and
-// draw nothing yet. No browser code.
+// The detail options (windows, roof rim, shadow) are all off by default; each
+// adds drawing calls only when it is on. No browser code.
 
 import type { PropData } from "../types.js";
 import { screenToWorld, type Camera, type Point } from "./camera.js";
@@ -73,8 +73,7 @@ export function drawRaisedBlocks(
   blocks: readonly RaisedBlock[],
   view: TiltedGroundView,
   style: ResolvedStyle,
-  // Every option is off for now; the detail passes come in later tasks.
-  _detail: ResolvedBlockDetail,
+  detail: ResolvedBlockDetail,
 ): Notice[] {
   if (blocks.length === 0) return [];
   const { camera } = view;
@@ -107,6 +106,8 @@ export function drawRaisedBlocks(
     rank[sortedIndex] = position;
   });
   const notices: Notice[] = [];
+  // One shadow pass for all blocks, before any wall or roof is drawn.
+  if (detail.shadow) drawBlockShadows(canvas, blocks, view, style, detail);
   canvas.save();
   canvas.setStrokeColor(style.roadOutlineColor);
   canvas.setLineWidth(style.propOutlineStyle.widthPx);
@@ -140,15 +141,193 @@ export function drawRaisedBlocks(
         tracePolygon(canvas, [base[i]!, base[j]!, top[j]!, top[i]!]);
         canvas.fill();
         canvas.stroke();
+        if (detail.windows && drawWindowRows(canvas, style, corners, i, base, top, block.height)) {
+          canvas.setFillColor(style.raisedBlockSideColor);
+        }
       }
     }
     canvas.setFillColor(style.raisedBlockTopColor);
     tracePolygon(canvas, top);
     canvas.fill();
     canvas.stroke();
+    if (detail.roofRim) drawRoofRim(canvas, style, block, corners, top, view);
   }
   canvas.restore();
   return notices;
+}
+
+/** The height of one floor in world units; a row of marks is drawn per whole floor. */
+export const FLOOR_HEIGHT = 4;
+
+/** A side face narrower than this on the screen, in CSS pixels, gets no marks. */
+export const MIN_MARK_FACE_PX = 6;
+
+/** A roof whose shorter screen extent is below this, in CSS pixels, gets no rim. */
+export const MIN_ROOF_RIM_PX = 6;
+
+/** The roof rim sits this many world units inside the roof edge, or a quarter of the shorter side if less. */
+export const ROOF_RIM_INSET = 1;
+
+/** A shadow is as long as this fraction of the block height. */
+export const SHADOW_LENGTH_FRACTION = 0.5;
+
+/** The ground direction every shadow points to, whatever the camera turn: (+1, +1) made unit length. */
+export const SHADOW_DIRECTION: Readonly<Point> = { x: Math.SQRT1_2, y: Math.SQRT1_2 };
+
+/** The world width of one column of marks on a side face. */
+const MARK_CELL_WORLD = 4;
+
+/**
+ * Draws one ground shadow per block (when `detail.shadow` is true): the shape
+ * the footprint sweeps when it moves `SHADOW_LENGTH_FRACTION` times the block
+ * height towards `SHADOW_DIRECTION`, filled with `raisedBlockShadowColor`. A
+ * block of height 0, or one that cannot be placed on the screen, casts none.
+ * `drawRaisedBlocks` calls this itself; a caller that must put the shadows
+ * below its route line calls it first and passes the detail with `shadow`
+ * false to `drawRaisedBlocks`.
+ */
+export function drawBlockShadows(
+  canvas: CanvasInterface,
+  blocks: readonly RaisedBlock[],
+  view: TiltedGroundView,
+  style: ResolvedStyle,
+  detail: ResolvedBlockDetail,
+): void {
+  if (!detail.shadow || blocks.length === 0) return;
+  canvas.save();
+  canvas.setFillColor(style.raisedBlockShadowColor);
+  for (const block of blocks) {
+    if (!(block.height > 0)) continue;
+    if (footprintUnderNearClip(block.prop, view)) continue;
+    const corners = propFootprintCorners(block.prop);
+    const length = SHADOW_LENGTH_FRACTION * block.height;
+    const dx = SHADOW_DIRECTION.x * length;
+    const dy = SHADOW_DIRECTION.y * length;
+    const swept = convexHull([...corners, ...corners.map((c) => ({ x: c.x + dx, y: c.y + dy }))]);
+    const points: Point[] = [];
+    for (const p of swept) {
+      const s = projectTilted(p, 0, view.tiltAngleDegrees, view.camera);
+      if (isViewError(s)) break;
+      points.push(s);
+    }
+    if (points.length !== swept.length || points.length < 3) continue;
+    tracePolygon(canvas, points);
+    canvas.fill();
+  }
+  canvas.restore();
+}
+
+/**
+ * Draws the rows of marks on side face `i` (from corner `i` to corner `i+1`):
+ * one row per whole floor, each row one filled path of small rectangles. The
+ * rectangles are placed by interpolation between the four projected corners
+ * of the face, with the interpolation values kept strictly inside 0 to 1, so
+ * every mark lies inside the face. Returns true when it drew anything (and so
+ * changed the fill colour).
+ */
+function drawWindowRows(
+  canvas: CanvasInterface,
+  style: ResolvedStyle,
+  corners: readonly Point[],
+  i: number,
+  base: readonly Point[],
+  top: readonly Point[],
+  height: number,
+): boolean {
+  const rows = Math.floor(height / FLOOR_HEIGHT);
+  if (rows < 1) return false;
+  const j = (i + 1) % base.length;
+  const b0 = base[i]!;
+  const b1 = base[j]!;
+  const t0 = top[i]!;
+  const t1 = top[j]!;
+  if (Math.hypot(b1.x - b0.x, b1.y - b0.y) < MIN_MARK_FACE_PX) return false;
+  const a = corners[i]!;
+  const b = corners[j]!;
+  const columns = Math.max(1, Math.floor(Math.hypot(b.x - a.x, b.y - a.y) / MARK_CELL_WORLD));
+  const at = (u: number, v: number): Point => {
+    const bx = b0.x + (b1.x - b0.x) * u;
+    const by = b0.y + (b1.y - b0.y) * u;
+    const tx = t0.x + (t1.x - t0.x) * u;
+    const ty = t0.y + (t1.y - t0.y) * u;
+    return { x: bx + (tx - bx) * v, y: by + (ty - by) * v };
+  };
+  canvas.setFillColor(style.raisedBlockWindowColor);
+  for (let row = 0; row < rows; row++) {
+    const v0 = (row * FLOOR_HEIGHT + 1) / height;
+    const v1 = (row * FLOOR_HEIGHT + 3) / height;
+    canvas.beginPath();
+    for (let column = 0; column < columns; column++) {
+      const u0 = (column + 0.25) / columns;
+      const u1 = (column + 0.75) / columns;
+      const mark = [at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)];
+      canvas.moveTo(mark[0]!.x, mark[0]!.y);
+      for (let k = 1; k < 4; k++) canvas.lineTo(mark[k]!.x, mark[k]!.y);
+      canvas.closePath();
+    }
+    canvas.fill();
+  }
+  return true;
+}
+
+/**
+ * Strokes the roof rim: the footprint pulled in by `min(ROOF_RIM_INSET,
+ * shorterSide / 4)` along both edges at each corner, drawn at the roof height.
+ * Nothing is drawn when the roof is under `MIN_ROOF_RIM_PX` in its shorter
+ * screen extent, or when a rim corner cannot be placed on the screen.
+ */
+function drawRoofRim(
+  canvas: CanvasInterface,
+  style: ResolvedStyle,
+  block: RaisedBlock,
+  corners: readonly Point[],
+  top: readonly Point[],
+  view: TiltedGroundView,
+): void {
+  const inset = roofRimInset(block.prop);
+  if (!(inset > 0)) return;
+  if (shorterExtent(top) < MIN_ROOF_RIM_PX) return;
+  const rim: Point[] = [];
+  const n = corners.length;
+  for (let k = 0; k < n; k++) {
+    const c = corners[k]!;
+    const next = corners[(k + 1) % n]!;
+    const prev = corners[(k + n - 1) % n]!;
+    const towardNext = unitFrom(c, next);
+    const towardPrev = unitFrom(c, prev);
+    const world = { x: c.x + inset * (towardNext.x + towardPrev.x), y: c.y + inset * (towardNext.y + towardPrev.y) };
+    const s = projectTilted(world, block.height, view.tiltAngleDegrees, view.camera);
+    if (isViewError(s)) return;
+    rim.push(s);
+  }
+  canvas.setStrokeColor(style.raisedBlockRoofRimColor);
+  tracePolygon(canvas, rim);
+  canvas.stroke();
+  canvas.setStrokeColor(style.roadOutlineColor);
+}
+
+/** How far the roof rim sits inside the roof edge, in world units. */
+export function roofRimInset(prop: PropData): number {
+  return Math.min(ROOF_RIM_INSET, Math.min(prop.width, prop.height) / 4);
+}
+
+function unitFrom(from: Point, to: Point): Point {
+  const length = Math.hypot(to.x - from.x, to.y - from.y);
+  return length === 0 ? { x: 0, y: 0 } : { x: (to.x - from.x) / length, y: (to.y - from.y) / length };
+}
+
+/** The smallest width of a convex polygon, found across its edge directions. */
+function shorterExtent(poly: readonly Point[]): number {
+  let smallest = Infinity;
+  for (let i = 0; i < poly.length; i++) {
+    const p = poly[i]!;
+    const q = poly[(i + 1) % poly.length]!;
+    const length = Math.hypot(q.x - p.x, q.y - p.y);
+    if (length === 0) continue;
+    const [lo, hi] = extentOn(poly, (q.y - p.y) / length, -(q.x - p.x) / length);
+    smallest = Math.min(smallest, hi - lo);
+  }
+  return smallest;
 }
 
 /**

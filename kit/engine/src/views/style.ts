@@ -20,6 +20,12 @@ export interface ResolvedStyle {
   propColor: string;
   raisedBlockTopColor: string;
   raisedBlockSideColor: string;
+  /** Marks on the side faces of a raised block. */
+  raisedBlockWindowColor: string;
+  /** The thin outline inset in the roof of a raised block. */
+  raisedBlockRoofRimColor: string;
+  /** The ground shadow of a raised block; `#rrggbbaa`, so it is see-through. */
+  raisedBlockShadowColor: string;
   routeLineColor: string;
   routeLineOutlineColor: string;
   playerMarkerColor: string;
@@ -57,6 +63,9 @@ export const DEFAULT_STYLE: ResolvedStyle = {
   propColor: "#b8b09c",
   raisedBlockTopColor: "#c9c2ae",
   raisedBlockSideColor: "#a39b86",
+  raisedBlockWindowColor: "#6b5a46",
+  raisedBlockRoofRimColor: "#e8e2d0",
+  raisedBlockShadowColor: "#3a2f2060",
   routeLineColor: "#0b4fb3",
   routeLineOutlineColor: "#06285c",
   playerMarkerColor: "#d1360f",
@@ -130,7 +139,8 @@ function isInRange(value: unknown, min: number, max: number): value is number {
  * a key a map does not set takes the default, and a key not listed here is
  * ignored. Colour keys:
  * `road.<kind>`, `roadOutline`, `ground`, `blockedArea.<kind>`, `blockedRoad`,
- * `prop`, `raisedBlockTop`, `raisedBlockSide`, `routeLine`, `routeLineOutline`,
+ * `prop`, `raisedBlockTop`, `raisedBlockSide`, `raisedBlockWindow`,
+ * `raisedBlockRoofRim`, `raisedBlockShadow`, `routeLine`, `routeLineOutline`,
  * `playerMarker`, `destinationMarker`, `placeLabelText`,
  * `placeLabelBackground`, `rim`, `northMark`.
  * Line style keys: `road.<kind>`, `roadOutline`, `blockedRoad`,
@@ -154,6 +164,9 @@ export const STYLE_COLOR_FIELDS: Readonly<Record<string, string>> = {
   prop: "propColor",
   raisedBlockTop: "raisedBlockTopColor",
   raisedBlockSide: "raisedBlockSideColor",
+  raisedBlockWindow: "raisedBlockWindowColor",
+  raisedBlockRoofRim: "raisedBlockRoofRimColor",
+  raisedBlockShadow: "raisedBlockShadowColor",
   routeLine: "routeLineColor",
   routeLineOutline: "routeLineOutlineColor",
   playerMarker: "playerMarkerColor",
@@ -179,7 +192,7 @@ export const STYLE_LINE_FIELDS: Readonly<Record<string, string>> = {
   rim: "rimStyle",
 };
 
-/** The 21 colour keys a map may set, in table order. */
+/** The 24 colour keys a map may set, in table order. */
 export const STYLE_COLOR_KEYS: readonly string[] = Object.keys(STYLE_COLOR_FIELDS);
 
 /** The 11 line style keys a map may set, in table order. */
