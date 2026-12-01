@@ -23,7 +23,12 @@ export type InputEvent =
 
 /** A command for the view to apply. */
 export type InputCommand =
-  | { type: "pan"; dx: number; dy: number }
+  /**
+   * `from` is the pointer position at the start of this step (the press point
+   * for the first step of a drag, then the previous pointer position). Absent
+   * for a pan without a pointer.
+   */
+  | { type: "pan"; dx: number; dy: number; from?: { x: number; y: number } }
   /** Pan by a fraction of the viewport size; same sign convention as `pan`. */
   | { type: "panFraction"; fx: number; fy: number }
   /** Zoom at an anchor; a null anchor means the viewport centre. */
@@ -225,10 +230,20 @@ export function processEvents(
         const farEnough =
           Math.hypot(event.x - down.x, event.y - down.y) > SELECT_MAX_DISTANCE_PX;
         if (!farEnough) continue;
-        commands.push({ type: "pan", dx: event.x - down.x, dy: event.y - down.y });
+        commands.push({
+          type: "pan",
+          dx: event.x - down.x,
+          dy: event.y - down.y,
+          from: { x: down.x, y: down.y },
+        });
         next = { ...next, dragging: true, lastPoint: { x: event.x, y: event.y } };
       } else {
-        commands.push({ type: "pan", dx: event.x - last.x, dy: event.y - last.y });
+        commands.push({
+          type: "pan",
+          dx: event.x - last.x,
+          dy: event.y - last.y,
+          from: { x: last.x, y: last.y },
+        });
         next = { ...next, lastPoint: { x: event.x, y: event.y } };
       }
       continue;
@@ -237,7 +252,12 @@ export function processEvents(
     // pointerup
     if (next.dragging) {
       if (event.x !== last.x || event.y !== last.y) {
-        commands.push({ type: "pan", dx: event.x - last.x, dy: event.y - last.y });
+        commands.push({
+          type: "pan",
+          dx: event.x - last.x,
+          dy: event.y - last.y,
+          from: { x: last.x, y: last.y },
+        });
       }
     } else if (
       Math.hypot(event.x - down.x, event.y - down.y) <= SELECT_MAX_DISTANCE_PX &&

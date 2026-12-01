@@ -630,7 +630,7 @@ export class FullMap {
   applyCommand(command: InputCommand): FullMapChange | ViewError {
     switch (command.type) {
       case "pan":
-        return this.pan(command.dx, command.dy);
+        return this.pan(command.dx, command.dy, command.from);
       case "panFraction": {
         if (!isFiniteNumber(command.fx) || !isFiniteNumber(command.fy)) return badNumber("pan fraction");
         return this.pan(command.fx * this.camera.viewportWidth, command.fy * this.camera.viewportHeight);

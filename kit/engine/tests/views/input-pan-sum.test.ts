@@ -85,8 +85,8 @@ describe("pointer selection and drag examples", () => {
       up(30, 10),
     ]);
     expect(commands).toEqual([
-      { type: "pan", dx: 20, dy: 0 },
-      { type: "pan", dx: 10, dy: 10 },
+      { type: "pan", dx: 20, dy: 0, from: { x: 0, y: 0 } },
+      { type: "pan", dx: 10, dy: 10, from: { x: 20, y: 0 } },
     ]);
   });
 

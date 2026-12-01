@@ -190,7 +190,7 @@ export interface MinimapHandle extends MountHandle {
 /** The handle of `mountFullMap`. Camera controls return a ViewError, or nothing when they worked. */
 export interface FullMapHandle extends MountHandle {
   /** Moves the map by a screen distance in CSS pixels. */
-  pan(dx: number, dy: number): ViewError | undefined;
+  pan(dx: number, dy: number, from?: Point): ViewError | undefined;
   /** Multiplies the zoom by `factor`, keeping the world point under `anchor` fixed. */
   zoomAt(anchor: Point, factor: number): ViewError | undefined;
   /** Fits the whole map in the view. */
@@ -1018,7 +1018,7 @@ export function mountFullMap(
 
   return {
     destroy: core.destroy,
-    pan: (dx, dy) => withView("pan", (view) => change(view.pan(dx, dy))),
+    pan: (dx, dy, from) => withView("pan", (view) => change(view.pan(dx, dy, from))),
     zoomAt: (anchor, factor) => withView("zoomAt", (view) => change(view.zoomAt(anchor, factor))),
     fit: () => withView("fit", (view) => change(view.fit())),
     follow: () => withView("follow", (view) => change(view.follow())),

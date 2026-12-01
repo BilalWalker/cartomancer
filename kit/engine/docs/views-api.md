@@ -248,7 +248,9 @@ restores the canvas `touch-action`):
   tilted map, `from` is the screen point where the pointer started (default: the viewport
   centre); the ground point under `from` ends up under `from + (dx, dy)`. A point on or above the
   horizon returns a `ViewError` and the camera stays as it was. The same holds for the anchor of
-  `zoomAt` on a tilted map.
+  `zoomAt` on a tilted map. A mouse or touch drag passes `from` by itself: the press point for
+  the first step, then the previous pointer position, so the grabbed ground point stays under
+  the pointer. A keyboard pan has no pointer and uses the viewport centre.
 - `zoomAt(anchor, factor)`: multiplies the zoom by `factor` (finite, above 0), keeping the world
   point under `anchor` fixed. A zoom past a limit is set to the limit and reported as a notice.
 - `fit()`: shows the whole map. `follow()`: centres on the player until the next pan.
