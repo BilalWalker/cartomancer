@@ -329,19 +329,12 @@ export class FullMap {
       };
     }
 
-    if (this.tilt.tilted) {
-      // Picking under tilt is not built yet. The flat conversion would pick the wrong
-      // spot, so a tap is refused; selectPlace and the keyboard place commands still work.
-      return {
-        message:
-          "Picking a spot on the tilted map is not supported yet, so no destination was set. Choose a place by its name or with the keyboard.",
-        field: "selection",
-      };
-    }
-
+    const tilted = this.tilt.tilted;
     const markers: HitPlace[] = [];
     for (const place of this.map.places) {
-      const screen = worldToScreen(this.camera, { x: place.x, y: place.y });
+      const screen = tilted
+        ? projectTilted({ x: place.x, y: place.y }, 0, this.tilt.tiltAngleDegrees, this.camera)
+        : worldToScreen(this.camera, { x: place.x, y: place.y });
       if (isViewError(screen)) continue;
       markers.push({ id: place.id, screenX: screen.x, screenY: screen.y });
     }
@@ -353,8 +346,19 @@ export class FullMap {
     if (this.map.usableRoadIds.size === 0) {
       return { message: "The map has no usable road, so no destination was set.", field: "map" };
     }
-    const world = screenToWorld(this.camera, screenPoint);
-    if (isViewError(world)) return world;
+    // Under tilt a tap on a roof or wall resolves to the ground point of the tapped pixel.
+    const world = tilted
+      ? unprojectTilted(screenPoint, this.tilt.tiltAngleDegrees, this.camera)
+      : screenToWorld(this.camera, screenPoint);
+    if (isViewError(world)) {
+      return tilted
+        ? {
+            ...world,
+            message: `${world.message} The spot is not on the ground of the tilted map, so no destination was set.`,
+            field: "selection",
+          }
+        : world;
+    }
     const snapped = snapToRoad(this.map, world);
     if (isNoUsableRoad(snapped)) {
       return { message: "The map has no usable road, so no destination was set.", field: "map" };

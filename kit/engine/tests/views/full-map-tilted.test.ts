@@ -146,12 +146,8 @@ describe("the tilted option of the full map", () => {
     expect(view.getCamera().zoom).toBeGreaterThanOrEqual(view.getZoomLimits().min);
   });
 
-  it("refuses a tap on the map for now, sets no destination, and still selects a place by its identifier", () => {
+  it("accepts a tap on the map under tilt and hands the ground point to the handler", () => {
     const chosen: FullMapSelection[] = [];
-    const view = create({ tilted: true, onSelect: undefined, engine: undefined });
-    const refused = view.select({ x: 150, y: 150 });
-    expect(isViewError(refused)).toBe(true);
-    if (isViewError(refused)) expect(refused.message).toMatch(/tilted map/);
     const handled = FullMap.create(townWithBlocks(), {
       tilted: true,
       width: 300,
@@ -159,10 +155,15 @@ describe("the tilted option of the full map", () => {
       onSelect: (s) => chosen.push(s),
     });
     if (isViewError(handled)) throw new Error(handled.message);
-    expect(isViewError(handled.select({ x: 150, y: 150 }))).toBe(true);
-    expect(chosen).toEqual([]);
+    const camera = handled.getCamera();
+    const screen = projectTilted({ x: 50, y: 100 }, 0, 35, camera);
+    if (isViewError(screen)) throw new Error(screen.message);
+    const result = handled.select(screen);
+    expect(isViewError(result)).toBe(false);
+    expect(chosen).toHaveLength(1);
+    expect(chosen[0]!.kind).toBe("point");
     expect(isViewError(handled.selectPlace("p1"))).toBe(false);
-    expect(chosen).toEqual([{ kind: "place", placeId: "p1" }]);
+    expect(chosen[1]).toEqual({ kind: "place", placeId: "p1" });
   });
 });
 

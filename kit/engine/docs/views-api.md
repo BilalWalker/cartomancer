@@ -201,7 +201,7 @@ Every option is optional.
 | `minZoom` | `mountFullMap` | number from 0.001 to 1000 | the zoom that fits the whole map |
 | `maxZoom` | `mountFullMap` | number from 0.001 to 1000, above `minZoom` | 8 |
 | `onSelect` | `mountFullMap` | a function called with each selection instead of setting the engine destination | none |
-| `tilted` | `mountFullMap` | `true` or `false`: draw the map tilted, north up, with raised blocks; pan, zoom and fit keep their commands; until picking under tilt is built, a click or tap returns a `ViewError` and `selectPlace` and the keyboard still work | `false` |
+| `tilted` | `mountFullMap` | `true` or `false`: draw the map tilted, north up, with raised blocks; pan, zoom and fit keep their commands; a click or tap picks places and roads as on the flat map, and a tap on a roof or wall resolves to the ground point of the tapped screen pixel; a tap at or above the horizon returns a `ViewError` and changes nothing | `false` |
 | `tiltAngleDegrees` | `mountFullMap` | finite number from 20 to 70 (degrees); read only when `tilted` is `true` | 35 |
 | `blockDetail` | `mountFullMap` | the three `blockDetail.*` options below, used when `tilted` is `true` | all `false` |
 | `tiltAngleDegrees` | `mountTiltedView` | finite number from 20 to 70 (degrees) | 35 |

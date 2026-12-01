@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createCamera, type Camera, type Point } from "../../src/views/camera.js";
 import { projectTilted, unprojectTilted } from "../../src/views/tilted-projection.js";
 import { isViewError, type ViewError } from "../../src/views/view-errors.js";
-import { perspectiveCameraArb, tiltArb } from "./helpers/perspective-screen-check.js";
+import { northUpFullMapCameraArb, perspectiveCameraArb, tiltArb } from "./helpers/perspective-screen-check.js";
 
 // Perspective version of the former affine round-trip test. The same cases are
 // kept: round trip at the tilt limits 20 and 70, plain errors for a tilt out of
@@ -59,7 +59,8 @@ const inViewport = (camera: { viewportWidth: number; viewportHeight: number }): 
     .record({ u: fc.double({ min: 0, max: 1, noNaN: true }), v: fc.double({ min: 0, max: 1, noNaN: true }) })
     .map(({ u, v }) => ({ x: u * camera.viewportWidth, y: v * camera.viewportHeight }));
 
-const caseArb = perspectiveCameraArb.chain((camera) =>
+// The cameras are any rotation, plus north-up full-map cameras (rotation 0).
+const caseArb = fc.oneof(perspectiveCameraArb, northUpFullMapCameraArb).chain((camera) =>
   fc.tuple(inViewport(camera), tiltArb).map(([screen, tilt]) => ({ camera, screen, tilt })),
 );
 

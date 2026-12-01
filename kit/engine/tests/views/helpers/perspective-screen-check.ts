@@ -127,4 +127,15 @@ export const perspectiveCameraArb: fc.Arbitrary<Camera> = fc
   })
   .map((init) => createCamera(init) as Camera);
 
+/** A north-up camera as the full map keeps it: rotation 0, a map-sized centre, zoom 0.1 to 10. */
+export const northUpFullMapCameraArb: fc.Arbitrary<Camera> = fc
+  .record({
+    centerX: fc.double({ min: -500, max: 500, noNaN: true }),
+    centerY: fc.double({ min: -500, max: 500, noNaN: true }),
+    zoom: fc.double({ min: -1, max: 1, noNaN: true }).map((exponent) => 10 ** exponent),
+    viewportWidth: fc.integer({ min: 200, max: 1600 }),
+    viewportHeight: fc.integer({ min: 200, max: 1600 }),
+  })
+  .map((init) => createCamera({ ...init, rotationDegrees: 0 }) as Camera);
+
 export const tiltArb: fc.Arbitrary<number> = fc.double({ min: 20, max: 70, noNaN: true });
