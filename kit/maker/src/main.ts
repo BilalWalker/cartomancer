@@ -6,13 +6,17 @@ import type { CanvasLike } from "@kit/index.js";
 import { blankDocument } from "./model/blank.js";
 import { SavedMark } from "./model/saved-mark.js";
 import { DEFAULT_SIZE } from "./model/serialize.js";
-import type { Document } from "./model/types.js";
+import type { Document, ItemRef } from "./model/types.js";
 import { applyTheme } from "./theme.js";
 import { helpIntro, status, statusViewProblem } from "./voice.js";
 import { mountEditorView } from "./ui/editor-view.js";
 import type { EditorCanvasElement, MountedEditor } from "./ui/editor-view.js";
-import type { BoxLike, FieldLike, FileFieldLike, NoteLike } from "./ui/dom-like.js";
+import { mountDetailsPanel } from "./ui/details-panel.js";
+import type { BoxLike, CheckLike, ChoiceFieldLike, FieldLike, FileFieldLike, NoteLike } from "./ui/dom-like.js";
 import { copyText, downloadText } from "./ui/download.js";
+import { mountGridPanel } from "./ui/grid-panel.js";
+import { domRowFactory, mountProblemsPanel } from "./ui/problems-panel.js";
+import type { ListLike, RowFactoryDocument } from "./ui/problems-panel.js";
 import { mountInput } from "./ui/input.js";
 import { mountNewMapDialog } from "./ui/new-map-dialog.js";
 import { mountOpenPanel } from "./ui/open-panel.js";
@@ -53,6 +57,8 @@ function start(): void {
   const doc = blankDocument(DEFAULT_SIZE);
   const canvas = byId("editor-canvas");
   let editor: MountedEditor | undefined;
+  // The panels are made after the input, which reports to them through this.
+  const hooks: { changed?: (doc: Document, selection: ItemRef | null) => void } = {};
   const button = (id: string): ButtonLike => byId(id) as unknown as ButtonLike;
   const controller = mountInput(canvas as unknown as InputCanvas, {
     document: doc,
@@ -77,6 +83,7 @@ function start(): void {
     onHelp: () => {
       statusLine.textContent = helpIntro;
     },
+    onChange: (change) => hooks.changed?.(change.doc, change.selection),
   });
   const makeEngine = (): Engine => new Engine();
   const saved = new SavedMark(doc);
@@ -121,6 +128,52 @@ function start(): void {
     apply: (opened) => replaceDocument(opened),
   });
 
+  const shown = (): Document => controller.state.doc;
+  const details = mountDetailsPanel({
+    body: byId("details-body") as unknown as NoteLike,
+    form: byId("road-form") as unknown as BoxLike,
+    kindField: byId("road-kind") as unknown as FieldLike,
+    widthField: byId("road-width") as unknown as FieldLike,
+    oneWayField: byId("road-oneway") as unknown as CheckLike,
+    reverseButton: button("road-reverse"),
+    errorLine: byId("road-error") as unknown as NoteLike,
+    statusLine,
+    getDocument: shown,
+    commit: (next) => void controller.commit(next),
+  });
+  const problems = mountProblemsPanel({
+    scheduler: browserScheduler(window),
+    makeEngine,
+    body: byId("problems-body"),
+    list: byId("problems-list") as unknown as ListLike,
+    createRow: domRowFactory(document as unknown as RowFactoryDocument),
+    joinButton: byId("btn-join-crossings") as unknown as ButtonLike & { hidden: boolean },
+    statusLine,
+    getDocument: shown,
+    select: (ref) => controller.select(ref),
+    bringIntoView: (at) => {
+      if (editor === undefined) return;
+      if (editor.view.camera.bringIntoView(at)) editor.view.cameraChanged();
+    },
+    commit: (next) => void controller.commit(next),
+    // The marks on the canvas use the same list as the panel.
+    onProblems: (list) => editor?.view.setScene({ problems: list }),
+  });
+  mountGridPanel({
+    toggleButton: byId("btn-grid") as unknown as ButtonLike & { textContent: string | null },
+    stepField: byId("grid-step") as unknown as ChoiceFieldLike,
+    statusLine,
+    apply: (step) => controller.choose({ gridStep: step }),
+  });
+  let lastDoc: Document | undefined;
+  hooks.changed = (changedDoc, selection) => {
+    details.show(changedDoc, selection);
+    if (changedDoc !== lastDoc) {
+      lastDoc = changedDoc;
+      problems.documentChanged(changedDoc);
+    }
+  };
+
   const mounted = mountEditorView(canvas as unknown as EditorCanvasElement, {
     frames: browserScheduler(window),
     document: doc,
@@ -135,6 +188,8 @@ function start(): void {
     return;
   }
   editor = mounted;
+  lastDoc = doc;
+  problems.runNow(doc);
 }
 
 start();

@@ -108,6 +108,15 @@ describe("page text comes from the voice file", () => {
   });
 });
 
+describe("main.ts and index.html agree", () => {
+  it("finds every element id that main.ts asks for", () => {
+    const asked = [...mainText.matchAll(/(?:byId|button)\("([^"]+)"\)/g)].map((m) => m[1]!);
+    expect(asked.length).toBeGreaterThan(30);
+    const present = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]!));
+    expect(asked.filter((id) => !present.has(id))).toEqual([]);
+  });
+});
+
 describe("layout wiring", () => {
   it("uses one matchMedia listener for the 720 px width", () => {
     expect(editingWidthQuery).toBe("(min-width:720px)");

@@ -93,6 +93,9 @@ export const status = {
   moved: "Moved.",
   roadAdded: "Road added.",
   crossingsJoined: "Crossings joined.",
+  roadChanged: "Road changed.",
+  roadReversed: "Road turned around.",
+  nothingToJoin: "No roads cross without a shared point, so nothing was joined.",
   tryItLater: "Try it comes in a later step.",
   zoomLimitIn: "You can't zoom in any closer.",
   zoomLimitOut: "You can't zoom out any further.",
@@ -163,6 +166,15 @@ export function selectionText(doc: Document, ref: ItemRef): string {
 
 export function statusTool(tool: ToolId): string {
   return `${toolNames[tool]} tool. ${toolHints[tool]}`;
+}
+
+export function statusGrid(on: boolean, step: number): string {
+  return on ? `Grid on. Points snap every ${step} units.` : "Grid off.";
+}
+
+/** One line of the Problems list: its number, its kind and the sentence. */
+export function problemRowText(number: number, kind: string, sentence: string): string {
+  return `${number}. ${kind}: ${sentence}`;
 }
 
 export function statusSaved(fileName: string, problemCount: number): string {
@@ -367,6 +379,21 @@ export const pageText = {
   snippetTitle: "Use it in your page",
   snippetIntro: "Put your map file next to your page. Then load it like this:",
   copySnippet: buttons.copySnippet,
+  roadKind: fieldLabels.roadKind,
+  width: fieldLabels.width,
+  oneWay: fieldLabels.oneWay,
+  reverse: buttons.reverse,
+  kindMain: roadKindNames.main,
+  kindSide: roadKindNames.side,
+  kindFootpath: roadKindNames.footpath,
+  kindCorridor: roadKindNames.corridor,
+  joinCrossings: buttons.joinCrossings,
+  gridOff: buttons.gridOff,
+  gridStep: fieldLabels.gridStep,
+  step5: "5",
+  step10: "10",
+  step20: "20",
+  step50: "50",
 } as const satisfies Record<string, string>;
 
 export type PageTextKey = keyof typeof pageText;

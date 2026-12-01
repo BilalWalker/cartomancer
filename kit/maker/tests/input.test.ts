@@ -33,7 +33,7 @@ class FakeButton implements ButtonLike {
   }
 }
 
-function setup() {
+function setup(onChange?: NonNullable<Parameters<typeof mountInput>[1]["onChange"]>) {
   const canvas = new FakeCanvasElement();
   canvas.clientWidth = 800;
   canvas.clientHeight = 600;
@@ -57,6 +57,7 @@ function setup() {
     redoButton,
     helpButton,
     onHelp: () => void (helped += 1),
+    ...(onChange !== undefined ? { onChange } : {}),
   });
   const mounted = mountEditorView(canvas, {
     frames: new FakeFrames(),
@@ -322,5 +323,49 @@ describe("commit (what the panels use)", () => {
     const t = setup();
     expect(t.input.commit(t.doc())).toBe(false);
     expect(t.input.history.undoDepth).toBe(0);
+  });
+});
+
+describe("select, choose and onChange (what the panels use)", () => {
+  const withRoad = {
+    ...blankDocument(SIZE),
+    nodes: [
+      { id: "n1", x: 100, y: 100 },
+      { id: "n2", x: 300, y: 100 },
+    ],
+    roads: [{ id: "r1", fromNodeId: "n1", toNodeId: "n2", width: 8, kind: "side" as const }],
+  };
+
+  it("selects an item for the Problems list and says so", () => {
+    const t = setup();
+    t.input.commit(withRoad);
+    t.input.select({ type: "road", id: "r1" });
+    expect(t.input.state.selection).toEqual({ type: "road", id: "r1" });
+    expect(t.statusLine.textContent).toBe(statusSelected("road", "r1"));
+    expect(t.mounted.view.getScene().selection).toEqual({ type: "road", id: "r1" });
+  });
+
+  it("passes the Grid choice to the scene", () => {
+    const t = setup();
+    t.input.choose({ gridStep: 20 });
+    expect(t.input.state.options.gridStep).toBe(20);
+    expect(t.mounted.view.getScene().gridStep).toBe(20);
+    t.input.choose({ gridStep: null });
+    expect(t.mounted.view.getScene().gridStep).toBeNull();
+  });
+
+  it("reports a new Document or selection, and nothing else", () => {
+    const seen: Array<{ doc: unknown; selection: unknown }> = [];
+    const t = setup((change) => void seen.push(change));
+    t.input.commit(withRoad);
+    expect(seen).toHaveLength(1);
+    expect(seen[0]!.doc).toBe(withRoad);
+    t.input.select({ type: "road", id: "r1" });
+    expect(seen).toHaveLength(2);
+    expect(seen[1]!.selection).toEqual({ type: "road", id: "r1" });
+    t.input.select({ type: "road", id: "r1" });
+    expect(seen).toHaveLength(2);
+    t.undoButton.click();
+    expect(seen).toHaveLength(3);
   });
 });

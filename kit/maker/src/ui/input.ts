@@ -20,8 +20,16 @@ import type { KeyInput, ToolId } from "../keys.js";
 import { WIRED_TOOLS } from "../keys.js";
 import { History } from "../model/history.js";
 import { createToolState, hitTest, itemsOf, step, withDocument } from "../model/tool-machine.js";
-import type { CommitLabel, HintCode, StepResult, ToolCommand, ToolEvent, ToolState } from "../model/tool-machine.js";
-import type { Document, Pt } from "../model/types.js";
+import type {
+  Choice,
+  CommitLabel,
+  HintCode,
+  StepResult,
+  ToolCommand,
+  ToolEvent,
+  ToolState,
+} from "../model/tool-machine.js";
+import type { Document, ItemRef, Pt } from "../model/types.js";
 import {
   hint as hintText,
   itemKindNames,
@@ -86,6 +94,8 @@ export interface InputDeps {
   helpButton?: ButtonLike;
   onHelp?: () => void;
   gridStep?: number | null;
+  /** Called after the shown Document or the selection changed (also by a drag preview). */
+  onChange?: (change: { doc: Document; selection: ItemRef | null }) => void;
 }
 
 export interface CommitOptions {
@@ -104,6 +114,10 @@ export interface InputController {
    * `doc` is the Document already shown.
    */
   commit(doc: Document, options?: CommitOptions): boolean;
+  /** Selects an item (or nothing), for the Problems list. */
+  select(ref: ItemRef | null): void;
+  /** Passes a choice (Grid on, off, step) to the tool machine. */
+  choose(choice: Choice): void;
   destroy(): void;
 }
 
@@ -152,6 +166,12 @@ interface PointerRecord {
   moved: boolean;
 }
 
+function sameRef(a: ItemRef | null | undefined, b: ItemRef | null | undefined): boolean {
+  if (a === undefined || b === undefined) return a === b;
+  if (a === null || b === null) return a === b;
+  return a.type === b.type && a.id === b.id && a.vertex === b.vertex;
+}
+
 function screenGap(a: Pt, b: Pt): number {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
@@ -163,6 +183,8 @@ export function mountInput(canvas: InputCanvas, deps: InputDeps): InputControlle
   let cursorVisible = false;
   let spaceHeld = false;
   let announced = "";
+  let reportedDoc: Document | undefined;
+  let reportedSelection: ItemRef | null | undefined;
   let lastTap: { at: number; screen: Pt } | null = null;
   const pointers = new Map<number, PointerRecord>();
 
@@ -244,6 +266,11 @@ export function mountInput(canvas: InputCanvas, deps: InputDeps): InputControlle
     if (text !== announced) {
       announced = text;
       deps.announce.textContent = text;
+    }
+    if (deps.onChange !== undefined && (reportedDoc !== shown || !sameRef(reportedSelection, sel))) {
+      reportedDoc = shown;
+      reportedSelection = sel;
+      deps.onChange({ doc: shown, selection: sel });
     }
   }
 
@@ -437,6 +464,12 @@ export function mountInput(canvas: InputCanvas, deps: InputDeps): InputControlle
       }
       syncPage();
       return true;
+    },
+    select(ref: ItemRef | null): void {
+      run({ state: { ...state, selection: ref }, commands: [], hints: [] });
+    },
+    choose(choice: Choice): void {
+      feed({ type: "choose", choice }, true);
     },
     destroy(): void {
       for (const [type, fn] of listeners) canvas.removeEventListener(type, fn);

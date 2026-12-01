@@ -17,6 +17,17 @@ export interface FieldLike {
   focus?(): void;
 }
 
+/** A choice list or a text field that can be switched off. */
+export interface ChoiceFieldLike extends FieldLike {
+  disabled: boolean;
+}
+
+/** A check box. */
+export interface CheckLike {
+  checked: boolean;
+  addEventListener(type: string, listener: () => void): void;
+}
+
 /** A text element that can be shown and hidden. */
 export interface NoteLike {
   textContent: string | null;

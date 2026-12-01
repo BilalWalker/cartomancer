@@ -56,6 +56,14 @@
       <button type="button" id="tool-block" data-text="toolBlock"></button>
       <button type="button" id="tool-building" data-text="toolBuilding"></button>
       <button type="button" id="tool-picture" data-text="toolPicture"></button>
+      <button type="button" id="btn-grid" data-text="gridOff" aria-pressed="false"></button>
+      <label for="grid-step" data-text="gridStep"></label>
+      <select id="grid-step" disabled>
+        <option value="5" data-text="step5"></option>
+        <option value="10" data-text="step10" selected></option>
+        <option value="20" data-text="step20"></option>
+        <option value="50" data-text="step50"></option>
+      </select>
     </div>
 
     <main id="page-main">
@@ -67,10 +75,33 @@
       <section id="details" aria-labelledby="details-title">
         <h2 id="details-title" data-text="details"></h2>
         <p id="details-body" data-text="nothingSelected"></p>
+        <div id="road-form" role="group" data-label="roadKind" hidden>
+          <div class="field">
+            <label for="road-kind" data-text="roadKind"></label>
+            <select id="road-kind">
+              <option value="main" data-text="kindMain"></option>
+              <option value="side" data-text="kindSide"></option>
+              <option value="footpath" data-text="kindFootpath"></option>
+              <option value="corridor" data-text="kindCorridor"></option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="road-width" data-text="width"></label>
+            <input type="text" id="road-width" inputmode="decimal" autocomplete="off" aria-describedby="road-error" />
+          </div>
+          <div class="check">
+            <input type="checkbox" id="road-oneway" />
+            <label for="road-oneway" data-text="oneWay"></label>
+          </div>
+          <p id="road-error" role="alert" hidden></p>
+          <button type="button" id="road-reverse" data-text="reverse"></button>
+        </div>
       </section>
       <section id="problems" aria-labelledby="problems-title">
         <h2 id="problems-title" data-text="problems"></h2>
         <p id="problems-body" data-text="noProblems"></p>
+        <ol id="problems-list"></ol>
+        <button type="button" id="btn-join-crossings" data-text="joinCrossings" hidden></button>
       </section>
       <section id="save-panel" aria-labelledby="save-title">
         <h2 id="save-title" data-text="saveTitle"></h2>

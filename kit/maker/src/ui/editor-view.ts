@@ -123,6 +123,23 @@ export class CameraController {
     this.cam = { ...this.cam, centerX: world.x, centerY: world.y };
   }
 
+  /**
+   * Makes sure `world` is on screen, at least `marginPx` from every edge. A
+   * point already there leaves the camera alone; one outside is moved to the
+   * middle of the view. Returns true when the camera changed.
+   */
+  bringIntoView(world: Pt, marginPx = 40): boolean {
+    const at = project(this.cam, world);
+    const inside =
+      at.x >= marginPx &&
+      at.y >= marginPx &&
+      at.x <= this.cam.viewportWidth - marginPx &&
+      at.y <= this.cam.viewportHeight - marginPx;
+    if (inside) return false;
+    this.centerOn(world);
+    return true;
+  }
+
   /** Zooms around a screen point. Returns true when the camera changed. */
   zoomBy(anchor: Pt, factor: number): boolean {
     const before = this.cam;

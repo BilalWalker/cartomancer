@@ -49,6 +49,22 @@ export class FakeField extends Listeners {
   }
 }
 
+export class FakeCheck extends Listeners {
+  checked = false;
+  toggle(): void {
+    this.checked = !this.checked;
+    this.fire("change");
+  }
+}
+
+export class FakeSelect extends FakeField {
+  disabled = false;
+  choose(value: string): void {
+    this.value = value;
+    this.fire("change");
+  }
+}
+
 export class FakeNote {
   textContent: string | null = "";
   hidden = false;
