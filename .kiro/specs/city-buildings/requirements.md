@@ -88,7 +88,7 @@ The map file format does not change. A building stays a set of ordinary `block` 
 4. WHEN two Touching_Blocks have different heights, THE Block_Drawing SHALL draw the exposed part of the taller block's side face above the lower block's roof.
 5. FOR ALL generated sets of 2 to 4 Touching_Blocks, generated cameras (north-up and rotated) and tilt angles from 20 to 70 degrees, THE Block_Drawing SHALL hold the Face_Order_Property, checked against a plain pairwise reference check on the recorded drawing calls.
 6. IF a Block cannot be placed on the screen (a corner under the near clip), THEN THE Block_Drawing SHALL skip that Block and report the notice the Tilted_View reports today.
-7. THE Block_Drawing SHALL keep today's order and today's drawing calls for a map whose Blocks do not touch and whose Block_Detail_Options are all false.
+7. WHERE every Block_Detail_Option is false, THE Block_Drawing SHALL keep today's order and today's drawing calls wherever today's order already satisfies the Face_Order_Property; WHERE two Blocks overlap on the screen and today's order draws them in a wrong order, THE Block_Drawing SHALL order them by the projection-centre rule (the Block on the projection centre's side of a line that separates the two footprints is drawn later), whether the Blocks touch or not.
 
 ### Requirement 4: Window rows
 
@@ -138,7 +138,7 @@ The map file format does not change. A building stays a set of ordinary `block` 
 #### Acceptance Criteria
 
 1. THE Kit_Views SHALL take a `blockDetail` option with the Block_Detail_Options, and SHALL treat an absent option and an absent field as false.
-2. WHEN all Block_Detail_Options are false, THE Tilted_View SHALL make the same drawing calls as before this feature for every map in the existing tests (recorded-call equality).
+2. WHEN all Block_Detail_Options are false, THE Tilted_View SHALL make the same drawing calls as before this feature for every map in the existing tests (recorded-call equality), except for the maps listed in the Changed_Test_List because the ordering correction of Requirement 3.7 changes their order.
 3. THE kit SHALL add the colour keys `raisedBlockWindow`, `raisedBlockRoofRim` and `raisedBlockShadow` to `style.ts`, to the tables of `kit/engine/docs/map-file-format.md` with their defaults, and to the key lists of `kit/.kiro/steering/engine-api.md`.
 4. THE Style_Key_List_Test SHALL cover the new keys and SHALL pass without being loosened.
 5. IF a style colour is not usable, THEN THE Kit_Views SHALL use the default and report the notice that the existing style rule reports.

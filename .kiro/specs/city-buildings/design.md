@@ -169,17 +169,33 @@ shape). `facesTowardsEye` and `tracePolygon` move from `tilted-view.ts` into `bl
 ### Face sorting for touching blocks
 
 The existing `sortByDepth` (`tilted-projection.ts`) orders blocks by their footprint centre's screen-space
-depth (`depthOf`), farther first. That is enough for separated blocks (Requirement 3.2, 3.7: unchanged
-behaviour there), but two blocks that share a footprint edge can have centres whose depth order does not
-match every face's true visibility — one block's near wall can be farther from the eye than the other's far
-wall when the shapes interlock (an L or a step). Requirement 3.5 asks for a "plain pairwise reference
-check" that treats this as the thing under test, not an assumption.
+depth (`depthOf`), farther first. That order is right for most pairs, but not for all of them: two blocks
+that share a footprint edge can have centres whose depth order does not match every face's true
+visibility (one block's near wall can be farther from the eye than the other's far wall when the shapes
+interlock, an L or a step). Property 8 showed that the same holds for some blocks that do not touch:
+blocks in one row across the screen have equal centre depth, so the id tie-break can draw a side block
+over a nearer middle block, and blocks a hair apart that interlock on the screen can be drawn in the wrong
+order by centre depth. Requirement 3.5 asks for a "plain pairwise reference check" that treats this as the
+thing under test, not an assumption.
 
-**Design.** `drawRaisedBlocks` keeps `sortByDepth` as the primary order (it is correct for every pair of
-blocks whose footprints do not share an edge, which is the common case and Requirement 3.2's rule). Within
-the small groups that `sortByDepth` already treats as tied (`DEPTH_TIE_TOLERANCE`, used today to break ties
-by id) **and** for any adjacent pair whose footprints touch, `drawRaisedBlocks` applies one additional
-local rule before falling back to id order:
+**Why the projection centre decides.** Under the Perspective_Projection a screen column is
+`x = W/2 + f X / z` with `z = f + g cos t`, which does not depend on height. Every screen column is
+therefore one ground line through the projection centre, the ground point at forward offset
+`g = -f / cos t`, and along that line the depth `z` grows with the distance from the projection centre.
+For two footprints that do not overlap in area (touching or apart), take a line that separates them: every
+screen column that meets both footprints meets the one on the projection centre's side first, so that
+block is nearer wherever the two overlap on the screen. (`eyeGroundPoint`, at `-f cos t`, stays the point
+that chooses the visible side faces.)
+
+**Design.** `drawRaisedBlocks` keeps `sortByDepth` as the starting order. It then finds the pairs whose
+drawn shapes can overlap on the screen (the convex hull of the eight projected corners of each block,
+found by a sweep over screen boxes) and every pair of touching blocks, and gives each pair a direction by
+the projection-centre rule. The drawing order is a stable topological sort of `sortByDepth`'s order under
+these directions: among the blocks that may be drawn next, the one earliest in `sortByDepth`'s order goes
+first. Where today's order already satisfies every direction the result is today's order, so the drawing
+calls do not change (Requirement 3.7); only pairs drawn in a wrong order move. A cycle, which disjoint
+convex footprints seen from one point cannot form but rounding could, is broken by taking the earliest
+remaining block. For touching pairs the rule reads:
 
 - Two blocks are `Touching_Blocks` when their footprint polygons share part of an edge or a corner and do
   not overlap in area (the glossary's definition; computed with `propFootprintCorners` plus a segment/point
@@ -190,9 +206,9 @@ local rule before falling back to id order:
   ny*(eye.y-mid.y)`) is drawn after (nearer) the other, regardless of the two centres' raw depth. This
   matches painter's-algorithm practice for convex, non-overlapping, coplanar-base footprints and needs no
   new tie-break state — it is a local comparator, not a second global sort.
-- This local rule only ever reorders blocks that `sortByDepth` already considered adjacent in its stable
-  output, so the result stays a permutation respecting every unambiguous (non-touching) pairwise order,
-  which keeps Requirement 3.2 and 3.7 intact.
+- The "eye" in the sign test is the projection centre described above. The same side test, on a
+  separating line between two footprints that are apart, orders separate blocks that overlap on the
+  screen (Requirement 3.2, 3.7).
 
 **The pairwise reference check (Requirement 3.5 test design).** The property test does not reimplement
 this rule to check it — that would test the implementation against itself. Instead it builds an
@@ -659,7 +675,9 @@ key.
 ### Property 23: With every detail option off, the Tilted_View's drawing calls are unchanged
 
 For all existing test maps, drawing a Tilted_View with `blockDetail` absent (or every field false) produces
-exactly the recorded canvas calls it produced before this feature.
+exactly the recorded canvas calls it produced before this feature, except for the maps in the
+Changed_Test_List whose old order broke the Face_Order_Property and was corrected by the projection-centre
+rule.
 
 **Validates: Requirements 3.7, 7.2**
 

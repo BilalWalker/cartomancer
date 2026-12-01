@@ -31,18 +31,18 @@ Working rules for every task: stage by path, never push, never touch `main`, one
 
 ## Tasks
 
-- [ ] 1. Composite buildings in City Run's map script, then an early real-browser look
-  - [-] 1.1 Commit the spec documents (commit 1)
+- [x] 1. Composite buildings in City Run's map script, then an early real-browser look
+  - [x] 1.1 Commit the spec documents (commit 1)
     - Stage `.kiro/specs/city-buildings/requirements.md`, `design.md`, `tasks.md` and `.config.kiro` by path in ONE commit, if not already committed.
     - Verify with the Default_Suite before committing.
     - _Requirements: 17.1, 17.6_
 
-  - [~] 1.2 Build the seeded building generator (commit 2)
+  - [x] 1.2 Build the seeded building generator (commit 2)
     - Create `apps/city-run/src/building-generator.ts`: shape families L, U, tower on a wide base, stepped roof; seeded with `createRng` from `run/rng.ts`; Simple share 25 to 40%; heights 3 to 40; ids `${building.id}-${partIndex}`; local placement checks against blocked areas and road widths. No `@kit` import.
     - Create `apps/city-run/tests/building-generator.test.ts` with unit tests for each shape family (parts touch, heights not all equal, parts inside the site cell).
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.8, 1.10_
 
-  - [~] 1.3 Write property tests for the generator (same commit 2)
+  - [x] 1.3 Write property tests for the generator (same commit 2)
     - **Property 1: Composite buildings are 2–4 touching, unequal-height, in-bounds blocks** (seeds 0 to 99)
     - **Validates: Requirements 1.1, 1.6, 1.10, 1.11**
     - **Property 2: Every shape family appears across the seed range**
@@ -54,14 +54,14 @@ Working rules for every task: stage by path, never push, never touch `main`, one
     - **Property 5: Block ids trace back to their building**
     - **Validates: Requirements 1.8**
 
-  - [~] 1.4 Wire the generator into the city layout and regenerate the map (commit 3)
+  - [x] 1.4 Wire the generator into the city layout and regenerate the map (commit 3)
     - Change `apps/city-run/src/city-layout.ts` so `buildProps()` is replaced by the generator with City_Seed 1; keep roads, places, blocked areas and trees as they are; keep the `scripts/make-map.ts` and `city-map-text.ts` entry points.
     - Regenerate `apps/city-run/maps/city.map.json` by running the script (one command per call).
     - Add `apps/city-run/tests/city-buildings-map.test.ts`: the written map loads with the unchanged loader, raises no new notice, and uses only existing prop fields.
     - Run the existing City Run missions, places, routes and autopilot tests unchanged; list any changed test (for example prop-count fixtures) in the Changed_Test_List.
     - _Requirements: 1.7, 1.9, 2.1, 2.2, 2.3, 12.1, 12.7_
 
-  - [~] 1.5 Write property tests for the written map (same commit 3)
+  - [x] 1.5 Write property tests for the written map (same commit 3)
     - **Property 4: Same seed, same output; different seeds, different output** (byte-identical Map_File text over two script runs)
     - **Validates: Requirements 1.4, 1.5**
     - **Property 6: Generated maps load cleanly**
@@ -71,38 +71,40 @@ Working rules for every task: stage by path, never push, never touch `main`, one
     - Round trip: load, save, load gives the same map for the new Map_File.
     - _Requirements: 2.4_
 
-  - [~] 1.6 Record the speed baseline and take the early real-browser look (no commit)
+  - [x] 1.6 Record the speed baseline and take the early real-browser look (no commit)
     - Before any kit change, run the existing Route_Benchmark, the kit view frame-time check on the 5,000-road map and the City Run Frame_Gate_Test. Save the numbers to `.work/speed-before.json` for the final report.
     - Write a Playwright script under `.work/` (not committed) that opens City Run's built main view (existing tilted view, composite buildings, detail options off) and the full map overlay (flat) and saves one screenshot of each to `.work/early-look-main.png` and `.work/early-look-map.png`.
     - Read the screenshots. Write what was found and what was changed because of it into `.work/early-look.md` for the report. A map-script change (sizes, heights, gaps) is made in commit 3's files before that commit; a drawing-order problem is handled in task 2.3.
     - _Requirements: 13.1, 13.2, 13.3, 11.6_
 
-  - [~] 1.7 Checkpoint 1 - Ensure all tests pass, ask the user if questions arise.
+  - [x] 1.7 Checkpoint 1 - Ensure all tests pass, ask the user if questions arise.
     - Run the Default_Suite and the City Run browser check; confirm the suite time is under 60 seconds. No status commit here.
 
 - [ ] 2. Kit Block_Drawing: extraction, touching-block sorting, details and style keys
-  - [~] 2.1 Extract Block_Drawing from the tilted view (commit 4)
+  - [x] 2.1 Extract Block_Drawing from the tilted view (commit 4)
     - Create `kit/engine/src/views/block-drawing.ts` with `BlockDetailOptions`, `ResolvedBlockDetail`, `DEFAULT_BLOCK_DETAIL`, `resolveBlockDetail`, `blockDetailKey`, `RaisedBlock` and `drawRaisedBlocks`; move `facesTowardsEye` and `tracePolygon` from `tilted-view.ts` unchanged.
     - Make `TiltedView.drawRaisedBlocks` call it with `DEFAULT_BLOCK_DETAIL`; add `blockDetail?: BlockDetailOptions` to `TiltedViewMountOptions` in `mount.ts` (all fields false by default; no detail drawing yet).
     - Keep the near-clip skip and notice as today.
     - Add `kit/engine/tests/views/block-drawing.test.ts`: option resolution, `blockDetailKey` strings, near-clip skip notice.
     - _Requirements: 3.6, 3.7, 7.1, 7.9_
 
-  - [~] 2.2 Write the recorded-call equality property test (same commit 4)
+  - [x] 2.2 Write the recorded-call equality property test (same commit 4)
     - **Property 23: With every detail option off, the Tilted_View's drawing calls are unchanged**
     - **Validates: Requirements 3.7, 7.2**
     - Compare recorded calls against stored recordings of the existing test maps made before the extraction.
 
-  - [~] 2.3 Sort touching blocks by shared edge (commit 5)
+  - [x] 2.3 Sort touching blocks by shared edge (commit 5)
     - In `block-drawing.ts` add the Touching_Blocks test (shared edge or corner, no area overlap, using `propFootprintCorners`) and the local comparator that orders a touching pair by the eye side of the shared edge, applied only within `sortByDepth` ties and adjacent touching pairs.
     - Skip a side face between two touching blocks that is hidden completely; draw the taller block's exposed side face above the lower roof.
     - Add `kit/engine/tests/views/block-drawing-touching.test.ts` with example cases: L, U, step, corner touch. If the early look (1.6) showed a wall drawn through a neighbour, add that case as a named example.
-    - _Requirements: 3.1, 3.2, 3.3, 3.4_
+    - Extension (spec amendment after Property 8): order by the projection centre (ground point at `g = -f / cos t`), not `eyeGroundPoint`, and apply the same rule to separate blocks whose screen shapes overlap. The drawing order is a stable topological sort of `sortByDepth`'s order, so blocks whose old order was right keep their drawing calls; any recording that changes is listed in the Changed_Test_List.
+    - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.7_
 
-  - [~] 2.4 Write the face-order property test (same commit 5)
+  - [-] 2.4 Write the face-order property test (same commit 5)
     - **Property 8: Face order holds for touching and separate blocks alike**
     - **Validates: Requirements 3.1, 3.2, 3.3, 3.4, 3.5**
     - Independent pairwise reference on `RecordingCanvas` calls, using world depth at the overlap, not the implementation's own sort. 2 to 4 blocks, north-up and rotated cameras, tilt 20 to 70.
+    - Extension: the generated sets mix touching and separate blocks (including equal-depth rows and blocks a hair apart); the property is not loosened to pass.
 
   - [~] 2.5 Add window rows, roof rim, shadow, style keys and docs (commit 6)
     - In `block-drawing.ts` add window rows (floor height 4, none on a face under 6 CSS px wide, inside the face), roof rim (inset `min(1, shorterSide/4)`, none under 6 CSS px, stroked on the `raisedBlockTop` roof), and one shadow pass before all blocks (fixed world direction (+1,+1), length 0.5 × height, none at height 0), each behind its option.
