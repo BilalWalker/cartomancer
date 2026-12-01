@@ -500,3 +500,27 @@ export function snippet(fileName: string): string {
 export const probeAutosaveNotAvailable = "Autosave is not available yet.";
 
 export const probeTryNotAvailable = "Try it is not available yet.";
+
+// --- try it ---------------------------------------------------------------------
+
+/** The notes of the Try_It session, by code. */
+export const tryNotes = {
+  "destination-deleted": "The destination place was deleted, so the destination was cleared.",
+  "start-deleted": "The start place was deleted, so the start moved to the default.",
+} as const;
+
+export type TryNoteCode = keyof typeof tryNotes;
+
+export const tryItDrawRoadFirst = "Draw a road first.";
+
+export const tryItNoMap = "There is no map to try yet.";
+
+export const tryItNoStart = "Choose a start before you choose a destination.";
+
+export function tryItNoPlace(placeId: string): string {
+  return `The map has no place with the id "${placeId}".`;
+}
+
+export function tryItKeptOldMap(message: string): string {
+  return `The changed map could not be tried, so the last working map is kept. ${message}`;
+}
