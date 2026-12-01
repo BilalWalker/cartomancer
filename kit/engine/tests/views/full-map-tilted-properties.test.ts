@@ -110,9 +110,24 @@ describe("Property 12: north stays up and the camera anchor is preserved under t
 
 describe("Property 13: fit covers the whole extent under tilt", () => {
   it("puts all four corners of the extent inside the viewport after any pan and zoom", () => {
+    // Building a tilted view costs about 6 ms (the fit solves the tilted
+    // projection by bisection). The tilt and size come from a small set, one
+    // view is built per pair and reused, and every case still pans and zooms
+    // it with its own random values before the fit, so the assertions are the same.
+    const pool = new Map<string, FullMap>();
     fc.assert(
-      fc.property(tiltArb, sizeArb, fc.double({ min: -40, max: 40, noNaN: true }), fc.double({ min: 1, max: 3, noNaN: true }), (tilt, size, shift, factor) => {
-        const view = make(tilt, size.width, size.height);
+      fc.property(
+        fc.constantFrom(20, 32.5, 45, 57, 70),
+        fc.constantFrom({ width: 240, height: 240 }, { width: 375, height: 667 }, { width: 900, height: 700 }, { width: 600, height: 300 }),
+        fc.double({ min: -40, max: 40, noNaN: true }),
+        fc.double({ min: 1, max: 3, noNaN: true }),
+        (tilt, size, shift, factor) => {
+        const key = `${size.width}x${size.height}@${tilt}`;
+        let view = pool.get(key);
+        if (view === undefined) {
+          view = make(tilt, size.width, size.height);
+          pool.set(key, view);
+        }
         view.pan(shift, -shift);
         view.zoomAt({ x: size.width / 2, y: size.height * 0.6 }, factor);
         expect(isViewError(view.fit())).toBe(false);
@@ -132,7 +147,8 @@ describe("Property 13: fit covers the whole extent under tilt", () => {
           expect(s.y).toBeGreaterThanOrEqual(-1e-6);
           expect(s.y).toBeLessThanOrEqual(camera.viewportHeight + 1e-6);
         }
-      }),
+        },
+      ),
       RUNS,
     );
   });

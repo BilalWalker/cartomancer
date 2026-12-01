@@ -149,31 +149,8 @@ describe("picking on the tilted full map: examples", () => {
   });
 });
 
-// A view with a random size, tilt and camera, reached by the view's own pan and zoom.
-const viewArb = fc
-  .record({
-    width: fc.integer({ min: 200, max: 800 }),
-    height: fc.integer({ min: 200, max: 800 }),
-    tilt: fc.double({ min: 20, max: 70, noNaN: true }),
-    zoomFactor: fc.double({ min: 0.5, max: 3, noNaN: true }),
-    dx: fc.double({ min: -60, max: 60, noNaN: true }),
-    dy: fc.double({ min: -60, max: 60, noNaN: true }),
-    u: fc.double({ min: 0, max: 1, noNaN: true }),
-    v: fc.double({ min: 0, max: 1, noNaN: true }),
-  });
-
-function shaped(
-  map: EngineMap,
-  r: { width: number; height: number; tilt: number; zoomFactor: number; dx: number; dy: number },
-): Rig {
-  const made = rig(map, { width: r.width, height: r.height, tilt: r.tilt });
-  made.view.zoomAt({ x: r.width / 2, y: r.height / 2 }, r.zoomFactor);
-  made.view.pan(r.dx, r.dy);
-  return made;
-}
-
-// Property 15 only: building a tilted view costs about 6 ms (the fit solves the
-// tilted projection by bisection), which for 200 cases is most of the test
+// Properties 15 to 18: building a tilted view costs about 6 ms (the fit solves
+// the tilted projection by bisection), which for 200 cases is most of the test
 // time. The shape (size and tilt) is therefore drawn from a small set, one view
 // is built per shape and reused, and every case still moves it with its own
 // random zoom and pan. The camera of a reused view is one the view's own zoom
@@ -192,6 +169,8 @@ const pooledViewArb = fc.record({
   zoomFactor: fc.double({ min: 0.5, max: 3, noNaN: true }),
   dx: fc.double({ min: -60, max: 60, noNaN: true }),
   dy: fc.double({ min: -60, max: 60, noNaN: true }),
+  u: fc.double({ min: 0, max: 1, noNaN: true }),
+  v: fc.double({ min: 0, max: 1, noNaN: true }),
 });
 
 function pooledShape(
@@ -306,14 +285,17 @@ describe("Property 16: place selection breaks ties by screen distance then id", 
     );
     let withHit = 0;
     let withTwo = 0;
+    // One map object and a pool of views (see the note above Property 15); each
+    // case sets its own places on the map, which the view reads on every tap.
+    const map = smallTown();
+    const pool = new Map<string, Rig>();
     fc.assert(
-      fc.property(viewArb, placesArb, fc.double({ min: -25, max: 25, noNaN: true }), fc.double({ min: -25, max: 25, noNaN: true }), (r, raw, ox, oy) => {
+      fc.property(pooledViewArb, placesArb, fc.double({ min: -25, max: 25, noNaN: true }), fc.double({ min: -25, max: 25, noNaN: true }), (r, raw, ox, oy) => {
         const seen = new Set<string>();
         const places = raw.filter((p) => !seen.has(p.id) && seen.add(p.id)).map((p) => place(p.id, p.x, p.y));
         if (places.length < 2) return;
-        const map = smallTown();
         map.places = places;
-        const { view, chosen } = shaped(map, r);
+        const { view, chosen } = pooledShape(pool, map, r);
         const camera = view.getCamera();
         const first = projectTilted({ x: places[0]!.x, y: places[0]!.y }, 0, r.tilt, camera);
         if (isViewError(first)) return;
@@ -353,9 +335,10 @@ describe("Property 17: a tap that misses every marker snaps to the nearest road 
     map.places = [];
     let accepted = 0;
     let refused = 0;
+    const pool = new Map<string, Rig>();
     fc.assert(
-      fc.property(viewArb, fc.double({ min: 0, max: 1, noNaN: true }), fc.double({ min: -1.6, max: 1.6, noNaN: true }), fc.boolean(), (r, t, k, nearRoad) => {
-        const { view, chosen } = shaped(map, r);
+      fc.property(pooledViewArb, fc.double({ min: 0, max: 1, noNaN: true }), fc.double({ min: -1.6, max: 1.6, noNaN: true }), fc.boolean(), (r, t, k, nearRoad) => {
+        const { view, chosen } = pooledShape(pool, map, r);
         const camera = view.getCamera();
         // Half the taps are built near the top road, half are spread over the viewport.
         const near = nearRoad ? tapNearRoad(view, r.tilt, t, k, false) : undefined;
@@ -384,9 +367,11 @@ describe("Property 17: a tap that misses every marker snaps to the nearest road 
 
 describe("Property 18: a point above the horizon is refused without changing the camera", () => {
   it("returns a view error and keeps the camera and the selection untouched", () => {
+    const map = smallTown();
+    const pool = new Map<string, Rig>();
     fc.assert(
-      fc.property(viewArb, fc.double({ min: 0.001, max: 1e6, noNaN: true }), (r, above) => {
-        const { view, chosen } = shaped(smallTown(), r);
+      fc.property(pooledViewArb, fc.double({ min: 0.001, max: 1e6, noNaN: true }), (r, above) => {
+        const { view, chosen } = pooledShape(pool, map, r);
         const before = view.getCamera();
         // The horizon row lies 0.75 viewport heights above the top edge; the
         // generated row is at or above it (the extra distance is at least 0.001).
