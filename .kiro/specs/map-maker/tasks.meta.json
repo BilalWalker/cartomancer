@@ -906,6 +906,71 @@
         "executionId": "309b9eee-1877-4998-b040-ea3fe90b8363",
         "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
         "timestamp": 1795863589071
+      },
+      {
+        "executionId": "725a6ba3-810b-49a9-a624-aff161b69bb0",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795864866411
+      },
+      {
+        "executionId": "725a6ba3-810b-49a9-a624-aff161b69bb0",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795864983749
+      }
+    ],
+    "11.1 Try it starts facing along the first stretch of the route. With a start and a destination set, the first guidance line must not read \"Turn back in 0\" or any turn before moving. In `TrySession` (`src/model/try-session.ts`, `feedPosition` heading) take the heading from the first stretch of the Route (first Route point to the next), as Room Finder does (read `apps/room-finder/src/game.ts` only; edit nothing outside `kit/maker/`). Unit test: Routes going east, north, west and south give a first line that is not a turn-back; a property over generated small maps if cheap. Update the e2e check if needed. Commit: `Maker: start Try it facing along the first stretch of the route`.": [
+      {
+        "executionId": "725a6ba3-810b-49a9-a624-aff161b69bb0",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795864990744
+      },
+      {
+        "executionId": "725a6ba3-810b-49a9-a624-aff161b69bb0",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795865129564
+      }
+    ],
+    "11.2 Kind choosers. While the Blocked area tool or the Block tool is active, show a labelled `<select>` for the kind next to the tool hint (area: mountain, water, wall; block: building, house, tower, wall-block); the new item gets that kind (the tool machine already has `choose {areaKind}` and `choose {blockKind}`). Keyboard reachable (tab order, label, native keys; changing it keeps the canvas state; Escape or Tab returns focus to the canvas). Words in `src/voice.ts`. Unit tests with stubs and one browser check each (area, block) that the saved file holds the chosen kind. Commit: `Maker: add kind choosers for blocked areas and blocks` (may be two commits, one per tool).": [
+      {
+        "executionId": "725a6ba3-810b-49a9-a624-aff161b69bb0",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795865136013
+      },
+      {
+        "executionId": "725a6ba3-810b-49a9-a624-aff161b69bb0",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795865431791
+      }
+    ],
+    "11.3 Focus after New map. When the New map dialog closes (create or cancel) focus returns to the editor canvas. Remove the direct `page.focus(\"#editor-canvas\")` from the keyboard-only session check in `e2e/comfort.spec.ts` so it relies on this. Unit test with stubs. Commit: `Maker: return focus to the canvas after New map`.": [
+      {
+        "executionId": "725a6ba3-810b-49a9-a624-aff161b69bb0",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795865439607
+      },
+      {
+        "executionId": "725a6ba3-810b-49a9-a624-aff161b69bb0",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795865581932
+      }
+    ],
+    "11.4 Check pause. Run the Check after a quiet period: 250 ms for maps under 1,000 Roads, 600 ms for 1,000 Roads or more (`checkWaitMs`, documented in the design), through the existing `Debouncer`, and show \"Checking...\" (word in `voice.ts`, Problems panel, `role=\"status\"`) while it runs: set the text, yield one frame with the Scheduler, then run. `runCheck` and its tests stay unchanged and green. Unit test with a fake Scheduler (text shown, then problems; the quiet period restarts on change; a small map uses the short wait). E2e check on a map of 5,000 roads (`generateDocument` in `src/model/generate.ts`): \"Checking...\" appears and then the Problems panel settles. Add a note to `docs/speed.md`. Commit: `Maker: run the check after a pause and say Checking`.": [
+      {
+        "executionId": "725a6ba3-810b-49a9-a624-aff161b69bb0",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795865588587
+      },
+      {
+        "executionId": "725a6ba3-810b-49a9-a624-aff161b69bb0",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795865944339
+      }
+    ],
+    "11.5 Stop. Run all suites in `kit/maker/` (`npm test`, `npm run typecheck`, `npm run build`, `npm run test:timing`, `npm run test:e2e`, `npm run measure`), mark group 11 done in `tasks.md` and `tasks.meta.json`, commit the status files: `Specs: mark map-maker last round done`. Give a short report (real `git status`, commits, test results with times, speeds, what is not done or not verified) and wait for \"go\".": [
+      {
+        "executionId": "725a6ba3-810b-49a9-a624-aff161b69bb0",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795865950261
       }
     ]
   }
