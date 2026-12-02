@@ -584,12 +584,31 @@ function arrowArea(state: ToolState, sel: ItemRef, dx: number, dy: number): Step
   };
 }
 
+/**
+ * The items Tab visits. When a blocked area (or one of its corners) is
+ * selected, its corners follow it in the list, so Tab reaches each corner.
+ */
+export function tabList(doc: Document, selection: ItemRef | null): ItemRef[] {
+  const items = itemsOf(doc);
+  if (selection === null || selection.type !== "area") return items;
+  const area = doc.blockedAreas.find((a) => a.id === selection.id);
+  if (!area) return items;
+  const at = items.findIndex((r) => r.type === "area" && r.id === area.id);
+  const corners = area.polygon.map((_, vertex): ItemRef => ({ type: "area", id: area.id, vertex }));
+  return [...items.slice(0, at + 1), ...corners, ...items.slice(at + 1)];
+}
+
+/** The position of `ref` in a tab list, or -1. */
+export function tabIndexOf(items: readonly ItemRef[], ref: ItemRef): number {
+  return items.findIndex((r) => r.type === ref.type && r.id === ref.id && r.vertex === ref.vertex);
+}
+
 function nextItem(state: ToolState, backwards: boolean): StepResult {
   if (state.tool !== "select" || state.drag) return none(state);
-  const items = itemsOf(state.doc);
-  if (items.length === 0) return none(state);
   const sel = state.selection;
-  const at = sel ? items.findIndex((r) => r.type === sel.type && r.id === sel.id) : -1;
+  const items = tabList(state.doc, sel);
+  if (items.length === 0) return none(state);
+  const at = sel ? tabIndexOf(items, sel) : -1;
   const to = at < 0 ? (backwards ? items.length - 1 : 0) : (at + (backwards ? -1 : 1) + items.length) % items.length;
   return none({ ...state, selection: items[to]! });
 }

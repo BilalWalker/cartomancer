@@ -19,7 +19,7 @@ import { actionFor } from "../keys.js";
 import type { KeyInput, ToolId } from "../keys.js";
 import { WIRED_TOOLS } from "../keys.js";
 import { History } from "../model/history.js";
-import { createToolState, hitTest, itemsOf, step, withDocument } from "../model/tool-machine.js";
+import { createToolState, hitTest, step, tabIndexOf, tabList, withDocument } from "../model/tool-machine.js";
 import type {
   Choice,
   CommitLabel,
@@ -389,11 +389,11 @@ export function mountInput(canvas: InputCanvas, deps: InputDeps): InputControlle
 
   /** Tab leaves the canvas at the end of the list, so the keyboard is never trapped. */
   const tabStays = (backwards: boolean): boolean => {
-    const items = itemsOf(state.doc);
-    if (state.tool !== "select" || items.length === 0) return false;
     const sel = state.selection;
+    const items = tabList(state.doc, sel);
+    if (state.tool !== "select" || items.length === 0) return false;
     if (sel === null) return !backwards;
-    const at = items.findIndex((r) => r.type === sel.type && r.id === sel.id);
+    const at = tabIndexOf(items, sel);
     return backwards ? at > 0 : at >= 0 && at < items.length - 1;
   };
 
