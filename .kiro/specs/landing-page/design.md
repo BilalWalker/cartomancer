@@ -1,0 +1,645 @@
+# Design Document
+
+## Overview
+
+The Landing_Page is a static page in `site/`, built with Vite and TypeScript (strict), that
+mounts the kit's real views on a real `Engine` loaded with the real City Run map, and reuses
+City Run's own driving, voice and view-option code by import. It adds a small, pure core (no
+DOM, no clock) under `site/src/core/` and a thin DOM layer under `site/src/dom/` that follows the
+same split as City Run and Room Finder (`frame-loop.ts`/`main.ts` are the only files that read
+the clock or the browser globals).
+
+Found in the code (details in "Kit and application support"):
+
+- City Run exports `TILT_ANGLE_DEGREES` and `BLOCK_DETAIL` from `apps/city-run/src/views.ts`.
+  The player marker `"vehicle"` and the building height factor are inline literals there. One
+  new export line collects the options the Hero needs (Decision K1).
+- Pan, zoom, click-to-select and keyboard camera control exist only on the full map
+  (`mountFullMap`). `mountTiltedView` has none of them: its handle offers `setTiltAngle`,
+  `setHeightFactor`, `resize` and `destroy`. The Hero therefore mounts the full map with
+  `tilted: true` (Decision D1). City Run's own full-map overlay mounts it the same way
+  (`apps/city-run/src/views.ts`, `mountFullMap` call with `tilted: true`).
+- The kit has no "pause" call. A mounted view stops drawing only through `destroy()`, and a
+  view whose engine is not fed draws nothing new (Decision K2).
+- The street closure is a `wall` polygon added to the map text, built like the `lake` and
+  `ridge` areas in `city-layout.ts`, and loaded with `engine.loadMap(text)`.
+- One `Engine` and one simulated vehicle serve the Hero, Block the road and One map three views.
+  They read the same engine instance, which `kit/engine/docs/views-api.md` documents as
+  supported. Card previews and the Replay use their own small engines.
+- The maker's pure model files (`kit/maker/src/model/*.ts`) import only `@kit/index.js` and
+  `./`-relative siblings (no DOM, `window`, `document` or `localStorage`), and
+  `kit/maker/package.json` has no `"exports"` field. `site/` imports them by relative source
+  path, through its own `@maker` alias, without any maker change.
+
+## Glossary (design additions; `requirements.md` is authoritative)
+
+- **Hero_View_Options**: `{ tiltAngleDegrees, blockDetail, playerMarker }`, imported by the
+  Landing_Page from City Run (Decision K1). The building height factor is not part of it
+  because `mountFullMap` has no such option.
+- **Core**: the pure logic under `site/src/core/` (no DOM, no clock; runs in Node).
+- **Dom**: the thin layer under `site/src/dom/` that touches canvases, elements and events.
+- **Sim_Vehicle**: the plain `{ x, y, headingDegrees }` object that the Hero, One map three
+  views and Block the road Sections drive through City Run's `autopilotControls` and
+  `driveStep`, fed to the shared Hero_Engine every frame.
+- **Visibility_Gate**: the module that combines an `IntersectionObserver` entry and
+  `document.visibilityState` into one boolean per Section ("may this Section's views draw and
+  may its simulation advance").
+- **Mount_Group**: the Hero's mounted views. It is one handle, the tilted full map. When the
+  Visibility_Gate reports a loss, that handle is destroyed, and when it reports a return, a new
+  one is mounted on the same canvas.
+
+## Architecture
+
+```
+site/
+  index.html
+  vite.config.ts            # base: "./"; aliases @kit -> ../kit/engine/src, @maker -> ../kit/maker/src
+  vitest.config.ts          # same aliases
+  playwright.config.ts
+  package.json               # scripts: build, dev, test, test:e2e, typecheck
+  src/
+    core/                    # pure: no DOM, no clock (Node-testable)
+      page-voice.ts          # every visible sentence/label of the Landing_Page
+      palette.ts             # the one site/ colour file
+      next-place.ts          # Requirement 2.5/2.7/2.8: choose a reachable place != last
+      street-closure.ts      # Requirement 6: build the wall polygon over one road
+      lake-line.ts           # Requirement 4.6: the lake line, reusing voice.ts
+      replay-script.ts       # Requirement 9: fixed list of maker-core steps
+      replay-runner.ts       # drives Maker_Core through the script, pure
+      code-sample.source.ts  # the eight-line sample (Requirement 10); a real module
+      counts-types.ts        # the shape of the Counts_File
+    dom/
+      visibility-gate.ts     # IntersectionObserver + document.visibilityState -> boolean
+      hero.ts                # mounts/destroys the Hero full map, drives Sim_Vehicle
+      camera-return.ts       # Requirement 3.8/3.9: 2 s idle -> glide back to vehicle over 1 s
+      three-views.ts         # mounts minimap + flat full map + tilted view on Hero_Engine
+      cards.ts               # city-run / room-finder preview mounts
+      replay-view.ts         # DOM glue for the Replay (canvas, buttons)
+      block-the-road.ts      # the Street_Closure button and live line
+      skip-link.ts, focus-outline.ts, live-region.ts
+      frame-loop.ts          # the only module (with main.ts) that reads performance.now()
+      main.ts                # entry point; wires everything; reads window/document
+    generated/               # counts.json written by the Site_Build; git-ignored
+    styles.css
+  scripts/
+    counts-scan.ts           # the one scan function (test files, spec folders)
+    counts.ts                # Counts_Script; vite-node; writes src/generated/counts.json
+  tests/                     # Vitest + fast-check, Node, < 1 s per file
+  e2e/                       # Playwright, real browser
+scripts/
+  build-site.ts              # repository-root Site_Build command (`npm run build:site`)
+```
+
+`site/src/core/` never imports `site/src/dom/`; a dependency-direction test enforces this.
+`site/src/dom/*` imports City Run's modules (`apps/city-run/src/*`), the kit (`@kit/index.js`)
+and `site/src/core/*`.
+
+### Reused modules, by import path
+
+| Landing_Page needs | Imported from | Kind |
+| --- | --- | --- |
+| `HERO_VIEW_OPTIONS` (new, Decision K1), `TILT_ANGLE_DEGREES`, `BLOCK_DETAIL` | `apps/city-run/src/views.js` | named export |
+| `autopilotControls` | `apps/city-run/src/autopilot.js` | named export |
+| `driveStep`, `makeDriveWorld` | `apps/city-run/src/driving/world-step.js` | named export |
+| `FixedStepper` | `apps/city-run/src/driving/stepper.js` | named export |
+| `noWay`, `viewError`, `viewNotice`, `rerouteNotice`, `DISTANCE_UNIT_LABEL` | `apps/city-run/src/voice.js` | named export |
+| `classifyNoWayCause`, `roadSegments` | `apps/city-run/src/no-way-cause.js` | named export |
+| `palette` (City Run), `palette` (Room Finder) | `apps/city-run/src/palette.js`, `apps/room-finder/src/palette.js` | named export, hue check only |
+| City Run map text | `apps/city-run/maps/city.map.json?raw` (Vite raw import) | data |
+| Room Finder floor plan picture, map text, rooms | `apps/room-finder/assets/clinic-floor-plan.svg?url`, `apps/room-finder/maps/clinic.map.json?raw`, `apps/room-finder/src/map/clinic-layout.js` (`ENTRANCE_ID`); rooms via `Engine.getPlaces()` | data + named export |
+| `mountMinimap`, `mountFullMap`, `mountTiltedView`, `Engine`, view and engine types | `@kit/index.js` (alias of `kit/engine/src/index.ts`) | named export |
+| `addRoadPath`, `joinCrossings`, `blankDocument`, `addPlace` | `kit/maker/src/model/{junction,blank,places}.js` (via `@maker`) | named export |
+
+No file under `site/src` defines its own copy of a palette colour, a voice sentence, the tilt
+angle, the Autopilot algorithm or the driving step. `tests/no-copies.test.ts` scans `site/src`
+for the literal `TILT_ANGLE_DEGREES = 50` and, per Requirement 13.2, for each `Page_Voice`
+entry's exact text outside the Page_Voice file.
+
+## Components and Interfaces
+
+### Hero (`dom/hero.ts`)
+
+The Hero needs drag, wheel and pinch zoom, click-to-destination and keyboard camera control
+(Requirement 3). The kit provides all of these on the full map only, so **Decision D1** is:
+the Hero mounts `mountFullMap(canvas, engine, { tilted: true, ...HERO_VIEW_OPTIONS })`. The full
+map with `tilted: true` draws the same tilted, raised-block picture as `mountTiltedView`, and
+`follow()` keeps the camera on the vehicle. Two consequences:
+
+- Requirements 1.1 and 1.3 (which name `mountTiltedView`) and the glossary entries Hero and
+  Live_Canvas are amended to say "the kit's tilted full-map view" as part of this same spec
+  amendment (listed under "Decisions made on the user's behalf").
+- The One map three views Section still uses `mountTiltedView` for its tilted view, because it
+  needs no interaction.
+
+`FullMap` ignores `heightFactors`, so Hero buildings use the kit's default height factor, not
+City Run's `building: 1.2`. This is a small visual difference and is reported at the Early_Look.
+
+```ts
+export interface HeroDeps {
+  engine: Engine;                    // the shared Hero_Engine
+  canvas: HTMLCanvasElement;         // Live_Canvas of the Hero
+  liveRegion: HTMLElement;
+  guidanceLine: HTMLElement;
+  services?: Partial<MountServices>; // tests pass fake requestFrame etc.
+  reducedMotion: boolean;
+}
+export interface HeroHandle {
+  destroy(): void;  // called on a Visibility_Gate loss
+  remount(): void;  // mounts again on the same canvas, then calls follow()
+}
+export function mountHero(deps: HeroDeps): HeroHandle;
+```
+
+```ts
+// core of mountHero
+const handle = mountFullMap(deps.canvas, deps.engine, {
+  tilted: true,
+  tiltAngleDegrees: HERO_VIEW_OPTIONS.tiltAngleDegrees,
+  blockDetail: { ...HERO_VIEW_OPTIONS.blockDetail },
+  playerMarker: HERO_VIEW_OPTIONS.playerMarker,
+  onSelect: (selection) => handleSelection(selection), // sets the destination or shows the lake/no-way line
+  liveRegion: deps.liveRegion,
+  services: deps.services,
+});
+if (isViewError(handle)) { showHeroError(viewError(handle.message)); return inertHandle; }
+handle.follow();
+```
+
+`camera-return.ts` (Decision D4) wraps the handle's `pan` and `zoomAt` calls. After 2 s without
+camera input it glides the camera to the vehicle over 1 s by repeated `pan` calls with shrinking
+deltas, then calls `follow()` once the distance is under 1 px. A new gesture cancels the glide.
+`follow()` alone is not used for the glide because it recentres instantly.
+
+### Vehicle simulation (`core/next-place.ts`, `dom/hero.ts`)
+
+```ts
+export interface NextPlaceInput {
+  places: readonly PlaceData[];
+  currentPlaceId: string | undefined;     // the place just reached
+  canReach: (place: PlaceData) => boolean; // injected engine probe
+  rng: () => number;                       // injected, so tests are deterministic
+}
+export function pickNextPlace(input: NextPlaceInput): PlaceData | undefined;
+```
+
+The Landing_Page has its own small picker instead of City Run's `pickDestination`.
+`pickDestination` skips every place closer than `DEFAULT_MIN_DISTANCE = 200` world units to the
+car (verified in `apps/city-run/src/run/picker.ts`); the Landing_Page only needs "a different
+place with a route", and the picker lives in `site/src/core` because it is page logic, not an
+application change.
+
+`dom/hero.ts` per frame, called from `frame-loop.ts`:
+
+```ts
+for (const stepMs of stepper.advance(dtMs)) {
+  vehicle = driveStep(world, vehicle, autopilotControls(vehicle, engine.getRemainingRoute()), stepMs);
+}
+engine.feedPosition(vehicle, nowMs);
+if (engine.getGuidance().arrived) {
+  const next = pickNextPlace({ places: engine.getPlaces(), currentPlaceId: lastPlaceId, canReach, rng });
+  if (next) { engine.setDestination({ placeId: next.id }); lastPlaceId = next.id; }
+  else showGuidanceLine(pageVoice.noDestination());  // Req 2.7
+}
+```
+
+### Visibility_Gate (`dom/visibility-gate.ts`)
+
+```ts
+export interface VisibilityGate {
+  isVisible(): boolean;
+  onChange(cb: (visible: boolean) => void): () => void; // returns unsubscribe
+  destroy(): void;
+}
+export function createVisibilityGate(
+  element: Element,
+  services?: { observeIntersection?: typeof IntersectionObserver; doc?: Document },
+): VisibilityGate;
+```
+
+`isVisible()` is `intersectionRatio > 0 && document.visibilityState === "visible"`. Each Section
+has its own gate on its own container, so Requirements 5.3/5.4, 7.4/7.5, 8.8 and 9.10 are
+independent per Section. The Hero destroys and remounts its handle (Decision K2). The other
+Sections stop calling `feedPosition` and `advance` while hidden.
+
+### Street_Closure (`core/street-closure.ts`, `dom/block-the-road.ts`)
+
+City Run's streets carry no names (`city-layout.ts`: "Streets carry no names"). The map has a
+real place named "Clock Hall" (`id: "clock-hall"`, at x 108, y 242), beside node `n-1-2`. The
+closed street is the road `r-n-1-2-n-1-3` (a `side` road from `n-1-2` at 100, 250 to `n-1-3` at
+100, 350, present in `city.map.json`). The button names the street by the place beside it
+(Decision D2): "Close the street by Clock Hall".
+
+```ts
+export const CLOSED_ROAD_ID = "r-n-1-2-n-1-3";
+export const CLOSURE_PLACE_ID = "clock-hall";
+export function withStreetClosed(mapText: string): string; // adds one wall polygon
+```
+
+`withStreetClosed` parses the text, appends one `blockedAreas` entry `{ id: "street-closure",
+kind: "wall", polygon }` where the polygon is a rectangle x 94 to 106, y 290 to 310 across the
+middle of `CLOSED_ROAD_ID`, and returns `JSON.stringify(parsed, null, 2)`. The rectangle crosses
+only that road. Opening the street loads the original text, which `dom/block-the-road.ts` keeps
+in a variable, so the round trip of Requirement 6.10 holds exactly.
+
+`engine.loadMap` clears the route and the position (`getPosition()` is empty after a load), so
+after each load `block-the-road.ts` asks the Hero to call `feedPosition` with the Sim_Vehicle and
+`setDestination` with the previous destination before the next frame.
+
+**Which line is shown.** City Run's `voice.ts` has no function that says a street is closed or
+open. Its functions are `rerouteNotice()` ("Wrong turn, no drama. New route found. Keep going."),
+`noWay(cause, engineMessage)`, `viewNotice(message)` ("Dispatch notes: ..."), and the run, result
+and help lines. The mapping is:
+
+| Situation | Line | Source |
+| --- | --- | --- |
+| Street closed (Req 6.5) | `viewNotice(notice.message)`, where `notice` is the first entry in `engine.getBlockedRoads()` whose `roadId` is `CLOSED_ROAD_ID` | City Run wrapper around the Engine's own notice text; no new sentence |
+| Street open (Req 6.6) | `pageVoice.streetOpen()` | Page_Voice; Requirement 6.6 does not limit this line to City Run lines |
+| No way after closing (Req 6.7, 6.8) | `noWay("other", engineMessage)` | City Run voice, with the Engine's no-way message |
+| Route replanned, still reachable | none beyond the closed line | `rerouteNotice()` is not used: it says the driver took a wrong turn, which is untrue here |
+
+This satisfies Requirement 6.5 and 12.2 without a new sentence in City Run's voice and without
+a change to `voice.ts`. The wording of the closed line is whatever the Engine's notice says, so
+a test reads it from the engine instead of hard-coding it (Decision D3, flagged for review).
+
+### Lake line (`core/lake-line.ts`)
+
+A click on the lake is detected by testing the click point against the `lake` blocked area read
+from the loaded map (`engine.getMap().blockedAreas`), and the line is `noWay("lake",
+engineMessage)` with the engine's own message passed through. The joke text ("The lake
+disagrees.") already lives in `voice.ts` and is reused unchanged.
+
+### Three views (`dom/three-views.ts`)
+
+```ts
+export function mountThreeViews(deps: {
+  engine: Engine;   // the SAME Hero_Engine instance (Requirement 7.2)
+  canvases: { mini: HTMLCanvasElement; flat: HTMLCanvasElement; tilted: HTMLCanvasElement };
+  liveRegion: HTMLElement;
+  gate: VisibilityGate;
+}): { destroy(): void };
+```
+
+The three mounts are `mountMinimap`, `mountFullMap` (`tilted: false`) and `mountTiltedView`. They
+read the same engine and each redraws when the engine's versions change, so position, route and
+destination stay equal across views (Requirements 7.2, 7.3). A click on the flat full map sets
+the destination on the engine in the normal way.
+
+### Cards (`dom/cards.ts`)
+
+- City Run card: a small `Engine` loaded with the City Run map text, `mountTiltedView`, and one
+  fixed Sim_Vehicle position. It shows ground, roads and the player marker (Requirement 8.2).
+- Room Finder card: a small `Engine` loaded with `clinic.map.json`, `mountFullMap` with the
+  floor plan picture decoded by `decodePicture` from `apps/room-finder/src/picture.ts`, and a
+  fixed destination from `ENTRANCE_ID` to one room, so the preview shows the picture, one route
+  line and one room name (Requirement 8.3).
+
+Both previews are gated by the Visibility_Gate. If time is short they draw one static frame
+(see "What to cut first").
+
+### Replay (`core/replay-script.ts`, `core/replay-runner.ts`, `dom/replay-view.ts`)
+
+```ts
+export interface ReplayRoadStep { kind: "road"; points: Array<{ x: number; y: number }>; roadKind: RoadKind }
+export interface ReplayPlaceStep { kind: "place"; at: { x: number; y: number }; name: string; category: string }
+export type ReplayStep = ReplayRoadStep | ReplayPlaceStep;
+export const REPLAY_SCRIPT: readonly ReplayStep[]; // hand-written, at most 6 roads and 2 places
+
+export function applyReplayStep(doc: MakerDocument, step: ReplayStep): MakerDocument;
+export function runReplayScript(blankSize: { width: number; height: number }): MakerDocument[]; // one Document per step
+```
+
+A `"road"` step calls `addRoadPath` then `joinCrossings`; a `"place"` step calls `addPlace`. Each
+resulting `Document` is serialized with the kit's `saveMap`, loaded into a small Replay `Engine`
+with `loadMap`, and drawn with a flat `mountFullMap`. A `LoadResult` with `errors` stops the
+Replay and shows the last good map as a still (Requirement 9.7). No `Date.now`, `Math.random` or
+DOM call is in `runReplayScript`'s call graph, so two runs give byte-identical text
+(Requirement 9.8).
+
+### Counts (`scripts/counts-scan.ts`, `scripts/counts.ts`, `core/counts-types.ts`)
+
+```ts
+export interface Counts { testCount: number; specCount: number; }
+```
+
+The universe is one function, `scanRepository(root): Counts`, in `scripts/counts-scan.ts`. Both
+`scripts/counts.ts` and `tests/counts-match.test.ts` call it, so the two cannot drift.
+
+- **Test files**: every `*.test.ts` file under the repository root, skipping `node_modules`,
+  `dist`, `dist-site` and `.work`. These are the real locations today: `apps/city-run/tests`,
+  `apps/room-finder/tests`, `kit/engine/tests` (with `helpers` and `views`), `kit/maker/tests`,
+  `kit/demo/tests`, `kit/scripts`, `kit/scripts/hooks` and `scripts/hooks`. Playwright files
+  (`e2e/*.spec.ts`) are not counted, because they are not part of the default suite.
+- **Counting rule (conservative)**: a case is one call to `it(` or `test(`. A call to
+  `it.each(` or `test.each(` counts the rows of its argument when that argument is a literal
+  array, and 1 otherwise. The scan never counts more than the cases that really exist.
+- **Spec count**: folders directly under `.kiro/specs/` that contain `requirements.md`,
+  `design.md` and `tasks.md`.
+
+`scripts/counts.ts` writes `site/src/generated/counts.json`. `dist-site/` and
+`site/src/generated/` are added to the root `.gitignore` (today it lists `node_modules/`,
+`dist/`, `.work/`, `test-results/`, `playwright-report/`). `dom/main.ts` does a static
+`import counts from "../generated/counts.json"`, which Vite inlines, so the page makes no
+request for it (Requirement 16.3). `site/` `npm test` and `npm run build` fail with a plain
+message when the file is missing; `npm run build:site` creates it first.
+
+`tests/counts-match.test.ts` calls `scanRepository` itself and asserts that the rendered page
+text contains exactly those two numbers, naming the figure that differs (Requirement 10.7).
+
+### Code_Sample (`core/code-sample.source.ts`)
+
+The sample is a real module of exactly eight lines. It imports from `@kit/index.js`, the
+specifier City Run, Room Finder and the maker use for the kit's public entry (`kit/engine/src/index.ts`,
+mapped by the alias in each `vite.config.ts` and `vitest.config.ts`). It reads no clock and
+passes timestamp `0`. The methods are the ones documented in `kit/engine/docs/api.md`:
+`loadMap`, `feedPosition`, `setDestination`, `getRoute`.
+
+```ts
+import { Engine } from "@kit/index.js";
+export function findRoute(mapText: string, placeId: string) {
+  const engine = new Engine();
+  if ("errors" in engine.loadMap(mapText)) return undefined;
+  engine.feedPosition({ x: 0, y: 0, headingDegrees: 0 }, 0);
+  engine.setDestination({ placeId });
+  return engine.getRoute();
+}
+```
+
+The page shows the raw text of this file (`import sample from "../core/code-sample.source.ts?raw"`
+in `dom/main.ts`). `tests/code-sample.test.ts` does three things:
+
+1. imports the same file as a module (the Vitest alias resolves `@kit`) and calls
+   `findRoute(cityMapText, "clock-hall")`, asserting that it returns a `Route`, and that
+   `findRoute("not a map", "clock-hall")` returns `undefined`;
+2. imports the same file with `?raw`, asserts it has exactly eight lines and imports only from
+   `@kit/index.js` (Requirement 10.9);
+3. asserts that the code block on the built page equals that raw text character for character.
+
+Because the page text and the executed code are one file, they cannot differ.
+
+### Page_Voice and Palette (`core/page-voice.ts`, `core/palette.ts`)
+
+Same shape as City Run's `voice.ts` and `palette.ts`: one object of named functions for every
+sentence, and one object of colour tokens plus `textPairs` and `linePairs` arrays that the
+contrast test iterates (the pattern in `apps/room-finder/src/palette.ts`).
+`tests/palette-hue.test.ts` converts each non-neutral hex to HSL and checks a circular hue
+distance of at most 20 degrees to one hue in either application palette (Requirement 13.5).
+
+### Accessibility and reduced motion
+
+- `skip-link.ts`: the first focusable element; `href="#block-the-road"`; moves focus with
+  `tabindex="-1"` and `.focus()` (Requirement 14.8).
+- `live-region.ts`: one `aria-live="polite"` element per Section that needs one. A pure helper
+  `announceThrottled(el, text, nowMs)` in `core/announce-throttle.ts` decides whether to write:
+  at most one change per 2 seconds, and none when the text is unchanged (Requirement 14.6).
+- `focus-outline.ts` reads the kit's `FOCUS_INDICATOR` values (colour, width, offset) from
+  `accessibility.ts` and applies them as CSS custom properties.
+- Reduced motion is read once in `dom/main.ts` with `matchMedia("(prefers-reduced-motion:
+  reduce)")` and passed down as a boolean.
+
+## Data Models
+
+No new persisted data model. The Landing_Page reads the kit's `EngineMap`, `PlaceData` and
+`Route` types, City Run's `Palette`, and Room Finder's room data, all unchanged. The only new
+build artifact is `Counts`, and `REPLAY_SCRIPT` is an in-memory literal.
+
+```ts
+// core/page-voice.ts shape (illustrative)
+export interface PageVoice {
+  heroHeadline(): string;
+  heroSentence(): string;
+  noDestination(): string;
+  streetOpen(): string;
+  closeButtonLabel(): string;   // "Close the street by Clock Hall"
+  openButtonLabel(): string;
+  threeViewsLabel(view: "minimap" | "flat" | "tilted"): string;
+  cardSentence(app: "cityRun" | "roomFinder"): string;
+  cardAlt(app: "cityRun" | "roomFinder"): string;
+  footerCredits(): string;
+  skipLinkLabel(): string;
+}
+```
+
+The place name in the button labels comes from the map (`engine.getPlaces()`), not from a typed
+copy.
+
+## Kit and application support
+
+| # | Question | Finding | Action |
+| --- | --- | --- | --- |
+| 1 | Hero view options exported? | `TILT_ANGLE_DEGREES` and `BLOCK_DETAIL` are exported from `apps/city-run/src/views.ts`. `"vehicle"` is an inline literal in several mount calls. | **K1**: add one line `export const HERO_VIEW_OPTIONS = { tiltAngleDegrees: TILT_ANGLE_DEGREES, blockDetail: BLOCK_DETAIL, playerMarker: "vehicle" } as const;`. No existing code is changed. Its own commit with a test pinning the shape. |
+| 2 | Pause a mounted view? | No pause or resume on any handle. `destroy()` removes the frame loop. A view only redraws when an engine version changes. | **K2**: the Hero destroys its handle on a Visibility_Gate loss and mounts a new one on return, then calls `follow()`. Other Sections stop feeding their engine, so their views draw no new frames. No kit change. |
+| 3 | Camera, click and keyboard from the public API? | Only the full map has `pan`, `zoomAt`, `fit`, `follow`, `isFollowing`, `onSelect` and built-in pointer, wheel, touch and key bindings. | **D1** and **D4** above. No kit change. |
+| 4 | Street closure and lake line sourcing? | `blockedAreas` entries are plain `{ id, kind, polygon }`. The `lake` area has `kind: "water"`. `classifyNoWayCause` and `voice.noWay` exist. The engine returns a `Notice` (`roadId`, `blockedAreaId`, `message`) for each road left out. | Reused as described above. No change. |
+| 5 | One engine for several views? | `MinimapEngine` and `FullMapEngine` are read interfaces. Several mounts on one engine are documented. | No change. |
+| 6 | Counts definition and location? | Test files sit in the folders listed under "Counts". | New scripts as described above. |
+| 7 | Maker model importable by source path? | Yes (see Overview). | `@maker` alias in `site/` config only. |
+| 8 | Eight-line Code_Sample as a tested source file? | `?raw` imports of repository data files are already used. | `core/code-sample.source.ts` as described above. |
+| 9 | Sub-path serving? | `city-run`, `room-finder` and `maker` each use `base: "./"`. | `site/vite.config.ts` uses `base: "./"`. |
+| 10 | Module layout, voice, palette, accessibility conventions? | Set by City Run and Room Finder. | Followed. |
+| 11 | Test conventions? | `fc.assert(fc.property(...), { numRuns: 100 })`; Playwright `projects` split desktop and phone; `apps/city-run/e2e/frame-time.spec.ts` collects frame gaps and writes JSON; `kit/maker/scripts/timing.ts` is the three-at-once timing harness. | Followed; see "Testing Strategy". |
+
+## Site build (`scripts/build-site.ts`, root `package.json`)
+
+```ts
+// scripts/build-site.ts (run with `npm run build:site` from the repository root)
+// 1. run scripts/counts.ts (vite-node) -> writes site/src/generated/counts.json
+//    - on failure: print its message, exit 1, build nothing else (Req 10.8, 17.4)
+// 2. build city-run, room-finder, maker, then site, each with `npm run build --prefix <path>`
+//    - on any failure: print which build failed, exit 1, delete any partial dist-site/ (Req 17.6, 17.7)
+// 3. assemble dist-site/: site dist at the root, then city-run/, room-finder/, maker/ (Req 17.2)
+// 4. verify every entry page landed; otherwise exit 1 (Req 17.7)
+```
+
+The root `package.json` (today only `test:hooks`) gains `"build:site": "vite-node
+scripts/build-site.ts"` and a root dev dependency on `vite-node`.
+
+`site/e2e/sub-path.spec.ts` starts its own Node `http.createServer` in `beforeAll`, serving
+`dist-site/` under a prefix such as `/demo/kit/`, and asserts that the four entry pages load with
+zero failed requests and zero page errors (Requirements 16.2, 17.10).
+
+## Error Handling
+
+- Hero mount refusal (`ViewError`): shown with City Run's `viewError(message)` in the Hero's
+  error slot; other Sections mount independently (Requirement 1.7).
+- Map load failure (`loadMap` returns `{ errors }`): shown with `mapLoadError` (City Run's
+  voice); the Hero draws nothing and the other Sections stay readable (Requirement 1.6).
+- No route to the next place: a Page_Voice line in the Guidance_Line, no `setDestination`, the
+  vehicle stays put (Requirement 2.7). Fewer than 2 places: a Page_Voice line and no
+  `setDestination` call (Requirement 2.8).
+- Street closure leaves no way: the `noWay("other", ...)` line, no route drawn, the button
+  stays usable (Requirements 6.7, 6.8).
+- Card picture or map load failure: the card's Text_Alternative replaces the canvas, using the
+  hide/show pattern of `apps/room-finder/src/page-shell.ts` (Requirement 8.5).
+- Replay step rejected by the Engine: the timer stops, the last good map is shown as a still, and
+  a Page_Voice message says the Replay could not play (Requirement 9.7).
+- Counts script failure: `build-site.ts` prints the script's message and exits 1 before any
+  other build (Requirements 10.8, 17.4).
+- Missing link target (Requirement 4.8): the Site_Build verifies that every linked entry page
+  exists. At run time the button handler only shows a Page_Voice message if navigation fails.
+
+## Testing Strategy
+
+**Unit and property split.** Unit tests cover examples, edge cases and DOM wiring. Property
+tests (fast-check, `numRuns: 100`) cover the six properties below. Property files are
+`site/tests/*.property.test.ts`. Each property test carries the comment
+`Feature: landing-page, Property N: <title>`.
+
+### Acceptance criteria prework
+
+Most criteria of Requirements 1 to 17 are DOM, visual or timing criteria (mount wiring, layout,
+contrast, frame time) and are covered by unit tests or Playwright checks. The criteria that hold
+"for all inputs" are the four in Requirement 18.2 and two more: the lake-click line, and the
+counts scan never overstating.
+
+## Correctness Properties
+
+*A property is a characteristic or behavior that should hold true across all valid executions of
+a system — essentially, a formal statement about what the system should do. Properties serve as
+the bridge between human-readable specifications and machine-verifiable correctness guarantees.*
+
+### Property 1: Next destination differs and is reachable
+
+For all non-empty lists of places with at least one other place reachable from the current
+position, and any place just reached, `pickNextPlace` returns a place whose id differs from the
+place just reached and for which `canReach` returns true.
+
+**Validates: Requirements 2.5, 18.2**
+
+### Property 2: Street closure round trip
+
+For all valid map texts (the City Run map and generated variants of it), loading the text
+produced by `withStreetClosed` and then loading the original text again into the same engine
+gives a map deep-equal to loading the original text directly, and the closed map leaves out
+`CLOSED_ROAD_ID` while the original does not.
+
+**Validates: Requirements 6.2, 6.3, 6.10, 18.2**
+
+### Property 3: Every Replay step yields a loadable map
+
+For all prefixes of `REPLAY_SCRIPT` (length 1 to the full script), the `Document` produced by
+`runReplayScript` after that prefix, serialized and given to `engine.loadMap`, loads without
+errors.
+
+**Validates: Requirements 9.6, 18.2**
+
+### Property 4: Replay determinism
+
+For two independent calls to `runReplayScript` with the same blank size, the lists of `Document`s
+are deep-equal at every index, and the serialized text of each is byte-identical.
+
+**Validates: Requirements 9.8, 18.2**
+
+### Property 5: Counts scan never overstates
+
+For all synthetic test-file texts built with a known number of `it(`, `test(` and
+`it.each([...])` calls, the scan's count is at most the true number of cases, and equal when
+every `it.each` argument is a literal array.
+
+**Validates: Requirements 10.5**
+
+### Property 6: Lake click always gives the lake line
+
+For all points inside the `lake` polygon, the click handler returns `noWay("lake", message)`,
+and for all points outside the polygon's bounding box it does not return a lake line. Points
+are sampled by rejection against a point-in-polygon test.
+
+**Validates: Requirements 4.6**
+
+### Testing Strategy (continued)
+
+**Timing budget** (Requirements 18.3, 18.4): `site/tests` runs under Vitest with
+`environment: "node"`. The one-second budget alone and with three suites at once is checked the
+way `kit/maker/scripts/timing.ts` checks it. `site/scripts/timing.ts` reuses
+`kit/maker/scripts/timing-core.ts` by relative import and points it at `site/tests`
+(`npm run test:timing` in `site/`).
+
+**Unit tests**:
+- Hero mount refusal message routing (fake `mountFullMap` returning a `ViewError`), and the
+  Hero mount call receiving `tilted: true` plus the `HERO_VIEW_OPTIONS` values.
+- `withStreetClosed` on the real City Run map: `getBlockedRoads()` lists exactly
+  `CLOSED_ROAD_ID`, every place is still reachable from the depot, and `clock-hall` exists in
+  the map with the name the button label uses.
+- Street lines: the closed line equals `viewNotice(<engine notice message>)`; the no-way line
+  equals `noWay("other", ...)`; no sentence is typed in `site/` for the closed line.
+- Counts: a fixed, hand-counted sample set of test files matches the scanner exactly; the
+  scanner's universe equals the folders listed under "Counts".
+- Code_Sample: the three checks listed under "Code_Sample".
+- Page_Voice scan, palette scan and no-copies scan, following City Run's `voice.test.ts`
+  pattern.
+- `camera-return.ts`: starts after 2 s idle, cancels on new input, ends at `follow()` within 1 s
+  of fake-clock time.
+- Visibility_Gate: fake `IntersectionObserver` and fake `document.visibilityState`; `isVisible()`
+  combines both and `onChange` fires once per transition.
+- `.gitignore` contains `dist-site/` and `site/src/generated/` and does not ignore `.kiro`.
+
+**Playwright checks** (`site/e2e/`, separate command `npm run test:e2e`):
+- `drag-and-zoom.spec.ts`: real mouse drag and wheel; the grabbed point stays within 2 px.
+- `click-place.spec.ts`: real click on a place; the Guidance_Line updates within one frame.
+- `block-the-road.spec.ts`: real click; the live region announces the line and the route length
+  changes (read through a test probe, as in `apps/city-run/e2e`).
+- `reduced-motion-play.spec.ts`: `reducedMotion: 'reduce'`; still frame and Play button; the
+  Hero starts only on activation.
+- `hidden-then-shown.spec.ts`: page visibility override through the DevTools protocol; the first
+  frame after showing is drawn within 1 second (Requirement 18.6).
+- `hero-buttons.spec.ts`: each of the three buttons by click, tap and Enter or Space.
+- `sub-path.spec.ts`: as described under "Site build".
+- `frame-time.spec.ts`: follows `apps/city-run/e2e/frame-time.spec.ts` (collect
+  `requestAnimationFrame` gaps, drop the first, report median, p95, max, mean, write JSON) at
+  1280 px and 375 px, at least 300 frames after at least 60 warm-up frames. Unlike City Run's
+  measurement-only test, this one asserts `median <= 17` per width (Requirements 15.2, 15.3);
+  a failing width is reported plainly and the limit is not raised.
+
+**Default suite budget**: `site`'s own `npm test` runs a small pure core and is expected to take
+a few seconds; the repository default suite stays under 60 seconds.
+
+## Decisions made on the user's behalf
+
+All decisions below were approved by the reviewer, and their amendments are applied to `requirements.md` and `tasks.md` in the same commit as this note.
+
+- **D1 (approved; amendment applied)**: the Hero mounts `mountFullMap({ tilted:
+  true, ...HERO_VIEW_OPTIONS })`, not `mountTiltedView`. Criteria affected: Requirement 1.1
+  ("mounted with the kit's `mountTiltedView`") and 1.3 (same wording for the view options),
+  and the glossary entries **Hero** and **Live_Canvas**. The amendment replaces "the kit's
+  `mountTiltedView`" with "the kit's tilted full-map view" in all four places. The One map three
+  views Section (Requirement 7) keeps `mountTiltedView`. Consequence: buildings in the Hero use
+  the kit's default height factor, because `mountFullMap` has no `heightFactors` option.
+- **D2 (approved; amendment applied)**: City Run's streets have no names, so
+  the closed street is identified by the place beside it. The closed road is
+  `r-n-1-2-n-1-3`, next to the real place "Clock Hall" (`clock-hall`), and the button label is
+  "Close the street by Clock Hall". Criterion affected: Requirement 6.1 ("the street name SHALL
+  appear in the button label") becomes "the name of the place beside the street SHALL appear in
+  the button label". No street name is invented.
+- **D3 (approved; amendment applied to Requirements 6.5, 6.6 and 12.2)**: City Run's voice has no line that says a street is closed or open. The
+  closed line is `viewNotice(<the Engine's notice message for the closed road>)`, which uses
+  City Run's wrapper and the Engine's own text and adds no new sentence, so it meets
+  Requirements 6.5 and 12.2. The open line is a Page_Voice sentence, which Requirement 6.6
+  allows. If the reviewer wants a fixed City Run sentence for "closed", the alternative is to add
+  one function to `voice.ts`, which is more than the export-line-only change that Requirement
+  12.4 allows and would need its own amendment.
+- **D4 (approved)**: the return to the vehicle (Requirement 3.8) is a 1 s glide built in `camera-return.ts`,
+  because the kit's `follow()` recentres instantly.
+- **K1 (approved)**: one new export line `HERO_VIEW_OPTIONS` in `apps/city-run/src/views.ts` (own commit,
+  with a shape test). It omits `heightFactors` (see D1).
+- **K2 (approved)**: the Hero destroys and remounts its handle when hidden or off screen; other Sections stop
+  feeding their engine.
+- **Counts rule (approved)**: the Counts scan deliberately under-counts rather than risk over-counting, so the page cannot
+  overstate test coverage.
+
+## What to cut first
+
+1. **Draw your own** (Requirement 9): reduce to a still of a small pre-drawn map plus the button.
+   Requirement 19.7 names this as the first reduction, and the report must say so when done.
+2. **Card live previews** (Requirements 8.2, 8.3): draw one static frame at mount and no more,
+   keeping the picture, route line and room or place name.
+3. **Landing_Page keyboard extras**: drop any keyboard feature beyond the full map's built-in
+   keys, including keyboard variants of the camera glide.
+
+## Changes inside the kit, the applications or the maker
+
+| Change | File | Commit |
+| --- | --- | --- |
+| Export `HERO_VIEW_OPTIONS` (K1): one new export line, no existing code changed | `apps/city-run/src/views.ts` | `City Run: export the Hero view options` with a test that pins the new export's shape |
+
+No other kit, application or maker source file is changed by this spec. A kit defect found during
+implementation is fixed in its own commit (fix and its tests) and listed here and in the
+checkpoint report (Requirements 12.3, 12.4).
