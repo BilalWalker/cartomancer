@@ -1,0 +1,15 @@
+{
+  "project": "phone",
+  "rowMin": 0.3112960343123708,
+  "rowMax": 0.41094767690452794,
+  "blocksMin": 2.0349850019401856,
+  "blocksMax": 2.0349850019401856,
+  "found": {
+    "pixels": 85,
+    "drawnRow": 0.4077784637093218,
+    "drawnColumn": 0.4966117647058823,
+    "probeRow": 0.41252545041636934,
+    "probeColumn": 0.5,
+    "scale": 2
+  }
+}

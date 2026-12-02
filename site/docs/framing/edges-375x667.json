@@ -1,0 +1,18 @@
+{
+  "left": {
+    "drags": 5,
+    "gap": 0
+  },
+  "right": {
+    "drags": 9,
+    "gap": -4.547473508864641e-13
+  },
+  "top": {
+    "drags": 1,
+    "gap": 0
+  },
+  "bottom": {
+    "drags": 1,
+    "gap": 0
+  }
+}

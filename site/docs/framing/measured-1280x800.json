@@ -1,0 +1,15 @@
+{
+  "project": "desktop",
+  "rowMin": 0.5530467008811977,
+  "rowMax": 0.6,
+  "blocksMin": 4,
+  "blocksMax": 4,
+  "found": {
+    "pixels": 37,
+    "drawnRow": 0.5953378378378378,
+    "drawnColumn": 0.4985430743243243,
+    "probeRow": 0.6,
+    "probeColumn": 0.5,
+    "scale": 1
+  }
+}

@@ -7,6 +7,7 @@ import { mountHero } from "./hero.js";
 import { gateHero, watchHeroResize } from "./hero-gating.js";
 import { createLiveRegion } from "./live-region.js";
 import { createPlayButton, wirePlayButton } from "./play-button.js";
+import { createHeroProbe, installHeroProbe } from "./test-probe.js";
 import { createVisibilityGate } from "./visibility-gate.js";
 
 /** Sets every palette colour as a CSS custom property on the page root. */
@@ -55,8 +56,9 @@ function startHero(doc: Document, reducedMotion: boolean): void {
   const line = doc.getElementById(GUIDANCE_LINE_ID);
   const announceRegion = createLiveRegion(doc, HERO_LIVE_ID);
   canvas.insertAdjacentElement("afterend", announceRegion);
+  const engine = createHeroEngine();
   const hero = mountHero({
-    engine: createHeroEngine(),
+    engine,
     canvas,
     errorSlot,
     announceRegion,
@@ -71,6 +73,9 @@ function startHero(doc: Document, reducedMotion: boolean): void {
       canvas.focus();
     });
   }
+  installHeroProbe(window as { __test?: unknown }, window.location.search, () =>
+    createHeroProbe({ hero, engine, canvas }),
+  );
   const loop = createFrameLoop({ onFrame: (dtMs, nowMs) => hero.frame(nowMs, dtMs) });
   const gate = createVisibilityGate(canvas);
   gateHero(hero, loop, gate, doc.visibilityState === "visible");
