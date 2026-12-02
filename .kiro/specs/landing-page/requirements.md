@@ -8,6 +8,8 @@ The page uses the kit's public API only and imports what City Run, Room Finder a
 
 **Scope after the amendment.** This spec builds the Hero (full-bleed, close zoom), the root Site_Build with its sub-path browser check, the Block the road Section and the One map three views Section. The Two apps one kit cards (Requirement 8), Draw your own (Requirement 9), In the box with the Counts_Script (Requirement 10), the Footer (Requirement 11) and the final measurements are OUT OF SCOPE: the owner builds them afterwards as further sections. The page structure keeps this possible: `main` holds a list of Sections, and each Section is its own module and its own element.
 
+**Last hero round (amendment).** Three changes to the Hero, all inside `site/`, with no change to the kit, the applications or the maker: (1) a plain mouse wheel over the Hero scrolls the page, and the map zooms with Ctrl+wheel, the two-finger pinch, the `+` and `-` keys and two on-canvas zoom buttons (Requirements 3.2, 3.13 to 3.15, 14.5); (2) the Hero opens close on the Vehicle from its first drawn frame (Requirement 1.13); (3) the rule that no ground outside the City_Map may show is dropped, ground outside the map is drawn in the City_Map's ground colour, and the Vehicle on the Vehicle_Row and inside the canvas comes first (Requirements 1.9, 1.11, 1.12, 2.4).
+
 ## Glossary
 
 - **Landing_Page**: the page in `site/` that a visitor opens first; the system described by this document.
@@ -28,6 +30,11 @@ The page uses the kit's public API only and imports what City Run, Room Finder a
 - **Hero_Band**: the dark gradient band over the lower part of the Hero canvas that carries the headline, the sentence, the Guidance_Line and the three buttons.
 - **Block_Width**: the distance between two neighbouring parallel streets of the City_Map in world units, measured from the City_Map; four blocks across are about four times that distance.
 - **Vehicle_Row**: the vertical position of the Vehicle on the Hero canvas, as a fraction of the canvas height measured from the top.
+- **Follow_Range**: the zoom range of the Hero while it follows the Vehicle: the zoom at which the canvas width spans between 2 and 4.5 Block_Widths (the zoom the Hero sets itself is 4 Block_Widths, `zoomForBlocks`), held within the kit's own zoom limits.
+- **Opening_Frame**: the first frame the Hero draws on its canvas after the page loads, after the page is shown from a hidden tab, and after the Hero is destroyed and mounted again.
+- **Zoom_Buttons**: the two real buttons on the Hero canvas, one that zooms in (plus) and one that zooms out (minus).
+- **Wheel_Hint**: the short line from the Page_Voice that tells the visitor how to zoom, shown the first time a plain wheel passes over the Hero canvas.
+- **Hero_Ground**: the ground colour of the City_Map: the `ground` colour of City Run's palette, carried in the map file's `style` and drawn by the kit's tilted view under the whole canvas below the horizon, so ground outside the City_Map is drawn in it.
 - **Live_Canvas**: a canvas on which the Landing_Page runs a kit view or the maker's drawing core. The Live_Canvas of the Hero runs the kit's tilted full-map view (`mountFullMap` with `tilted: true`); the Live_Canvases of the One map three views Section run `mountMinimap`, `mountFullMap` and `mountTiltedView`.
 - **Text_Alternative**: a description in text that a screen reader reads for a Live_Canvas.
 - **Visible**: a Section whose canvas intersects the viewport while the tab is shown.
@@ -60,10 +67,12 @@ The page uses the kit's public API only and imports what City Run, Room Finder a
 6. IF the City_Map cannot be loaded, THEN THE Landing_Page SHALL show the Engine's plain error message, naming the problem, in the Hero's area, SHALL draw no part of the City_Map on the Live_Canvas, and SHALL keep every other Section readable and its links working.
 7. IF the kit refuses the mount of a view, THEN THE Landing_Page SHALL show the kit's plain refusal message in the Section of that view, SHALL leave no partly drawn view in that Section, and SHALL keep every other Section working.
 8. WHERE the visitor's browser setting asks for reduced motion, THE Hero SHALL draw the tilted view as a still frame and SHALL NOT animate it.
-9. WHILE the Hero is running, THE Hero SHALL keep the camera zoomed in so that the visible width of the canvas spans between 3.5 and 4.5 Block_Widths, except where Requirement 1.11 needs a closer zoom; WHERE Requirement 1.11 needs a closer zoom, THE Hero SHALL use the smallest visible width that Requirement 1.11 allows, and that visible width SHALL be at least 2 Block_Widths at every viewport width from 375 px to 2560 px, and SHALL be between 3.5 and 4.5 Block_Widths at a viewport of 1280 by 800 px. Requirement 1.11 has priority over this criterion.
+9. WHILE the Hero is running and the camera follows the Vehicle, THE Hero SHALL keep the camera at the Follow_Range, so that the visible width of the canvas spans between 3.5 and 4.5 Block_Widths at a viewport of 1280 by 800 px and at least 2 and at most 4.5 Block_Widths at every viewport width from 375 px to 2560 px. WHEN the visitor has zoomed the camera (Requirement 3.2), THE Hero SHALL keep the zoom the visitor set while the camera returns to the Vehicle (Requirement 3.8). The map bounds do not limit the zoom.
 10. THE Hero SHALL keep the headline, the sentence, the Guidance_Line and the three buttons over the Hero canvas on the Hero_Band, so that at 1280 by 800 px and at 375 by 667 px no part of the Hero (canvas, headline, sentence, Guidance_Line or any of the three buttons) lies below the bottom edge of the First_Screen.
-11. WHILE the Hero is running, or the visitor drags or zooms the camera, THE Hero SHALL keep the camera within the bounds of the City_Map, so that no pixel of the Hero canvas shows ground outside the City_Map, at every viewport width from 375 px to 2560 px.
-12. IF a drag, a zoom or a Vehicle position would move the view so that ground outside the City_Map becomes visible, THEN THE Hero SHALL limit the camera to the nearest position at which no outside ground is visible, and SHALL limit the zoom-out so that the whole canvas stays inside the City_Map.
+11. WHERE the camera shows ground outside the City_Map, THE Hero SHALL draw that ground in the Hero_Ground colour, so that the canvas below the horizon shows no empty or unpainted area, at every viewport width from 375 px to 2560 px. THE Landing_Page SHALL take this colour from City Run's palette through the map file, and SHALL define no ground colour of its own.
+12. THE Hero SHALL NOT limit the camera by the bounds of the City_Map, and THE lower limit of the zoom-out SHALL be the kit's own zoom limit.
+13. THE Hero SHALL draw the Opening_Frame already at the Follow_Range zoom with the Vehicle on the Vehicle_Row (Requirement 2.4), and SHALL NOT draw any frame that shows the whole City_Map or any other camera before it. This holds after the page has loaded, for a page loaded in a hidden tab (the first frame drawn after the tab is shown), and after the Hero is destroyed and mounted again (Requirements 5.3 to 5.5).
+14. IF the Hero cannot frame the Vehicle before the kit draws (for example the camera cannot be read from the view yet), THEN THE Hero SHALL keep the canvas hidden until the camera is framed, and SHALL NOT show a frame at another camera.
 
 ### Requirement 2: The Vehicle drives by itself
 
@@ -74,7 +83,7 @@ The page uses the kit's public API only and imports what City Run, Room Finder a
 1. WHEN the Hero has drawn its first frame, THE Landing_Page SHALL place the Vehicle on a place of the City_Map that has a route to at least one other place, and SHALL call `setDestination` with a different place that has a route from the Vehicle's position, within 1 frame of that first frame.
 2. WHILE the Hero is running, THE Landing_Page SHALL drive the Vehicle with City Run's Autopilot and City Run's driving code.
 3. WHILE the Hero is running, THE Landing_Page SHALL call `feedPosition` exactly once per frame, with the Vehicle's position, heading and a timestamp passed in by the frame loop.
-4. WHILE the Hero is running and the camera follows the Vehicle, THE tilted view SHALL draw the Vehicle on a Vehicle_Row between 0.55 and 0.65 of the canvas height (about 0.60, so that the view looks ahead of the Vehicle), at the horizontal centre of the canvas within 10% of the canvas width, on every drawn frame, except where criterion 1.11 limits the camera at the edge of the City_Map.
+4. WHILE the Hero is running and the camera follows the Vehicle, THE tilted view SHALL draw the Vehicle on a Vehicle_Row between 0.55 and 0.65 of the canvas height (about 0.60, so that the view looks ahead of the Vehicle), at the horizontal centre of the canvas within 10% of the canvas width, on every drawn frame, at 1280 by 800 px and at 375 by 667 px, also with the Vehicle at a corner of the City_Map. The Vehicle SHALL stay inside the canvas with a margin of at least 5% of the canvas width and height on every side, so that the Vehicle is always on the screen while the camera follows it. The map bounds do not limit this criterion, and no exception applies to it.
 5. WHEN the Engine reports that the Vehicle has arrived, THE Landing_Page SHALL choose a place that has a route from the Vehicle's position and is different from the place just reached, and SHALL call `setDestination` with it within 1 frame of the arrival report.
 6. THE Landing_Page SHALL read the system clock only in the frame-loop module. The logic that chooses places and drives the Vehicle SHALL receive time as a numeric value in milliseconds.
 7. IF no place other than the one just reached can be reached from the Vehicle's position, THEN THE Landing_Page SHALL show a plain-words message in the Guidance_Line stating that no destination can be reached, SHALL NOT draw a route, and SHALL keep the Vehicle stationary and the Hero running.
@@ -82,15 +91,15 @@ The page uses the kit's public API only and imports what City Run, Room Finder a
 
 ### Requirement 3: The visitor can drag, zoom and click
 
-Camera limits of criteria 1, 2, 3 and 8 apply together with Requirement 1.11 and 1.12 (the camera never shows ground outside the City_Map).
+The camera is not limited by the City_Map bounds (Requirement 1.12); the zoom limits of criteria 2 and 3 are the kit's own.
 
 **User Story:** As a visitor, I want to drag, zoom and click the live map, so that I can try the kit myself.
 
 #### Acceptance Criteria
 
 1. WHEN the visitor drags on the Hero canvas with the mouse or one finger, THE Hero SHALL move the camera so that the grabbed map point stays within 2 pixels of the pointer position on every frame of the drag, and SHALL NOT scroll the page during that drag.
-2. WHEN the visitor turns the mouse wheel over the Hero canvas or pinches on it, THE Hero SHALL zoom the camera, keep the map point under the pointer (or under the midpoint of the two fingers) within 2 pixels of its position before the zoom step, and keep the zoom level between the kit's minimum and maximum zoom limits.
-3. IF a wheel turn or a pinch would take the zoom level beyond the kit's minimum or maximum zoom limit, THEN THE Hero SHALL hold the zoom level at that limit and leave the camera position otherwise unchanged.
+2. WHEN the visitor turns the mouse wheel while holding the Ctrl key over the Hero canvas (which includes the trackpad pinch that browsers report as Ctrl+wheel), pinches with two fingers on it, presses the `+` or `-` key while the canvas has focus, or presses a Zoom_Button, THE Hero SHALL zoom the camera, keep the map point under the pointer (under the midpoint of the two fingers, or under the canvas centre for a key or a Zoom_Button) within 2 pixels of its position before the zoom step, and keep the zoom level between the kit's minimum and maximum zoom limits.
+3. IF a Ctrl+wheel turn, a pinch, a key or a Zoom_Button would take the zoom level beyond the kit's minimum or maximum zoom limit, THEN THE Hero SHALL hold the zoom level at that limit and leave the camera position otherwise unchanged.
 4. WHEN the visitor clicks or taps a place on the Hero canvas, THE Landing_Page SHALL set that place as the new destination of the Vehicle.
 5. WHEN the visitor clicks or taps a road on the Hero canvas at a spot that is not on a place, THE Landing_Page SHALL set the nearest point on that road as the new destination of the Vehicle.
 6. WHEN the destination is changed by a click or a tap, THE Guidance_Line SHALL show the new guidance sentence from the Engine within one frame (at most 17 ms at 60 frames per second).
@@ -100,6 +109,9 @@ Camera limits of criteria 1, 2, 3 and 8 apply together with Requirement 1.11 and
 10. IF a click or tap has no route, THEN THE Landing_Page SHALL show the Engine's plain no-way message in the Dispatcher_Voice in the Guidance_Line, SHALL keep the Vehicle's earlier destination and route unchanged, and SHALL keep the message visible for at least 3 seconds or until the next destination is set.
 11. THE Hero SHALL offer the same actions with the keyboard when the Hero canvas has focus: arrow keys move the camera, plus and minus zoom within the kit's zoom limits, the kit's `]` and `[` keys move the focus to the next and the previous place, and Enter sets the focused place as the destination. The Tab key leaves the canvas and does not move between places (see 14.9).
 12. WHEN a place has keyboard focus, THE Hero SHALL show a visible focus indicator on that place and SHALL announce the place's name to assistive technology.
+13. WHEN the visitor turns the mouse wheel over the Hero canvas without the Ctrl key, THE Hero SHALL leave the wheel event to the browser so that the page scrolls, SHALL NOT call `preventDefault` on it, SHALL NOT zoom the map, and SHALL NOT count it as camera input for Requirement 3.8.
+14. THE Hero SHALL show two Zoom_Buttons on the Hero canvas, labelled with an `aria-label` taken from the Page_Voice, each a real button with a touch target of at least 44 px by 44 px, reachable with the Tab key after the canvas and operable with the Enter and Space keys, and placed so that they cover neither the headline, the sentence, the Guidance_Line, the three buttons nor the Play button of Requirement 5.1 at 1280 by 800 px and at 375 by 667 px.
+15. WHEN a plain wheel passes over the Hero canvas for the first time since the page loaded, and the browser reports a fine pointer (`any-pointer: fine`), THE Landing_Page SHALL show the Wheel_Hint, taken from the Page_Voice, announce it once in the Hero's polite live region, and hide it within 6 seconds; THE Landing_Page SHALL show it at most once per page load, and SHALL NOT show it when the device reports no fine pointer (touch-only use).
 
 ### Requirement 4: Headline, one sentence and three buttons
 
@@ -274,10 +286,10 @@ OUT OF SCOPE of this spec: built by the owner afterwards as a further section.
 #### Acceptance Criteria
 
 1. THE Landing_Page SHALL work at a viewport width of 375 px, with the width of the page content no greater than the viewport width, so that no horizontal scrolling is possible.
-2. THE Landing_Page SHALL give every button and link a touch target of at least 44 px by 44 px.
+2. THE Landing_Page SHALL give every button and link, including the two Zoom_Buttons, a touch target of at least 44 px by 44 px.
 3. THE Landing_Page SHALL make every action reachable and operable with the keyboard alone, and SHALL keep a tab order that follows the Section order from top to bottom.
 4. WHEN an element receives keyboard focus, THE Landing_Page SHALL show a visible focus mark on it that is at least 2 px thick and has a contrast of at least 3 to 1 against its background.
-5. THE Landing_Page SHALL give every Live_Canvas a Text_Alternative that names what the canvas shows and states where its controls are on the page and which keys operate them.
+5. THE Landing_Page SHALL give every Live_Canvas a Text_Alternative that names what the canvas shows and states where its controls are on the page and which keys operate them. The Text_Alternative of the Hero canvas SHALL name the two Zoom_Buttons and the keys (Ctrl with the wheel, `+` and `-`, the arrow keys, `]` and `[`, Enter), and SHALL NOT say that the plain wheel zooms.
 6. WHEN the text of the Guidance_Line changes, THE Landing_Page SHALL announce the new text once in the Hero live region (the throttled live region is the only announcement; the Guidance_Line element itself is not a live region), and SHALL NOT announce more than one change per 2 seconds or any change that leaves the text the same.
 7. THE Landing_Page SHALL keep every text and background pair at a contrast of at least 4.5 to 1, and every line and focus mark against its background at a contrast of at least 3 to 1.
 8. THE Landing_Page SHALL provide, as the first focusable element on the page, a skip link that, when activated, moves the keyboard focus past the Hero canvas to the Block the road Section.
@@ -286,7 +298,7 @@ OUT OF SCOPE of this spec: built by the owner afterwards as a further section.
 
 ### Requirement 15: Speed
 
-The dedicated frame-time and input-handling measurement tasks and the final measurements are OUT OF SCOPE of this spec (the owner adds them afterwards); the criteria stay as the targets of that later work.
+The dedicated frame-time and input-handling measurement tasks and the final measurements are OUT OF SCOPE of this spec (the owner adds them afterwards); the criteria stay as the targets of that later work. One exception for the last hero round: the Hero Frame_Time of criteria 1 to 3 and 7 is measured in task 13.4 and reported at the end of that round; the input-handling criteria 4, 6 and 8 stay out of scope.
 
 **User Story:** As a visitor, I want the page to run smoothly, so that it looks finished and feels alive.
 
@@ -341,7 +353,7 @@ The dedicated frame-time and input-handling measurement tasks and the final meas
 2. THE Landing_Page SHALL have one property test for each of the following properties, each run with at least 100 generated cases: (a) the next destination differs from the one just reached and has a route from the current position; (b) closing a street and then opening it again gives a map equal to the original map. Properties (c) every step of the Replay_Script gives a valid map and (d) two Replay_Script runs give the same map belong to the out-of-scope Draw your own Section.
 3. WHEN a property test runs alone, THE Landing_Page property test SHALL finish in under 1 second.
 4. WHILE three test suites run at the same time, THE Landing_Page property test SHALL finish in under 1 second.
-5. THE Landing_Page SHALL have browser checks that use a real mouse, real key presses and real touch input, covering: drag, zoom, click on a place, the Block the road button, the Play button while Reduced_Motion is on, and each of the three buttons of the Hero.
+5. THE Landing_Page SHALL have browser checks that use a real mouse, real key presses and real touch input, covering: drag, zoom (Ctrl+wheel, the Zoom_Buttons and the keys), the plain wheel that scrolls the page and does not zoom the map, click on a place, the Block the road button, the Play button while Reduced_Motion is on, each of the three buttons of the Hero, and the Opening_Frame after load and after a hidden tab is shown (Requirement 1.13).
 6. WHEN the page is loaded while hidden and then shown, THE Landing_Page browser check SHALL find that the first frame is drawn within 1 second of the page becoming visible.
 7. THE default test suite SHALL finish in under 60 seconds and SHALL NOT include the browser checks, which run as a separate command.
 8. THE Landing_Page tests SHALL contain no skipped test, no raised time limit and no loosened threshold.

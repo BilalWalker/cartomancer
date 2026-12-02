@@ -21,6 +21,25 @@ Found in the code (details in "Kit and application support"):
   (`apps/city-run/src/views.ts`, `mountFullMap` call with `tilted: true`).
 - The kit has no "pause" call. A mounted view stops drawing only through `destroy()`, and a
   view whose engine is not fed draws nothing new (Decision K2).
+- The kit's input binding (`kit/engine/src/views/input-binding.ts`) registers a `wheel` listener on
+  the canvas with `passive: false` that calls `preventDefault()` on every wheel event, and its
+  state machine turns every wheel event into a zoom (factor `2^(-deltaY/100)`, held between 0.5
+  and 2). A plain wheel over the Hero therefore traps the page today. The kit has no option to
+  turn this off, and this round changes no kit file, so the site stops the event before it reaches
+  the kit (Decision D10).
+- The kit's `mountFullMap` has no initial-camera option. It draws only on an animation frame
+  (`schedule()` in `kit/engine/src/views/mount.ts` runs once at the end of the mount and after
+  each frame; no frame is drawn synchronously) and `runFrame` draws nothing while the engine has
+  no position. The Hero's `attach()` (in `hero-interaction.ts`) already calls `heroCamera.frame()`
+  right after the mount, but when the camera cannot be read from the view yet (`read()` finds no
+  ground point, which happens on the whole-city view of a narrow canvas) the framing waits for a
+  later frame, and the kit's first draw is a whole-city frame (Decision D11).
+- The kit's tilted view fills the ground under the whole canvas below the horizon with the map
+  style's `groundColor` (`drawTiltedGround` in `kit/engine/src/views/tilted-ground.ts`, which
+  fills the unprojected canvas footprint, not the map bounds). City Run's map builder writes its
+  palette `colors.ground` (`#dfe8d2`, `apps/city-run/src/palette.ts`) into the map file's style.
+  So ground outside the City_Map is already drawn in the City_Map's ground colour, and no kit
+  view option and no page palette token is needed for it (Decision D12).
 - The street closure is a `wall` polygon added to the map text, built like the `lake` and
   `ridge` areas in `city-layout.ts`, and loaded with `engine.loadMap(text)`.
 - One `Engine` and one simulated vehicle serve the Hero, Block the road and One map three views.
@@ -44,6 +63,13 @@ Found in the code (details in "Kit and application support"):
 - **Visibility_Gate**: the module that combines an `IntersectionObserver` entry and
   `document.visibilityState` into one boolean per Section ("may this Section's views draw and
   may its simulation advance").
+- **Follow_Range, Opening_Frame, Zoom_Buttons, Wheel_Hint, Hero_Ground**: as in `requirements.md`.
+- **Wheel_Guard**: the capturing `wheel` listener that `dom/hero-zoom.ts` puts on the Hero section
+  element. It sees every wheel event aimed at the canvas before the kit's own listener and decides
+  between "leave to the browser" (plain wheel) and "zoom the map ourselves" (Ctrl+wheel).
+- **Framed_Gate**: the `data-framed` attribute on the Hero canvas. CSS keeps the canvas
+  `visibility: hidden` while it is `"false"`; `hero-camera.ts` sets it to `"true"` once the view's
+  camera has been read back at the Follow_Range with the Vehicle on the Vehicle_Row.
 - **Mount_Group**: the Hero's mounted views. It is one handle, the tilted full map. When the
   Visibility_Gate reports a loss, that handle is destroyed, and when it reports a return, a new
   one is mounted on the same canvas.
@@ -62,6 +88,8 @@ site/
       page-voice.ts          # every visible sentence/label of the Landing_Page
       palette.ts             # the one site/ colour file
       next-place.ts          # Requirement 2.5/2.7/2.8: choose a reachable place != last
+      hero-framing.ts        # blockWidthWorld, zoomForBlocks, cameraFor (clampCamera removed in task 13.1)
+      hero-zoom.ts           # wheelAction (plain = scroll, Ctrl = zoom factor), button factor, hint rule (task 13.3)
       street-closure.ts      # Requirement 6: build the wall polygon over one road
       lake-line.ts           # Requirement 4.6: the lake line, reusing voice.ts
       replay-script.ts       # Requirement 9: fixed list of maker-core steps
@@ -70,6 +98,7 @@ site/
       counts-types.ts        # the shape of the Counts_File
     dom/
       visibility-gate.ts     # IntersectionObserver + document.visibilityState -> boolean
+      hero-zoom.ts           # Wheel_Guard, Zoom_Buttons wiring, Wheel_Hint (task 13.3)
       hero.ts                # mounts/destroys the Hero full map, drives Sim_Vehicle
       camera-return.ts       # Requirement 3.8/3.9: 2 s idle -> glide back to vehicle over 1 s
       three-views.ts         # mounts minimap + flat full map + tilted view on Hero_Engine
@@ -119,7 +148,7 @@ entry's exact text outside the Page_Voice file.
 
 ### Hero (`dom/hero.ts`)
 
-The Hero needs drag, wheel and pinch zoom, click-to-destination and keyboard camera control
+The Hero needs drag, Ctrl+wheel and pinch zoom, click-to-destination and keyboard camera control
 (Requirement 3). The kit provides all of these on the full map only, so **Decision D1** is:
 the Hero mounts `mountFullMap(canvas, engine, { tilted: true, ...HERO_VIEW_OPTIONS })`. The full
 map with `tilted: true` draws the same tilted, raised-block picture as `mountTiltedView`, and
@@ -149,15 +178,12 @@ City Run's `building: 1.2`. This is a small visual difference (reported at the E
 - **Close zoom.** On mount and on every remount the Hero sets the zoom so that the canvas width
   spans about four Block_Widths: `zoom = canvasWidthPx / (4 * blockWidthWorld)`, with
   `blockWidthWorld` read from the loaded City_Map (the median distance between neighbouring
-  parallel road nodes, a pure function in `core/hero-framing.ts`), then clamped to the kit's zoom
-  limits and to the zoom-out limit below. The target is about four blocks across (3.5 to 4.5)
-  wherever that leaves no empty ground. The clamp has priority (Requirements 1.11, 1.12): where
-  it needs a closer zoom, the visible width is the smallest the clamp allows, but at least 2
-  Block_Widths at every viewport from 375 px to 2560 px; at 1280 by 800 it is 3.5 to 4.5
-  (Requirement 1.9). Measured finding: at 375 by 667 the tilted view's far edge reaches about
-  1600 world units while the City_Map is only 810 deep, so the clamp forces zoom 1.84 and about
-  2.3 blocks across instead of 4. The owner can later widen the map or flatten the tilt on narrow
-  screens to get closer to four blocks there; this is not part of this spec.
+  parallel road nodes, a pure function in `core/hero-framing.ts`), then held within the kit's own
+  zoom limits (`MIN_ZOOM` and `MAX_ZOOM` in `zoomForBlocks`). The Follow_Range is 2 to 4.5
+  Block_Widths across (Requirement 1.9) and the Hero aims at 4 at every width. The map bounds no
+  longer limit the zoom (round amendment, Decision D12): the earlier clamp forced about 2.3 blocks
+  across at 375 by 667 so that the whole canvas stayed inside the 810-unit-deep City_Map. That
+  limit is gone, so the zoom at 375 px now follows the 4-block rule like the other widths.
 - **Vehicle at about 60 percent of the height.** The camera follows the Vehicle with a vertical
   offset: the Vehicle is drawn at 0.60 of the canvas height and at the horizontal centre, so the
   view looks ahead. `follow()` of the kit centres the Vehicle, so `core/hero-framing.ts` computes
@@ -166,19 +192,33 @@ City Run's `building: 1.2`. This is a small visual difference (reported at the E
   calls instead of `follow()` (Requirement 2.4). If the tilted projection moves the row of the
   Vehicle, the pure function is tested against the kit's own `projectTilted` so the drawn row is
   within 0.55 to 0.65.
-- **No empty ground, ever.** `core/hero-framing.ts` has `clampCamera(camera, canvasSize,
-  mapBounds)`. The visible ground quad (the four canvas corners unprojected through the tilted
-  projection, as the kit does it) must lie inside the City_Map bounds (the bounds of nodes,
-  roads and blocked areas, taken from `engine.getMap()`). The function (1) limits the zoom-out so
-  the visible quad width never exceeds the map width and its height never exceeds the map height,
-  and (2) moves the camera centre to the nearest position at which every corner is inside the
-  bounds. Every `pan`, `zoomAt` and per-frame follow call passes through it; where the clamp
-  moves the camera, the Vehicle row may leave the 0.55 to 0.65 band at the very edge of the map
-  and this is allowed only there (Requirement 2.4, 1.11, 1.12). Because the sky above the tilted
-  horizon is not ground, the quad is the lower region of the canvas that the projection maps to
-  ground; the kit's tilt angle of the Hero keeps the horizon above the canvas top (checked by the
-  framing test at both sizes). A pure unit and property test checks that the clamp result always
-  keeps all corners inside the bounds and is idempotent.
+- **Outside ground is drawn, not hidden (round amendment, replaces "No empty ground, ever").**
+  The map-bounds clamp is removed: `clampCamera`, `visibleQuad`, `ZOOM_MARGIN` and the
+  `MapBounds`-based clamp in `core/hero-framing.ts`, the `bounds` dependency of `hero-camera.ts`
+  (`HeroCameraDeps.bounds`, the `clampCamera` call in `settle`) and the `framing.bounds` option of
+  `createHeroInteraction` / `mountHero`. `mapBoundsOf` stays, because the Test_Probe uses it for
+  the distance of the Vehicle to the map edge (a measurement only). The camera is now
+  `cameraFor(vehicle, zoom, canvasSize)` and nothing else; a drag, a zoom or a Vehicle at a map
+  corner can show ground beyond the City_Map. That ground is the Hero_Ground colour: the kit's
+  `drawTiltedGround` fills the whole canvas below the horizon with the map style's `groundColor`,
+  and City Run's map builder puts its palette `colors.ground` there. No view option exists or is
+  needed, and `site/` defines no ground colour of its own (the palette test that forbids colour
+  literals stays). The part of the canvas above the horizon is the kit's own sky; the framing
+  test at both sizes reads one canvas pixel from the lower-left and lower-right corners at a
+  camera moved past the map edge and asserts it equals the City_Map ground colour.
+  If a screenshot shows the kit leaves the canvas unpainted above the horizon, the fix is a
+  `.hero-canvas` CSS `background` set from a new page palette token (`palette.hero.ground`,
+  exposed as `--hero-ground` by `core/palette-vars.ts`, checked by the hue test of Requirement
+  13.5 against City Run's ground colour). `palette.band.lightestGround` is not that colour: it is
+  City Run's label ground (`#fffaf0`), used for the band contrast check. Task 13.1 states in its
+  commit body which of the two cases it found.
+- **The Vehicle comes first.** While the camera follows, `cameraFor` puts the Vehicle on the
+  Vehicle_Row (0.55 to 0.65 of the canvas height; the Hero aims at 0.60) and at the horizontal
+  centre, at every Vehicle position including the four corners of the City_Map, at 1280 by 800
+  and 375 by 667. The Vehicle stays inside the canvas with a margin of 5% of the canvas width and
+  height. That margin is met by the row band and the column (centre within 10% of the width) with
+  room to spare: the extreme values 0.55 to 0.65 and 0.40 to 0.60 are 0.05 or more inside the
+  canvas. The new Property 7 checks it over all canvas sizes, positions and Follow_Range zooms.
 - **Unit label.** The Hero's Engine is created as `new Engine({ distanceUnitLabel:
   DISTANCE_UNIT_LABEL })` with City Run's `DISTANCE_UNIT_LABEL` ("m") imported, exactly as
   `apps/city-run/src/main.ts` does. The Guidance_Line then reads "Turn right in 245 m".
@@ -190,6 +230,99 @@ City Run's `building: 1.2`. This is a small visual difference (reported at the E
   Guidance_Line element (decision accepted by the reviewer). The text is announced only through
   the one throttled polite live region (`announceThrottled`, at most one change per 2 seconds),
   so a screen reader does not read every frame's distance change.
+
+### Opening_Frame (round amendment, Decision D11)
+
+What the code does today: `mountHero.mountView()` mounts the kit view and calls
+`heroInteraction.attach(handle, canvas)`, which calls `heroCamera.frame()` once. `frame()` reads
+the camera back from the view (`read()`, two ground probes through the kit's `select`), applies
+`zoomForBlocks` once (`needZoom`) and moves the view with `zoomAt` and `pan`. The kit draws on the
+next animation frame and only when the engine has a position. Two gaps:
+
+1. If `read()` finds no ground point at mount (the whole-city view on a narrow canvas, because
+   the kit refuses a selection more than 100 units from a road), `frame()` returns and the
+   framing happens on a later frame, after the kit may already have drawn the whole city.
+2. In the normal (not still) mode the engine has no position until the first `sim.frame`, so
+   whether the kit's first draw comes before or after the first framed frame depends on the order
+   of two animation-frame callbacks.
+
+The design closes both, in this order of preference, and keeps the second as a guard that always
+exists:
+
+- **Frame before the first draw.** `mountHero.mountView()` feeds the Vehicle's position to the
+  engine (`engine.feedPosition` with `sim.getVehicle()` and the frame's time, the same call the
+  simulation makes, without stepping the simulation) before it mounts, so the kit never draws a
+  frame without a Vehicle, and the camera is set synchronously in `attach()` before any
+  animation frame. For the read-back, `read()` falls back to the kit's known first camera (the
+  whole-map fit it computes: `fit()` is already what the view starts with, so the camera is the
+  fit of the map bounds into the canvas, which `hero-camera.ts` can compute with the kit's own
+  `createCamera` and the map bounds from `mapBoundsOf`) when no ground point is found, then sets
+  the Follow_Range zoom and the Vehicle row from that camera. After the move, the existing
+  `verify` pass reads the camera back once more. I have not run this fall-back; if task 13.2
+  finds that it cannot reproduce the kit's first camera exactly, the Framed_Gate below alone
+  satisfies Requirement 1.13 (the canvas stays hidden until the read-back succeeds), and the
+  commit body of 13.2 says which of the two was needed.
+- **Framed_Gate (guard, Requirement 1.14).** The canvas carries `data-framed="false"` from mount;
+  `styles.css` has `.hero-canvas[data-framed="false"] { visibility: hidden; }`. `hero-camera.ts`
+  sets `"true"` only after a read-back shows zoom within the Follow_Range and the Vehicle row
+  within 0.55 to 0.65 (the same numbers the probe reports). `HeroCameraDeps` gets a small
+  `onFramed(): void` callback for this, which `hero-interaction.ts` passes through to a
+  `setFramed(boolean)` that `mountHero` binds to the canvas attribute. `destroy()` sets it back to
+  `"false"`, so a remount (hidden then shown, off-screen then back) never shows the previous
+  camera or a fit-the-city frame. The kit may draw a frame while the canvas is hidden; no
+  visitor sees it. In reduced motion, the still frame uses the same two steps with the vehicle on
+  the depot.
+- The Test_Probe adds `framed: boolean` (the attribute) to `HeroProbeState`, and
+  `main.ts` leaves the rest as is.
+
+### Wheel, zoom buttons and hint (round amendment, Decision D10)
+
+- **Wheel_Guard (`dom/hero-zoom.ts`).** A listener `wheel` on the Hero section element with
+  `{ capture: true, passive: false }`. For an event whose target is the canvas it calls
+  `event.stopPropagation()` so the kit's listener (which would `preventDefault()` and zoom) never
+  runs, then asks the pure `wheelAction(event)` in `core/hero-zoom.ts`:
+  - `{ kind: "scroll" }` for a plain wheel (no `ctrlKey`): the guard does nothing more, calls no
+    `preventDefault`, so the browser scrolls the page. It does not call the camera's
+    `visitorInput` and does not reset the 2-second return timer (Requirement 3.13). It offers the
+    event to the Wheel_Hint.
+  - `{ kind: "zoom", factor }` for `ctrlKey`: the guard calls `preventDefault()` (so the browser
+    does not zoom the page) and `handle.zoomAt({ x, y }, factor)` with the pointer position in
+    canvas CSS pixels, then `visitorInput()` and `returning.noteInput(nowMs)` as the old wheel
+    path did. `factor` is `clamp(2^(-delta / 100), 0.5, 2)`, the kit's own wheel formula, with
+    `deltaMode` lines converted to pixels (16 px per line) so a mouse notch and a trackpad pinch
+    (small `deltaY` per event, `ctrlKey` set by the browser) both work. The kit's `zoomAt` holds
+    the ground point under the anchor under the tilted projection, which keeps it within 2 px
+    (Requirement 3.2), and limits the zoom to the kit's limits (3.3).
+  - The old `["wheel", note]` entry in `bindInput` (`hero-interaction.ts`) is removed, and the
+    `wheel` count in the "removes its input listeners" test changes accordingly.
+- **Keys.** `+`, `=`, `-`, `_` already reach the kit and `note()` (the `CAMERA_KEYS` set); they
+  stay as they are. Pinch on touch stays with the kit (`onTouch`); a single finger still drags and
+  does not scroll the page, as before (Requirement 3.1). This round does not change touch.
+- **Zoom_Buttons.** `renderShell` (`core/shell.ts`) adds a `<div class="zoom-controls">` after the
+  canvas with two `<button type="button">` (`#hero-zoom-in`, `#hero-zoom-out`), each with an
+  `aria-label` from `pageVoice.zoomInLabel()` and `zoomOutLabel()`, and a visible symbol from
+  `zoomInSymbol()` and `zoomOutSymbol()` (Page_Voice entries too, because Requirement 13.1 holds
+  every visible string). CSS: `position: absolute; top: 56px; right: 16px; z-index: 3`, each
+  button `min-width: 44px; min-height: 44px`, stacked in a column, so they sit at the top right
+  below the header, away from the Hero_Band at the bottom and from the Play button and error slot
+  at the top left. A press calls `handle.zoomAt({ x: width / 2, y: height / 2 }, ZOOM_BUTTON_FACTOR)`
+  (1.5 in, its inverse out), then `visitorInput()` and `noteInput`. They are in tab order after
+  the canvas and before the Hero_Band buttons. Enter and Space work because they are `<button>`.
+- **Wheel_Hint.** `core/hero-zoom.ts` has `createHintRule({ finePointer, now })` returning
+  `shouldShow(): boolean` true on the first call only, and only when `finePointer` is true
+  (`matchMedia("(any-pointer: fine)").matches`, read once in `main.ts`). `dom/hero-zoom.ts` calls
+  it on the first plain-wheel event, then writes `pageVoice.zoomHint()` into a `<p class="wheel-hint"
+  aria-hidden="true" hidden>` (top: 112px, left: 16px, `pointer-events: none`, clear of the
+  header, the Play button, the Zoom_Buttons and the band) and announces the same text through the
+  Hero's existing throttled polite live region (`announceThrottled`), so a screen reader hears it
+  once. `main.ts` passes a `schedule(ms, fn)` (`window.setTimeout`) so the hint hides after 5
+  seconds without a clock read in the module; a test passes a fake `schedule`.
+- **Page_Voice.** New entries: `zoomInLabel`, `zoomOutLabel`, `zoomInSymbol`, `zoomOutSymbol`,
+  `zoomHint` (for example "Hold Ctrl and scroll to zoom the map."). `heroCanvasLabel` changes from
+  "...Drag to pan, scroll to zoom, click a place to go there." to a sentence that says: drag to
+  pan, hold Ctrl and scroll or pinch or press plus and minus or use the two zoom buttons to zoom,
+  arrow keys to move, `]` and `[` and Enter to pick a place (Requirement 14.5). The existing
+  `page-voice.test.ts` entries list gets the new entries.
 
 ```ts
 export interface HeroDeps {
@@ -607,13 +740,26 @@ are sampled by rejection against a point-in-polygon test.
 
 **Validates: Requirements 4.6**
 
-### Property 7: Clamped camera never shows ground outside the map
+### Property 7: The camera always puts the Vehicle on the Vehicle_Row and inside the canvas
 
-For all canvas sizes from 375 by 600 to 2560 by 1440, all camera centres and zoom levels, and all
-map bounds, `clampCamera` returns a camera whose visible ground quad lies inside the bounds, and
-clamping an already clamped camera returns the same camera.
+For all canvas sizes from 375 by 600 to 2560 by 1440, all Vehicle positions (generated over the
+City_Map bounds widened by one Block_Width, plus the four corners of the City_Map bounds and the
+four midpoints of its edges as fixed examples in the same property run) and all zooms in the
+Follow_Range (from `zoomForBlocks(width, blockWidth, 4.5)` to `zoomForBlocks(width, blockWidth, 2)`),
+the camera returned by `cameraFor` draws the Vehicle, projected with the kit's `projectTilted` at
+the Hero's tilt, at a row between 0.55 and 0.65 of the canvas height, at a column within 10% of the
+canvas width of the centre, and inside the canvas with a margin of at least 5% of the canvas width
+and height on every side.
 
-**Validates: Requirements 1.11, 1.12**
+This replaces the earlier property "Clamped camera never shows ground outside the map"
+(`site/tests/hero-framing.property.test.ts`, which tested `clampCamera`, now removed). Runs under
+1 second alone and with three suites at once; at least 100 cases.
+
+**Validates: Requirements 1.9, 2.4**
+
+**Retired text.** The earlier Property 7 ("Clamped camera never shows ground outside the map", validating
+Requirements 1.11 and 1.12 as they stood before the last hero round) is retired with the clamp.
+The task list keeps its completed task 8.2 as it was; task 13.1 replaces its test.
 
 ### Testing Strategy (continued)
 
@@ -621,7 +767,10 @@ clamping an already clamped camera returns the same camera.
 `environment: "node"`. The one-second budget alone and with three suites at once is checked the
 way `kit/maker/scripts/timing.ts` checks it. `site/scripts/timing.ts` reuses
 `kit/maker/scripts/timing-core.ts` by relative import and points it at `site/tests`
-(`npm run test:timing` in `site/`).
+(`npm run test:timing` in `site/`). Found in the code: `site/package.json` already has the
+`test:timing` script, but `site/scripts/timing.ts` does not exist yet (the timing harness was out
+of scope), and `site/e2e/` has no `frame-time.spec.ts`. Task 13.4 adds both, because task 13.5
+must run and report them.
 
 **Unit tests**:
 - Hero mount refusal message routing (fake `mountFullMap` returning a `ViewError`), and the
@@ -641,6 +790,28 @@ way `kit/maker/scripts/timing.ts` checks it. `site/scripts/timing.ts` reuses
 - Visibility_Gate: fake `IntersectionObserver` and fake `document.visibilityState`; `isVisible()`
   combines both and `onChange` fires once per transition.
 - `.gitignore` contains `dist-site/` and `site/src/generated/` and does not ignore `.kiro`.
+- Last hero round, existing files changed only where the requirement changed:
+  `site/tests/hero-framing.test.ts` (the clamp examples, the "limits the zoom-out to the map" and
+  "reports bounds too small" cases go; the `cameraFor` row examples and the four-block examples
+  stay; a new example per canvas size puts the Vehicle at each map corner and checks row and
+  margin), `site/tests/hero-camera.test.ts` (the `insideMap` assertions, the edge-drag and
+  zoom-out-never-shows-outside-ground cases go; the rig's Vehicle-row, return-glide and `follow`
+  count cases stay; the `fire("wheel")` calls that stood for "the visitor moved the camera" become
+  a drag or a Zoom_Button call; a new case: a plain wheel does not stop following),
+  `site/tests/hero-interaction.test.ts` (the `clampCamera`/`mapBoundsOf` set-up at lines 272 to
+  273 goes; the `wheel` listener count becomes 0 on the canvas and the camera-return cases use a
+  drag, a Ctrl+wheel or a key), `site/tests/test-probe.test.ts` (no `quad` or `quadInsideBounds`),
+  `site/tests/page-voice.test.ts` and `site/tests/shell.test.ts` (new entries and the Zoom_Buttons).
+- New: `site/tests/hero-zoom.test.ts` (pure `wheelAction`: plain wheel gives scroll and no factor;
+  Ctrl+wheel gives a factor between 0.5 and 2, below 1 for a positive `deltaY`; line-mode deltas;
+  the hint rule shows once, never without a fine pointer; a fake `schedule` hides the hint; the
+  Wheel_Guard on a fake section element never calls `preventDefault` for a plain wheel, calls it
+  once for Ctrl+wheel, calls `stopPropagation` for both, and the fake kit handle's `zoomAt`
+  receives the pointer anchor; the buttons call `zoomAt` with the canvas centre) and
+  `site/tests/hero-opening.test.ts` (a fake kit mount that records the camera at each of its
+  draws: the first draw after mount, after `destroy()` then `remount()`, and in reduced motion is
+  at the Follow_Range with the Vehicle on the row; `data-framed` is `"false"` until the read-back
+  succeeds, with a fake handle whose `select` finds no ground at first).
 
 **Playwright checks** (`site/e2e/`, separate command `npm run test:e2e`):
 - `drag-and-zoom.spec.ts`: real mouse drag and wheel; the grabbed point stays within 2 px.
@@ -657,8 +828,33 @@ way `kit/maker/scripts/timing.ts` checks it. `site/scripts/timing.ts` reuses
   the First_Screen, that no Hero element lies below the fold, that the Vehicle row is within 0.55
   to 0.65 of the canvas height (read through the test probe), that the visible width is about four
   Block_Widths (3.5 to 4.5, read through the test probe), that the document has no sideways scroll,
-  that no canvas pixel row shows ground outside the map (probe: visible quad inside map bounds,
-  also after a drag to every edge), and the contrast of the headline over the band.
+  that the Vehicle stays on the canvas with the 5% margin and on the Vehicle_Row while it drives,
+  that a camera dragged past the map edge draws the City_Map ground colour in the canvas corners
+  below the horizon (one pixel read, the colour from City Run's palette), and the contrast of the
+  headline over the band. The test "a real drag to each of the four edges never shows ground
+  outside the map" is removed (the camera is not limited by the map any more), and the
+  `outside`/`quadInsideBounds` assertion in "the vehicle stays on the canvas, and the ground
+  inside the map, while it drives" is removed; every Vehicle-row, Vehicle-column, blocks-across
+  and drawn-vehicle pixel check stays as it is.
+- `hero-opening.spec.ts` (new, task 13.2): an `addInitScript` wraps `CanvasRenderingContext2D.prototype.fill`
+  and records `window.__test.getState()` at the first draw on `#hero-canvas` made while
+  `data-framed` is `"true"`; the check passes only if that state has `blocksAcross` in the
+  Follow_Range (2 to 4.5, and 3.5 to 4.5 at 1280 by 800), `vehicleRow` from 0.55 to 0.65, and
+  `framed` true. It runs three ways: after load; after a load with `document.visibilityState`
+  forced to `"hidden"` and then to `"visible"` with a `visibilitychange` event (first frame after
+  being shown, within 1 second, Requirement 5.6); and after a hide and a show again (destroy and
+  remount). It also asserts that `data-framed` is `"false"` and the canvas is not visible before
+  the first framed state.
+- `hero-wheel.spec.ts` (new, task 13.3): with a real mouse (`page.mouse.wheel`) over the Hero
+  canvas and the page tall enough to scroll, a plain wheel changes `window.scrollY` and leaves the
+  probe's `zoom` unchanged; with Ctrl held (`page.keyboard.down("Control")` then the wheel) the
+  probe's `zoom` changes, `scrollY` does not, and the point under the pointer stays within 2 px
+  (the probe's `getPlaces` screen position of the nearest place, before and after, after allowing
+  for the zoom). It also presses both Zoom_Buttons by click and by Enter and Space (zoom goes up
+  and down and stays inside the kit's limits), checks their 44 px size and that they do not
+  overlap the headline, the sentence, the Guidance_Line or the three buttons (bounding boxes) at
+  1280 by 800 and 375 by 667, and checks that the Wheel_Hint appears once after the first plain
+  wheel on the desktop project and not at all on the phone project (touch, no fine pointer).
 - `frame-time.spec.ts`: follows `apps/city-run/e2e/frame-time.spec.ts` (collect
   `requestAnimationFrame` gaps, drop the first, report median, p95, max, mean, write JSON) at
   1280 px and 375 px, at least 300 frames after at least 60 warm-up frames. Unlike City Run's
@@ -676,7 +872,9 @@ owner as further sections: the two app cards (Requirement 8), Draw your own and 
 (Requirement 9), In the box with the Counts_Script, Counts_File and Code_Sample (Requirement 10),
 the Footer (Requirement 11), and the timing and final-report tasks. Design text elsewhere in this
 document about those parts (Cards, Replay, Counts, Code_Sample, Properties 3, 4 and 5, and the
-timing harness) is kept as a record for the owner and is not built by this spec.
+timing harness) is kept as a record for the owner and is not built by this spec. One exception:
+the last hero round (task 13) adds the property timing script and the Hero frame-time check so
+that the round's report can state measured numbers (Requirement 15 note).
 
 The page structure must let sections be added: `main` contains a list of Sections, and each
 Section is its own module under `site/src/dom/` and its own element in `index.html`'s `main`
@@ -717,7 +915,8 @@ All decisions below were approved by the reviewer, and their amendments are appl
 - **D5 (final; amendment applied)**: Hero framing. Full-bleed canvas behind the header, a dark
   gradient Hero_Band with the text over the map, close zoom of about four blocks across, the
   Vehicle at about 60 percent of the canvas height, and no empty ground ever. Replaces the old
-  "central 20 percent" rule (Requirements 1.1, 1.9 to 1.12, 2.4, 4.7, 13.6).
+  "central 20 percent" rule (Requirements 1.1, 1.9 to 1.12, 2.4, 4.7, 13.6). The "no empty
+  ground" and clamp part is superseded by D12.
 - **D6 (final)**: keys. The kit's `]` and `[` move between places and Enter sets the destination;
   Tab leaves the canvas (Requirement 3.11, consistent with 14.9).
 - **D7 (final)**: the Engine gets the unit label "m" through City Run's `DISTANCE_UNIT_LABEL`
@@ -726,6 +925,29 @@ All decisions below were approved by the reviewer, and their amendments are appl
   only through the throttled live region (Requirement 14.6).
 - **D9 (final)**: scope. Cards, Draw your own, In the box, Footer and the measurement tasks are
   built later by the owner (see "Scope after the amendment").
+- **D10 (last hero round; amendment applied)**: a plain mouse wheel over the Hero scrolls the
+  page; the map zooms with Ctrl+wheel (also the browser's trackpad pinch), the two-finger pinch on
+  touch, `+` and `-`, and two Zoom_Buttons. The kit's input binding calls `preventDefault()` on
+  every wheel event and cannot be told not to, so a capturing Wheel_Guard on the Hero section
+  stops the event before the kit sees it and does the Ctrl+wheel zoom itself with the kit's
+  `zoomAt` (no kit change). Requirement 3.2 is rewritten; 3.13 to 3.15 and 14.5 are new or
+  amended. Side effect, stated plainly: single-finger touch on the Hero canvas still drags the map
+  and does not scroll the page, as before (Requirement 3.1); this round does not change it.
+- **D11 (last hero round; amendment applied)**: Opening_Frame (Requirement 1.13, 1.14). The kit
+  has no initial-camera option and draws on the next animation frame, so the Hero feeds the
+  Vehicle position before mounting, frames the camera synchronously in `attach()` (with a computed
+  fall-back when the view cannot be read yet) and keeps a Framed_Gate (canvas hidden until the
+  read-back shows the Follow_Range and the Vehicle row). The fall-back is not verified; the gate
+  alone satisfies the requirement.
+- **D12 (last hero round; amendment applied)**: the "no ground outside the City_Map" rule is
+  dropped (Requirements 1.9, 1.11, 1.12, 2.4, Property 7). The camera is limited by neither map
+  bounds nor a clamp; the zoom-out limit is the kit's own. Ground outside the map is drawn in the
+  City_Map's ground colour by the kit (map style `ground`, written from City Run's palette), so no
+  option and no new page token is needed unless a screenshot shows unpainted canvas above the
+  horizon (then `palette.hero.ground`, see "Outside ground is drawn, not hidden"). Supersedes the
+  clamp part of D5. The Vehicle on the Vehicle_Row (0.55 to 0.65) and inside the canvas with a 5%
+  margin comes first. Consequence: at 375 by 667 the Hero now shows about 4 blocks across, not
+  about 2.3, and more ground beyond the map edge is visible.
 - **Counts rule (approved)**: the Counts scan deliberately under-counts rather than risk over-counting, so the page cannot
   overstate test coverage.
 
@@ -748,6 +970,6 @@ Section first, then Block the road. Never cut the Hero framing or the build comm
 | --- | --- | --- |
 | Export `HERO_VIEW_OPTIONS` (K1): one new export line, no existing code changed | `apps/city-run/src/views.ts` | `City Run: export the Hero view options` with a test that pins the new export's shape |
 
-No other kit, application or maker source file is changed by this spec. A kit defect found during
+The last hero round (task 13) changes no kit, application or maker file. No other kit, application or maker source file is changed by this spec. A kit defect found during
 implementation is fixed in its own commit (fix and its tests) and listed here and in the
 checkpoint report (Requirements 12.3, 12.4).
