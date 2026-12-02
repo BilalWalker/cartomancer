@@ -36,6 +36,10 @@ export interface HeroProbeState {
   quadInsideBounds: boolean | undefined;
   /** Length of the whole route in world units, 0 without a route. */
   routeLength: number;
+  /** Ids of the roads the whole route uses, in order, each once. Empty without a route. */
+  routeRoadIds: string[];
+  /** Ids of the roads the engine lists as blocked (crossing a blocked area). */
+  blockedRoadIds: string[];
   following: boolean;
   rerouteCount: number;
 }
@@ -45,6 +49,11 @@ export interface HeroTestProbe {
   getState(): HeroProbeState;
   /** Every place with its current screen position (undefined when the camera is unknown). */
   getPlaces(): Array<{ id: string; name: string; x: number; y: number; screen: Pt | undefined }>;
+  /**
+   * Sets the destination to a place, as a click on it would. Returns true when the engine found
+   * a route. On false the engine holds no route, so the caller sets another place.
+   */
+  setDestination(placeId: string): boolean;
 }
 
 const INSIDE_TOLERANCE = 1e-6;
@@ -100,6 +109,8 @@ export function createHeroProbe(deps: { hero: HeroHandle; engine: Engine; canvas
       bounds,
       quadInsideBounds,
       routeLength: engine.getRoute()?.lengthWorldUnits ?? 0,
+      routeRoadIds: [...new Set((engine.getRoute()?.parts ?? []).map((part) => part.roadId))],
+      blockedRoadIds: engine.getBlockedRoads().map((blocked) => blocked.roadId),
       following: hero.isFollowing(),
       rerouteCount: engine.getRerouteCount(),
     };
@@ -117,7 +128,17 @@ export function createHeroProbe(deps: { hero: HeroHandle; engine: Engine; canvas
     });
   };
 
-  return { getState, getPlaces };
+  const setDestination: HeroTestProbe["setDestination"] = (placeId) => {
+    const target = { placeId };
+    const answer = engine.setDestination(target);
+    if ("parts" in answer) {
+      hero.adoptDestination(target);
+      return true;
+    }
+    return false;
+  };
+
+  return { getState, getPlaces, setDestination };
 }
 
 /**

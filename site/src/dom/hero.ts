@@ -1,5 +1,5 @@
 import { Engine, isViewError, mountFullMap } from "@kit/index.js";
-import type { Camera, FullMapHandle, FullMapMountOptions } from "@kit/index.js";
+import type { Camera, Destination, FullMapHandle, FullMapMountOptions } from "@kit/index.js";
 import cityMapText from "../../../apps/city-run/maps/city.map.json?raw";
 import { loadCity } from "../../../apps/city-run/src/load-city.js";
 import { HERO_VIEW_OPTIONS } from "../../../apps/city-run/src/views.js";
@@ -79,6 +79,11 @@ export interface HeroHandle {
    * The driving world follows the new map, and the camera keeps framing the Vehicle.
    */
   reloadMap(text: string): ReloadResult;
+  /**
+   * Records a destination that was set on the engine from outside (the `?test` probe), so the
+   * vehicle drives to it and a later `reloadMap` keeps it, as for a destination the visitor chose.
+   */
+  adoptDestination(destination: Destination): void;
 }
 
 function show(slot: ErrorSlot, text: string): void {
@@ -114,6 +119,7 @@ export function mountHero(deps: HeroDeps): HeroHandle {
       getCamera: () => undefined,
       isFollowing: () => false,
       reloadMap: () => ({ ok: false, message: loaded.message }),
+      adoptDestination() {},
     };
   }
 
@@ -199,6 +205,9 @@ export function mountHero(deps: HeroDeps): HeroHandle {
       if (sentence !== "") heroInteraction.onGuidance(sentence);
       if (heroInteraction.isFollowing()) heroInteraction.followVehicle();
       return result;
+    },
+    adoptDestination(destination) {
+      sim.adoptDestination(destination);
     },
     play() {
       if (!sim.isIdle()) return;

@@ -7,6 +7,7 @@ const fake = (): HeroTestProbe => ({
     throw new Error("not called");
   },
   getPlaces: () => [],
+  setDestination: () => false,
 });
 
 describe("hero test probe install", () => {
