@@ -407,6 +407,17 @@ export const saveErrors = {
     `Fix this problem before you save: ${message || "see the Problems list."}`,
 };
 
+/** The sentences of the Autosave, by code. */
+export const autosaveText = {
+  refused:
+    "Your browser would not keep your work. Nothing is being kept between visits, so save a file to be safe.",
+  unreadable:
+    "The work kept from your last visit could not be read, so you start with an empty map. The kept copy is left as it is.",
+  unknownVersion:
+    "The work kept from your last visit was written by another version of the maker, so you start with an empty map. The kept copy is left as it is.",
+  restored: "Your work from your last visit was opened.",
+} as const;
+
 // --- page shell --------------------------------------------------------------
 
 /**
