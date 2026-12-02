@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Engine, createCamera, isViewError, projectTilted, unprojectTilted } from "@kit/index.js";
+import { Engine, FullMap, createCamera, isViewError, projectTilted, unprojectTilted } from "@kit/index.js";
 import type { Camera, FullMapMountOptions, Point, ViewError } from "@kit/index.js";
 import {
   FOLLOW_BLOCKS_MAX,
@@ -13,6 +13,7 @@ import {
 import { HERO_MAP_TEXT, mountHero } from "../src/dom/hero.js";
 import type { ErrorSlot, HeroDeps, MountFullMapFn } from "../src/dom/hero.js";
 import { loadCity } from "../../apps/city-run/src/load-city.js";
+import { HERO_VIEW_OPTIONS } from "../../apps/city-run/src/views.js";
 
 // The Opening_Frame (Requirements 1.13, 1.14) with a fake kit view that records its camera at
 // every draw. A fresh view fits the whole city, as the kit's does.
@@ -190,22 +191,22 @@ describe("Opening_Frame", () => {
 });
 
 describe("fall-back camera", () => {
-  // The kit's own opening cameras, read from the running page at 1280 by 800 and 375 by 667
-  // (centre y and zoom of the view before the first move). The fall-back works from the map
-  // bounds instead of the kit's spatial index, so it is checked to within 2% of the zoom and
-  // 1% of the centre, not for equality.
-  const measured = [
-    { size: SIZES[0]!, centerY: 841.0762933694944, zoom: 0.9547785408172037 },
-    { size: SIZES[1]!, centerY: 1301.9599681083182, zoom: 0.31157431682360753 },
-  ];
-  for (const m of measured) {
-    it(`is close to the kit's opening camera at ${m.size.width}x${m.size.height}`, () => {
+  // The reference is the kit's own opening camera, taken from the kit's Full_Map view built
+  // with the Hero's options on the same map and canvas size, so it holds for whatever city
+  // the map file describes. The fall-back works from the map bounds instead of the kit's
+  // spatial index, so it is checked to within 2% of the zoom and 1% of the centre, not for
+  // equality.
+  for (const size of SIZES) {
+    it(`is close to the kit's opening camera at ${size.width}x${size.height}`, () => {
       const engine = new Engine();
       expect(loadCity(engine, HERO_MAP_TEXT).ok).toBe(true);
-      const camera = fitCameraFor(engine.getMap()!, m.size)!;
-      expect(camera.centerX).toBeCloseTo(600, 6);
-      expect(Math.abs(camera.zoom / m.zoom - 1)).toBeLessThan(0.02);
-      expect(Math.abs(camera.centerY / m.centerY - 1)).toBeLessThan(0.01);
+      const map = engine.getMap()!;
+      const view = ok(FullMap.create(map, { ...HERO_VIEW_OPTIONS, tilted: true, width: size.width, height: size.height }));
+      const kit = view.getCamera();
+      const camera = fitCameraFor(map, size)!;
+      expect(Math.abs(camera.centerX / kit.centerX - 1)).toBeLessThan(0.01);
+      expect(Math.abs(camera.zoom / kit.zoom - 1)).toBeLessThan(0.02);
+      expect(Math.abs(camera.centerY / kit.centerY - 1)).toBeLessThan(0.01);
     });
   }
 
