@@ -31,6 +31,7 @@ export type CardKey = keyof typeof CARD_NAMES;
 export interface PageVoice {
   heroHeadline(): string;
   heroSentence(): string;
+  heroCanvasLabel(): string;
   noDestination(): string;
   nowhereToDrive(): string;
   missingDestination(label: string): string;
@@ -54,6 +55,8 @@ export const pageVoice: PageVoice = {
   heroHeadline: () => "Maps that know the way",
   heroSentence: () =>
     "A starter kit for browser maps: draw roads and places, then get a minimap and a route that updates when you leave it.",
+  heroCanvasLabel: () =>
+    "A tilted map of a small town with a vehicle driving a route. Drag to pan, scroll to zoom, click a place to go there.",
   noDestination: () => "No place can be reached from here, so the vehicle stays where it is.",
   nowhereToDrive: () => "This map has fewer than two places, so there is nowhere to drive.",
   missingDestination: (label) => "Could not open " + label + ". The page it links to is not here.",

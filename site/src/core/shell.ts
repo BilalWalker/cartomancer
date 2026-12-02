@@ -6,6 +6,10 @@ export const SKIP_TARGET_ID = "block-the-road";
 /** Id of the line directly below the headline. */
 export const GUIDANCE_LINE_ID = "guidance-line";
 
+/** Ids of the Hero canvas and of the slot that shows its load or view error. */
+export const HERO_CANVAS_ID = "hero-canvas";
+export const HERO_ERROR_ID = "hero-error";
+
 /** Relative targets of the three buttons. No leading slash, no scheme. */
 export const BUTTON_TARGETS = {
   play: "../city-run/",
@@ -56,6 +60,10 @@ export function renderShell(voice: PageVoice): string {
     `</div>`,
     `</header>`,
     `<main>`,
+    `<section class="hero">`,
+    `<canvas id="${HERO_CANVAS_ID}" class="hero-canvas" tabindex="0" aria-label="${escapeHtml(voice.heroCanvasLabel())}"></canvas>`,
+    `<p id="${HERO_ERROR_ID}" class="hero-error" role="alert" hidden></p>`,
+    `</section>`,
     `<section id="${SKIP_TARGET_ID}" tabindex="-1"></section>`,
     `</main>`,
   ].join("");

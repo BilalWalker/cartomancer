@@ -1,6 +1,8 @@
+import { Engine } from "@kit/index.js";
 import { pageVoice } from "../core/page-voice.js";
 import { paletteVariables } from "../core/palette-vars.js";
-import { GUIDANCE_LINE_ID } from "../core/shell.js";
+import { GUIDANCE_LINE_ID, HERO_CANVAS_ID, HERO_ERROR_ID } from "../core/shell.js";
+import { mountHero } from "./hero.js";
 
 /** Sets every palette colour as a CSS custom property on the page root. */
 function applyPalette(root: HTMLElement): void {
@@ -40,5 +42,14 @@ function wireButtons(doc: Document): void {
   }
 }
 
+/** Mounts the live Hero map. The Hero shows its own errors and never stops the page. */
+function startHero(doc: Document): void {
+  const canvas = doc.getElementById(HERO_CANVAS_ID);
+  const errorSlot = doc.getElementById(HERO_ERROR_ID);
+  if (!(canvas instanceof HTMLCanvasElement) || errorSlot === null) return;
+  mountHero({ engine: new Engine(), canvas, errorSlot, liveRegion: doc.getElementById(GUIDANCE_LINE_ID) ?? undefined });
+}
+
 applyPalette(document.documentElement);
 wireButtons(document);
+startHero(document);

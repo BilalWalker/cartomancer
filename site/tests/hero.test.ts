@@ -1,0 +1,101 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { Engine } from "@kit/index.js";
+import { HERO_VIEW_OPTIONS } from "../../apps/city-run/src/views.js";
+import { mapLoadError, viewError } from "../../apps/city-run/src/voice.js";
+import { HERO_MAP_TEXT, mountHero } from "../src/dom/hero.js";
+import type { ErrorSlot, HeroDeps, MountFullMapFn } from "../src/dom/hero.js";
+
+const read = (path: string): string => readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
+
+interface Calls {
+  options: unknown[];
+  follow: number;
+  destroy: number;
+}
+
+function fakeMount(result?: { message: string }): { mount: MountFullMapFn; calls: Calls } {
+  const calls: Calls = { options: [], follow: 0, destroy: 0 };
+  const mount = ((_canvas: unknown, _engine: unknown, options: unknown) => {
+    calls.options.push(options);
+    if (result) return { kind: "view-error", ...result };
+    return {
+      follow: () => {
+        calls.follow += 1;
+        return undefined;
+      },
+      destroy: () => {
+        calls.destroy += 1;
+      },
+    };
+  }) as unknown as MountFullMapFn;
+  return { mount, calls };
+}
+
+function slot(): ErrorSlot {
+  return { textContent: "", hidden: true };
+}
+
+function deps(over: Partial<HeroDeps>): HeroDeps {
+  return { engine: new Engine(), canvas: {} as HeroDeps["canvas"], errorSlot: slot(), ...over };
+}
+
+describe("hero map text", () => {
+  it("is the file City Run loads, through the same raw import", () => {
+    expect(HERO_MAP_TEXT).toBe(read("../../apps/city-run/maps/city.map.json"));
+    expect(read("../../apps/city-run/src/main.ts")).toContain('from "../maps/city.map.json?raw"');
+    expect(read("../src/dom/hero.ts")).toContain('from "../../../apps/city-run/maps/city.map.json?raw"');
+  });
+});
+
+describe("mountHero", () => {
+  it("mounts the tilted full map with City Run's view options, then follows", () => {
+    const { mount, calls } = fakeMount();
+    const engine = new Engine();
+    mountHero(deps({ engine, mount }));
+    expect(calls.options).toHaveLength(1);
+    const options = calls.options[0] as Record<string, unknown>;
+    expect(options).toMatchObject({ tilted: true, ...HERO_VIEW_OPTIONS });
+    expect(options.blockDetail).toEqual(HERO_VIEW_OPTIONS.blockDetail);
+    expect(options.blockDetail).not.toBe(HERO_VIEW_OPTIONS.blockDetail);
+    expect(calls.follow).toBe(1);
+    expect(engine.getPlaces().length).toBeGreaterThan(1);
+  });
+
+  it("shows City Run's map-load line and mounts nothing when the map does not load", () => {
+    const { mount, calls } = fakeMount();
+    const errorSlot = slot();
+    const hero = mountHero(deps({ mount, errorSlot, mapText: "not a map" }));
+    expect(calls.options).toHaveLength(0);
+    expect(errorSlot.hidden).toBe(false);
+    expect(errorSlot.textContent).toContain(mapLoadError("").slice(0, 30));
+    expect(errorSlot.textContent).toMatch(/^Dispatch lost the city map\./);
+    hero.remount();
+    expect(calls.options).toHaveLength(0);
+  });
+
+  it("shows City Run's view-error line when the view is refused, and does not throw", () => {
+    const { mount, calls } = fakeMount({ message: "The canvas has no size." });
+    const errorSlot = slot();
+    mountHero(deps({ mount, errorSlot }));
+    expect(calls.options).toHaveLength(1);
+    expect(calls.follow).toBe(0);
+    expect(errorSlot.hidden).toBe(false);
+    expect(errorSlot.textContent).toBe(viewError("The canvas has no size."));
+  });
+
+  it("destroys on a loss and mounts again with follow on a return", () => {
+    const { mount, calls } = fakeMount();
+    const errorSlot = slot();
+    const hero = mountHero(deps({ mount, errorSlot }));
+    hero.remount();
+    expect(calls.options).toHaveLength(1);
+    hero.destroy();
+    expect(calls.destroy).toBe(1);
+    hero.remount();
+    expect(calls.options).toHaveLength(2);
+    expect(calls.follow).toBe(2);
+    expect(errorSlot.hidden).toBe(true);
+  });
+});

@@ -33,6 +33,13 @@ describe("page shell", () => {
     expect(page.includes(SHELL_MARKER)).toBe(false);
   });
 
+  it("has the Hero canvas and an empty, hidden error slot before the street section", () => {
+    expect(page).toMatch(/<canvas id="hero-canvas"[^>]*aria-label="[^"]+"><\/canvas>/);
+    expect(page).toContain(`aria-label="${pageVoice.heroCanvasLabel()}"`);
+    expect(page).toMatch(/<p id="hero-error"[^>]*role="alert" hidden><\/p>/);
+    expect(page.indexOf('id="hero-canvas"')).toBeLessThan(page.indexOf('id="block-the-road"'));
+  });
+
   it("has the landmarks, with the skip link first", () => {
     const tags = sequence(page);
     expect(tags.indexOf("<a>")).toBeLessThan(tags.indexOf("<header>"));

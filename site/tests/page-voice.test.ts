@@ -29,6 +29,7 @@ function entries(): Array<{ name: string; text: string }> {
   const list: Array<{ name: string; text: string }> = [
     { name: "heroHeadline", text: pageVoice.heroHeadline() },
     { name: "heroSentence", text: pageVoice.heroSentence() },
+    { name: "heroCanvasLabel", text: pageVoice.heroCanvasLabel() },
     { name: "noDestination", text: pageVoice.noDestination() },
     { name: "nowhereToDrive", text: pageVoice.nowhereToDrive() },
     { name: "missingDestination", text: pageVoice.missingDestination(SAMPLE_PLACE) },
