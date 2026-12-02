@@ -405,15 +405,45 @@ From Requirement 26: editing `style`; creating picture Props; placing the pictur
 
 ### Template_Notes
 
-Filled in at task 10.9, after the build, from the git log on `wip/build`, `docs/kit-support.md`, `docs/early-look.md` and `docs/hook-log.md`. Each lesson that Room Finder's notes listed as still short is answered here in turn (Requirement 27.8): did the template help, what the maker did, and whether the template still lacks it. No file under `kit/.kiro/templates/` is changed.
+Written at task 10.9, after the build, from the git log on `wip/build`, `kit/maker/docs/kit-support.md`, `early-look.md`, `hook-log.md`, `template-notes.md`, `stage-notes.md` and `speed.md`, and from the checks. Each lesson of Requirement 27 is answered in turn (27.8): what helped, what was done, and whether the template still lacks it. The proposals go to the kit maintainer. No file under `kit/.kiro/templates/` is changed.
 
-1. **The six-task count.** Plan: named parts, no cap. Tasks 0 to 13 here have well over six top-level groups.
-2. **No slot for a kit change found during a build.** Plan: group 0 holds the planned list (KS0; KS1 was cut), the defect decision and the late-gap line.
-3. **No early real-browser look, and no slot for repairs.** Plan: task 3.1 (look) and 3.2 (fixes from the look, empty at first).
-4. **Views mounted in hidden or zero-size areas.** Plan: the wrapper rules above and the hide-and-show browser check (tasks 9.3 and 8.3).
-5. **Slow property tests.** Plan: the Timing_Harness (task 0.5) with the three-at-once run.
-6. **The hook scope.** Plan: task 10.8 records the result as manual when it is.
-7. **A test-only probe.** Plan: the Probe fields are checked against the public API first (task 2.6).
-8. **Other gaps from Room Finder.** Status marks committed at stops only (stated in `tasks.md`); a task whose finished work needs a fix after the look (3.2 names the reopening).
+1. **The six-task count (27.1).**
+   - Helped: naming each part as its own task or sub-task. This spec has groups 0 to 13 and the plan did not need to be squeezed.
+   - Done: Kit changes, Early_Look, fixes from the look, hidden views, slow properties, hook scope, the probe and the stop marks each have a task (0.x, 3.1, 3.2, 8.3, 0.5, 10.8, 2.6, 10.10).
+   - Still lacking: yes. The template's count of six top-level tasks does not fit a tool with this many parts. Proposal: say "one task per named part, no cap" in the template.
+2. **A slot for a kit change found during a build (27.2).**
+   - Helped: group 0 with a planned list, a defect decision and a late-gap line. The check is repeated in `docs/kit-defects.md`.
+   - Done: one kit change was planned and made, the `saveMap` export (KS0, commit 06a087d). The building generator move (KS1) was cut with the building tool. The defect decision is "not needed". No kit defect turned up later, and no late line was written.
+   - Still lacking: the group 0 shape is not in the template. Proposal: add it, with the line "a feature found missing late gets a line in the defect file".
+3. **An early real-browser look and a slot for repairs (27.3).**
+   - Helped: a lot. The look (task 3.1, `docs/early-look.md`) found 13 things that unit tests could not: a 6 px page scroll at 1280 by 800, 36 px fields on touch, a selected road hiding its red mark, a small snap marker, a loose-end mark offset from its point, wrapped Tool bar, long Problem text.
+   - Done: task 3.2 fixed 8 of them, one commit each, with a test. F2 (stale selection after Open) could not be reproduced, so it was closed with tests that pin the behaviour and no code change. F7, F10 and F11 went to later tasks. F12 and F13 stay open (real touch device, panel length).
+   - Still lacking: the template has no look task and no empty "fixes from the look" task. Proposal: add both, with the rule that each finding becomes a task or an open line at once, and that a finished data task may be reopened.
+4. **Views mounted in hidden or zero-size areas (27.4).**
+   - Helped: the rule to test it in a real browser. The checks in `e2e/try-it.spec.ts` found two faults that no Node test could see: `#try-it[hidden]` did nothing because `display: flex` won (e820d13), and a blank map that later got content stayed unframed (a99fbf8). A third fault, a map opened over another one keeping the old camera, was found in the same checks (1962f8e).
+   - Done: all three fixed, each with a test; see `docs/stage-notes.md`. The kit waits by itself for a canvas of size 0 (K7 confirmed).
+   - Still lacking: the template names the hide-and-show check but not the `[hidden]` rule. Proposal: add "a CSS rule that sets `display` must also set `[hidden]`" and "a view mounted on an empty map is not framed when the map fills".
+5. **Slow property tests (27.5).**
+   - Helped: the Timing_Harness (`npm run test:timing`, task 0.5) with small generated sizes. The default suite stays near 3 seconds (472 tests, 2.8 s on the last run).
+   - Done: the harness was built first (e9ccc4a) and the property tests use small generated sizes. I did not re-check at this task that every commit body carries the alone time.
+   - Still lacking: the harness is the maker's own. Proposal: move a copy of it into the template so each application does not rebuild it.
+6. **The hook scope (27.6).**
+   - Helped: task 10.8 expected the answer to be "manual".
+   - Done: `docs/hook-log.md` records that the two kit hooks fire only when `kit/` is the workspace folder, which it is not here, so both were run by hand and are marked manual. The check-map hook printed that the map loads, and the tests hook printed that two checks ran. The second one tests the kit, not the maker. Whether either hook would fire was not observed.
+   - Still lacking: yes. A kit hook cannot see a nested application, and the tests hook does not run an application's own suite. Proposal: let the template say where an application's hooks live, or add a hook per application folder.
+7. **A test-only probe (27.7).**
+   - Helped: checking each field against the public API first (task 2.6). Every field was filled from the maker's own state; none needed the kit. The one field that could not be filled, a camera read-out, was left out (K10) instead of promised.
+   - Done: `window.__mapMaker` exists only with `?test`; `tests/test-probe.test.ts` checks it. `getAutosaveStatus` (10.2) and `getTry` (8.2) were added later.
+   - Still lacking: the template has no probe rule. Proposal: add "check each field is fillable before promising it, and leave the field out when it is not".
+8. **Other gaps from Room Finder.**
+   - Status marks are committed at stops only, as `tasks.md` says. This kept the commit list clean.
+   - A task whose finished work needs a fix after the look gets a reopening line (3.2). It was used (the Try it camera, 1962f8e).
+   - Still lacking: both rules are in this spec, not the template. Proposal: copy them.
 
-The "what happened" for each point is added at task 10.9.
+Honest facts from the build:
+
+- **Keyboard focus after the New map dialog** does not return to the canvas. It was found in task 10.6 and is not fixed.
+- **Check speed.** `runCheck` takes about 0.77 s (median 766 ms) on a map of 5,000 roads, because it tests every pair of roads for a crossing. It runs after 250 ms of quiet and blocks the page while it runs (`docs/speed.md`).
+- **Editor frame rate.** The editor draws about 10 frames a second (median 100 ms) while zooming on that map. The flat Try it view mostly keeps 60 Hz. The tilted Try it view varied between runs. A real mouse, a touch screen and a slower machine were not measured.
+- **Cut parts.** The background picture and the building tool were cut from this plan and are built elsewhere. K9 (the kit's `images` option for the picture) was never checked in a browser.
+- **Hooks** were run by hand, not observed firing (lesson 6).
