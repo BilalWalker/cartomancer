@@ -1,4 +1,4 @@
-import { Engine } from "@kit/index.js";
+import { createHeroEngine } from "../core/hero-engine.js";
 import { pageVoice } from "../core/page-voice.js";
 import { paletteVariables } from "../core/palette-vars.js";
 import { GUIDANCE_LINE_ID, HERO_CANVAS_ID, HERO_ERROR_ID, HERO_LIVE_ID } from "../core/shell.js";
@@ -56,7 +56,7 @@ function startHero(doc: Document, reducedMotion: boolean): void {
   const announceRegion = createLiveRegion(doc, HERO_LIVE_ID);
   canvas.insertAdjacentElement("afterend", announceRegion);
   const hero = mountHero({
-    engine: new Engine(),
+    engine: createHeroEngine(),
     canvas,
     errorSlot,
     announceRegion,
