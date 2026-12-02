@@ -1,4 +1,4 @@
-import { palette } from "./palette.js";
+import { HERO_BAND_MIN_OPACITY, palette } from "./palette.js";
 
 /** CSS custom properties that carry every palette colour to styles.css. */
 export function paletteVariables(): Record<string, string> {
@@ -8,6 +8,8 @@ export function paletteVariables(): Record<string, string> {
     "--band-button": palette.band.button,
     "--band-button-text": palette.band.buttonText,
     "--band-focus": palette.band.focusRing,
+    "--hero-band": palette.band.heroBand,
+    "--hero-band-min-opacity": `${Math.round(HERO_BAND_MIN_OPACITY * 100)}%`,
     "--page-bg": palette.page.background,
     "--page-panel": palette.page.panel,
     "--page-text": palette.page.text,

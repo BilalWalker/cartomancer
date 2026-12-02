@@ -50,6 +50,7 @@ export interface PageVoice {
   footerCredits(): string;
   skipLinkLabel(): string;
   heroPlayLabel(): string;
+  siteName(): string;
 }
 
 export const pageVoice: PageVoice = {
@@ -77,4 +78,5 @@ export const pageVoice: PageVoice = {
     "Original maps and art, no real-world map data, no server and no account. Free to copy and change.",
   skipLinkLabel: () => "Skip to the street closure",
   heroPlayLabel: () => "Start the moving map",
+  siteName: () => "Cartomancer",
 };

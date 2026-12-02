@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { contrastRatio } from "@kit/index.js";
-import { headerBand, linePairs, palette, textPairs } from "../src/core/palette.js";
+import {
+  blend,
+  HERO_BAND_MIN_OPACITY,
+  heroBandTextColors,
+  heroBandWorstCase,
+  headerBand,
+  linePairs,
+  palette,
+  textPairs,
+} from "../src/core/palette.js";
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
@@ -37,6 +46,25 @@ describe("site palette", () => {
 
   it("has a header band with relative luminance of 0.1 or less", () => {
     expect(luminance(headerBand)).toBeLessThanOrEqual(0.1);
+  });
+
+  it("keeps every text colour on the Hero_Band at 4.5 to 1 against the band at its lowest opacity over the lightest ground", () => {
+    expect(heroBandTextColors.length).toBeGreaterThan(0);
+    expect(HERO_BAND_MIN_OPACITY).toBeGreaterThan(0);
+    expect(HERO_BAND_MIN_OPACITY).toBeLessThanOrEqual(1);
+    const worst = blend(palette.band.heroBand, HERO_BAND_MIN_OPACITY, palette.band.lightestGround);
+    expect(worst).toBe(heroBandWorstCase);
+    for (const text of heroBandTextColors) {
+      expect(contrastRatio(text, worst), `${text} on ${worst}`).toBeGreaterThanOrEqual(4.5);
+    }
+    // A lower opacity would let the ground through and must fail the check.
+    const weaker = blend(palette.band.heroBand, 0.3, palette.band.lightestGround);
+    expect(contrastRatio(palette.band.text, weaker)).toBeLessThan(4.5);
+  });
+
+  it("blends at the two ends of opacity", () => {
+    expect(blend("#102030", 1, "#ffffff")).toBe("#102030");
+    expect(blend("#102030", 0, "#ffffff")).toBe("#ffffff");
   });
 
   it("uses every band text colour in a checked pair", () => {

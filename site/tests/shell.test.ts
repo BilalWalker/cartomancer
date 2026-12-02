@@ -40,6 +40,18 @@ describe("page shell", () => {
     expect(page.indexOf('id="hero-canvas"')).toBeLessThan(page.indexOf('id="block-the-road"'));
   });
 
+  it("holds a list of Sections in main, each with its own id, the Hero holding canvas and band", () => {
+    const main = page.slice(page.indexOf("<main>"), page.indexOf("</main>"));
+    const ids = [...main.matchAll(/<section id="([^"]+)"/g)].map((m) => m[1]);
+    expect(ids).toEqual(["hero", "block-the-road", "three-views"]);
+    const hero = main.slice(main.indexOf('<section id="hero"'), main.indexOf('<section id="block-the-road"'));
+    expect(hero).toContain('id="hero-canvas"');
+    expect(hero).toContain('class="hero-band"');
+    expect(hero.indexOf('id="hero-canvas"')).toBeLessThan(hero.indexOf('class="hero-band"'));
+    for (const id of ["guidance-line", "actions"]) expect(hero).toContain(id);
+    expect(hero.match(/class="button"/g)?.length).toBe(3);
+  });
+
   it("has the landmarks, with the skip link first", () => {
     const tags = sequence(page);
     expect(tags.indexOf("<a>")).toBeLessThan(tags.indexOf("<header>"));
@@ -120,6 +132,27 @@ describe("page styles", () => {
     expect(rule("body")).toMatch(/overflow-wrap:\s*anywhere/);
     expect(rule(".actions")).toMatch(/flex-wrap:\s*wrap/);
     expect(rule("body")).not.toMatch(/\b(width|min-width):\s*\d+px/);
+  });
+
+  it("makes the Hero a full-bleed element at least one screen high, the canvas covering it", () => {
+    const hero = rule(".hero");
+    expect(hero).toMatch(/position:\s*relative/);
+    expect(hero).toMatch(/min-height:\s*100svh/);
+    // The 100vh fallback is declared before 100svh.
+    expect(hero.indexOf("100vh")).toBeGreaterThanOrEqual(0);
+    expect(hero.indexOf("100vh")).toBeLessThan(hero.indexOf("100svh"));
+    const canvas = rule(".hero-canvas");
+    expect(canvas).toMatch(/position:\s*absolute/);
+    expect(canvas).toMatch(/inset:\s*0/);
+  });
+
+  it("lays the Hero_Band over the map as a vertical gradient from palette variables", () => {
+    const band = rule(".hero-band");
+    expect(band).toMatch(/linear-gradient\(\s*to bottom/);
+    expect(band).toContain("var(--hero-band)");
+    expect(band).toContain("var(--hero-band-min-opacity)");
+    expect(paletteVariables()["--hero-band"]).toBe(palette.band.heroBand);
+    expect(paletteVariables()["--hero-band-min-opacity"]).toBe("85%");
   });
 
   it("takes every colour from custom properties that exist", () => {

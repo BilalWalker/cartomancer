@@ -56,7 +56,7 @@ for (const s of sizes) {
       innerWidth: window.innerWidth,
       h1: { text: h1?.textContent, size: cs(h1).fontSize, color: cs(h1).color },
       lead: { text: lead?.textContent, size: cs(lead).fontSize, color: cs(lead).color },
-      bandBg: cs(document.querySelector(".band")).backgroundColor,
+      bandBg: cs(document.querySelector(".hero-band")).backgroundColor,
       guidance: document.getElementById("guidance-line")?.textContent,
       buttons: [...document.querySelectorAll(".button")].map((b) => ({
         text: b.textContent,

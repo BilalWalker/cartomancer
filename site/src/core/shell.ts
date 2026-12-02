@@ -3,6 +3,10 @@ import type { PageVoice } from "./page-voice.js";
 /** The id of the section the skip link moves focus to. */
 export const SKIP_TARGET_ID = "block-the-road";
 
+/** Ids of the Sections held by `main`, in page order. */
+export const HERO_ID = "hero";
+export const THREE_VIEWS_ID = "three-views";
+
 /** Id of the line directly below the headline. */
 export const GUIDANCE_LINE_ID = "guidance-line";
 
@@ -54,20 +58,22 @@ export function renderShell(voice: PageVoice): string {
     .join("");
   return [
     `<a class="skip-link" href="#${SKIP_TARGET_ID}">${escapeHtml(voice.skipLinkLabel())}</a>`,
-    `<header class="band">`,
+    `<header class="site-header">${escapeHtml(voice.siteName())}</header>`,
+    `<main>`,
+    `<section id="${HERO_ID}" class="hero">`,
+    `<canvas id="${HERO_CANVAS_ID}" class="hero-canvas" tabindex="0" aria-label="${escapeHtml(voice.heroCanvasLabel())}"></canvas>`,
+    `<p id="${HERO_ERROR_ID}" class="hero-error" role="alert" hidden></p>`,
+    `<div class="hero-band">`,
     `<div class="band-inner">`,
     `<h1>${escapeHtml(voice.heroHeadline())}</h1>`,
     `<p id="${GUIDANCE_LINE_ID}" class="guidance"></p>`,
     `<p class="lead">${escapeHtml(voice.heroSentence())}</p>`,
     `<div class="actions">${buttons}</div>`,
     `</div>`,
-    `</header>`,
-    `<main>`,
-    `<section class="hero">`,
-    `<canvas id="${HERO_CANVAS_ID}" class="hero-canvas" tabindex="0" aria-label="${escapeHtml(voice.heroCanvasLabel())}"></canvas>`,
-    `<p id="${HERO_ERROR_ID}" class="hero-error" role="alert" hidden></p>`,
+    `</div>`,
     `</section>`,
     `<section id="${SKIP_TARGET_ID}" tabindex="-1"></section>`,
+    `<section id="${THREE_VIEWS_ID}"></section>`,
     `</main>`,
   ].join("");
 }
