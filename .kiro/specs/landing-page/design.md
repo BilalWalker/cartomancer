@@ -150,8 +150,14 @@ City Run's `building: 1.2`. This is a small visual difference (reported at the E
   spans about four Block_Widths: `zoom = canvasWidthPx / (4 * blockWidthWorld)`, with
   `blockWidthWorld` read from the loaded City_Map (the median distance between neighbouring
   parallel road nodes, a pure function in `core/hero-framing.ts`), then clamped to the kit's zoom
-  limits and to the zoom-out limit below. At 375 px this gives a smaller scale than at 1280 px, so
-  the number of blocks across stays about four at every width (Requirement 1.9).
+  limits and to the zoom-out limit below. The target is about four blocks across (3.5 to 4.5)
+  wherever that leaves no empty ground. The clamp has priority (Requirements 1.11, 1.12): where
+  it needs a closer zoom, the visible width is the smallest the clamp allows, but at least 2
+  Block_Widths at every viewport from 375 px to 2560 px; at 1280 by 800 it is 3.5 to 4.5
+  (Requirement 1.9). Measured finding: at 375 by 667 the tilted view's far edge reaches about
+  1600 world units while the City_Map is only 810 deep, so the clamp forces zoom 1.84 and about
+  2.3 blocks across instead of 4. The owner can later widen the map or flatten the tilt on narrow
+  screens to get closer to four blocks there; this is not part of this spec.
 - **Vehicle at about 60 percent of the height.** The camera follows the Vehicle with a vertical
   offset: the Vehicle is drawn at 0.60 of the canvas height and at the horizontal centre, so the
   view looks ahead. `follow()` of the kit centres the Vehicle, so `core/hero-framing.ts` computes
