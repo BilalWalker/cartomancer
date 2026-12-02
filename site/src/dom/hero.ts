@@ -4,6 +4,7 @@ import cityMapText from "../../../apps/city-run/maps/city.map.json?raw";
 import { loadCity } from "../../../apps/city-run/src/load-city.js";
 import { HERO_VIEW_OPTIONS } from "../../../apps/city-run/src/views.js";
 import { viewError } from "../../../apps/city-run/src/voice.js";
+import { createVehicleSim } from "./vehicle-sim.js";
 
 /** The City Run map text, the same file City Run loads (`apps/city-run/src/main.ts`). */
 export const HERO_MAP_TEXT: string = cityMapText;
@@ -25,6 +26,10 @@ export interface HeroDeps {
   errorSlot: ErrorSlot;
   liveRegion?: FullMapMountOptions["liveRegion"];
   services?: FullMapMountOptions["services"];
+  /** The Guidance_Line, where the no-destination lines are shown. */
+  guidanceLine?: ErrorSlot;
+  /** Random source for the next place (tests only). */
+  rng?: () => number;
   /** Replaces the kit mount function (tests pass a fake). */
   mount?: MountFullMapFn;
   /** Replaces the map text (tests only). Default: the City Run map. */
@@ -36,6 +41,8 @@ export interface HeroHandle {
   destroy(): void;
   /** Mounts again on the same canvas, then follows the vehicle. */
   remount(): void;
+  /** One simulation frame. The frame loop passes the time in. */
+  frame(nowMs: number, dtMs: number): void;
 }
 
 function show(slot: ErrorSlot, text: string): void {
@@ -61,8 +68,16 @@ export function mountHero(deps: HeroDeps): HeroHandle {
   const loaded = loadCity(deps.engine, deps.mapText ?? HERO_MAP_TEXT);
   if (!loaded.ok) {
     show(deps.errorSlot, loaded.message);
-    return { destroy() {}, remount() {} };
+    return { destroy() {}, remount() {}, frame() {} };
   }
+
+  const sim = createVehicleSim({
+    engine: deps.engine,
+    rng: deps.rng,
+    showLine: (text) => {
+      if (deps.guidanceLine) show(deps.guidanceLine, text);
+    },
+  });
 
   function mountView(): void {
     const result = mount(deps.canvas, deps.engine, {
@@ -92,6 +107,9 @@ export function mountHero(deps: HeroDeps): HeroHandle {
     remount() {
       if (handle !== undefined) return;
       mountView();
+    },
+    frame(nowMs, dtMs) {
+      sim.frame(nowMs, dtMs);
     },
   };
 }
