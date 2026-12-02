@@ -2,24 +2,329 @@
   "pbtResults": {},
   "executionHistory": {
     "2.1 In `apps/city-run/src/views.ts` add one export line `export const HERO_VIEW_OPTIONS = { tiltAngleDegrees: TILT_ANGLE_DEGREES, blockDetail: BLOCK_DETAIL, playerMarker: \"vehicle\" } as const;`. Change no existing line. Add a test in `apps/city-run/tests/` that pins the shape: exactly the three keys, values equal to `TILT_ANGLE_DEGREES`, `BLOCK_DETAIL` and `\"vehicle\"`. Run `npm test` in `apps/city-run/`. Own commit, listed for every report. Commit: `City Run: export the Hero view options`.": [
-      { "executionId": "68044f74-176b-4395-8774-80fd8f657e73", "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508", "timestamp": 1795872089509 },
-      { "executionId": "68044f74-176b-4395-8774-80fd8f657e73", "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508", "timestamp": 1795872158953 }
+      {
+        "executionId": "68044f74-176b-4395-8774-80fd8f657e73",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795872089509
+      },
+      {
+        "executionId": "68044f74-176b-4395-8774-80fd8f657e73",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795872158953
+      }
     ],
     "3.1 Create `site/` with `package.json` (scripts `build`, `dev`, `test`, `test:e2e`, `test:timing`, `typecheck`), `tsconfig.json` (strict), `vite.config.ts` (`base: \"./\"`, aliases `@kit` to `../kit/engine/src` and `@maker` to `../kit/maker/src`), `vitest.config.ts` (same aliases, Node environment), `playwright.config.ts` (projects for 1280 px and 375 px, Chromium), `index.html` (title only) and a smoke test that imports `Engine` through `@kit/index.js` and loads a tiny map. Commit: `Site: add project scaffold with kit aliases`.": [
-      { "executionId": "68044f74-176b-4395-8774-80fd8f657e73", "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508", "timestamp": 1795872089629 },
-      { "executionId": "68044f74-176b-4395-8774-80fd8f657e73", "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508", "timestamp": 1795872282083 }
+      {
+        "executionId": "68044f74-176b-4395-8774-80fd8f657e73",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795872089629
+      },
+      {
+        "executionId": "68044f74-176b-4395-8774-80fd8f657e73",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795872282083
+      }
     ],
     "3.2 Add `dist-site/` and `site/src/generated/` to the root `.gitignore` and add `site/tests/gitignore.test.ts`: both entries present, `.kiro` not ignored (read from the real `.gitignore`). Commit: `Site: ignore site build output and generated counts`.": [
-      { "executionId": "68044f74-176b-4395-8774-80fd8f657e73", "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508", "timestamp": 1795872089695 },
-      { "executionId": "68044f74-176b-4395-8774-80fd8f657e73", "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508", "timestamp": 1795872334063 }
+      {
+        "executionId": "68044f74-176b-4395-8774-80fd8f657e73",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795872089695
+      },
+      {
+        "executionId": "68044f74-176b-4395-8774-80fd8f657e73",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795872334063
+      }
     ],
     "5.2 Write property test for the next place.": [
-      { "executionId": "68044f74-176b-4395-8774-80fd8f657e73", "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508", "timestamp": 1795872089996 },
-      { "executionId": "68044f74-176b-4395-8774-80fd8f657e73", "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508", "timestamp": 1795872653003 }
+      {
+        "executionId": "68044f74-176b-4395-8774-80fd8f657e73",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795872089996
+      },
+      {
+        "executionId": "68044f74-176b-4395-8774-80fd8f657e73",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795872653003
+      }
     ],
     "5.4 Write property test for the lake click.": [
-      { "executionId": "68044f74-176b-4395-8774-80fd8f657e73", "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508", "timestamp": 1795872090205 },
-      { "executionId": "68044f74-176b-4395-8774-80fd8f657e73", "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508", "timestamp": 1795872746555 }
+      {
+        "executionId": "68044f74-176b-4395-8774-80fd8f657e73",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795872090205
+      },
+      {
+        "executionId": "68044f74-176b-4395-8774-80fd8f657e73",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795872746555
+      }
+    ],
+    "8.1 Add `site/src/core/hero-framing.ts` (pure, no DOM, no clock): `blockWidthWorld(map)` (median distance between neighbouring parallel road nodes of the loaded map), `zoomForBlocks(canvasWidthPx, blockWidthWorld, blocks = 4)`, `cameraFor(vehicle, zoom, canvasSize, rowFraction = 0.60)` (camera centre that draws the Vehicle at the horizontal centre and at the given row under the kit's tilted projection) and `clampCamera(camera, canvasSize, mapBounds)` (limits the zoom-out and moves the centre to the nearest position at which the visible ground quad lies inside the City_Map bounds). Unit tests on the real City Run map at 1280 by 800 and 375 by 667: about four blocks across, Vehicle row within 0.55 to 0.65 measured with the kit's own tilted projection, clamp keeps every corner inside the bounds at each map corner. Same commit as 8.2. Commit: `Site: add hero framing core with clamp property test`.": [
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795875510301
+      },
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795875516890
+      },
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795875762778
+      }
+    ],
+    "8.2 Write property test for the camera clamp.": [
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795875510396
+      },
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795875764290
+      },
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795875767936
+      }
+    ],
+    "8.3 Change the page layout to full bleed: in `index.html` and `src/styles.css` the Hero canvas becomes `position: absolute; inset: 0` in a Hero element of `min-height: 100svh` (with a `100vh` fallback) behind the header; the headline, sentence, Guidance_Line and the three buttons sit in a Hero_Band over the canvas, anchored to the bottom, with a dark vertical gradient from the palette file (band colour and lightest ground colour added to `palette.ts`). Page structure: `main` holds a list of Sections, each its own element (`hero`, `block-the-road`, `three-views`). Remove `aria-live` from the Guidance_Line element (the throttled live region stays the only announcement). Update the existing shell and style tests only where the requirement changed (canvas covers the First_Screen, the band over the map, no `aria-live` on the Guidance_Line); add a palette test that every text colour on the band is at least 4.5 to 1 against the band colour blended at its lowest opacity over the lightest ground colour. Commit: `Site: make the hero full bleed with a dark gradient band`.": [
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795875510574
+      },
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795875867320
+      },
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795876063969
+      }
+    ],
+    "8.4 Wire the framing into `src/dom/hero.ts` and `camera-return.ts`: on mount and remount set the zoom with `zoomForBlocks`, follow the Vehicle with `cameraFor` through `pan` calls (not `follow()`), pass every `pan`, `zoomAt` and follow step through `clampCamera`, limit the zoom-out, and end the camera return glide at the framed position instead of `follow()`. Update the existing hero, camera-return and interaction tests only where the old central-20-percent or `follow()` behaviour was pinned; add tests with a fake handle: zoom on mount, Vehicle row, a drag to every map edge never shows outside ground, return glide ends at the framed position. Commit: `Site: frame the hero close, vehicle low, camera inside the map`.": [
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795875510670
+      }
+    ],
+    "8.5 Add the unit label and the keys: create the Hero_Engine with `new Engine({ distanceUnitLabel: DISTANCE_UNIT_LABEL })` using City Run's `DISTANCE_UNIT_LABEL`, as `apps/city-run/src/main.ts` does; keep the kit's `]`, `[` and Enter and remove any Tab handling on the canvas so Tab leaves the canvas. Update the existing keyboard tests only where Tab between places was pinned. Tests: the Guidance_Line text for a turn reads with \" m\" (for example \"Turn right in 245 m\" on a known route), Tab from the canvas moves focus to the next focusable element, `]` and `[` move the place focus, Enter sets the destination. Commit: `Site: show distances in m and keep the kit's place keys`.": [
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795875510757
+      },
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795876733257
+      },
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795876889516
+      }
+    ],
+    "8.6 Add `?test` probe to `src/dom/main.ts` (as City Run and Room Finder do: canvas size, Vehicle row, visible world width in Block_Widths, visible quad against the map bounds, route length) and `site/e2e/hero-framing.spec.ts` (separate command `npm run test:e2e`), at 1280 by 800 and 375 by 667: the canvas covers the First_Screen, no Hero element below the fold, the Vehicle row is within 0.55 to 0.65 of the canvas height, the visible width is between 3.5 and 4.5 Block_Widths, no sideways scroll, no ground outside the map after a drag to each edge, and the contrast of the headline over the band (sampled from the rendered pixels and computed with the engine's `contrastRatio`) is at least 4.5 to 1. Commit: `Site: add browser check for hero framing at two sizes`.": [
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795875510846
+      }
+    ],
+    "9.1 Add `scripts/build-site.ts` and the root `package.json` script `build:site` (with `vite-node` as a root dev dependency): build City Run, Room Finder, the maker and `site/` in turn, each with relative paths (`base: \"./\"`; add the line to a Vite config only where it is missing, as its own commit), assemble `dist-site/` with the page at the root and `city-run/`, `room-finder/`, `maker/` below it, verify each entry page exists, and on any failure print which build failed, exit non-zero and delete any partial `dist-site/`. A second run without source changes gives the same set of files. No source file outside build output is changed. Tests: a fake runner covering success, a failing build (no partial folder, non-zero exit), and the same file set on a second run; a test that each built `index.html` has no `src` or `href` starting with a slash or a scheme. Commit: `Build: add one-command site build with failure handling`.": [
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795875510952
+      },
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795877616944
+      },
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795877779911
+      }
+    ],
+    "9.2 Add `site/e2e/sub-path.spec.ts`: a Node `http.createServer` in `beforeAll` serves `dist-site/` under a prefix at least 2 folder levels deep (for example `/some/sub/path/`); the spec opens the landing page, City Run, Room Finder and the maker and asserts for each zero failed requests (error status or not completed) and zero uncaught page errors. Run it with `npm run test:e2e`. Commit: `Site: add sub-path browser check for all four pages`.": [
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795875511050
+      },
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795877781004
+      },
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795878017717
+      }
+    ],
+    "10.1 Add `site/src/core/street-closure.ts` (`CLOSED_ROAD_ID = \"r-n-1-2-n-1-3\"`, `CLOSURE_PLACE_ID = \"clock-hall\"`, `withStreetClosed(mapText)` adding one `wall` polygon across the middle of that road, x 94 to 106, y 290 to 310). Unit tests on the real City Run map: `getBlockedRoads()` lists exactly `CLOSED_ROAD_ID`, every place stays reachable from the depot, `clock-hall` exists. Same commit as 10.2. Commit: `Site: add street closure with round trip property test`.": [
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795875511162
+      },
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795878019318
+      },
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795878162808
+      }
+    ],
+    "10.2 Write property test for the closure round trip.": [
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795875511261
+      },
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795878163100
+      },
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795878169398
+      }
+    ],
+    "10.3 Add `site/src/dom/block-the-road.ts` as its own Section (element id `block-the-road`, the skip link target): one button whose label names the place beside the street and says whether the next press closes or opens it (the place name read from `engine.getPlaces()`), `aria-pressed`, Enter and Space, visible focus. A press loads the changed map text (or the original text kept in a variable) within 100 ms, then feeds the Vehicle position and sets the previous destination again, because `loadMap` clears them. Closed line: `viewNotice(<message of the Engine notice for CLOSED_ROAD_ID>)`, read from `engine.getBlockedRoads()`, no new sentence typed. Open line: `pageVoice.streetOpen()`. No way after closing: `noWay(\"other\", engineMessage)`, no route drawn, a new destination with a route set if one exists, the button stays usable. Every change announced in the polite live region. Tests: each line and its source, replan within 500 ms on a fake clock, the new route avoids the closed road, no way to the destination and no way to any place, repeated close and open ends with the original map. Commit: `Site: add block the road button with live lines`.": [
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795875511361
+      },
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795878172534
+      },
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795878581948
+      }
+    ],
+    "10.4 Add `site/e2e/block-the-road.spec.ts`: real click and real Enter and Space on the button; the live region announces the line and the route length changes (read through the test probe); press again opens the street and the route length returns; the skip link moves focus to `#block-the-road`. Commit: `Site: add browser check for block the road`.": [
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795875511463
+      },
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795878582699
+      },
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795879074441
+      }
+    ],
+    "11.1 Add `site/src/dom/three-views.ts` as its own Section (element id `three-views`): `mountMinimap`, `mountFullMap` (`tilted: false`) and `mountTiltedView` on three canvases, all on the same Hero_Engine, each labelled with its Page_Voice name and sentence as real text, gated by the Section's Visibility_Gate (0 frames and 0 simulation steps while hidden, resume within 1 frame), a plain no-way message and no route line when no way exists, one under the other at 375 px with no sideways scroll. Tests with fake mounts: all three read the same engine instance, labels are text, gate stops and resumes, no-way message. Commit: `Site: add one map three views section`.": [
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795875511560
+      },
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795879076282
+      },
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795879442005
+      }
+    ],
+    "12.1 Run the Default_Suite (`npm test` in `site/`, and the suites of `kit/engine`, `kit/`, `apps/city-run`, `apps/room-finder` and `kit/maker`, each as its own command), the browser checks as a separate command and `npm run build:site` from the root. Write `site/docs/final-report.md`, short: the commit list, test results (passed, failed and skipped counts and the run time in seconds), the real `git status` output, the changes inside the kit, the applications and the maker (the K1 export line and any `base` line, each its own commit), what is out of scope (built later by the owner) and everything \"not done\" or \"not verified\". A failing check is named plainly. Mark finished tasks in this file and in `tasks.meta.json` and commit the marks with the report. Budget: stop and report at 120 credits counted from the start of the amended plan, wherever the work is, with the tree clean and every commit passing its tests; the report says only that the stop happened if it did. No credit figures in the report. Commit: `Site: add final report and task status`.": [
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795875511644
+      },
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795879445003
+      }
+    ],
+    "8.4 Wire the framing into `src/dom/hero.ts` and `camera-return.ts`: on mount and remount set the zoom with `zoomForBlocks` (about four blocks across, or the closest zoom the clamp allows, never under 2 Block_Widths visible), follow the Vehicle with `cameraFor` through `pan` calls (not `follow()`), pass every `pan`, `zoomAt` and follow step through `clampCamera`, limit the zoom-out, and end the camera return glide at the framed position instead of `follow()`. Update the existing hero, camera-return and interaction tests only where the old central-20-percent or `follow()` behaviour was pinned; add tests with a fake handle: zoom on mount, Vehicle row, a drag to every map edge never shows outside ground, return glide ends at the framed position. Commit: `Site: frame the hero close, vehicle low, camera inside the map`.": [
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795876073517
+      },
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795876726708
+      }
+    ],
+    "8.6 Add `?test` probe to `src/dom/main.ts` (as City Run and Room Finder do: canvas size, Vehicle row, visible world width in Block_Widths, visible quad against the map bounds, route length) and `site/e2e/hero-framing.spec.ts` (separate command `npm run test:e2e`), at 1280 by 800 and 375 by 667: the canvas covers the First_Screen, no Hero element below the fold, the Vehicle row is within 0.55 to 0.65 of the canvas height, the visible width is between 3.5 and 4.5 Block_Widths at 1280 by 800 and at least 2 Block_Widths at 375 by 667 (the no-empty-ground clamp wins where it needs a closer zoom), no sideways scroll, no ground outside the map after a drag to each edge, and the contrast of the headline over the band (sampled from the rendered pixels and computed with the engine's `contrastRatio`) is at least 4.5 to 1. Commit: `Site: add browser check for hero framing at two sizes`.": [
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795876895819
+      },
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795877606334
+      }
+    ],
+    "8. Hero changes: full-bleed canvas, close zoom, vehicle row, no empty ground": [
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795877606467
+      }
+    ],
+    "9. Build command and sub-path check": [
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795878017841
+      }
+    ],
+    "10. Block the road": [
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795879074658
+      }
+    ],
+    "11. One map, three views": [
+      {
+        "executionId": "fa14e6c1-321b-4b58-8db2-09d45d2e10f6",
+        "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508",
+        "timestamp": 1795879442211
+      }
     ]
   }
 }
