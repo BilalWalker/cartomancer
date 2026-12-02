@@ -132,7 +132,58 @@ map with `tilted: true` draws the same tilted, raised-block picture as `mountTil
   needs no interaction.
 
 `FullMap` ignores `heightFactors`, so Hero buildings use the kit's default height factor, not
-City Run's `building: 1.2`. This is a small visual difference and is reported at the Early_Look.
+City Run's `building: 1.2`. This is a small visual difference (reported at the Early_Look, which is done).
+
+### Hero framing (amendment; replaces the old "central 20 percent" rule)
+
+- **Full-bleed canvas.** The Hero canvas is `position: absolute; inset: 0` inside a Hero element of
+  `min-height: 100vh` (with `100svh` as the first value so the mobile address bar does not push
+  content below the fold), behind the header. The headline, sentence, Guidance_Line and the three
+  buttons sit in a Hero_Band element anchored to the bottom of the First_Screen, over the canvas,
+  with a dark vertical gradient (transparent at the top, the dark band colour from the palette file
+  at the bottom). Nothing of the Hero is below the fold at 1280 by 800 and 375 by 667 (Requirement
+  1.10). The band's text pairs are checked against the lightest map colour the band can lie over
+  (Requirement 4.7): the palette file holds the band colour and the lightest ground colour, and
+  `palette.test.ts` asserts at least 4.5 to 1 between each text colour and the band colour blended
+  at the band's lowest opacity over that ground colour.
+- **Close zoom.** On mount and on every remount the Hero sets the zoom so that the canvas width
+  spans about four Block_Widths: `zoom = canvasWidthPx / (4 * blockWidthWorld)`, with
+  `blockWidthWorld` read from the loaded City_Map (the median distance between neighbouring
+  parallel road nodes, a pure function in `core/hero-framing.ts`), then clamped to the kit's zoom
+  limits and to the zoom-out limit below. At 375 px this gives a smaller scale than at 1280 px, so
+  the number of blocks across stays about four at every width (Requirement 1.9).
+- **Vehicle at about 60 percent of the height.** The camera follows the Vehicle with a vertical
+  offset: the Vehicle is drawn at 0.60 of the canvas height and at the horizontal centre, so the
+  view looks ahead. `follow()` of the kit centres the Vehicle, so `core/hero-framing.ts` computes
+  the camera centre for a Vehicle position and a canvas size (`cameraFor(vehicle, zoom,
+  canvasSize)`), and `camera-return.ts` and the Hero's per-frame follow use it through `pan`
+  calls instead of `follow()` (Requirement 2.4). If the tilted projection moves the row of the
+  Vehicle, the pure function is tested against the kit's own `projectTilted` so the drawn row is
+  within 0.55 to 0.65.
+- **No empty ground, ever.** `core/hero-framing.ts` has `clampCamera(camera, canvasSize,
+  mapBounds)`. The visible ground quad (the four canvas corners unprojected through the tilted
+  projection, as the kit does it) must lie inside the City_Map bounds (the bounds of nodes,
+  roads and blocked areas, taken from `engine.getMap()`). The function (1) limits the zoom-out so
+  the visible quad width never exceeds the map width and its height never exceeds the map height,
+  and (2) moves the camera centre to the nearest position at which every corner is inside the
+  bounds. Every `pan`, `zoomAt` and per-frame follow call passes through it; where the clamp
+  moves the camera, the Vehicle row may leave the 0.55 to 0.65 band at the very edge of the map
+  and this is allowed only there (Requirement 2.4, 1.11, 1.12). Because the sky above the tilted
+  horizon is not ground, the quad is the lower region of the canvas that the projection maps to
+  ground; the kit's tilt angle of the Hero keeps the horizon above the canvas top (checked by the
+  framing test at both sizes). A pure unit and property test checks that the clamp result always
+  keeps all corners inside the bounds and is idempotent.
+- **Unit label.** The Hero's Engine is created as `new Engine({ distanceUnitLabel:
+  DISTANCE_UNIT_LABEL })` with City Run's `DISTANCE_UNIT_LABEL` ("m") imported, exactly as
+  `apps/city-run/src/main.ts` does. The Guidance_Line then reads "Turn right in 245 m".
+- **Keys.** The kit's keys stay: `]` and `[` move the focus between places and Enter sets the
+  destination. The Landing_Page adds no Tab handling on the canvas, so Tab leaves the canvas
+  (no focus trap, consistent with Requirement 14.9). The earlier plan to use Tab between places
+  is dropped.
+- **Guidance_Line is not a live region.** The `aria-live` attribute is removed from the
+  Guidance_Line element (decision accepted by the reviewer). The text is announced only through
+  the one throttled polite live region (`announceThrottled`, at most one change per 2 seconds),
+  so a screen reader does not read every frame's distance change.
 
 ```ts
 export interface HeroDeps {
@@ -388,7 +439,8 @@ distance of at most 20 degrees to one hue in either application palette (Require
 
 - `skip-link.ts`: the first focusable element; `href="#block-the-road"`; moves focus with
   `tabindex="-1"` and `.focus()` (Requirement 14.8).
-- `live-region.ts`: one `aria-live="polite"` element per Section that needs one. A pure helper
+- `live-region.ts`: one `aria-live="polite"` element per Section that needs one (never the
+  Guidance_Line itself, see "Hero framing"). A pure helper
   `announceThrottled(el, text, nowMs)` in `core/announce-throttle.ts` decides whether to write:
   at most one change per 2 seconds, and none when the text is unchanged (Requirement 14.6).
 - `focus-outline.ts` reads the kit's `FOCUS_INDICATOR` values (colour, width, offset) from
@@ -442,16 +494,20 @@ copy.
 
 ```ts
 // scripts/build-site.ts (run with `npm run build:site` from the repository root)
-// 1. run scripts/counts.ts (vite-node) -> writes site/src/generated/counts.json
-//    - on failure: print its message, exit 1, build nothing else (Req 10.8, 17.4)
-// 2. build city-run, room-finder, maker, then site, each with `npm run build --prefix <path>`
+// 1. build city-run, room-finder, maker, then site, each with base "./" (relative paths),
+//    each with `npm run build --prefix <path>`
 //    - on any failure: print which build failed, exit 1, delete any partial dist-site/ (Req 17.6, 17.7)
-// 3. assemble dist-site/: site dist at the root, then city-run/, room-finder/, maker/ (Req 17.2)
-// 4. verify every entry page landed; otherwise exit 1 (Req 17.7)
+// 2. assemble dist-site/: site dist at the root, then city-run/, room-finder/, maker/ (Req 17.2, 17.3)
+// 3. verify every entry page landed; otherwise exit 1 (Req 17.7)
 ```
 
+The Counts_Script is out of scope (built later by the owner with the In the box Section); the
+build has no counts step.
+
 The root `package.json` (today only `test:hooks`) gains `"build:site": "vite-node
-scripts/build-site.ts"` and a root dev dependency on `vite-node`.
+scripts/build-site.ts"` and a root dev dependency on `vite-node`. The task checks that the Vite
+config of each of the three apps and of `site/` sets `base: "./"`, and fixes it where it does not
+(a config line, tested by reading the built `index.html` for relative `src` and `href` values).
 
 `site/e2e/sub-path.spec.ts` starts its own Node `http.createServer` in `beforeAll`, serving
 `dist-site/` under a prefix such as `/demo/kit/`, and asserts that the four entry pages load with
@@ -480,7 +536,7 @@ zero failed requests and zero page errors (Requirements 16.2, 17.10).
 ## Testing Strategy
 
 **Unit and property split.** Unit tests cover examples, edge cases and DOM wiring. Property
-tests (fast-check, `numRuns: 100`) cover the six properties below. Property files are
+tests (fast-check, `numRuns: 100`) cover the seven properties below (Properties 3, 4 and 5 belong to out-of-scope sections). Property files are
 `site/tests/*.property.test.ts`. Each property test carries the comment
 `Feature: landing-page, Property N: <title>`.
 
@@ -545,6 +601,14 @@ are sampled by rejection against a point-in-polygon test.
 
 **Validates: Requirements 4.6**
 
+### Property 7: Clamped camera never shows ground outside the map
+
+For all canvas sizes from 375 by 600 to 2560 by 1440, all camera centres and zoom levels, and all
+map bounds, `clampCamera` returns a camera whose visible ground quad lies inside the bounds, and
+clamping an already clamped camera returns the same camera.
+
+**Validates: Requirements 1.11, 1.12**
+
 ### Testing Strategy (continued)
 
 **Timing budget** (Requirements 18.3, 18.4): `site/tests` runs under Vitest with
@@ -583,6 +647,12 @@ way `kit/maker/scripts/timing.ts` checks it. `site/scripts/timing.ts` reuses
   frame after showing is drawn within 1 second (Requirement 18.6).
 - `hero-buttons.spec.ts`: each of the three buttons by click, tap and Enter or Space.
 - `sub-path.spec.ts`: as described under "Site build".
+- `hero-framing.spec.ts` (new): at 1280 by 800 and 375 by 667 it measures that the canvas covers
+  the First_Screen, that no Hero element lies below the fold, that the Vehicle row is within 0.55
+  to 0.65 of the canvas height (read through the test probe), that the visible width is about four
+  Block_Widths (3.5 to 4.5, read through the test probe), that the document has no sideways scroll,
+  that no canvas pixel row shows ground outside the map (probe: visible quad inside map bounds,
+  also after a drag to every edge), and the contrast of the headline over the band.
 - `frame-time.spec.ts`: follows `apps/city-run/e2e/frame-time.spec.ts` (collect
   `requestAnimationFrame` gaps, drop the first, report median, p95, max, mean, write JSON) at
   1280 px and 375 px, at least 300 frames after at least 60 warm-up frames. Unlike City Run's
@@ -591,6 +661,22 @@ way `kit/maker/scripts/timing.ts` checks it. `site/scripts/timing.ts` reuses
 
 **Default suite budget**: `site`'s own `npm test` runs a small pure core and is expected to take
 a few seconds; the repository default suite stays under 60 seconds.
+
+## Scope after the amendment
+
+In scope: the Hero (with the framing above), the root Site_Build with the sub-path browser check,
+the Block the road Section and the One map three views Section. Out of scope, added later by the
+owner as further sections: the two app cards (Requirement 8), Draw your own and the Replay
+(Requirement 9), In the box with the Counts_Script, Counts_File and Code_Sample (Requirement 10),
+the Footer (Requirement 11), and the timing and final-report tasks. Design text elsewhere in this
+document about those parts (Cards, Replay, Counts, Code_Sample, Properties 3, 4 and 5, and the
+timing harness) is kept as a record for the owner and is not built by this spec.
+
+The page structure must let sections be added: `main` contains a list of Sections, and each
+Section is its own module under `site/src/dom/` and its own element in `index.html`'s `main`
+(`hero`, `block-the-road`, `three-views`). A later Section is added by one new module and one new
+entry in the list in `main.ts`, with no change to the existing Sections. The skip link target
+`#block-the-road` stays.
 
 ## Decisions made on the user's behalf
 
@@ -622,13 +708,29 @@ All decisions below were approved by the reviewer, and their amendments are appl
   with a shape test). It omits `heightFactors` (see D1).
 - **K2 (approved)**: the Hero destroys and remounts its handle when hidden or off screen; other Sections stop
   feeding their engine.
+- **D5 (final; amendment applied)**: Hero framing. Full-bleed canvas behind the header, a dark
+  gradient Hero_Band with the text over the map, close zoom of about four blocks across, the
+  Vehicle at about 60 percent of the canvas height, and no empty ground ever. Replaces the old
+  "central 20 percent" rule (Requirements 1.1, 1.9 to 1.12, 2.4, 4.7, 13.6).
+- **D6 (final)**: keys. The kit's `]` and `[` move between places and Enter sets the destination;
+  Tab leaves the canvas (Requirement 3.11, consistent with 14.9).
+- **D7 (final)**: the Engine gets the unit label "m" through City Run's `DISTANCE_UNIT_LABEL`
+  (Requirement 4.3).
+- **D8 (final)**: the `aria-live` attribute is removed from the Guidance_Line; announcement goes
+  only through the throttled live region (Requirement 14.6).
+- **D9 (final)**: scope. Cards, Draw your own, In the box, Footer and the measurement tasks are
+  built later by the owner (see "Scope after the amendment").
 - **Counts rule (approved)**: the Counts scan deliberately under-counts rather than risk over-counting, so the page cannot
   overstate test coverage.
 
 ## What to cut first
 
-1. **Draw your own** (Requirement 9): reduce to a still of a small pre-drawn map plus the button.
-   Requirement 19.7 names this as the first reduction, and the report must say so when done.
+Draw your own, the cards, In the box and the Footer are already out of scope (owner builds them
+later). If the budget runs short in the amended plan, cut from the end: the One map three views
+Section first, then Block the road. Never cut the Hero framing or the build command.
+
+1. **Draw your own** (Requirement 9): out of scope now; when the owner adds it, reduce to a still
+   of a small pre-drawn map plus the button if budget is short.
 2. **Card live previews** (Requirements 8.2, 8.3): draw one static frame at mount and no more,
    keeping the picture, route line and room or place name.
 3. **Landing_Page keyboard extras**: drop any keyboard feature beyond the full map's built-in

@@ -1,0 +1,25 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "2.1 In `apps/city-run/src/views.ts` add one export line `export const HERO_VIEW_OPTIONS = { tiltAngleDegrees: TILT_ANGLE_DEGREES, blockDetail: BLOCK_DETAIL, playerMarker: \"vehicle\" } as const;`. Change no existing line. Add a test in `apps/city-run/tests/` that pins the shape: exactly the three keys, values equal to `TILT_ANGLE_DEGREES`, `BLOCK_DETAIL` and `\"vehicle\"`. Run `npm test` in `apps/city-run/`. Own commit, listed for every report. Commit: `City Run: export the Hero view options`.": [
+      { "executionId": "68044f74-176b-4395-8774-80fd8f657e73", "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508", "timestamp": 1795872089509 },
+      { "executionId": "68044f74-176b-4395-8774-80fd8f657e73", "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508", "timestamp": 1795872158953 }
+    ],
+    "3.1 Create `site/` with `package.json` (scripts `build`, `dev`, `test`, `test:e2e`, `test:timing`, `typecheck`), `tsconfig.json` (strict), `vite.config.ts` (`base: \"./\"`, aliases `@kit` to `../kit/engine/src` and `@maker` to `../kit/maker/src`), `vitest.config.ts` (same aliases, Node environment), `playwright.config.ts` (projects for 1280 px and 375 px, Chromium), `index.html` (title only) and a smoke test that imports `Engine` through `@kit/index.js` and loads a tiny map. Commit: `Site: add project scaffold with kit aliases`.": [
+      { "executionId": "68044f74-176b-4395-8774-80fd8f657e73", "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508", "timestamp": 1795872089629 },
+      { "executionId": "68044f74-176b-4395-8774-80fd8f657e73", "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508", "timestamp": 1795872282083 }
+    ],
+    "3.2 Add `dist-site/` and `site/src/generated/` to the root `.gitignore` and add `site/tests/gitignore.test.ts`: both entries present, `.kiro` not ignored (read from the real `.gitignore`). Commit: `Site: ignore site build output and generated counts`.": [
+      { "executionId": "68044f74-176b-4395-8774-80fd8f657e73", "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508", "timestamp": 1795872089695 },
+      { "executionId": "68044f74-176b-4395-8774-80fd8f657e73", "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508", "timestamp": 1795872334063 }
+    ],
+    "5.2 Write property test for the next place.": [
+      { "executionId": "68044f74-176b-4395-8774-80fd8f657e73", "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508", "timestamp": 1795872089996 },
+      { "executionId": "68044f74-176b-4395-8774-80fd8f657e73", "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508", "timestamp": 1795872653003 }
+    ],
+    "5.4 Write property test for the lake click.": [
+      { "executionId": "68044f74-176b-4395-8774-80fd8f657e73", "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508", "timestamp": 1795872090205 },
+      { "executionId": "68044f74-176b-4395-8774-80fd8f657e73", "chatSessionId": "sess_b7751239-0a94-4b17-9cc9-5f1796644508", "timestamp": 1795872746555 }
+    ]
+  }
+}

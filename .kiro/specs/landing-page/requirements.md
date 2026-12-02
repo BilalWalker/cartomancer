@@ -6,6 +6,8 @@ The landing page is the first page a visitor opens. It is a static page in `site
 
 The page uses the kit's public API only and imports what City Run, Room Finder and the maker already export. It changes no kit, application or maker code except where an export line is needed, and each such change is listed in the checkpoint report.
 
+**Scope after the amendment.** This spec builds the Hero (full-bleed, close zoom), the root Site_Build with its sub-path browser check, the Block the road Section and the One map three views Section. The Two apps one kit cards (Requirement 8), Draw your own (Requirement 9), In the box with the Counts_Script (Requirement 10), the Footer (Requirement 11) and the final measurements are OUT OF SCOPE: the owner builds them afterwards as further sections. The page structure keeps this possible: `main` holds a list of Sections, and each Section is its own module and its own element.
+
 ## Glossary
 
 - **Landing_Page**: the page in `site/` that a visitor opens first; the system described by this document.
@@ -21,7 +23,11 @@ The page uses the kit's public API only and imports what City Run, Room Finder a
 - **Dispatcher_Voice**: the voice of City Run's `voice.ts`: one dry, friendly dispatcher.
 - **Page_Voice**: the one file in `site/` that holds every sentence the Landing_Page says that is not taken from the Dispatcher_Voice or the Engine.
 - **Street_Closure**: a blocked area of kind `wall` added to the loaded City_Map in the Hero_Engine by the Block the road section, removed again by a second press.
-- **Section**: one of the seven parts of the page, in the order Hero, Block the road, One map three views, Two apps one kit, Draw your own, In the box, Footer.
+- **Section**: one part of the page, each its own module and its own element in the list of Sections held by `main`. In scope: Hero, Block the road, One map three views, in that order. Out of scope (added later by the owner): Two apps one kit, Draw your own, In the box, Footer.
+- **First_Screen**: the area of the page visible without scrolling at a viewport of 1280 by 800 px or 375 by 667 px.
+- **Hero_Band**: the dark gradient band over the lower part of the Hero canvas that carries the headline, the sentence, the Guidance_Line and the three buttons.
+- **Block_Width**: the distance between two neighbouring parallel streets of the City_Map in world units, measured from the City_Map; four blocks across are about four times that distance.
+- **Vehicle_Row**: the vertical position of the Vehicle on the Hero canvas, as a fraction of the canvas height measured from the top.
 - **Live_Canvas**: a canvas on which the Landing_Page runs a kit view or the maker's drawing core. The Live_Canvas of the Hero runs the kit's tilted full-map view (`mountFullMap` with `tilted: true`); the Live_Canvases of the One map three views Section run `mountMinimap`, `mountFullMap` and `mountTiltedView`.
 - **Text_Alternative**: a description in text that a screen reader reads for a Live_Canvas.
 - **Visible**: a Section whose canvas intersects the viewport while the tab is shown.
@@ -46,7 +52,7 @@ The page uses the kit's public API only and imports what City Run, Room Finder a
 
 #### Acceptance Criteria
 
-1. THE Hero SHALL show a tilted view of the City_Map, mounted with the kit's tilted full-map view (`mountFullMap` with `tilted: true`) on a Live_Canvas whose width equals the width of the browser viewport, at every viewport width from 375 px to 2560 px.
+1. THE Hero SHALL show a tilted view of the City_Map, mounted with the kit's tilted full-map view (`mountFullMap` with `tilted: true`) on a full-bleed Live_Canvas that sits behind the header and covers the whole First_Screen: its width equals the width of the browser viewport and its height is at least the viewport height, at every viewport width from 375 px to 2560 px.
 2. THE Hero SHALL load the City_Map from the same map file text that City Run loads, and THE Landing_Page SHALL contain no copy of that map file text in `site/`.
 3. THE Hero SHALL mount the kit's tilted full-map view with the City_View_Options imported from City Run (tilt angle, block detail and player marker), so that a change to the City_Map or to the City_View_Options shows in the Hero after a rebuild, without any edit in `site/`.
 4. THE Hero SHALL turn block detail on, using the same block detail value that City Run passes to its own tilted view. THE Hero's buildings SHALL be drawn with the kit's default height factor, because the kit's full map has no height factor option.
@@ -54,6 +60,10 @@ The page uses the kit's public API only and imports what City Run, Room Finder a
 6. IF the City_Map cannot be loaded, THEN THE Landing_Page SHALL show the Engine's plain error message, naming the problem, in the Hero's area, SHALL draw no part of the City_Map on the Live_Canvas, and SHALL keep every other Section readable and its links working.
 7. IF the kit refuses the mount of a view, THEN THE Landing_Page SHALL show the kit's plain refusal message in the Section of that view, SHALL leave no partly drawn view in that Section, and SHALL keep every other Section working.
 8. WHERE the visitor's browser setting asks for reduced motion, THE Hero SHALL draw the tilted view as a still frame and SHALL NOT animate it.
+9. WHILE the Hero is running, THE Hero SHALL keep the camera zoomed in so that the visible width of the canvas spans between 3.5 and 4.5 Block_Widths.
+10. THE Hero SHALL keep the headline, the sentence, the Guidance_Line and the three buttons over the Hero canvas on the Hero_Band, so that at 1280 by 800 px and at 375 by 667 px no part of the Hero (canvas, headline, sentence, Guidance_Line or any of the three buttons) lies below the bottom edge of the First_Screen.
+11. WHILE the Hero is running, or the visitor drags or zooms the camera, THE Hero SHALL keep the camera within the bounds of the City_Map, so that no pixel of the Hero canvas shows ground outside the City_Map, at every viewport width from 375 px to 2560 px.
+12. IF a drag, a zoom or a Vehicle position would move the view so that ground outside the City_Map becomes visible, THEN THE Hero SHALL limit the camera to the nearest position at which no outside ground is visible, and SHALL limit the zoom-out so that the whole canvas stays inside the City_Map.
 
 ### Requirement 2: The Vehicle drives by itself
 
@@ -64,13 +74,15 @@ The page uses the kit's public API only and imports what City Run, Room Finder a
 1. WHEN the Hero has drawn its first frame, THE Landing_Page SHALL place the Vehicle on a place of the City_Map that has a route to at least one other place, and SHALL call `setDestination` with a different place that has a route from the Vehicle's position, within 1 frame of that first frame.
 2. WHILE the Hero is running, THE Landing_Page SHALL drive the Vehicle with City Run's Autopilot and City Run's driving code.
 3. WHILE the Hero is running, THE Landing_Page SHALL call `feedPosition` exactly once per frame, with the Vehicle's position, heading and a timestamp passed in by the frame loop.
-4. WHILE the Hero is running, THE tilted view SHALL keep the Vehicle within the central 20% of the canvas width and height on every drawn frame.
+4. WHILE the Hero is running and the camera follows the Vehicle, THE tilted view SHALL draw the Vehicle on a Vehicle_Row between 0.55 and 0.65 of the canvas height (about 0.60, so that the view looks ahead of the Vehicle), at the horizontal centre of the canvas within 10% of the canvas width, on every drawn frame, except where criterion 1.11 limits the camera at the edge of the City_Map.
 5. WHEN the Engine reports that the Vehicle has arrived, THE Landing_Page SHALL choose a place that has a route from the Vehicle's position and is different from the place just reached, and SHALL call `setDestination` with it within 1 frame of the arrival report.
 6. THE Landing_Page SHALL read the system clock only in the frame-loop module. The logic that chooses places and drives the Vehicle SHALL receive time as a numeric value in milliseconds.
 7. IF no place other than the one just reached can be reached from the Vehicle's position, THEN THE Landing_Page SHALL show a plain-words message in the Guidance_Line stating that no destination can be reached, SHALL NOT draw a route, and SHALL keep the Vehicle stationary and the Hero running.
 8. IF the City_Map has fewer than 2 places, THEN THE Landing_Page SHALL show a plain-words message in the Guidance_Line stating that there is nowhere to drive, SHALL NOT draw a route, and SHALL NOT call `setDestination`.
 
 ### Requirement 3: The visitor can drag, zoom and click
+
+Camera limits of criteria 1, 2, 3 and 8 apply together with Requirement 1.11 and 1.12 (the camera never shows ground outside the City_Map).
 
 **User Story:** As a visitor, I want to drag, zoom and click the live map, so that I can try the kit myself.
 
@@ -86,7 +98,7 @@ The page uses the kit's public API only and imports what City Run, Room Finder a
 8. WHEN the visitor ends a drag or a zoom, THE Hero SHALL wait 2 seconds without further camera input and then move the camera back to the Vehicle within 1 second, so that the Vehicle is never off screen for longer than 3 seconds. The Landing_Page builds this 1-second glide itself from repeated camera moves and then calls the kit's `follow`, because `follow` alone recentres at once (decision D4).
 9. IF the visitor starts a new drag or zoom while the camera is returning to the Vehicle, THEN THE Hero SHALL stop the return and follow the visitor's input.
 10. IF a click or tap has no route, THEN THE Landing_Page SHALL show the Engine's plain no-way message in the Dispatcher_Voice in the Guidance_Line, SHALL keep the Vehicle's earlier destination and route unchanged, and SHALL keep the message visible for at least 3 seconds or until the next destination is set.
-11. THE Hero SHALL offer the same actions with the keyboard when the Hero canvas has focus: arrow keys move the camera, plus and minus zoom within the kit's zoom limits, Tab moves focus between places, and Enter sets the focused place as the destination.
+11. THE Hero SHALL offer the same actions with the keyboard when the Hero canvas has focus: arrow keys move the camera, plus and minus zoom within the kit's zoom limits, the kit's `]` and `[` keys move the focus to the next and the previous place, and Enter sets the focused place as the destination. The Tab key leaves the canvas and does not move between places (see 14.9).
 12. WHEN a place has keyboard focus, THE Hero SHALL show a visible focus indicator on that place and SHALL announce the place's name to assistive technology.
 
 ### Requirement 4: Headline, one sentence and three buttons
@@ -97,11 +109,11 @@ The page uses the kit's public API only and imports what City Run, Room Finder a
 
 1. THE Hero SHALL show exactly one headline of 1 to 6 words, taken from the Page_Voice, in a font size of at least 32 px at a viewport width of 1280 px and at least 24 px at a viewport width of 375 px.
 2. THE Hero SHALL show exactly one sentence of 1 to 25 words, taken from the Page_Voice, that states what the kit is, placed below the headline.
-3. THE Hero SHALL show the Guidance_Line immediately below the headline, with no other visible element between the two.
+3. THE Hero SHALL show the Guidance_Line immediately below the headline, with no other visible element between the two, and THE Guidance_Line SHALL write every distance with the unit label "m", set on the Engine as City Run sets it (the `distanceUnitLabel` option with City Run's `DISTANCE_UNIT_LABEL`), for example "Turn right in 245 m".
 4. THE Hero SHALL show exactly three buttons labelled "Play City Run", "Find a room" and "Draw your own map", in that order in the reading order of the page and in the keyboard tab order.
 5. WHEN the visitor activates a button by mouse click, touch tap, or the Enter or Space key while it has keyboard focus, THE Landing_Page SHALL open City Run for "Play City Run", Room Finder for "Find a room" and the maker for "Draw your own map", in the same browser tab, through a relative link.
 6. WHEN the visitor clicks the lake in the Hero, THE Landing_Page SHALL replace the text of the Guidance_Line with the lake line of the Dispatcher_Voice within 100 ms and SHALL NOT navigate away from the page.
-7. WHILE the Hero is on a dark header band, THE Landing_Page SHALL keep the contrast ratio between every text colour over the band (headline, sentence, Guidance_Line and button labels) and the band colour behind it at 4.5 to 1 or higher.
+7. WHILE the Hero_Band lies over the map, THE Landing_Page SHALL keep the contrast ratio between every text colour over the band (headline, sentence, Guidance_Line and button labels) and the Hero_Band as drawn over the map behind it, measured at the lightest map colour the band can lie over, at 4.5 to 1 or higher.
 8. IF a relative link of a button cannot be opened because its target is missing, THEN THE Landing_Page SHALL leave the visitor on the landing page and SHALL show a message in the Guidance_Line stating that the destination is not available.
 
 ### Requirement 5: Reduced motion, hidden tab and off-screen Hero
@@ -154,6 +166,8 @@ The page uses the kit's public API only and imports what City Run, Room Finder a
 
 ### Requirement 8: Two applications, one kit
 
+OUT OF SCOPE of this spec: built by the owner afterwards as a further section.
+
 **User Story:** As a visitor, I want to see both applications and open either one, so that I understand that one kit makes two different products.
 
 #### Acceptance Criteria
@@ -170,6 +184,8 @@ The page uses the kit's public API only and imports what City Run, Room Finder a
 10. WHILE the viewport width is 375 px, THE Landing_Page SHALL show both cards without horizontal scrolling, with each card's preview, name, sentence and link fully inside the viewport width.
 
 ### Requirement 9: Draw your own
+
+OUT OF SCOPE of this spec: built by the owner afterwards as a further section.
 
 **User Story:** As a visitor, I want to watch a map being drawn, so that I see how little work a map takes.
 
@@ -191,6 +207,8 @@ This Section is the first to cut if the budget runs short. If it is cut, it is a
 
 ### Requirement 10: In the box
 
+OUT OF SCOPE of this spec (including the Counts_Script and the Counts_File): built by the owner afterwards as a further section.
+
 **User Story:** As a developer, I want to see what is in the kit and how little code it takes, so that I can decide whether to use it.
 
 #### Acceptance Criteria
@@ -206,6 +224,8 @@ This Section is the first to cut if the budget runs short. If it is cut, it is a
 9. THE Code_Sample SHALL import only from the kit engine's documented public API entry point and SHALL NOT import from internal engine modules.
 
 ### Requirement 11: Footer
+
+OUT OF SCOPE of this spec: built by the owner afterwards as a further section.
 
 **User Story:** As a visitor, I want to find the licence, the repository and the credits, so that I know who made this and how I may use it.
 
@@ -242,7 +262,7 @@ This Section is the first to cut if the budget runs short. If it is cut, it is a
 3. THE Landing_Page SHALL define every colour value used by `site/` source files in one palette file in `site/`.
 4. IF a `site/` source file other than the palette file contains a colour literal, THEN THE palette test SHALL fail and name the file.
 5. THE palette file SHALL hold, for every non-neutral colour, a hue within 20 degrees of a hue in at least one application palette file, so that the Landing_Page is in the same colour family as the applications.
-6. THE Landing_Page SHALL show a header band above the live map with a background relative luminance of at most 0.1 and text contrast against that background of at least 4.5:1.
+6. THE Landing_Page SHALL show the Hero_Band as a dark gradient over the live map, whose colour at its lightest point over the map has a relative luminance of at most 0.1, with text contrast against that colour of at least 4.5:1.
 7. THE Landing_Page SHALL set body text to at least 18 px, headings to at least 32 px on viewports 768 px wide or more, and vertical padding of each section to at least 48 px, with no horizontal scrolling at 375 px width.
 8. THE Landing_Page SHALL name no existing game or commercial product in its text, code, tests or documents.
 9. THE Landing_Page SHALL use only system fonts, with no `@font-face` rule and no font file request, and IF a font file is requested, THE font test SHALL fail.
@@ -258,13 +278,15 @@ This Section is the first to cut if the budget runs short. If it is cut, it is a
 3. THE Landing_Page SHALL make every action reachable and operable with the keyboard alone, and SHALL keep a tab order that follows the Section order from top to bottom.
 4. WHEN an element receives keyboard focus, THE Landing_Page SHALL show a visible focus mark on it that is at least 2 px thick and has a contrast of at least 3 to 1 against its background.
 5. THE Landing_Page SHALL give every Live_Canvas a Text_Alternative that names what the canvas shows and states where its controls are on the page and which keys operate them.
-6. WHEN the text of the Guidance_Line changes, THE Landing_Page SHALL announce the new text once in the Hero live region, and SHALL NOT announce more than one change per 2 seconds or any change that leaves the text the same.
+6. WHEN the text of the Guidance_Line changes, THE Landing_Page SHALL announce the new text once in the Hero live region (the throttled live region is the only announcement; the Guidance_Line element itself is not a live region), and SHALL NOT announce more than one change per 2 seconds or any change that leaves the text the same.
 7. THE Landing_Page SHALL keep every text and background pair at a contrast of at least 4.5 to 1, and every line and focus mark against its background at a contrast of at least 3 to 1.
 8. THE Landing_Page SHALL provide, as the first focusable element on the page, a skip link that, when activated, moves the keyboard focus past the Hero canvas to the Block the road Section.
 9. WHILE a Live_Canvas has the keyboard focus, THE Landing_Page SHALL let the Tab key and Shift+Tab move the focus to the next and previous focusable element in a single key press, so that the focus is never trapped.
 10. WHERE Reduced_Motion is set, THE Landing_Page SHALL run no CSS animation or transition in the page chrome, meaning everything outside the Live_Canvas elements.
 
 ### Requirement 15: Speed
+
+The dedicated frame-time and input-handling measurement tasks and the final measurements are OUT OF SCOPE of this spec (the owner adds them afterwards); the criteria stay as the targets of that later work.
 
 **User Story:** As a visitor, I want the page to run smoothly, so that it looks finished and feels alive.
 
@@ -299,8 +321,8 @@ This Section is the first to cut if the budget runs short. If it is cut, it is a
 
 1. THE Site_Build SHALL be runnable as one command, with no arguments, from the repository root.
 2. WHEN the Site_Build runs and all four builds succeed, THE Site_Build SHALL write the Landing_Page at the root of the Site_Folder, City Run under `city-run/`, Room Finder under `room-finder/` and the maker under `maker/`, each folder containing an entry page that loads.
-3. WHEN the Site_Build runs, THE Site_Build SHALL run the Counts_Script to completion before it builds the Landing_Page.
-4. IF the Counts_Script fails, THEN THE Site_Build SHALL stop before building the Landing_Page, SHALL show the plain message of the Counts_Script, and SHALL exit with a non-zero exit code.
+3. THE Site_Build SHALL build the Landing_Page, City Run, Room Finder and the maker with relative asset paths (Vite `base: "./"`), so that each of the four builds works from any sub-path. The Counts_Script is out of scope.
+4. WHEN the Site_Build runs, THE Site_Build SHALL build the four parts in the order City Run, Room Finder, maker, Landing_Page.
 5. THE links in the Landing_Page to the three tools SHALL be relative paths, with no leading slash and no scheme or host, that resolve to an existing entry page inside the Site_Folder.
 6. IF one of the four builds (Landing_Page, City Run, Room Finder, maker) fails, THEN THE Site_Build SHALL stop, SHALL show the plain message of the failed build naming which build failed, and SHALL exit with a non-zero exit code.
 7. IF a build fails, THEN THE Site_Build SHALL NOT report success and SHALL NOT leave the Site_Folder looking like a complete site, so that a partial Site_Folder is never mistaken for a finished one.
@@ -316,7 +338,7 @@ This Section is the first to cut if the budget runs short. If it is cut, it is a
 #### Acceptance Criteria
 
 1. THE Landing_Page logic SHALL be pure code that runs in Node without a browser, covering: choosing the next place, building the Street_Closure, removing the Street_Closure, the Replay_Script steps, the counts, and the text checks.
-2. THE Landing_Page SHALL have one property test for each of the following four properties, each run with at least 100 generated cases: (a) the next destination differs from the one just reached and has a route from the current position; (b) closing a street and then opening it again gives a map equal to the original map; (c) every step of the Replay_Script gives a map that passes the map file format check; (d) two runs of the Replay_Script give the same map at every step.
+2. THE Landing_Page SHALL have one property test for each of the following properties, each run with at least 100 generated cases: (a) the next destination differs from the one just reached and has a route from the current position; (b) closing a street and then opening it again gives a map equal to the original map. Properties (c) every step of the Replay_Script gives a valid map and (d) two Replay_Script runs give the same map belong to the out-of-scope Draw your own Section.
 3. WHEN a property test runs alone, THE Landing_Page property test SHALL finish in under 1 second.
 4. WHILE three test suites run at the same time, THE Landing_Page property test SHALL finish in under 1 second.
 5. THE Landing_Page SHALL have browser checks that use a real mouse, real key presses and real touch input, covering: drag, zoom, click on a place, the Block the road button, the Play button while Reduced_Motion is on, and each of the three buttons of the Hero.
@@ -333,7 +355,7 @@ This Section is the first to cut if the budget runs short. If it is cut, it is a
 
 1. WHEN the Hero first draws in a real browser, THE work SHALL stop for an Early_Look at viewport widths of 1280 px and 375 px, and SHALL NOT start building any other Section until the reviewer has replied to the Early_Look.
 2. WHEN the Hero and the Site_Build are both complete and the default test suite passes, THE work SHALL stop for a Checkpoint and a report, and SHALL NOT start the next Section until the reviewer has replied.
-3. WHEN all Sections are done and the default test suite passes, THE work SHALL stop for a final Checkpoint and a report.
+3. WHEN all in-scope Sections are done and the default test suite passes, or the budget of 120 credits counted from the start of the amended plan is used, THE work SHALL stop for a final short report listing the commits, the test results with run time, the real `git status` output and what is not verified, with the tree clean and every commit passing its tests.
 4. THE report SHALL contain the real `git status` output, the commit list, the test results (passed, failed and skipped counts, and the run time in seconds), the measured speeds (route time and view frame time on the generated 5,000-road map, in milliseconds), the list of changes inside the kit, the applications and the maker, and a list of everything not done or not verified, each marked as "not done" or "not verified".
 5. THE report SHALL name the one Section that would be cut first, with a reason of at most one sentence.
 6. THE work SHALL put each logical change in its own commit on the branch `wip/build`, with code and its tests in the same commit, a subject of the form `Area: what changed` of at most 72 characters, a body wrapped at 72 characters that says why and how it was verified, and no attribution lines.
