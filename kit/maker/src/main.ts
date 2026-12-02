@@ -10,7 +10,7 @@ import type { Document, ItemRef, Pt } from "./model/types.js";
 import { applyTheme } from "./theme.js";
 import { installProbe } from "./test-probe.js";
 import type { ProbeTarget } from "./test-probe.js";
-import { helpIntro, status, statusViewProblem } from "./voice.js";
+import { status, statusViewProblem } from "./voice.js";
 import { mountEditorView } from "./ui/editor-view.js";
 import type { EditorCanvasElement, MountedEditor } from "./ui/editor-view.js";
 import { mountDetailsPanel } from "./ui/details-panel.js";
@@ -25,6 +25,8 @@ import { domRowFactory, mountProblemsPanel } from "./ui/problems-panel.js";
 import type { ListLike, RowFactoryDocument } from "./ui/problems-panel.js";
 import { mountAutosavePanel, readKept } from "./ui/autosave-panel.js";
 import { browserStorage } from "./ui/storage.js";
+import { mountFirstVisitHint, mountHelpPanel } from "./ui/help-panel.js";
+import type { HelpBodyLike, HelpDocument } from "./ui/help-panel.js";
 import { mountInput } from "./ui/input.js";
 import { mountNewMapDialog } from "./ui/new-map-dialog.js";
 import { mountOpenPanel } from "./ui/open-panel.js";
@@ -74,6 +76,7 @@ function start(): void {
     changed?: (doc: Document, selection: ItemRef | null) => void;
     askPlace?: (at: Pt) => void;
     replacing?: () => void;
+    openHelp?: () => void;
   } = {};
   const button = (id: string): ButtonLike => byId(id) as unknown as ButtonLike;
   const controller = mountInput(canvas as unknown as InputCanvas, {
@@ -97,9 +100,7 @@ function start(): void {
     undoButton: button("btn-undo"),
     redoButton: button("btn-redo"),
     helpButton: button("btn-help"),
-    onHelp: () => {
-      statusLine.textContent = helpIntro;
-    },
+    onHelp: () => hooks.openHelp?.(),
     onAskPlace: (at) => hooks.askPlace?.(at),
     onChange: (change) => hooks.changed?.(change.doc, change.selection),
   });
@@ -229,6 +230,16 @@ function start(): void {
     restoreFocus: () => canvas.focus(),
   });
   hooks.askPlace = (at) => placeDialog.open(at);
+  const helpPanel = mountHelpPanel({
+    box: byId("help-panel") as unknown as BoxLike,
+    body: byId("help-body") as unknown as HelpBodyLike,
+    closeButton: byId("help-close") as unknown as BoxLike & { focus(): void },
+    document: document as unknown as HelpDocument,
+    activeElement: () => document.activeElement as HTMLElement | null,
+    fallbackFocus: () => canvas.focus(),
+  });
+  hooks.openHelp = () => helpPanel.open();
+
   const problems = mountProblemsPanel({
     scheduler: browserScheduler(window),
     makeEngine,
@@ -323,6 +334,8 @@ function start(): void {
   });
   lastDoc = doc;
   problems.runNow(doc);
+  // Last, so that no start-up text replaces it.
+  mountFirstVisitHint({ storage, line: statusLine, document: doc });
 }
 
 start();

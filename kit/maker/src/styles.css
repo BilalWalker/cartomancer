@@ -318,6 +318,7 @@ input[aria-invalid="true"] {
 
 #new-dialog,
 #start-over-dialog,
+#help-panel,
 #place-dialog {
   display: flex;
   flex-direction: column;
@@ -328,6 +329,11 @@ input[aria-invalid="true"] {
   background: var(--maker-panel);
   border: 2px solid var(--maker-teal);
   border-radius: 0.375rem;
+}
+
+#help-panel {
+  max-height: 70vh;
+  overflow-y: auto;
 }
 
 #new-error {

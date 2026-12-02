@@ -470,6 +470,8 @@ export const pageText = {
   undo: buttons.undo,
   redo: buttons.redo,
   help: buttons.help,
+  helpTitle: titles.help,
+  close: buttons.close,
   toolSelect: toolNames.select,
   toolRoad: toolNames.road,
   toolPlace: toolNames.place,
@@ -573,6 +575,82 @@ export const helpRows: readonly HelpRow[] = [
   { keys: ["0"], does: "Fit the whole map in view" },
   { keys: ["?"], does: "Open this help" },
 ];
+
+/** The Tools the help explains, in the order of the Tool bar. */
+export const helpToolIds = ["select", "road", "place", "area", "block"] as const satisfies readonly ToolId[];
+
+/** For each wired Tool: how to draw, finish, cancel and undo. At most 150 words each (a test counts). */
+export const helpToolText: Record<(typeof helpToolIds)[number], readonly string[]> = {
+  select: [
+    "Click an item to select it. Drag it to move it. Press Tab to go to the next item.",
+    "Press Delete to remove the selected item. The Details panel shows what you can change.",
+    "Escape clears the selection. Undo brings back a deleted or moved item.",
+  ],
+  road: [
+    "Click to add points. Each click adds one straight piece of road. Ends snap to a point or road that is close.",
+    "Press Enter, or double click, to finish the road. Press Escape to cancel it.",
+    "Roads that cross are joined at the crossing when you choose Join crossings. Undo takes back the last road.",
+  ],
+  place: [
+    "Click where the place is, then type its name and pick a category. With the keyboard, move the cursor and press Space.",
+    "Add place finishes it. Escape cancels, and nothing is added.",
+    "Undo takes back the last place. Keep a place close to a road, so that you can get to it.",
+  ],
+  area: [
+    "Click each corner of the area. It needs at least three corners.",
+    "Press Enter, or double click, to finish. Press Escape to cancel.",
+    "Choose mountain, water or wall under Details. Roads that go through an area cannot be used, and show in red. Undo takes back the last area.",
+  ],
+  block: [
+    "Click to drop a block. A block is only decoration, and the tilted view raises it into a building.",
+    "Set its kind, size, height and rotation under Details. Escape goes back to Select.",
+    "Undo takes back the last block or change.",
+  ],
+};
+
+/** What the maker does not do (Requirement 26), one plain line each. */
+export const helpLimits: readonly string[] = [
+  "You cannot change the colours and line styles of a map. A map you open keeps its own.",
+  "You cannot add pictures as props. Pictures in a map you open are kept as they are.",
+  "A background picture, when a map has one, stays in the top left corner. The map format has no place to say where it goes.",
+  "The picture itself is not saved inside the map file.",
+  "Roads are straight. The map format cannot hold curved roads.",
+  "You cannot select many items at once, copy and paste, or turn a group. Your undo steps are not kept between visits.",
+  "In Try it you cannot walk or drive. You choose a start and a destination, and a new start shows how the route changes.",
+  "Fields that the map format does not list are left out when you save.",
+  "There is no link that carries your map in its address. Save a file to share it.",
+  "The maker does not check whether a blocked area crosses itself.",
+];
+
+export const helpHeadings = {
+  keys: helpTitle,
+  limits: "What the maker does not do",
+  tools: "Tools",
+} as const;
+
+export interface HelpSection {
+  heading: string;
+  lines: readonly string[];
+}
+
+/** The line of the key list for one row: "R: Road tool". */
+export function helpKeyLine(row: HelpRow): string {
+  return `${row.keys.join(" or ")}: ${row.does}`;
+}
+
+/** All sections of the help panel, from the tables above. */
+export function helpSections(): HelpSection[] {
+  return [
+    ...helpToolIds.map((id): HelpSection => ({ heading: `${toolNames[id]} tool`, lines: helpToolText[id] })),
+    { heading: helpHeadings.keys, lines: helpRows.map(helpKeyLine) },
+    { heading: helpHeadings.limits, lines: helpLimits },
+  ];
+}
+
+export const helpPanelIntro = "Pick a tool, then click on your map. Everything here also works with the keyboard.";
+
+/** The one-line hint of the first visit. */
+export const firstVisitHint = "Start by drawing your first road. Press R, then click two points on the map.";
 
 // --- the "use it in your page" snippet --------------------------------------
 
