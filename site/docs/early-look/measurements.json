@@ -1,0 +1,112 @@
+{
+  "1280x800": {
+    "scrollWidth": 1280,
+    "bodyScrollWidth": 1280,
+    "innerWidth": 1280,
+    "h1": {
+      "text": "Maps that know the way",
+      "size": "44px",
+      "color": "rgb(246, 243, 234)"
+    },
+    "lead": {
+      "text": "A starter kit for browser maps: draw roads and places, then get a minimap and a route that updates when you leave it.",
+      "size": "18px",
+      "color": "rgb(246, 243, 234)"
+    },
+    "bandBg": "rgb(16, 38, 44)",
+    "guidance": "Turn right in 231",
+    "buttons": [
+      {
+        "text": "Play City Run",
+        "href": "../city-run/",
+        "x": 176,
+        "y": 229.796875,
+        "w": 147.421875,
+        "h": 44
+      },
+      {
+        "text": "Find a room",
+        "href": "../room-finder/",
+        "x": 335.421875,
+        "y": 229.796875,
+        "w": 138.34375,
+        "h": 44
+      },
+      {
+        "text": "Draw your own map",
+        "href": "../maker/",
+        "x": 485.765625,
+        "y": 229.796875,
+        "w": 205.421875,
+        "h": 44
+      }
+    ],
+    "canvas": {
+      "x": 176,
+      "y": 345.796875,
+      "w": 928,
+      "h": 480,
+      "attrW": 928,
+      "attrH": 480
+    },
+    "heroError": "",
+    "heroErrorHidden": true,
+    "console": [],
+    "failedRequests": []
+  },
+  "375x667": {
+    "scrollWidth": 375,
+    "bodyScrollWidth": 375,
+    "innerWidth": 375,
+    "h1": {
+      "text": "Maps that know the way",
+      "size": "24px",
+      "color": "rgb(246, 243, 234)"
+    },
+    "lead": {
+      "text": "A starter kit for browser maps: draw roads and places, then get a minimap and a route that updates when you leave it.",
+      "size": "18px",
+      "color": "rgb(246, 243, 234)"
+    },
+    "bandBg": "rgb(16, 38, 44)",
+    "guidance": "Turn right in 229",
+    "buttons": [
+      {
+        "text": "Play City Run",
+        "href": "../city-run/",
+        "x": 16,
+        "y": 208.796875,
+        "w": 147.421875,
+        "h": 44
+      },
+      {
+        "text": "Find a room",
+        "href": "../room-finder/",
+        "x": 175.421875,
+        "y": 208.796875,
+        "w": 138.34375,
+        "h": 44
+      },
+      {
+        "text": "Draw your own map",
+        "href": "../maker/",
+        "x": 16,
+        "y": 264.796875,
+        "w": 205.421875,
+        "h": 44
+      }
+    ],
+    "canvas": {
+      "x": 16,
+      "y": 356.796875,
+      "w": 343,
+      "h": 320,
+      "attrW": 686,
+      "attrH": 640
+    },
+    "heroError": "",
+    "heroErrorHidden": true,
+    "console": [],
+    "failedRequests": []
+  }
+}
