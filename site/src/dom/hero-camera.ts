@@ -57,6 +57,10 @@ export interface HeroCamera {
 /** The camera is read from the view again after this many frames, in case the view moved it. */
 export const RESYNC_FRAMES = 30;
 const PROBE_COLUMNS = [0, 100, -100, 200, -200, 300, -300];
+/** Other rows and columns, as shares of the canvas, tried when the centre row finds no ground. */
+const EXTRA_ROW_SHARES = [0.6, 0.9, 0.5, 0.4, 0.3];
+const EXTRA_COLUMN_SHARES = [0.5, 0.2, 0.8, 0.35, 0.65, 0.1, 0.9];
+const MIN_PROBE_SPACING_PX = 50;
 const MIN_MOVE_PX = 0.01;
 const ZOOM_EPSILON = 1e-6;
 
@@ -71,31 +75,59 @@ export function createHeroCamera(deps: HeroCameraDeps): HeroCamera {
 
   const centrePixel = (size: CanvasSize): Point => ({ x: size.width / 2, y: PLAYER_SCREEN_FRACTION * size.height });
 
-  /** The camera of the view, rebuilt from two ground points on the camera-centre row. */
+  /**
+   * The camera of the view, rebuilt from two ground points. The camera-centre row is tried first;
+   * the kit's selection refuses ground more than 100 units from a road, so when the centre row
+   * lies off the roads (the whole-city view on a narrow phone canvas) other rows are tried.
+   * Under the tilted projection a ground point is `centre + unit(screen) / zoom`, where `unit`
+   * is the projection at zoom 1 around the origin, so any two ground points give zoom and centre.
+   */
   function read(size: CanvasSize): Camera | undefined {
-    const row = centrePixel(size).y;
-    const found: Array<{ sx: number; p: Point }> = [];
-    for (const offset of PROBE_COLUMNS) {
-      const sx = size.width / 2 + offset;
-      if (sx < 0 || sx > size.width) continue;
-      const p = deps.groundAt({ x: sx, y: row });
-      if (p === undefined) continue;
-      found.push({ sx, p });
-      if (found.length === 2) break;
-    }
-    const [a, b] = found;
-    if (a === undefined || b === undefined) return undefined;
-    // On the camera-centre row the ground scale is exactly the zoom.
-    const zoom = (b.sx - a.sx) / (b.p.x - a.p.x);
-    if (!(zoom > 0) || !Number.isFinite(zoom)) return undefined;
-    const camera = createCamera({
-      centerX: a.p.x - (a.sx - size.width / 2) / zoom,
-      centerY: a.p.y,
-      zoom,
+    const unitCamera = createCamera({
+      centerX: 0,
+      centerY: 0,
+      zoom: 1,
       viewportWidth: size.width,
       viewportHeight: size.height,
     });
-    return isViewError(camera) ? undefined : camera;
+    if (isViewError(unitCamera)) return undefined;
+    const candidates: Point[] = [];
+    const centreRow = centrePixel(size).y;
+    for (const offset of PROBE_COLUMNS) {
+      const sx = size.width / 2 + offset;
+      if (sx >= 0 && sx <= size.width) candidates.push({ x: sx, y: centreRow });
+    }
+    for (const rowShare of EXTRA_ROW_SHARES) {
+      for (const columnShare of EXTRA_COLUMN_SHARES) {
+        candidates.push({ x: columnShare * size.width, y: rowShare * size.height });
+      }
+    }
+    let first: { s: Point; p: Point; u: Point } | undefined;
+    for (const s of candidates) {
+      if (first !== undefined && Math.hypot(s.x - first.s.x, s.y - first.s.y) < MIN_PROBE_SPACING_PX) continue;
+      const p = deps.groundAt(s);
+      if (p === undefined) continue;
+      const u = unprojectTilted(s, tilt, unitCamera);
+      if (isViewError(u)) continue;
+      if (first === undefined) {
+        first = { s, p, u };
+        continue;
+      }
+      const dux = u.x - first.u.x;
+      const duy = u.y - first.u.y;
+      // Use the axis along which the two points are farther apart.
+      const zoom = Math.abs(dux) >= Math.abs(duy) ? dux / (p.x - first.p.x) : duy / (p.y - first.p.y);
+      if (!(zoom > 0) || !Number.isFinite(zoom)) continue;
+      const camera = createCamera({
+        centerX: first.p.x - first.u.x / zoom,
+        centerY: first.p.y - first.u.y / zoom,
+        zoom,
+        viewportWidth: size.width,
+        viewportHeight: size.height,
+      });
+      return isViewError(camera) ? undefined : camera;
+    }
+    return undefined;
   }
 
   function moveCentre(size: CanvasSize, tx: number, ty: number): void {

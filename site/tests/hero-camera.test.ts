@@ -360,3 +360,34 @@ describe("hero camera on remount, resize and reduced motion", () => {
     expect(r.insideMap()).toBe(true);
   });
 });
+
+describe("hero camera read when the centre row has no selectable ground", () => {
+  it("rebuilds the camera from other rows (the whole-city view on a 375 px canvas)", async () => {
+    const { createHeroCamera } = await import("../src/dom/hero-camera.js");
+    const size = SIZES[1]!;
+    const truth = ok(
+      createCamera({ centerX: 603, centerY: 451, zoom: 0.31, viewportWidth: size.width, viewportHeight: size.height }),
+    ) as Camera;
+    const centreRow = 0.75 * size.height;
+    // The kit refuses ground far from a road: here every point near the centre row is refused.
+    const groundAt = (screen: Point): Point | undefined => {
+      if (Math.abs(screen.y - centreRow) < 60) return undefined;
+      const world = unprojectTilted(screen, TILT, truth);
+      return isViewError(world) ? undefined : world;
+    };
+    const heroCamera = createHeroCamera({
+      handle: {},
+      size: () => size,
+      vehicle: () => ({ x: 0, y: 0 }),
+      groundAt,
+      bounds: undefined,
+      blockWidth: undefined,
+    });
+    heroCamera.frame();
+    const read = heroCamera.getCamera();
+    expect(read).toBeDefined();
+    expect(read!.zoom).toBeCloseTo(truth.zoom, 6);
+    expect(read!.centerX).toBeCloseTo(truth.centerX, 4);
+    expect(read!.centerY).toBeCloseTo(truth.centerY, 4);
+  });
+});
