@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build:site": "node scripts/build-site.ts",
     "test:hooks": "node --test scripts/hooks/git-guard.test.ts scripts/hooks/task-hygiene.test.ts"
   }
 }
