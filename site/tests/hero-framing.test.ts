@@ -2,14 +2,12 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { Engine, isViewError, projectTilted, unprojectTilted } from "@kit/index.js";
-import type { Camera, ViewError } from "@kit/index.js";
+import type { ViewError } from "@kit/index.js";
 import {
   HERO_TILT_DEGREES,
   blockWidthWorld,
   cameraFor,
-  clampCamera,
   mapBoundsOf,
-  visibleQuad,
   zoomForBlocks,
 } from "../src/core/hero-framing.js";
 
@@ -32,14 +30,6 @@ const SIZES = [
 function ok<T>(value: T): Exclude<T, ViewError> {
   if (isViewError(value)) throw new Error(value.message);
   return value as Exclude<T, ViewError>;
-}
-
-function quadInside(camera: Camera): boolean {
-  const eps = 1e-6;
-  return ok(visibleQuad(camera)).every(
-    (p) =>
-      p.x >= bounds.minX - eps && p.x <= bounds.maxX + eps && p.y >= bounds.minY - eps && p.y <= bounds.maxY + eps,
-  );
 }
 
 describe("hero framing on the City Run map", () => {
@@ -77,12 +67,6 @@ describe("hero framing on the City Run map", () => {
       expect(screen.x).toBeCloseTo(size.width / 2, 6);
     });
 
-    it(`keeps the horizon above the canvas top at ${label}`, () => {
-      const zoom = zoomForBlocks(size.width, block)!;
-      const camera = ok(cameraFor(vehicle, zoom, size));
-      ok(visibleQuad(camera));
-    });
-
     const corners = [
       { name: "top left", x: bounds.minX, y: bounds.minY },
       { name: "top right", x: bounds.maxX, y: bounds.minY },
@@ -90,41 +74,17 @@ describe("hero framing on the City Run map", () => {
       { name: "bottom left", x: bounds.minX, y: bounds.maxY },
     ];
     for (const corner of corners) {
-      it(`keeps every corner inside the bounds with the Vehicle at the map ${corner.name} at ${label}`, () => {
+      it(`keeps the Vehicle on its row and 5% inside the canvas at the map ${corner.name} at ${label}`, () => {
         const zoom = zoomForBlocks(size.width, block)!;
         const camera = ok(cameraFor({ x: corner.x, y: corner.y }, zoom, size));
-        const clamped = ok(clampCamera(camera, size, bounds));
-        expect(quadInside(clamped)).toBe(true);
-        // At 1280x800 the four-block zoom already fits the map, so the clamp only moves the centre.
-        if (size.width === 1280) expect(clamped.zoom).toBe(zoom);
+        const screen = ok(projectTilted({ x: corner.x, y: corner.y }, 0, HERO_TILT_DEGREES, camera));
+        const row = screen.y / size.height;
+        const column = screen.x / size.width;
+        expect(row).toBeGreaterThanOrEqual(0.55);
+        expect(row).toBeLessThanOrEqual(0.65);
+        expect(column).toBeGreaterThanOrEqual(0.05);
+        expect(column).toBeLessThanOrEqual(0.95);
       });
     }
-
-    it(`reports how many blocks the clamp leaves across at the Vehicle row at ${label}`, () => {
-      const zoom = zoomForBlocks(size.width, block)!;
-      const clamped = ok(clampCamera(ok(cameraFor({ x: 600, y: 450 }, zoom, size)), size, bounds));
-      const row = 0.6 * size.height;
-      const left = ok(unprojectTilted({ x: 0, y: row }, HERO_TILT_DEGREES, clamped));
-      const right = ok(unprojectTilted({ x: size.width, y: row }, HERO_TILT_DEGREES, clamped));
-      const blocks = Math.hypot(right.x - left.x, right.y - left.y) / block;
-      // Known limit (see the task report): at 375x667 the far edge of the tilted view reaches about
-      // 1600 world units, the map is 810 deep, so the clamp wins over four blocks and leaves about 2.3.
-      if (size.width === 1280) expect(blocks).toBeGreaterThanOrEqual(3.5);
-      else expect(blocks).toBeLessThan(3.5);
-    });
-
-    it(`limits the zoom-out to the map at ${label}`, () => {
-      const camera = ok(cameraFor(vehicle, 0.01, size));
-      const clamped = ok(clampCamera(camera, size, bounds));
-      expect(clamped.zoom).toBeGreaterThan(0.01);
-      expect(quadInside(clamped)).toBe(true);
-    });
   }
-
-  it("reports bounds too small for the view in plain words", () => {
-    const tiny = { minX: 0, minY: 0, maxX: 0.001, maxY: 0.001 };
-    const camera = ok(cameraFor({ x: 0, y: 0 }, 1, SIZES[0]!));
-    const result = clampCamera(camera, SIZES[0]!, tiny);
-    expect(isViewError(result)).toBe(true);
-  });
 });

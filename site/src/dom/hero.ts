@@ -7,7 +7,7 @@ import { viewError } from "../../../apps/city-run/src/voice.js";
 import { announceThrottled, flushAnnouncement } from "../core/announce-throttle.js";
 import type { TextTarget } from "../core/announce-throttle.js";
 import { createGuidanceController } from "../core/guidance-hold.js";
-import { blockWidthWorld, mapBoundsOf } from "../core/hero-framing.js";
+import { blockWidthWorld } from "../core/hero-framing.js";
 import { createHeroInteraction } from "./hero-interaction.js";
 import type { HeroInteraction } from "./hero-interaction.js";
 import { createVehicleSim } from "./vehicle-sim.js";
@@ -156,7 +156,7 @@ export function mountHero(deps: HeroDeps): HeroHandle {
     sim,
     line,
     announce,
-    framing: { bounds: map ? mapBoundsOf(map) : undefined, blockWidth: map ? blockWidthWorld(map) : undefined },
+    framing: { blockWidth: map ? blockWidthWorld(map) : undefined },
   });
   interaction = heroInteraction;
 

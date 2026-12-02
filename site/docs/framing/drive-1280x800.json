@@ -1,11 +1,11 @@
 {
   "samples": 100,
-  "offCanvas": 29,
-  "outside": 0,
-  "rowMin": 0.5541838838187954,
+  "offCanvas": 0,
+  "marginBreaks": 0,
+  "rowMin": 0.6,
   "rowMax": 0.6,
   "colMin": 0.5,
-  "colMax": 1.164589729977287,
-  "jumpMax": 0.020392260882750257,
-  "nearestToMapEdge": 104.62678667676141
+  "colMax": 0.5,
+  "jumpMax": 0,
+  "nearestToMapEdge": 104.61108224464056
 }

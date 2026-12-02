@@ -12,7 +12,6 @@ import { createCameraReturn } from "./camera-return.js";
 import type { CameraReturn } from "./camera-return.js";
 import { createHeroCamera } from "./hero-camera.js";
 import type { HeroCamera, HeroCameraHandle } from "./hero-camera.js";
-import type { MapBounds } from "../core/hero-framing.js";
 import type { VehicleSim } from "./vehicle-sim.js";
 
 /**
@@ -58,8 +57,8 @@ export interface HeroInteractionDeps {
   line: GuidanceController;
   /** Offers text to the polite live region through the 2-second throttle. */
   announce(text: string, nowMs: number): void;
-  /** What the camera needs to frame the Vehicle and stay inside the map. */
-  framing?: { bounds: MapBounds | undefined; blockWidth: number | undefined };
+  /** What the camera needs to frame the Vehicle. */
+  framing?: { blockWidth: number | undefined };
 }
 
 export interface HeroInteraction {
@@ -254,7 +253,6 @@ export function createHeroInteraction(deps: HeroInteractionDeps): HeroInteractio
           return { x: car.x, y: car.y };
         },
         groundAt,
-        bounds: deps.framing?.bounds,
         blockWidth: deps.framing?.blockWidth,
       });
       framing = heroCamera;

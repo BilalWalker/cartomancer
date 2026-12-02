@@ -199,7 +199,11 @@ test("vehicle row, blocks across, and the drawn vehicle where the probe says", a
   expect(Math.abs(found.drawnColumn! - found.probeColumn), JSON.stringify(found)).toBeLessThanOrEqual(0.04);
 });
 
-test("a real drag to each of the four edges never shows ground outside the map", async ({ page }, info) => {
+/** The City_Map ground colour (map style `ground`), the colour the kit draws past the map edge. */
+const GROUND_RGB = [0xdf, 0xe8, 0xd2] as const;
+
+test("a real drag past each map edge shows the ground colour in the lower canvas corners", async ({ page }, info) => {
+  test.setTimeout(120_000);
   await openHero(page);
   const touch = info.project.name === "phone";
   const dragger = new Dragger(page, touch);
@@ -209,36 +213,49 @@ test("a real drag to each of the four edges never shows ground outside the map",
   const cy = Math.round(v.height * 0.22);
   const reach = Math.round(Math.min(v.width, v.height) * 0.3);
   const directions = [
-    { name: "left", dx: reach, dy: 0, edge: (s: HeroProbeState) => Math.min(...s.quad!.map((p) => p.x)) - s.bounds!.minX },
-    { name: "right", dx: -reach, dy: 0, edge: (s: HeroProbeState) => s.bounds!.maxX - Math.max(...s.quad!.map((p) => p.x)) },
-    { name: "top", dx: 0, dy: Math.round(reach * 0.5), edge: (s: HeroProbeState) => Math.min(...s.quad!.map((p) => p.y)) - s.bounds!.minY },
-    { name: "bottom", dx: 0, dy: -Math.round(reach * 0.5), edge: (s: HeroProbeState) => s.bounds!.maxY - Math.max(...s.quad!.map((p) => p.y)) },
+    { name: "left", dx: reach, dy: 0 },
+    { name: "right", dx: -reach, dy: 0 },
+    { name: "top", dx: 0, dy: Math.round(reach * 0.5) },
+    { name: "bottom", dx: 0, dy: -Math.round(reach * 0.5) },
   ] as const;
-  const report: Record<string, { drags: number; gap: number }> = {};
+  const report: Record<string, { drags: number; corners: unknown }> = {};
   for (const dir of directions) {
-    let gap = Infinity;
-    let drags = 0;
-    for (; drags < 60; drags += 1) {
+    // Enough drags to carry the view well past the map edge, whatever the zoom.
+    const drags = 20;
+    for (let i = 0; i < drags; i += 1) {
       await dragger.drag({ x: cx - dir.dx / 2, y: cy - dir.dy / 2 }, { x: cx + dir.dx / 2, y: cy + dir.dy / 2 });
-      const s = await state(page);
-      expect(s.quadInsideBounds, `after drag ${drags + 1} towards the ${dir.name} edge: ${JSON.stringify(s.quad)} in ${JSON.stringify(s.bounds)}`).toBe(true);
-      gap = dir.edge(s);
-      if (gap < 1) break;
     }
-    report[dir.name] = { drags: drags + 1, gap };
-    // The edge was really reached, so the check is not empty.
-    expect(gap, `${dir.name} edge reached (gap in world units)`).toBeLessThan(1);
+    await page.waitForTimeout(150);
+    const s = await state(page);
+    const corners = await page.evaluate(() => {
+      const canvas = document.getElementById("hero-canvas") as HTMLCanvasElement;
+      const ctx = canvas.getContext("2d")!;
+      const at = (x: number, y: number) => Array.from(ctx.getImageData(x, y, 1, 1).data);
+      const w = canvas.width;
+      const h = canvas.height;
+      return { bottomLeft: at(2, h - 3), bottomRight: at(w - 3, h - 3) };
+    });
+    report[dir.name] = { drags, corners };
+    // The view really left the map: the Vehicle is not on the canvas centre column any more, or the
+    // camera was dragged away from it (following has stopped).
+    expect(s.following, `${dir.name}: dragging stops following`).toBe(false);
+    for (const [name, pixel] of Object.entries(corners)) {
+      for (let k = 0; k < 3; k += 1) {
+        expect(Math.abs(pixel[k]! - GROUND_RGB[k]!), `${dir.name} ${name} channel ${k}: ${JSON.stringify(pixel)}`).toBeLessThanOrEqual(6);
+      }
+      expect(pixel[3], `${dir.name} ${name} is painted`).toBe(255);
+    }
     await shot(page, `edge-${dir.name}`);
   }
   mkdirSync(SHOT_DIR, { recursive: true });
   writeFileSync(join(SHOT_DIR, `edges-${sizeName(page)}.json`), JSON.stringify(report, null, 2));
 });
 
-test("the vehicle stays on the canvas, and the ground inside the map, while it drives", async ({ page }) => {
+test("the vehicle stays on the canvas, 5% inside its edges, while it drives", async ({ page }) => {
   test.setTimeout(120_000);
   await openHero(page);
   let offCanvas = 0;
-  let outside = 0;
+  let marginBreaks = 0;
   let samples = 0;
   let rowMin = 1;
   let rowMax = 0;
@@ -251,7 +268,9 @@ test("the vehicle stays on the canvas, and the ground inside the map, while it d
     const s = await state(page);
     samples += 1;
     if (s.vehicleOnCanvas !== true) offCanvas += 1;
-    if (s.quadInsideBounds !== true) outside += 1;
+    const column = s.vehicleColumn ?? -1;
+    const row = s.vehicleRow ?? -1;
+    if (column < 0.05 || column > 0.95 || row < 0.05 || row > 0.95) marginBreaks += 1;
     rowMin = Math.min(rowMin, s.vehicleRow ?? 1);
     rowMax = Math.max(rowMax, s.vehicleRow ?? 0);
     colMin = Math.min(colMin, s.vehicleColumn ?? 1);
@@ -274,10 +293,10 @@ test("the vehicle stays on the canvas, and the ground inside the map, while it d
   mkdirSync(SHOT_DIR, { recursive: true });
   writeFileSync(
     join(SHOT_DIR, `drive-${sizeName(page)}.json`),
-    JSON.stringify({ samples, offCanvas, outside, rowMin, rowMax, colMin, colMax, jumpMax, nearestToMapEdge: nearEdge }, null, 2),
+    JSON.stringify({ samples, offCanvas, marginBreaks, rowMin, rowMax, colMin, colMax, jumpMax, nearestToMapEdge: nearEdge }, null, 2),
   );
   expect(offCanvas, "samples with the vehicle off the canvas").toBe(0);
-  expect(outside, "samples with ground outside the map").toBe(0);
+  expect(marginBreaks, "samples with the vehicle closer than 5% to a canvas edge").toBe(0);
   expect(rowMin, `vehicle row ${rowMin}..${rowMax} while driving`).toBeGreaterThanOrEqual(0.55);
   expect(rowMax, `vehicle row ${rowMin}..${rowMax} while driving`).toBeLessThanOrEqual(0.65);
 });

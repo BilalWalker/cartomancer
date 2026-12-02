@@ -7,7 +7,6 @@ import {
   HERO_TILT_DEGREES,
   blockWidthWorld,
   mapBoundsOf,
-  visibleQuad,
 } from "../core/hero-framing.js";
 import type { MapBounds } from "../core/hero-framing.js";
 import type { HeroHandle } from "./hero.js";
@@ -30,10 +29,7 @@ export interface HeroProbeState {
   /** Block_Widths spanned by the canvas width on the camera-centre row. */
   blocksAcross: number | undefined;
   zoom: number | undefined;
-  quad: Pt[] | undefined;
   bounds: MapBounds | undefined;
-  /** True when every corner of the visible ground quad lies inside the map bounds. */
-  quadInsideBounds: boolean | undefined;
   /** Length of the whole route in world units, 0 without a route. */
   routeLength: number;
   /** Ids of the roads the whole route uses, in order, each once. Empty without a route. */
@@ -56,8 +52,6 @@ export interface HeroTestProbe {
   setDestination(placeId: string): boolean;
 }
 
-const INSIDE_TOLERANCE = 1e-6;
-
 export function createHeroProbe(deps: { hero: HeroHandle; engine: Engine; canvas: HTMLCanvasElement }): HeroTestProbe {
   const { hero, engine, canvas } = deps;
 
@@ -78,21 +72,6 @@ export function createHeroProbe(deps: { hero: HeroHandle; engine: Engine; canvas
         vehicleColumn = screen.x / width;
       }
     }
-    let quad: Pt[] | undefined;
-    if (camera) {
-      const found = visibleQuad(camera);
-      if (!isViewError(found)) quad = found;
-    }
-    const quadInsideBounds =
-      quad && bounds
-        ? quad.every(
-            (p) =>
-              p.x >= bounds.minX - INSIDE_TOLERANCE &&
-              p.x <= bounds.maxX + INSIDE_TOLERANCE &&
-              p.y >= bounds.minY - INSIDE_TOLERANCE &&
-              p.y <= bounds.maxY + INSIDE_TOLERANCE,
-          )
-        : undefined;
     return {
       canvas: { width, height },
       vehicleRow,
@@ -105,9 +84,7 @@ export function createHeroProbe(deps: { hero: HeroHandle; engine: Engine; canvas
       blockWidth,
       blocksAcross: camera && blockWidth ? width / (camera.zoom * blockWidth) : undefined,
       zoom: camera?.zoom,
-      quad,
       bounds,
-      quadInsideBounds,
       routeLength: engine.getRoute()?.lengthWorldUnits ?? 0,
       routeRoadIds: [...new Set((engine.getRoute()?.parts ?? []).map((part) => part.roadId))],
       blockedRoadIds: engine.getBlockedRoads().map((blocked) => blocked.roadId),

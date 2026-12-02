@@ -1,7 +1,7 @@
 // The Hero's camera. The kit's full-map handle has no camera read-back and its `follow()`
 // centres the Vehicle, so the Hero keeps its own copy of the camera, moves the kit's camera
 // with `pan` and `zoomAt` only, and never calls `follow()` (a `pan` also ends the kit's own
-// follow mode). Every move goes through `clampCamera`, so no ground outside the map is shown.
+// follow mode). The camera is not limited to the map: the kit draws its ground colour past the edge.
 // The copy is read again from the view (two ground probes on the camera-centre row) after the
 // visitor's input, after a resize, once after mounting and every RESYNC_FRAMES frames.
 // This module reads no clock.
@@ -11,10 +11,9 @@ import {
   HERO_ROW_FRACTION,
   HERO_TILT_DEGREES,
   cameraFor,
-  clampCamera,
   zoomForBlocks,
 } from "../core/hero-framing.js";
-import type { CanvasSize, MapBounds } from "../core/hero-framing.js";
+import type { CanvasSize } from "../core/hero-framing.js";
 
 /** The part of the kit's FullMapHandle the Hero camera moves the view with. */
 export interface HeroCameraHandle {
@@ -30,22 +29,20 @@ export interface HeroCameraDeps {
   vehicle(): Point;
   /** The ground point under a screen point, found without side effects, or undefined. */
   groundAt(screen: Point): Point | undefined;
-  /** The City_Map bounds; without them the camera is framed but not clamped. */
-  bounds: MapBounds | undefined;
   /** The Block_Width in world units; without it the zoom is left as the view has it. */
   blockWidth: number | undefined;
 }
 
 export interface HeroCamera {
-  /** Once per frame: reads the view when needed, frames the Vehicle, keeps the ground inside the map. */
+  /** Once per frame: reads the view when needed, frames the Vehicle. */
   frame(): void;
-  /** The visitor moved or zoomed the camera: stop framing, read the camera again, keep it inside the map. */
+  /** The visitor moved or zoomed the camera: stop framing, read the camera again. */
   visitorInput(): void;
   /** Frame the Vehicle again from the next frame. */
   followNow(): void;
   /** The canvas changed size: the view fitted itself again, so zoom and frame again. */
   resized(): void;
-  /** A clamped pan by a screen distance, with the kit's `pan` meaning (used by the camera return). */
+  /** A pan by a screen distance, with the kit's `pan` meaning (used by the camera return). */
   glideBy(dx: number, dy: number): void;
   /** The Vehicle's screen position minus the framed position, or undefined when the camera is not known. */
   vehicleOffset(): Point | undefined;
@@ -158,29 +155,24 @@ export function createHeroCamera(deps: HeroCameraDeps): HeroCamera {
     }
   }
 
-  /** Moves the view to the wanted camera, after `clampCamera` has put it inside the map. */
+  /** Moves the view to the wanted camera: first the zoom, then the centre. */
   function settle(size: CanvasSize, wanted: Camera): void {
     let target = wanted;
     for (let round = 0; round < 3 && cam !== undefined; round += 1) {
-      const clamped = deps.bounds === undefined ? target : clampCamera(target, size, deps.bounds);
-      if (isViewError(clamped)) return; // The map is too small for the canvas: leave the camera.
-      const ratio = clamped.zoom / cam.zoom;
+      const ratio = target.zoom / cam.zoom;
       if (Math.abs(ratio - 1) > ZOOM_EPSILON && deps.handle.zoomAt !== undefined) {
         const result = deps.handle.zoomAt(centrePixel(size), ratio);
         if (isViewError(result)) return;
-        // The view limits its own zoom: read what it did, and clamp again at that zoom.
-        cam = read(size) ?? { ...cam, zoom: clamped.zoom };
-        target = { ...clamped, zoom: cam.zoom };
+        // The view limits its own zoom: read what it did, and aim again at that zoom.
+        cam = read(size) ?? { ...cam, zoom: target.zoom };
+        target = { ...target, zoom: cam.zoom };
         continue;
       }
-      moveCentre(size, clamped.centerX, clamped.centerY);
+      moveCentre(size, target.centerX, target.centerY);
       return;
     }
     // The zoom kept changing: move the centre at the zoom the view has.
-    if (deps.bounds !== undefined) {
-      const clamped = clampCamera(target, size, deps.bounds);
-      if (!isViewError(clamped)) moveCentre(size, clamped.centerX, clamped.centerY);
-    }
+    moveCentre(size, target.centerX, target.centerY);
   }
 
   return {

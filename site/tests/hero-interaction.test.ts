@@ -4,7 +4,6 @@ import type { FullMapMountOptions } from "@kit/index.js";
 import { noWay } from "../../apps/city-run/src/voice.js";
 import { HERO_VIEW_OPTIONS } from "../../apps/city-run/src/views.js";
 import { HOLD_MS } from "../src/core/guidance-hold.js";
-import { clampCamera, mapBoundsOf } from "../src/core/hero-framing.js";
 import { mountHero } from "../src/dom/hero.js";
 import type { ErrorSlot, HeroDeps, MountFullMapFn } from "../src/dom/hero.js";
 import { LAKE_ENGINE_MESSAGE } from "../src/dom/hero-interaction.js";
@@ -261,7 +260,6 @@ describe("hero camera return fed by input", () => {
     frame(1000);
     // Put the camera 30 world units east of the vehicle: the vehicle is left of the centre.
     const car = engine.getPosition()!;
-    // The camera is first put inside the map by the clamp, so that the first pan is the glide's.
     const start = createCamera({
       centerX: car.x + 30,
       centerY: car.y,
@@ -269,10 +267,8 @@ describe("hero camera return fed by input", () => {
       viewportWidth: WIDTH,
       viewportHeight: HEIGHT,
     });
-    const bounds = mapBoundsOf(engine.getMap()!)!;
-    const inside = isViewError(start) ? start : clampCamera(start, { width: WIDTH, height: HEIGHT }, bounds);
-    if (isViewError(inside)) throw new Error("bad camera");
-    view.camera = { centerX: inside.centerX, centerY: inside.centerY, zoom: inside.zoom };
+    if (isViewError(start)) throw new Error("bad camera");
+    view.camera = { centerX: start.centerX, centerY: start.centerY, zoom: start.zoom };
     const setDestination = vi.spyOn(engine, "setDestination");
     canvas.fire("wheel");
     frame(3016);
