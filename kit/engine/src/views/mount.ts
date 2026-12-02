@@ -16,7 +16,7 @@ import {
   type LiveRegionElement,
   type ViewKind,
 } from "./accessibility.js";
-import { CanvasAdapter, type CanvasLike } from "./canvas-adapter.js";
+import { CanvasAdapter, type CanvasLike, type OffscreenFactory } from "./canvas-adapter.js";
 import type { Point } from "./camera.js";
 import {
   FullMap,
@@ -46,6 +46,7 @@ import {
   badImagesOption,
   badOptions,
   badServiceOption,
+  badSmoothPicturesOption,
   canvasAlreadyMounted,
   destroyed,
   isViewError,
@@ -122,6 +123,13 @@ export interface BaseMountOptions {
   onGuidance?(sentence: string): void;
   /** Loaded pictures: an object or a function from a picture reference to an entry. */
   images?: ImageLookup;
+  /**
+   * Draw pictures smoothed. Default `true`. With `false` the nearest picture
+   * pixel is taken, which is several times cheaper for a large background
+   * picture that is redrawn every frame (a tilted view that follows the
+   * player) and looks a little rougher where the picture is drawn small.
+   */
+  smoothPictures?: boolean;
   /**
    * An element that becomes an `aria-live="polite"` region and receives the
    * guidance sentence (and, for the Full_Map, the focus announcements).
@@ -445,6 +453,9 @@ function checkBaseOptions(options: BaseMountOptions): ViewError | undefined {
     const markerError = validatePlayerMarker(options.playerMarker);
     if (markerError) return markerError;
   }
+  if (options.smoothPictures !== undefined && typeof options.smoothPictures !== "boolean") {
+    return badSmoothPicturesOption();
+  }
   return checkImages(options.images);
 }
 
@@ -605,11 +616,15 @@ function mountView<V extends CoreView, P>(
     }
   }
   const makeLayerCanvas = services.createLayerCanvas;
+  // Options are passed only when there is something to say, so a plain mount gives none.
+  const adapterOptions: { createOffscreen?: OffscreenFactory; smoothPictures?: boolean } = {};
+  if (makeLayerCanvas !== undefined) {
+    adapterOptions.createOffscreen = (w: number, h: number) => makeLayerCanvas.call(services, w, h);
+  }
+  if (given.smoothPictures === false) adapterOptions.smoothPictures = false;
   const adapter = CanvasAdapter.mount(
     canvas,
-    makeLayerCanvas === undefined
-      ? undefined
-      : { createOffscreen: (w, h) => makeLayerCanvas.call(services, w, h) },
+    Object.keys(adapterOptions).length === 0 ? undefined : adapterOptions,
   );
   if (isViewError(adapter)) return adapter;
 

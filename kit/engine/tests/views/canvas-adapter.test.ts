@@ -225,4 +225,36 @@ describe("CanvasAdapter drawing", () => {
     expect(last[1]).toBe(handle);
     expect(last.slice(2)).toEqual([1, 2, 30, 40]);
   });
+
+  it("leaves picture smoothing alone by default", () => {
+    const { adapter, fake } = mounted();
+    adapter.drawImage({} as never, 0, 0, 10, 10);
+    expect(fake.ctx.imageSmoothingEnabled).toBeUndefined();
+  });
+
+  it("turns smoothing off before every picture when smoothPictures is false, also after a resize", () => {
+    const fake = makeFake();
+    const adapter = CanvasAdapter.mount(fake.canvas, { smoothPictures: false });
+    if (isViewError(adapter)) throw new Error("mount failed");
+    adapter.drawImage({} as never, 0, 0, 10, 10);
+    expect(fake.ctx.imageSmoothingEnabled).toBe(false);
+    // A real canvas forgets the setting when it is resized; the next picture sets it again.
+    fake.ctx.imageSmoothingEnabled = true;
+    adapter.drawImage({} as never, 0, 0, 10, 10);
+    expect(fake.ctx.imageSmoothingEnabled).toBe(false);
+  });
+
+  it("draws pictures on a layer the way its canvas does", () => {
+    for (const smoothPictures of [true, false]) {
+      const main = makeFake();
+      const layerFake = makeFake();
+      const adapter = CanvasAdapter.mount(main.canvas, { createOffscreen: () => layerFake.canvas, smoothPictures });
+      if (isViewError(adapter)) throw new Error("mount failed");
+      expect(isViewError(adapter.resize(100, 50, 1))).toBe(false);
+      const layer = adapter.createLayer(100, 50);
+      if (isViewError(layer)) throw new Error(layer.message);
+      layer.canvas.drawImage({} as never, 0, 0, 10, 10);
+      expect(layerFake.ctx.imageSmoothingEnabled).toBe(smoothPictures ? undefined : false);
+    }
+  });
 });

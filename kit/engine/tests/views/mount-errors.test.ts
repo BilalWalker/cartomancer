@@ -106,6 +106,17 @@ describe.each(MOUNTERS)("$name: View_Errors", ({ mount }) => {
     }
   });
 
+  it("refuses a smoothPictures option that is not true or false", () => {
+    for (const bad of [0, 1, "no", null, {}]) {
+      const { error, canvas, stand } = refuse(mount, { options: { smoothPictures: bad } });
+      expect(error.field).toBe("smoothPictures");
+      expect(error.message).toContain('"smoothPictures"');
+      expect(error.message).toContain("true or false");
+      expectPlain(error);
+      expectNothingLeft(canvas, stand);
+    }
+  });
+
   it("refuses an images option that is null, a number or a text", () => {
     for (const bad of [null, 5, "pictures", true]) {
       const { error, canvas, stand } = refuse(mount, { options: { images: bad } });

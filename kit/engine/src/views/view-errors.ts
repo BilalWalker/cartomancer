@@ -147,6 +147,11 @@ export function badImagesEntry(ref: string): ViewError {
   );
 }
 
+/** The `smoothPictures` option is not `true` or `false`. */
+export function badSmoothPicturesOption(): ViewError {
+  return error('The option "smoothPictures" must be true or false, so no view was mounted.', "smoothPictures");
+}
+
 /** A service given in the `services` option is not a function. */
 export function badServiceOption(name: string): ViewError {
   return error(

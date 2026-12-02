@@ -32,6 +32,8 @@ const MAX_LAYER_PIXELS = 16_777_216;
 
 /** The part of a 2D context the adapter uses. */
 export interface Context2DLike {
+  /** Present on a real 2D context; a test double may leave it out. */
+  imageSmoothingEnabled?: boolean;
   fillStyle: unknown;
   strokeStyle: unknown;
   lineWidth: number;
@@ -69,6 +71,11 @@ export type OffscreenFactory = (pixelWidth: number, pixelHeight: number) => Canv
 export interface CanvasAdapterOptions {
   /** Makes the offscreen canvases of `createLayer`. Without it no layer can be made. */
   createOffscreen?: OffscreenFactory;
+  /**
+   * False: pictures are drawn without smoothing (the nearest picture pixel is
+   * taken). Default true. See the mount option `smoothPictures`.
+   */
+  smoothPictures?: boolean;
 }
 
 /** The part of a canvas the adapter uses. */
@@ -105,18 +112,25 @@ export class CanvasAdapter implements CanvasInterface {
   private readonly ctx: Context2DLike;
   private readonly createOffscreen: OffscreenFactory | undefined;
   private ratio = 1;
+  private readonly smoothPictures: boolean;
 
-  private constructor(canvas: CanvasLike, ctx: Context2DLike, createOffscreen?: OffscreenFactory) {
+  private constructor(
+    canvas: CanvasLike,
+    ctx: Context2DLike,
+    createOffscreen?: OffscreenFactory,
+    smoothPictures = true,
+  ) {
     this.canvas = canvas;
     this.ctx = ctx;
     this.createOffscreen = createOffscreen;
+    this.smoothPictures = smoothPictures;
   }
 
   /** Wrap a canvas, or return a ViewError when it has no 2D context. */
   static mount(canvas: CanvasLike, options?: CanvasAdapterOptions): CanvasAdapter | ViewError {
     const ctx = canvas.getContext("2d");
     if (ctx === null || ctx === undefined) return noContext();
-    return new CanvasAdapter(canvas, ctx, options?.createOffscreen);
+    return new CanvasAdapter(canvas, ctx, options?.createOffscreen, options?.smoothPictures !== false);
   }
 
   /** The pixel ratio of the last `resize` (1 before the first one). */
@@ -159,7 +173,8 @@ export class CanvasAdapter implements CanvasInterface {
     offscreen.height = pixelHeight;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.scale(ratio, ratio);
-    const surface = new CanvasAdapter(offscreen, ctx);
+    // A layer draws pictures the way its canvas does.
+    const surface = new CanvasAdapter(offscreen, ctx, undefined, this.smoothPictures);
     surface.ratio = ratio;
     return {
       canvas: surface,
@@ -295,6 +310,8 @@ export class CanvasAdapter implements CanvasInterface {
     return { width: metrics.width, height: fontPixels(font) };
   }
   drawImage(image: ImageHandle, dx: number, dy: number, width: number, height: number): void {
+    // Set before every call: a canvas forgets the setting whenever it is resized.
+    if (!this.smoothPictures) this.ctx.imageSmoothingEnabled = false;
     this.ctx.drawImage(image as never, dx, dy, width, height);
   }
 }
