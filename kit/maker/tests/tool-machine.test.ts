@@ -202,7 +202,8 @@ describe("select tool", () => {
     expect(step(s, key("r")).state.tool).toBe("road");
     expect(step(s, key("p")).state.tool).toBe("place");
     expect(step(s, key("a")).state.tool).toBe("area");
-    expect(step(s, key("b")).state.tool).toBe("select");
+    expect(step(s, key("b")).state.tool).toBe("block");
+    expect(step(s, key("g")).state.tool).toBe("select");
   });
 });
 

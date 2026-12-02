@@ -163,6 +163,35 @@
           </div>
           <button type="button" id="area-delete" data-text="deleteArea"></button>
         </div>
+        <div id="block-form" role="group" data-label="blockDetails" hidden>
+          <div class="field">
+            <label for="block-kind" data-text="blockKind"></label>
+            <select id="block-kind">
+              <option value="building" data-text="kindBuilding"></option>
+              <option value="house" data-text="kindHouse"></option>
+              <option value="tower" data-text="kindTower"></option>
+              <option value="wall-block" data-text="kindWallBlock"></option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="block-width" data-text="blockWidth"></label>
+            <input type="number" id="block-width" min="0" step="any" aria-describedby="block-error" />
+          </div>
+          <div class="field">
+            <label for="block-depth" data-text="blockDepth"></label>
+            <input type="number" id="block-depth" min="0" step="any" aria-describedby="block-error" />
+          </div>
+          <div class="field">
+            <label for="block-height" data-text="blockHeight"></label>
+            <input type="number" id="block-height" min="0" step="any" aria-describedby="block-error" />
+          </div>
+          <div class="field">
+            <label for="block-rotation" data-text="blockRotation"></label>
+            <input type="number" id="block-rotation" step="any" aria-describedby="block-error" />
+          </div>
+          <p id="block-error" role="alert" hidden></p>
+          <button type="button" id="block-delete" data-text="deleteBlock"></button>
+        </div>
         <div id="place-form" role="group" data-label="placeDetails" hidden>
           <div class="field">
             <label for="place-name" data-text="placeName"></label>

@@ -13,6 +13,8 @@ import type { KeyAction, KeyInput, ToolId } from "../keys.js";
 import { addArea, DEFAULT_AREA_KIND, isAreaKind, moveArea, moveAreaVertex, MIN_AREA_POINTS } from "./areas.js";
 import type { AreaErrorCode } from "./areas.js";
 import { deleteItem, moveNode } from "./edit.js";
+import { addBlock, DEFAULT_BLOCK_KIND, deleteBlock, isBlockKind, isBlockProp, moveBlock } from "./props.js";
+import type { BlockKind, PropErrorCode } from "./props.js";
 import { distance, EPS, projectToSegment } from "./geometry.js";
 import { addRoadPath } from "./junction.js";
 import { addPlace, movePlace } from "./places.js";
@@ -55,6 +57,8 @@ export interface ToolState {
   roadWidth: number | null;
   /** The kind the next blocked area gets. */
   areaKind: BlockedAreaKind;
+  /** The kind the next block gets. */
+  blockKind: BlockKind;
 }
 
 export type ToolEvent =
@@ -69,10 +73,11 @@ export type Choice =
   | { roadKind: RoadKind }
   | { roadWidth: number | null }
   | { areaKind: BlockedAreaKind }
+  | { blockKind: BlockKind }
   | { gridStep: number | null }
   | { radiusWorld: number };
 
-export type CommitLabel = "road" | "move" | "delete" | "place" | "area";
+export type CommitLabel = "road" | "move" | "delete" | "place" | "area" | "block";
 
 export type ToolCommand =
   | { type: "commit"; doc: Document; label: CommitLabel }
@@ -92,7 +97,10 @@ export type HintCode =
   | "road-needs-two-points"
   | "bad-number"
   | PlaceErrorCode
-  | AreaErrorCode;
+  | AreaErrorCode
+  | PropErrorCode
+  /** A Prop that is not a block was chosen for a change or a delete; it is kept as it is. */
+  | "prop-kept";
 
 export interface Hint {
   code: HintCode;
@@ -118,6 +126,7 @@ export function createToolState(doc: Document, options?: Partial<ToolOptions>): 
     roadKind: "side",
     roadWidth: null,
     areaKind: DEFAULT_AREA_KIND,
+    blockKind: DEFAULT_BLOCK_KIND,
   };
 }
 
@@ -163,6 +172,25 @@ function askPlaceAt(state: ToolState, snap: SnapResult): StepResult {
   return {
     state: { ...state, cursor: snap.point, pointer: snap },
     commands: [{ type: "askPlace", at: snap.point }],
+    hints: [],
+  };
+}
+
+function isBlockSelection(doc: Document, ref: ItemRef): boolean {
+  const prop = doc.props.find((x) => x.id === ref.id);
+  return prop !== undefined && isBlockProp(prop);
+}
+
+/** The Block Tool drops a block of the chosen kind where the pointer or cursor is; the tool stays on. */
+function addBlockAt(state: ToolState, snap: SnapResult): StepResult {
+  const next = { ...state, cursor: snap.point, pointer: snap };
+  const result = addBlock(state.doc, state.blockKind, snap.point);
+  if ("error" in result) return none(next, [{ code: result.error }]);
+  const prop = result.prop;
+  if (!prop) return none(next);
+  return {
+    state: { ...next, doc: result.doc, selection: { type: "prop", id: prop.id } },
+    commands: [{ type: "commit", doc: result.doc, label: "block" }],
     hints: [],
   };
 }
@@ -274,6 +302,10 @@ function choose(state: ToolState, choice: Choice): StepResult {
     if (!isAreaKind(choice.areaKind)) return none(state);
     return none({ ...state, areaKind: choice.areaKind });
   }
+  if ("blockKind" in choice) {
+    if (!isBlockKind(choice.blockKind)) return none(state);
+    return none({ ...state, blockKind: choice.blockKind });
+  }
   if ("roadWidth" in choice) {
     const w = choice.roadWidth;
     if (w !== null && !(Number.isFinite(w) && w > 0)) return none(state, [{ code: "bad-number" }]);
@@ -311,10 +343,12 @@ function pointerDown(state: ToolState, p: Pt): StepResult {
   if (state.tool === "place") return askPlaceAt(state, placeSnapAt(state, p));
   // An area's corners are not snapped to Nodes or Roads, as for a Place.
   if (state.tool === "area") return addDrawingPoint(state, placeSnapAt(state, p));
+  if (state.tool === "block") return addBlockAt(state, placeSnapAt(state, p));
   if (state.tool !== "select") return none(state);
   const hit = vertexHit(state, p) ?? hitTest(state.doc, p, state.options.radiusWorld);
   const next: ToolState = { ...state, selection: hit, cursor: p };
-  if (hit && (hit.type === "node" || hit.type === "place" || hit.type === "area")) {
+  const hitBlock = hit?.type === "prop" && isBlockSelection(state.doc, hit);
+  if (hit && (hit.type === "node" || hit.type === "place" || hit.type === "area" || hitBlock)) {
     return none({ ...next, drag: { item: hit, start: p, startDoc: state.doc, moved: false } });
   }
   return none(next);
@@ -323,10 +357,13 @@ function pointerDown(state: ToolState, p: Pt): StepResult {
 function pointerMove(state: ToolState, p: Pt): StepResult {
   if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) return none(state);
   if (state.tool === "road") return none({ ...state, pointer: snapAt(state, p) });
-  if (state.tool === "place" || state.tool === "area") return none({ ...state, pointer: placeSnapAt(state, p) });
+  if (state.tool === "place" || state.tool === "area" || state.tool === "block") {
+    return none({ ...state, pointer: placeSnapAt(state, p) });
+  }
   const drag = state.drag;
   if (!drag) return none(state);
   if (drag.item.type === "place") return dragPlace(state, drag, p);
+  if (drag.item.type === "prop") return dragBlock(state, drag, p);
   if (drag.item.type === "area") return dragArea(state, drag, p);
   // Snap to the other Nodes and Roads, not to the Node being moved.
   const others: Document = {
@@ -354,6 +391,17 @@ function dragPlace(state: ToolState, drag: DragState, p: Pt): StepResult {
   const isMoved = !!origin && !samePoint(origin, target.point);
   return {
     state: { ...state, doc: moved.doc, pointer: target, drag: { ...drag, moved: isMoved } },
+    commands: [{ type: "working", doc: moved.doc }],
+    hints: [],
+  };
+}
+
+function dragBlock(state: ToolState, drag: DragState, p: Pt): StepResult {
+  const target = placeSnapAt({ ...state, doc: drag.startDoc }, p);
+  const moved = moveBlock(drag.startDoc, drag.item.id, target.point);
+  if ("error" in moved) return none(state, [{ code: moved.error }]);
+  return {
+    state: { ...state, doc: moved.doc, pointer: target, drag: { ...drag, moved: moved.doc !== drag.startDoc } },
     commands: [{ type: "working", doc: moved.doc }],
     hints: [],
   };
@@ -451,6 +499,7 @@ function onAction(state: ToolState, action: KeyAction): StepResult {
       if (state.tool === "road") return addDrawingPoint(state, snapAt(state, state.cursor));
       if (state.tool === "place") return askPlaceAt(state, placeSnapAt(state, state.cursor));
       if (state.tool === "area") return addDrawingPoint(state, placeSnapAt(state, state.cursor));
+      if (state.tool === "block") return addBlockAt(state, placeSnapAt(state, state.cursor));
       return none(state);
     case "finish":
       return finishDrawing(state);
@@ -480,13 +529,14 @@ function arrow(state: ToolState, a: Extract<KeyAction, { type: "arrow" }>): Step
     const cursor = clampToSize({ x: state.cursor.x + a.dx * d, y: state.cursor.y + a.dy * d }, state.doc.size);
     return none({ ...state, cursor, pointer: snapAt(state, cursor) });
   }
-  if (state.tool === "place" || state.tool === "area") {
+  if (state.tool === "place" || state.tool === "area" || state.tool === "block") {
     const cursor = clampToSize({ x: state.cursor.x + a.dx * d, y: state.cursor.y + a.dy * d }, state.doc.size);
     return none({ ...state, cursor, pointer: placeSnapAt(state, cursor) });
   }
   const sel = state.selection;
   if (!sel) return { state, commands: [{ type: "pan", dx: a.dx * d, dy: a.dy * d }], hints: [] };
   if (sel.type === "area") return arrowArea(state, sel, a.dx * d, a.dy * d);
+  if (sel.type === "prop") return arrowBlock(state, sel, a.dx * d, a.dy * d);
   if (sel.type !== "node" && sel.type !== "place") return none(state);
   const item = sel.type === "node" ? state.doc.nodes.find((n) => n.id === sel.id) : state.doc.places.find((n) => n.id === sel.id);
   if (!item) return none(state);
@@ -496,6 +546,20 @@ function arrow(state: ToolState, a: Extract<KeyAction, { type: "arrow" }>): Step
   if ("error" in moved) return none(state, [{ code: moved.error }]);
   return {
     state: { ...state, doc: moved.doc, cursor: to },
+    commands: [{ type: "commit", doc: moved.doc, label: "move" }],
+    hints: [],
+  };
+}
+
+function arrowBlock(state: ToolState, sel: ItemRef, dx: number, dy: number): StepResult {
+  const prop = state.doc.props.find((x) => x.id === sel.id);
+  if (!prop) return none(state);
+  if (!isBlockProp(prop)) return none(state, [{ code: "prop-kept" }]);
+  const moved = moveBlock(state.doc, prop.id, { x: prop.x + dx, y: prop.y + dy });
+  if ("error" in moved) return none(state, [{ code: moved.error }]);
+  if (moved.doc === state.doc) return none(state);
+  return {
+    state: { ...state, doc: moved.doc },
     commands: [{ type: "commit", doc: moved.doc, label: "move" }],
     hints: [],
   };
@@ -533,6 +597,16 @@ function nextItem(state: ToolState, backwards: boolean): StepResult {
 function deleteSelection(state: ToolState): StepResult {
   const sel = state.selection;
   if (!sel || state.drag || state.drawing.length > 0) return none(state);
+  if (sel.type === "prop") {
+    const prop = state.doc.props.find((x) => x.id === sel.id);
+    if (prop && !isBlockProp(prop)) return none(state, [{ code: "prop-kept" }]);
+    const removed = deleteBlock(state.doc, sel.id);
+    return {
+      state: { ...state, doc: removed.doc, selection: null },
+      commands: [{ type: "commit", doc: removed.doc, label: "delete" }],
+      hints: [],
+    };
+  }
   const result = deleteItem(state.doc, sel);
   return {
     state: { ...state, doc: result.doc, selection: null },

@@ -154,6 +154,7 @@ const labelText: Record<CommitLabel, string> = {
   delete: status.deleted,
   place: status.placeAdded,
   area: status.areaAdded,
+  block: status.blockAdded,
 };
 
 /** The status line for a state. A hint wins over a message, a message over the state. */
@@ -264,7 +265,7 @@ export function mountInput(canvas: InputCanvas, deps: InputDeps): InputControlle
       selection: state.selection,
       drawing: state.drawing,
       pointer: state.pointer,
-      cursor: cursorVisible && (state.tool === "road" || state.tool === "place" || state.tool === "area") ? state.cursor : null,
+      cursor: cursorVisible && (state.tool === "road" || state.tool === "place" || state.tool === "area" || state.tool === "block") ? state.cursor : null,
       gridStep: state.options.gridStep,
     });
     deps.undoButton.disabled = !history.canUndo();

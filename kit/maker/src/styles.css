@@ -263,6 +263,7 @@ select:disabled {
 
 #road-error,
 #place-error,
+#block-error,
 #place-add-error {
   color: var(--maker-red);
   font-weight: bold;

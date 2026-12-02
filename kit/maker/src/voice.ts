@@ -6,6 +6,8 @@ import { MAX_MAP_SIZE, MIN_MAP_SIZE } from "./model/new-map.js";
 import type { SizeErrorCode, SizeField, SizeProblem } from "./model/new-map.js";
 import { MAX_CATEGORY_LENGTH, MAX_NAME_LENGTH } from "./model/places.js";
 import type { PlaceErrorCode } from "./model/places.js";
+import { isBlockProp } from "./model/props.js";
+import type { PropErrorCode } from "./model/props.js";
 import type { ImportNote } from "./model/serialize.js";
 import type { HintCode } from "./model/tool-machine.js";
 import type { Document, EditErrorCode, ItemRef, ListKind, Problem, ProblemCode } from "./model/types.js";
@@ -43,6 +45,7 @@ export const buttons = {
   addPlace: "Add place",
   deletePlace: "Delete place",
   deleteArea: "Delete area",
+  deleteBlock: "Delete block",
   gridOn: "Grid on",
   gridOff: "Grid off",
   copySnippet: "Copy snippet",
@@ -71,7 +74,19 @@ export const areaKindNames = {
   wall: "Wall",
 } as const;
 
+export const blockKindNames = {
+  building: "Building",
+  house: "House",
+  tower: "Tower",
+  "wall-block": "Wall block",
+} as const;
+
 export const fieldLabels = {
+  blockKind: "Kind of block",
+  blockWidth: "Width",
+  blockDepth: "Depth",
+  blockHeight: "Height of the block",
+  blockRotation: "Rotation in degrees",
   areaKind: "Kind of area",
   roadKind: "Kind of road",
   width: "Width",
@@ -91,7 +106,7 @@ export const toolHints: Record<ToolId, string> = {
   road: "Click to add points. Enter finishes. Escape cancels.",
   place: "Click where the place is, then name it. Space uses the cursor.",
   area: "Click each corner. Enter or a double click finishes. Escape cancels.",
-  block: "Click to drop a block.",
+  block: "Click to drop a block. Set its size under Details.",
   building: "Click an empty spot to build.",
   picture: "Choose a picture to trace over.",
 };
@@ -115,6 +130,8 @@ export const status = {
   placeAddCancelled: "No place was added.",
   areaAdded: "Blocked area added.",
   areaChanged: "Blocked area changed.",
+  blockAdded: "Block added.",
+  blockChanged: "Block changed.",
   nothingToJoin: "No roads cross without a shared point, so nothing was joined.",
   zoomLimitIn: "You can't zoom in any closer.",
   zoomLimitOut: "You can't zoom out any further.",
@@ -178,7 +195,11 @@ export function selectionText(doc: Document, ref: ItemRef): string {
     case "prop": {
       const prop = doc.props.find((p) => p.id === ref.id);
       if (!prop) return status.nothingSelected;
-      return `Block ${prop.id}, ${prop.kind}, at ${round(prop.x)}, ${round(prop.y)}.`;
+      if (!isBlockProp(prop)) {
+        return `Item ${prop.id}, ${prop.kind}, at ${round(prop.x)}, ${round(prop.y)}. It came with the file and is kept unchanged.`;
+      }
+      const tall = prop.blockHeight === undefined ? "" : `, ${round(prop.blockHeight)} high`;
+      return `Block ${prop.id}, ${prop.kind}, ${round(prop.width)} by ${round(prop.height)}${tall}, at ${round(prop.x)}, ${round(prop.y)}.`;
     }
   }
 }
@@ -327,6 +348,13 @@ export function placeError(code: PlaceErrorCode, when: "add" | "change"): string
   return `${placeErrors[code]} ${when === "add" ? status.placeAddCancelled : "The place is unchanged."}`;
 }
 
+/** What is wrong with a block's size, height or rotation, in plain words. The old value is kept. */
+export const propErrors = {
+  "bad-size": "The width and depth must be a number above 0. The old value is kept.",
+  "bad-block-height": "The height must be a number, 0 or more. The old value is kept.",
+  "bad-rotation": "The rotation must be a number of degrees. The old value is kept.",
+} as const satisfies Partial<Record<PropErrorCode, string>>;
+
 /** Hints the tool machine gives while you draw. */
 export const toolMachineHints: Record<HintCode, string> = {
   "doubled-point": "You clicked the same spot twice, so one click was ignored.",
@@ -335,7 +363,9 @@ export const toolMachineHints: Record<HintCode, string> = {
   "road-needs-two-points": "A road needs at least two different points. Keep clicking, or press Escape to stop.",
   "bad-number": editErrors["bad-number"],
   "area-needs-three-points": "An area needs 3 points. Keep clicking, or press Escape to stop.",
-  "bad-kind": "That kind of area is not known. Choose mountain, water or wall.",
+  "bad-kind": "That kind is not known. Choose one from the list.",
+  ...propErrors,
+  "prop-kept": "This item came with the file and is kept unchanged. Only blocks can be changed here.",
   "name-empty": placeErrors["name-empty"],
   "name-long": placeErrors["name-long"],
   "category-empty": placeErrors["category-empty"],
@@ -428,6 +458,17 @@ export const pageText = {
   kindWater: areaKindNames.water,
   kindWall: areaKindNames.wall,
   deleteArea: buttons.deleteArea,
+  blockDetails: "Block",
+  blockKind: fieldLabels.blockKind,
+  blockWidth: fieldLabels.blockWidth,
+  blockDepth: fieldLabels.blockDepth,
+  blockHeight: fieldLabels.blockHeight,
+  blockRotation: fieldLabels.blockRotation,
+  kindBuilding: blockKindNames.building,
+  kindHouse: blockKindNames.house,
+  kindTower: blockKindNames.tower,
+  kindWallBlock: blockKindNames["wall-block"],
+  deleteBlock: buttons.deleteBlock,
   newMapTitle: titles.newMap,
   newMapConfirm: "You have changes that are not saved. A new map replaces them. You can still undo this.",
   mapWidth: fieldLabels.mapWidth,

@@ -18,6 +18,7 @@ import type { BoxLike, CheckLike, ChoiceFieldLike, FieldLike, FileFieldLike, Not
 import { copyText, downloadText } from "./ui/download.js";
 import { mountGridPanel } from "./ui/grid-panel.js";
 import { mountAreaDetails } from "./ui/area-details.js";
+import { mountBlockDetails } from "./ui/block-details.js";
 import { mountPlaceDetails } from "./ui/place-details.js";
 import { mountPlaceDialog } from "./ui/place-dialog.js";
 import { domRowFactory, mountProblemsPanel } from "./ui/problems-panel.js";
@@ -173,6 +174,19 @@ function start(): void {
     getDocument: shown,
     commit: (next) => void controller.commit(next),
   });
+  const blockDetails = mountBlockDetails({
+    form: byId("block-form") as unknown as BoxLike,
+    kindField: byId("block-kind") as unknown as FieldLike,
+    widthField: byId("block-width") as unknown as FieldLike,
+    depthField: byId("block-depth") as unknown as FieldLike,
+    heightField: byId("block-height") as unknown as FieldLike,
+    rotationField: byId("block-rotation") as unknown as FieldLike,
+    deleteButton: button("block-delete"),
+    errorLine: byId("block-error") as unknown as NoteLike,
+    statusLine,
+    getDocument: shown,
+    commit: (next) => void controller.commit(next),
+  });
   const placeDialog = mountPlaceDialog({
     box: byId("place-dialog") as unknown as BoxLike,
     nameField: byId("place-add-name") as unknown as FieldLike,
@@ -245,6 +259,7 @@ function start(): void {
     details.show(changedDoc, selection);
     placeDetails.show(changedDoc, selection);
     areaDetails.show(changedDoc, selection);
+    blockDetails.show(changedDoc, selection);
     if (changedDoc !== lastDoc) {
       lastDoc = changedDoc;
       problems.documentChanged(changedDoc);

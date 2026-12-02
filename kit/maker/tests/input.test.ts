@@ -358,7 +358,8 @@ describe("keyboard", () => {
     expect(t.toolButtons.select.disabled).toBe(false);
     expect(t.toolButtons.place.disabled).toBe(false);
     expect(t.toolButtons.area.disabled).toBe(false);
-    expect(t.toolButtons.block.disabled).toBe(true);
+    expect(t.toolButtons.block.disabled).toBe(false);
+    expect(t.toolButtons.building.disabled).toBe(true);
     t.key("z", { ctrlKey: true });
     expect(t.statusLine.textContent).toBe(status.nothingToUndo);
   });
