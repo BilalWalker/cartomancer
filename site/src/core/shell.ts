@@ -10,6 +10,9 @@ export const GUIDANCE_LINE_ID = "guidance-line";
 export const HERO_CANVAS_ID = "hero-canvas";
 export const HERO_ERROR_ID = "hero-error";
 
+/** Id of the polite live region the Hero announces into (created by main.ts). */
+export const HERO_LIVE_ID = "hero-live";
+
 /** Relative targets of the three buttons. No leading slash, no scheme. */
 export const BUTTON_TARGETS = {
   play: "../city-run/",
@@ -54,7 +57,7 @@ export function renderShell(voice: PageVoice): string {
     `<header class="band">`,
     `<div class="band-inner">`,
     `<h1>${escapeHtml(voice.heroHeadline())}</h1>`,
-    `<p id="${GUIDANCE_LINE_ID}" class="guidance" role="status" aria-live="polite"></p>`,
+    `<p id="${GUIDANCE_LINE_ID}" class="guidance"></p>`,
     `<p class="lead">${escapeHtml(voice.heroSentence())}</p>`,
     `<div class="actions">${buttons}</div>`,
     `</div>`,

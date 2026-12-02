@@ -1,4 +1,4 @@
-import type { Engine, PlaceData } from "@kit/index.js";
+import type { Destination, Engine, PlaceData } from "@kit/index.js";
 import { autopilotControls } from "../../../apps/city-run/src/autopilot.js";
 import type { Car } from "../../../apps/city-run/src/driving/car.js";
 import { FixedStepper } from "../../../apps/city-run/src/driving/stepper.js";
@@ -16,12 +16,21 @@ export interface VehicleSimDeps {
   showLine: (text: string) => void;
   /** Random source in [0, 1). Default: a seeded generator, so runs repeat. */
   rng?: () => number;
+  /** Called each time the simulation itself sets a new destination. */
+  onDestinationSet?: () => void;
 }
 
 export interface VehicleSim {
   /** One frame: fixed steps, one feedPosition, then arrival handling. */
   frame(nowMs: number, dtMs: number): void;
   getVehicle(): Car;
+  /** The destination the vehicle is driving to, or undefined when it has none. */
+  getDestination(): Destination | undefined;
+  /**
+   * Records a destination the visitor chose (the engine already holds it), so that the
+   * next pick differs from it and a refused click can restore it.
+   */
+  adoptDestination(destination: Destination): void;
 }
 
 const DEFAULT_SEED = 20261204;
@@ -49,6 +58,7 @@ export function createVehicleSim(deps: VehicleSimDeps): VehicleSim {
   let vehicle: Car = { x: places[0]?.x ?? 0, y: places[0]?.y ?? 0, headingDegrees: 0, speed: 0 };
   let lastPlaceId: string | undefined;
   let stuck = false;
+  let activeDestination: Destination | undefined;
 
   const probe = (place: PlaceData): boolean => "parts" in engine.setDestination({ placeId: place.id });
 
@@ -57,10 +67,13 @@ export function createVehicleSim(deps: VehicleSimDeps): VehicleSim {
     const next = pickNextPlace({ places, currentPlaceId: from, canReach: probe, rng });
     if (!next) {
       engine.clearDestination();
+      activeDestination = undefined;
       return false;
     }
     engine.setDestination({ placeId: next.id });
     lastPlaceId = next.id;
+    activeDestination = { placeId: next.id };
+    deps.onDestinationSet?.();
     return true;
   }
 
@@ -115,6 +128,13 @@ export function createVehicleSim(deps: VehicleSimDeps): VehicleSim {
     },
     getVehicle(): Car {
       return vehicle;
+    },
+    getDestination(): Destination | undefined {
+      return activeDestination;
+    },
+    adoptDestination(destination: Destination): void {
+      activeDestination = destination;
+      lastPlaceId = "placeId" in destination ? destination.placeId : undefined;
     },
   };
 }

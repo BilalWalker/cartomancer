@@ -4,6 +4,11 @@ import cityMapText from "../../../apps/city-run/maps/city.map.json?raw";
 import { loadCity } from "../../../apps/city-run/src/load-city.js";
 import { HERO_VIEW_OPTIONS } from "../../../apps/city-run/src/views.js";
 import { viewError } from "../../../apps/city-run/src/voice.js";
+import { announceThrottled, flushAnnouncement } from "../core/announce-throttle.js";
+import type { TextTarget } from "../core/announce-throttle.js";
+import { createGuidanceController } from "../core/guidance-hold.js";
+import { createHeroInteraction } from "./hero-interaction.js";
+import type { HeroInteraction } from "./hero-interaction.js";
 import { createVehicleSim } from "./vehicle-sim.js";
 
 /** The City Run map text, the same file City Run loads (`apps/city-run/src/main.ts`). */
@@ -24,7 +29,11 @@ export interface HeroDeps {
   canvas: Parameters<MountFullMapFn>[0];
   /** Where a load or view error is shown. */
   errorSlot: ErrorSlot;
-  liveRegion?: FullMapMountOptions["liveRegion"];
+  /**
+   * The Hero's polite live region. Guidance lines and the place names announced on keyboard
+   * focus are written here through the 2-second throttle.
+   */
+  announceRegion?: TextTarget;
   services?: FullMapMountOptions["services"];
   /** The Guidance_Line, where the no-destination lines are shown. */
   guidanceLine?: ErrorSlot;
@@ -71,13 +80,31 @@ export function mountHero(deps: HeroDeps): HeroHandle {
     return { destroy() {}, remount() {}, frame() {} };
   }
 
+  let lastNowMs = 0;
+  let interaction: HeroInteraction | undefined;
+  const announce = (text: string, nowMs: number): void => {
+    if (deps.announceRegion) announceThrottled(deps.announceRegion, text, nowMs);
+  };
+  const line = createGuidanceController({
+    write: (text) => {
+      if (deps.guidanceLine) show(deps.guidanceLine, text);
+    },
+    announce,
+  });
   const sim = createVehicleSim({
     engine: deps.engine,
     rng: deps.rng,
-    showLine: (text) => {
-      if (deps.guidanceLine) show(deps.guidanceLine, text);
-    },
+    showLine: (text) => line.showPlain(text, lastNowMs),
+    onDestinationSet: () => interaction?.destinationSetBySim(),
   });
+  const heroInteraction = createHeroInteraction({
+    engine: deps.engine,
+    sim,
+    line,
+    announce,
+    tiltAngleDegrees: HERO_VIEW_OPTIONS.tiltAngleDegrees,
+  });
+  interaction = heroInteraction;
 
   function mountView(): void {
     const result = mount(deps.canvas, deps.engine, {
@@ -85,7 +112,9 @@ export function mountHero(deps: HeroDeps): HeroHandle {
       tiltAngleDegrees: HERO_VIEW_OPTIONS.tiltAngleDegrees,
       blockDetail: { ...HERO_VIEW_OPTIONS.blockDetail },
       playerMarker: HERO_VIEW_OPTIONS.playerMarker,
-      liveRegion: deps.liveRegion,
+      onSelect: (selection) => heroInteraction.onSelect(selection),
+      onGuidance: (sentence) => heroInteraction.onGuidance(sentence),
+      liveRegion: heroInteraction.liveRegion,
       services: deps.services,
     });
     if (isViewError(result)) {
@@ -95,12 +124,14 @@ export function mountHero(deps: HeroDeps): HeroHandle {
     clear(deps.errorSlot);
     handle = result;
     handle.follow();
+    heroInteraction.attach(handle, deps.canvas);
   }
 
   mountView();
 
   return {
     destroy() {
+      heroInteraction.detach();
       handle?.destroy();
       handle = undefined;
     },
@@ -109,7 +140,10 @@ export function mountHero(deps: HeroDeps): HeroHandle {
       mountView();
     },
     frame(nowMs, dtMs) {
+      lastNowMs = nowMs;
       sim.frame(nowMs, dtMs);
+      heroInteraction.frame(nowMs);
+      if (deps.announceRegion) flushAnnouncement(deps.announceRegion, nowMs);
     },
   };
 }

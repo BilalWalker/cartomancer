@@ -55,7 +55,10 @@ describe("page shell", () => {
     expect(tags[h1 + 1]).toBe(pageVoice.heroHeadline());
     expect(tags[h1 + 2]).toBe("/h1");
     expect(tags[h1 + 3]).toBe("<p>");
-    expect(page).toMatch(/<\/h1><p id="guidance-line"[^>]*aria-live="polite"><\/p>/);
+    expect(page).toMatch(/<\/h1><p id="guidance-line"[^>]*><\/p>/);
+    // The Hero live region announces the line once and throttled (Requirement 14.6), so the
+    // line itself is not a live region and a screen reader does not read each change twice.
+    expect(page).not.toMatch(/id="guidance-line"[^>]*aria-live/);
   });
 
   it("orders headline, guidance line, sentence, then the buttons", () => {

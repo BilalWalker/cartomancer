@@ -1,9 +1,10 @@
 import { Engine } from "@kit/index.js";
 import { pageVoice } from "../core/page-voice.js";
 import { paletteVariables } from "../core/palette-vars.js";
-import { GUIDANCE_LINE_ID, HERO_CANVAS_ID, HERO_ERROR_ID } from "../core/shell.js";
+import { GUIDANCE_LINE_ID, HERO_CANVAS_ID, HERO_ERROR_ID, HERO_LIVE_ID } from "../core/shell.js";
 import { createFrameLoop } from "./frame-loop.js";
 import { mountHero } from "./hero.js";
+import { createLiveRegion } from "./live-region.js";
 
 /** Sets every palette colour as a CSS custom property on the page root. */
 function applyPalette(root: HTMLElement): void {
@@ -49,11 +50,13 @@ function startHero(doc: Document): void {
   const errorSlot = doc.getElementById(HERO_ERROR_ID);
   if (!(canvas instanceof HTMLCanvasElement) || errorSlot === null) return;
   const line = doc.getElementById(GUIDANCE_LINE_ID);
+  const announceRegion = createLiveRegion(doc, HERO_LIVE_ID);
+  canvas.insertAdjacentElement("afterend", announceRegion);
   const hero = mountHero({
     engine: new Engine(),
     canvas,
     errorSlot,
-    liveRegion: line ?? undefined,
+    announceRegion,
     guidanceLine: line ?? undefined,
   });
   createFrameLoop({ onFrame: (dtMs, nowMs) => hero.frame(nowMs, dtMs) }).start();
