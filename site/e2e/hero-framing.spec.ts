@@ -14,7 +14,10 @@ import type { HeroProbeState, HeroTestProbe } from "../src/dom/test-probe";
 
 type ProbeWindow = Window & { __test?: HeroTestProbe };
 
-const SHOT_DIR = join(process.cwd(), "docs", "framing");
+// Screenshots and measurements go to the ignored test-results folder, so a
+// test run never changes tracked files. Run with SAVE_EVIDENCE=1 to refresh
+// the copies kept under docs/framing.
+const SHOT_DIR = join(process.cwd(), process.env.SAVE_EVIDENCE === "1" ? "docs" : "test-results", "framing");
 /** The kit's playerMarker colour in City Run's map file (#d1360f), used to find the drawn vehicle. */
 const VEHICLE_RGB = [0xd1, 0x36, 0x0f] as const;
 const VEHICLE_RGB_TOLERANCE = 14;
