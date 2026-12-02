@@ -33,9 +33,45 @@ function ok<T>(value: T): Exclude<T, ViewError> {
 }
 
 describe("hero framing on the City Run map", () => {
-  it("reads a Block_Width of 100 world units", () => {
-    expect(block).toBeGreaterThan(0);
+  it("reads a Block_Width of about 100 world units from the curving city streets", () => {
+    expect(block).toBeGreaterThan(90);
+    expect(block).toBeLessThan(112);
     expect(blockWidthWorld({ nodes: [] })).toBeUndefined();
+  });
+
+  it("measures a street between two crossings along its pieces", () => {
+    // A cross of two streets, 100 units between crossings; the east arm is two bent pieces of 50.
+    const nodes = [
+      { id: "c", x: 0, y: 0 },
+      { id: "e1", x: 40, y: 30 },
+      { id: "e", x: 80, y: 0 },
+      { id: "w", x: -100, y: 0 },
+      { id: "n", x: 0, y: -100 },
+      { id: "s", x: 0, y: 100 },
+    ];
+    const leaves = ["e", "w", "n", "s"].flatMap((end, i) =>
+      [0, 1].map((k) => ({ id: `${end}-leaf-${k}`, x: nodes[i + 2 > 5 ? 5 : i + 2]!.x + 5 + k, y: 300 + 10 * i + k })),
+    );
+    const roads = [
+      { fromNodeId: "c", toNodeId: "e1" },
+      { fromNodeId: "e1", toNodeId: "e" },
+      { fromNodeId: "c", toNodeId: "w" },
+      { fromNodeId: "c", toNodeId: "n" },
+      { fromNodeId: "c", toNodeId: "s" },
+      // Two more roads at each outer end make it a crossing.
+      ...["e", "w", "n", "s"].flatMap((end) => [0, 1].map((k) => ({ fromNodeId: end, toNodeId: `${end}-leaf-${k}` }))),
+    ];
+    // Streets: c-e is 50 + 50 = 100 along its pieces (not 80 in a straight line); the others are 100.
+    expect(blockWidthWorld({ nodes: [...nodes, ...leaves], roads })).toBe(100);
+  });
+
+  it("has no Block_Width without a street between two crossings", () => {
+    const nodes = [
+      { id: "a", x: 0, y: 0 },
+      { id: "b", x: 100, y: 0 },
+    ];
+    expect(blockWidthWorld({ nodes, roads: [{ fromNodeId: "a", toNodeId: "b" }] })).toBeUndefined();
+    expect(blockWidthWorld({ nodes })).toBeUndefined();
   });
 
   it("returns no zoom for a canvas or block that is not above 0", () => {

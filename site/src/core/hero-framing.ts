@@ -45,10 +45,12 @@ export interface MapBounds {
 }
 
 interface MapLike {
-  nodes: readonly { x: number; y: number }[];
+  nodes: readonly { id?: string; x: number; y: number }[];
+  roads?: readonly { fromNodeId: string; toNodeId: string }[];
 }
 
-interface MapBoundsSource extends MapLike {
+interface MapBoundsSource {
+  nodes: readonly { x: number; y: number }[];
   roads: readonly { width: number }[];
   blockedAreas: readonly { polygon: readonly { x: number; y: number }[] }[];
 }
@@ -59,23 +61,52 @@ function medianOf(values: number[]): number {
   return sorted.length % 2 === 1 ? sorted[mid]! : (sorted[mid - 1]! + sorted[mid]!) / 2;
 }
 
-function gapsOf(coordinates: number[]): number[] {
-  const distinct = [...new Set(coordinates)].sort((a, b) => a - b);
-  const gaps: number[] = [];
-  for (let i = 1; i < distinct.length; i += 1) gaps.push(distinct[i]! - distinct[i - 1]!);
-  return gaps;
-}
-
 /**
- * The Block_Width in world units: the median distance between neighbouring
- * parallel road nodes, that is the gaps between neighbouring distinct node
- * columns and node rows. Undefined when the map has no two such nodes.
+ * The Block_Width in world units: the median length of a street between two
+ * neighbouring crossings. A crossing is a node where three or more roads
+ * meet; a street may be a chain of short pieces through nodes with exactly
+ * two roads, as on a map with curving streets, and its length is the sum of
+ * its pieces. Undefined when the map has no street between two crossings.
  */
 export function blockWidthWorld(map: MapLike): number | undefined {
-  const gaps = [...gapsOf(map.nodes.map((n) => n.x)), ...gapsOf(map.nodes.map((n) => n.y))].filter(
-    (gap) => Number.isFinite(gap) && gap > 0,
-  );
-  return gaps.length === 0 ? undefined : medianOf(gaps);
+  const roads = map.roads ?? [];
+  const at = new Map<string, { x: number; y: number }>();
+  for (const n of map.nodes) if (n.id !== undefined) at.set(n.id, n);
+  const next = new Map<string, string[]>();
+  const link = (a: string, b: string): void => {
+    const list = next.get(a);
+    if (list) list.push(b);
+    else next.set(a, [b]);
+  };
+  for (const r of roads) {
+    if (!at.has(r.fromNodeId) || !at.has(r.toNodeId)) continue;
+    link(r.fromNodeId, r.toNodeId);
+    link(r.toNodeId, r.fromNodeId);
+  }
+  const isCrossing = (id: string): boolean => (next.get(id)?.length ?? 0) >= 3;
+  const lengths: number[] = [];
+  for (const [start, neighbours] of next) {
+    if (!isCrossing(start)) continue;
+    for (const first of neighbours) {
+      let previous = start;
+      let current = first;
+      let length = 0;
+      // Walk through the two-road nodes until the next crossing or a dead end.
+      for (let steps = 0; steps <= roads.length; steps += 1) {
+        const a = at.get(previous)!;
+        const b = at.get(current)!;
+        length += Math.hypot(b.x - a.x, b.y - a.y);
+        const onward = next.get(current)!;
+        if (onward.length !== 2) break;
+        const following = onward[0] === previous ? onward[1]! : onward[0]!;
+        previous = current;
+        current = following;
+      }
+      // Each street is met from both of its crossings; count it once.
+      if (isCrossing(current) && start < current && Number.isFinite(length) && length > 0) lengths.push(length);
+    }
+  }
+  return lengths.length === 0 ? undefined : medianOf(lengths);
 }
 
 /** The box that holds every node (widened by half a road), and every blocked-area corner. */
