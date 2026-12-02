@@ -2,7 +2,14 @@ import type { Engine } from "@kit/index.js";
 import { createHeroEngine } from "../core/hero-engine.js";
 import { pageVoice } from "../core/page-voice.js";
 import { paletteVariables } from "../core/palette-vars.js";
-import { GUIDANCE_LINE_ID, HERO_CANVAS_ID, HERO_ERROR_ID, HERO_LIVE_ID, SKIP_TARGET_ID } from "../core/shell.js";
+import {
+  GUIDANCE_LINE_ID,
+  HERO_CANVAS_ID,
+  HERO_ERROR_ID,
+  HERO_LIVE_ID,
+  SKIP_TARGET_ID,
+  THREE_VIEWS_ID,
+} from "../core/shell.js";
 import { mountBlockTheRoad } from "./block-the-road.js";
 import { createFrameLoop } from "./frame-loop.js";
 import { HERO_MAP_TEXT, mountHero } from "./hero.js";
@@ -10,6 +17,9 @@ import type { HeroHandle } from "./hero.js";
 import { gateHero, watchHeroResize } from "./hero-gating.js";
 import { createLiveRegion } from "./live-region.js";
 import { createPlayButton, wirePlayButton } from "./play-button.js";
+import { createSimOwnership } from "./sim-ownership.js";
+import { mountThreeViews } from "./three-views.js";
+import type { ThreeViews } from "./three-views.js";
 import { createHeroProbe, installHeroProbe } from "./test-probe.js";
 import { createVisibilityGate } from "./visibility-gate.js";
 
@@ -79,9 +89,29 @@ function startHero(doc: Document, reducedMotion: boolean): { hero: HeroHandle; e
   installHeroProbe(window as { __test?: unknown }, window.location.search, () =>
     createHeroProbe({ hero, engine, canvas }),
   );
-  const loop = createFrameLoop({ onFrame: (dtMs, nowMs) => hero.frame(nowMs, dtMs) });
+  // One real frame loop, two claims (see sim-ownership.ts). It runs while the Hero OR the
+  // three views Section is visible. While the Hero is off screen but the three views are
+  // visible, `hero.simulate` advances the vehicle with the Hero's own view still destroyed.
+  const threeViewsSection = doc.getElementById(THREE_VIEWS_ID);
+  let threeViews: ThreeViews | undefined;
+  const loop = createFrameLoop({
+    onFrame: (dtMs, nowMs) => {
+      if (ownership.heroActive()) hero.frame(nowMs, dtMs);
+      else hero.simulate(nowMs, dtMs);
+      threeViews?.frame();
+    },
+  });
+  const ownership = createSimOwnership(loop);
   const gate = createVisibilityGate(canvas);
-  gateHero(hero, loop, gate, doc.visibilityState === "visible");
+  gateHero(hero, ownership.hero, gate, doc.visibilityState === "visible");
+  if (threeViewsSection !== null) {
+    threeViews = mountThreeViews(doc, threeViewsSection, {
+      engine,
+      hero,
+      gate: createVisibilityGate(threeViewsSection),
+      loop: ownership.views,
+    });
+  }
   if (typeof ResizeObserver === "function") {
     watchHeroResize(canvas, hero, (callback) => new ResizeObserver(callback));
   }

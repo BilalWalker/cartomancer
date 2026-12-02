@@ -40,6 +40,7 @@ function entries(): Array<{ name: string; text: string }> {
     { name: "drawButtonLabel", text: pageVoice.drawButtonLabel() },
     { name: "closeButtonLabel", text: pageVoice.closeButtonLabel(SAMPLE_PLACE) },
     { name: "openButtonLabel", text: pageVoice.openButtonLabel(SAMPLE_PLACE) },
+    { name: "threeViewsHeading", text: pageVoice.threeViewsHeading() },
     { name: "threeViewNoWay", text: pageVoice.threeViewNoWay() },
     { name: "footerCredits", text: pageVoice.footerCredits() },
     { name: "skipLinkLabel", text: pageVoice.skipLinkLabel() },

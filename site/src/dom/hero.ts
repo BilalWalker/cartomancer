@@ -58,8 +58,14 @@ export interface HeroHandle {
   destroy(): void;
   /** Mounts again on the same canvas, then follows the vehicle. */
   remount(): void;
-  /** One simulation frame. The frame loop passes the time in. */
+  /** One simulation frame. The frame loop passes the time in. Does nothing while the view is destroyed. */
   frame(nowMs: number, dtMs: number): void;
+  /**
+   * One simulation frame that runs whether or not the Hero's own view is mounted. main.ts calls
+   * it instead of `frame` while the Hero is off screen but the One map three views Section is
+   * visible, so the shared vehicle keeps moving for those views. The Hero's view stays destroyed.
+   */
+  simulate(nowMs: number, dtMs: number): void;
   /**
    * Reads the canvas size again and resizes the view. The vehicle, the destination and the
    * route are not touched. Does nothing while the view is destroyed.
@@ -113,6 +119,7 @@ export function mountHero(deps: HeroDeps): HeroHandle {
       destroy() {},
       remount() {},
       frame() {},
+      simulate() {},
       resize() {},
       isStill: () => false,
       play() {},
@@ -176,6 +183,14 @@ export function mountHero(deps: HeroDeps): HeroHandle {
 
   mountView();
 
+  function simulate(nowMs: number, dtMs: number): void {
+    lastNowMs = nowMs;
+    sim.frame(nowMs, dtMs);
+    // With the view destroyed the interaction has no camera: it only keeps its clock and held line.
+    heroInteraction.frame(nowMs);
+    if (deps.announceRegion) flushAnnouncement(deps.announceRegion, nowMs);
+  }
+
   return {
     destroy() {
       paused = true;
@@ -216,10 +231,8 @@ export function mountHero(deps: HeroDeps): HeroHandle {
     },
     frame(nowMs, dtMs) {
       if (paused) return;
-      lastNowMs = nowMs;
-      sim.frame(nowMs, dtMs);
-      heroInteraction.frame(nowMs);
-      if (deps.announceRegion) flushAnnouncement(deps.announceRegion, nowMs);
+      simulate(nowMs, dtMs);
     },
+    simulate,
   };
 }

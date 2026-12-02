@@ -42,6 +42,7 @@ export interface PageVoice {
   drawButtonLabel(): string;
   closeButtonLabel(placeName: string): string;
   openButtonLabel(placeName: string): string;
+  threeViewsHeading(): string;
   threeViewName(view: ViewKey): string;
   threeViewSentence(view: ViewKey): string;
   threeViewNoWay(): string;
@@ -70,6 +71,7 @@ export const pageVoice: PageVoice = {
   drawButtonLabel: () => "Draw your own map",
   closeButtonLabel: (placeName) => "Close the street by " + placeName,
   openButtonLabel: (placeName) => "Open the street by " + placeName,
+  threeViewsHeading: () => "One map, three views",
   threeViewName: (view) => VIEW_NAMES[view],
   threeViewSentence: (view) => VIEW_SENTENCES[view],
   threeViewNoWay: () => "No way was found to that place, so no route is drawn.",
