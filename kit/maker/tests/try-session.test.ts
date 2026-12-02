@@ -69,6 +69,31 @@ describe("TrySession", () => {
     expect(s.guidanceSentence.length).toBeGreaterThan(0);
   });
 
+  it.each([
+    ["east", 100, 100, 300, 100],
+    ["north", 100, 300, 100, 100],
+    ["west", 300, 100, 100, 100],
+    ["south", 100, 100, 100, 300],
+  ])("first guidance line going %s is not a turn", (_name, ax, ay, bx, by) => {
+    const doc = emptyDocument();
+    doc.nodes = [
+      { id: "n1", x: ax, y: ay },
+      { id: "n2", x: bx, y: by },
+    ];
+    doc.roads = [{ id: "r1", fromNodeId: "n1", toNodeId: "n2", width: 8, kind: "side" }];
+    doc.places = [
+      { id: "p1", name: "Gate", category: "shop", x: ax, y: ay },
+      { id: "p2", name: "Hall", category: "shop", x: bx, y: by },
+    ];
+    const { session } = fresh();
+    session.load(documentToText(doc));
+    expect(session.setDestination({ placeId: "p2" })).toEqual({ ok: true });
+    const s = session.snapshot();
+    expect(s.route).toBeDefined();
+    expect(s.guidanceSentence).not.toMatch(/turn/i);
+    expect(s.rerouteCount).toBe(0);
+  });
+
   it("a changed map keeps the start and the destination and routes again", () => {
     const { session } = fresh();
     session.load(documentToText(lineDoc()));

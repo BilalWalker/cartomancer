@@ -1,6 +1,7 @@
 // The Try_It session: keeps a start and a destination across edits of the
 // Document. The Engine is given in; this file reads no clock, no DOM, no storage.
 
+import { headingOfSegment } from "@kit/index.js";
 import type { Engine, EngineError, EngineMap, NoWayResult, Route } from "@kit/index.js";
 import * as voice from "../voice.js";
 
@@ -129,6 +130,15 @@ export class TrySession {
     const found = this.engine.setDestination(this.destination);
     if (isEngineError(found)) this.noWayMessage = found.message;
     else if ("reason" in found) this.noWayMessage = found.message;
+    else this.faceAlong(found, at, nowMs);
+  }
+
+  /** Turns the start to face the first stretch with length; no stretch keeps the heading. */
+  private faceAlong(route: Route, at: { x: number; y: number }, nowMs: number): void {
+    const first = route.parts.find((p) => p.end.x !== p.start.x || p.end.y !== p.start.y);
+    if (first === undefined) return;
+    const headingDegrees = headingOfSegment(first.start, first.end);
+    this.engine.feedPosition({ x: at.x, y: at.y, headingDegrees }, nowMs);
   }
 }
 
