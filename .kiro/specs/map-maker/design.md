@@ -401,6 +401,13 @@ In this order, each cut leaving the rest usable:
 
 From Requirement 26: editing `style`; creating picture Props; placing the picture anywhere but the origin; storing picture bytes in the file; curved Roads; select-many, copy and paste, group rotation; History between visits; walking in Try_It; keeping unlisted fields; a link carrying the map; checking self-crossing Blocked_Areas. In addition, the Work_Area_Size is not part of the file.
 
+## Last round (inside `kit/maker/` only, Requirement 28)
+
+- **Start heading (11.1).** `TrySession` takes the heading of the Start_Point from the first stretch of the Route, as Room Finder does: it calls the kit's `headingOfSegment(first.start, first.end)` on the first Route part with length and feeds the position again with that heading (Room Finder: `apps/room-finder/src/game.ts`, read only). Before the Route exists the default heading stays. A Route without a stretch with length keeps the old heading. Tests: a Route going east, north, west and south gives a first guidance line that is not a turn-back; a property over small generated Documents is added only if cheap.
+- **Kind choosers (11.2).** The tool machine already accepts `choose {areaKind}` and `choose {blockKind}`. The page adds one `<select>` with a `<label>` next to the tool hint, shown only while its tool is active, filled from the kinds the model lists (area: mountain, water, wall; block: building, house, tower, wall-block). A change sends `choose` to the machine and does not rebuild the canvas. Escape or Tab on the select returns focus to the canvas. Words in `voice.ts`.
+- **Focus after New map (11.3).** The New map panel calls a `onClosed` callback on create and on cancel; `main.ts` focuses the editor canvas there. The keyboard-only check in `e2e/comfort.spec.ts` no longer focuses the canvas by hand.
+- **Check pause (11.4).** Size rule: `checkWaitMs(doc) = roads.length >= 1000 ? 600 : 250`, a pure function in `src/model/debounce.ts`, chosen at each change so the Debouncer (injected Scheduler) restarts with the wait that fits the current map. The Problems panel shows `voice.checking` with `role="status"`, then the page yields one frame through the Scheduler and runs `runCheck`, so the text can paint. `runCheck` is unchanged. Measured cost on 5,000 Roads is about 0.75 s per run (see `docs/speed.md`), the reason for the longer quiet period.
+
 ## Template feedback
 
 ### Template_Notes

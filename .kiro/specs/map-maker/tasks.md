@@ -9,6 +9,7 @@ Block F builds the Map_Maker in `kit/maker/`, from the kit's spec template adapt
 3. Group 8, part B: the Try it panel in full, followed by a stop task (8.5): short report, wait for "go".
 4. Group 9, part C: the blocked area tool and the block prop tool, with browser checks.
 5. Group 10, part D: autosave and start over, keyboard use for every tool, help panel, small-screen layout, then speed measurement, hook check, docs and Template_Notes, followed by the final stop task (10.10): short report, wait for "go".
+6. Group 11, last round: Try it start heading, kind choosers, focus after New map, check pause, followed by a stop task (11.5): short report, wait for "go".
 
 Out of scope here: built later by the user on another branch (credits are short): the move of the building generator into the kit (KS1), the building tool and the background picture. They are removed from this plan and from the requirements and design. No remaining task touches `apps/`, `kit/engine/` or `kit/starter/`.
 
@@ -23,7 +24,7 @@ The design refers to tasks by the ids of this file: kit support log 0.2, `saveMa
 - Stop at once and report if a fault needs a change outside `kit/maker/`. Make no such change.
 - The Map_Maker imports the kit through `@kit/index.js` only. Pure_Code under `src/model/` reads no clock, no DOM, no storage.
 - Every property test uses `numRuns` of at least 100, small generated Documents, and runs alone in under 1 second and also in the three-at-once run of the Timing_Harness. No test is skipped, no time limit is raised, no threshold is loosened. A test that cannot be made to pass is reported, not changed.
-- Status marks in this file and in `tasks.meta.json` are committed only at the stops (8.5 and 10.10), in one commit. A spec amendment is one commit for requirements, design and tasks together.
+- Status marks in this file and in `tasks.meta.json` are committed only at the stops (8.5, 10.10 and 11.5), in one commit. A spec amendment is one commit for requirements, design and tasks together.
 - Shell: one command per call, no chains with `;` or `&&`, no pipes. Files are created and edited with file tools. Long-running servers (`vite`, `vite preview`) are started as background processes, never as foreground commands.
 - A finding of an Early_Look or of a browser check is turned into a task or listed as open at once; it is never left only in a log.
 - Effort: aim for 600 credits and stop and report at 700, wherever the work is. This line is the only place a figure appears; no credit figure goes into a report, a commit or any other file.
@@ -163,15 +164,27 @@ The design refers to tasks by the ids of this file: kit support log 0.2, `saveMa
     - _Requirements: 27.6_
   - [x] 10.9 Documents and Template_Notes. Write `kit/maker/README.md` (what it is, run, build, test, test:timing, test:e2e, measure, the parts built, the limits of Requirement 26, how the shipped maps open in it, where the logs and screenshots are; no existing product named; a line that the building tool and the background picture are built elsewhere). Do not edit `kit/README.md` (outside `kit/maker/`). Test: the README mentions every script in `package.json`. Then write the Template_Notes in `design.md` from the git log, `docs/kit-support.md`, `docs/early-look.md`, `docs/hook-log.md` and the checks: for each lesson of Requirement 27 say what helped, what was done and whether the template still lacks it, with proposals, and change no template file. Commits: `Maker: add README` and `Specs: record template notes for the map maker` (one commit each).
     - _Requirements: 1.5, 26.1, 27.1, 27.8_
-  - [x] 10.10 Final stop after part D. Run all suites as in 8.5, and `npm run measure`. Mark the finished tasks of groups 9 and 10 and commit the status files: `Specs: mark map-maker tasks done after comfort`. Give the final report: real `git status`; the commit list since the last stop; test results with times (Default_Suite, Timing_Harness alone and three at once, E2E_Suite); the measured speeds with the machine; which map-format features the maker does not cover (Requirement 26, and the three parts built elsewhere); every decision made on the user's behalf (design, "Decisions taken on the user's behalf"); anything not done or not verified. Then stop and wait for "go".
+  - [-] 10.10 Final stop after part D. Run all suites as in 8.5, and `npm run measure`. Mark the finished tasks of groups 9 and 10 and commit the status files: `Specs: mark map-maker tasks done after comfort`. Give the final report: real `git status`; the commit list since the last stop; test results with times (Default_Suite, Timing_Harness alone and three at once, E2E_Suite); the measured speeds with the machine; which map-format features the maker does not cover (Requirement 26, and the three parts built elsewhere); every decision made on the user's behalf (design, "Decisions taken on the user's behalf"); anything not done or not verified. Then stop and wait for "go".
     - _Requirements: 25.1, 25.2, 23.5_
+
+- [ ] 11. Last round (inside `kit/maker/` only)
+  - [ ] 11.1 Try it starts facing along the first stretch of the route. With a start and a destination set, the first guidance line must not read "Turn back in 0" or any turn before moving. In `TrySession` (`src/model/try-session.ts`, `feedPosition` heading) take the heading from the first stretch of the Route (first Route point to the next), as Room Finder does (read `apps/room-finder/src/game.ts` only; edit nothing outside `kit/maker/`). Unit test: Routes going east, north, west and south give a first line that is not a turn-back; a property over generated small maps if cheap. Update the e2e check if needed. Commit: `Maker: start Try it facing along the first stretch of the route`.
+    - _Requirements: 28.1, 28.2, 28.11_
+  - [ ] 11.2 Kind choosers. While the Blocked area tool or the Block tool is active, show a labelled `<select>` for the kind next to the tool hint (area: mountain, water, wall; block: building, house, tower, wall-block); the new item gets that kind (the tool machine already has `choose {areaKind}` and `choose {blockKind}`). Keyboard reachable (tab order, label, native keys; changing it keeps the canvas state; Escape or Tab returns focus to the canvas). Words in `src/voice.ts`. Unit tests with stubs and one browser check each (area, block) that the saved file holds the chosen kind. Commit: `Maker: add kind choosers for blocked areas and blocks` (may be two commits, one per tool).
+    - _Requirements: 28.3, 28.4, 28.5, 28.6, 28.11_
+  - [ ] 11.3 Focus after New map. When the New map dialog closes (create or cancel) focus returns to the editor canvas. Remove the direct `page.focus("#editor-canvas")` from the keyboard-only session check in `e2e/comfort.spec.ts` so it relies on this. Unit test with stubs. Commit: `Maker: return focus to the canvas after New map`.
+    - _Requirements: 28.7, 28.11_
+  - [ ] 11.4 Check pause. Run the Check after a quiet period: 250 ms for maps under 1,000 Roads, 600 ms for 1,000 Roads or more (`checkWaitMs`, documented in the design), through the existing `Debouncer`, and show "Checking..." (word in `voice.ts`, Problems panel, `role="status"`) while it runs: set the text, yield one frame with the Scheduler, then run. `runCheck` and its tests stay unchanged and green. Unit test with a fake Scheduler (text shown, then problems; the quiet period restarts on change; a small map uses the short wait). E2e check on a map of 5,000 roads (`generateDocument` in `src/model/generate.ts`): "Checking..." appears and then the Problems panel settles. Add a note to `docs/speed.md`. Commit: `Maker: run the check after a pause and say Checking`.
+    - _Requirements: 28.8, 28.9, 28.10, 28.11, 8.1_
+  - [ ] 11.5 Stop. Run all suites in `kit/maker/` (`npm test`, `npm run typecheck`, `npm run build`, `npm run test:timing`, `npm run test:e2e`, `npm run measure`), mark group 11 done in `tasks.md` and `tasks.meta.json`, commit the status files: `Specs: mark map-maker last round done`. Give a short report (real `git status`, commits, test results with times, speeds, what is not done or not verified) and wait for "go".
+    - _Requirements: 25.1, 25.2_
 
 ## Notes
 
 - Property tests are written inside the task of the code they test and share its commit, each annotated with its property number. Property 2 is an example check on the two shipped maps. Property 17 belongs to the City Run rider (task 4.1). Property 15 (the building tool) is out of scope here.
 - Out of scope here: built later by the user on another branch: the generator move (KS1), the building tool, the background picture. They are not in this plan.
 - Tasks 3.2, 8.4 and 9.4 are empty slots by design. They produce a commit only when a finding exists; otherwise they write one line in a notes file. A fault that needs a change outside `kit/maker/` stops the work and is reported.
-- The stops (8.5 and 10.10) give a report and wait for "go". No later task starts before the answer.
+- The stops (8.5, 10.10 and 11.5) give a report and wait for "go". No later task starts before the answer.
 - Cut order, if effort runs short (design, "What would be cut first"): the Flat or Tilted switch (part of 8.2), one-way editing (part of 1.3 and 2.5), "Join crossings" (part of 1.2 and 2.5), the per-Tool help text (part of 10.4).
 - Aim for 600 credits and stop and report at 700; no credit figure goes into the repository.
 
@@ -226,7 +239,12 @@ The design refers to tasks by the ids of this file: kit support log 0.2, `saveMa
     { "id": 43, "tasks": ["10.7"] },
     { "id": 44, "tasks": ["10.8"] },
     { "id": 45, "tasks": ["10.9"] },
-    { "id": 46, "tasks": ["10.10"] }
+    { "id": 46, "tasks": ["10.10"] },
+    { "id": 47, "tasks": ["11.1"] },
+    { "id": 48, "tasks": ["11.2"] },
+    { "id": 49, "tasks": ["11.3"] },
+    { "id": 50, "tasks": ["11.4"] },
+    { "id": 51, "tasks": ["11.5"] }
   ]
 }
 ```

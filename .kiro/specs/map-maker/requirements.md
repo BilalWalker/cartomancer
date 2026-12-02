@@ -421,3 +421,21 @@ One City Run change (Requirement 24) and the export of the kit's `saveMap` (Requ
 6. THE hook check SHALL record in `kit/maker/docs/hook-log.md` whether each kit hook fired, from which workspace folder, and when it did not fire, the by-hand run, said as manual.
 7. THE Map_Maker SHALL expose a test-only probe `window.__mapMaker` when opened with the query `?test`, and each probe field SHALL be checked to be fillable from the kit's public API before it is promised.
 8. THE Template_Notes SHALL answer each of these lessons with what helped, what was done and whether the template still lacks it, as proposals to the kit maintainer, and SHALL change no template file.
+
+### Requirement 28: Last round (inside kit/maker only)
+
+**User Story:** As a map author, I want Try it to start sensibly, the kind of a new area or block to be my choice, focus to stay with the canvas, and large maps to stay responsive, so that the maker is comfortable to the end.
+
+#### Acceptance Criteria
+
+1. WHEN a Start_Point and a Destination are both set, THE Map_Maker SHALL give the Start_Point a heading equal to the direction of the first stretch of the Route (from the first Route point to the next one with a different position), so that the first guidance line is never a turn-back or any other turn before the player has moved.
+2. WHERE the Route has no stretch with length, THE Map_Maker SHALL keep the heading it had.
+3. WHILE the Blocked_Area Tool is active, THE Map_Maker SHALL show next to the tool hint a labelled chooser for the kind (mountain, water, wall), and a new Blocked_Area SHALL get the kind chosen.
+4. WHILE the Block Tool is active, THE Map_Maker SHALL show next to the tool hint a labelled chooser for the kind (building, house, tower, wall-block), and a new Block_Prop SHALL get the kind chosen.
+5. THE choosers SHALL be reachable by keyboard in the tab order, open with the browser's own keys, and keep the canvas state (drawn points, selection, Document) when changed; Escape or Tab SHALL be able to return focus to the canvas.
+6. THE words of the choosers SHALL come from the Voice_File.
+7. WHEN the New map dialog closes, by creating a map or by cancelling, THE Map_Maker SHALL return focus to the editor canvas.
+8. WHEN the Document changes on a map with many Roads, THE Map_Maker SHALL run the Check only after a quiet period without change: 250 ms for a map of fewer than 1,000 Roads and 600 ms for a map of 1,000 Roads or more.
+9. WHILE the Check runs, THE Map_Maker SHALL show the text "Checking..." (from the Voice_File) in the Problems panel with `role="status"`; the text SHALL be set, one frame SHALL pass so that it can paint, and then the Check SHALL run.
+10. THE change in 8 and 9 SHALL NOT change what the Check finds; `runCheck` and its tests stay unchanged.
+11. THE work for this requirement SHALL touch no file outside `kit/maker/` other than the spec files.
