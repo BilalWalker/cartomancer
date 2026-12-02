@@ -5,7 +5,16 @@ import { build } from "vite";
 import { describe, expect, it } from "vitest";
 import { palette } from "../src/palette.js";
 import { applyTheme, themeVariables } from "../src/theme.js";
-import { applyEditing, applyPageText, applyView, editingWidthQuery } from "../src/ui/page.js";
+import {
+  applyEditing,
+  applyPageText,
+  applyView,
+  EDITING_WIDTH,
+  editingWidthQuery,
+  layoutFor,
+  tabAfterKey,
+  wireTabs,
+} from "../src/ui/page.js";
 import type { TextTarget } from "../src/ui/page.js";
 import { pageText } from "../src/voice.js";
 
@@ -155,6 +164,70 @@ describe("layout wiring", () => {
     applyEditing(html, note, true);
     expect(html.dataset["editing"]).toBe("true");
     expect(note.hidden).toBe(true);
+  });
+
+  it("layoutFor decides by the width alone, with 720 px as the first editing width", () => {
+    expect(EDITING_WIDTH).toBe(720);
+    for (const w of [0, 320, 375, 719, 719.5]) {
+      expect(layoutFor(w), String(w)).toEqual({ editing: false, tools: false, note: true, tabs: true });
+    }
+    for (const w of [720, 721, 1099, 1100, 1920]) {
+      expect(layoutFor(w), String(w)).toEqual({ editing: true, tools: true, note: false, tabs: false });
+    }
+  });
+
+  it("main.ts takes the layout from layoutFor", () => {
+    expect(mainText).toContain("layoutFor(window.innerWidth)");
+  });
+
+  it("the tabs are tabs of two panels", () => {
+    expect(html).toMatch(/id="tab-draw"[^>]*aria-controls="editor"/);
+    expect(html).toMatch(/id="tab-try"[^>]*aria-controls="try-it"/);
+    expect(html).toMatch(/<section id="editor" role="tabpanel" aria-labelledby="tab-draw"/);
+    expect(html).toMatch(/<section id="try-it" role="tabpanel" aria-labelledby="tab-try"/);
+  });
+
+  it("styles.css makes every target on a narrow screen 44 px", () => {
+    expect(css).toMatch(/html\[data-editing="false"\] button,\s*html\[data-editing="false"\] select \{\s*min-height: 44px/);
+  });
+
+  it("tabAfterKey moves with arrows, wraps, and ignores other keys", () => {
+    expect(tabAfterKey("draw", "ArrowRight")).toBe("try");
+    expect(tabAfterKey("try", "ArrowRight")).toBe("draw");
+    expect(tabAfterKey("draw", "ArrowLeft")).toBe("try");
+    expect(tabAfterKey("try", "ArrowLeft")).toBe("draw");
+    expect(tabAfterKey("try", "Home")).toBe("draw");
+    expect(tabAfterKey("draw", "End")).toBe("try");
+    expect(tabAfterKey("draw", "a")).toBeNull();
+  });
+
+  it("wireTabs: click selects, arrow keys select and focus the other tab", () => {
+    type Listener = (event: { key: string; preventDefault(): void }) => void;
+    const make = () => {
+      const listeners: Record<string, Listener> = {};
+      return {
+        listeners,
+        focused: 0,
+        setAttribute: () => undefined,
+        focus() {
+          this.focused += 1;
+        },
+        addEventListener: (type: string, listener: Listener) => void (listeners[type] = listener),
+      };
+    };
+    const draw = make();
+    const tryTab = make();
+    const chosen: string[] = [];
+    wireTabs({ draw, try: tryTab } as never, (view) => chosen.push(view));
+    draw.listeners["click"]!({ key: "", preventDefault: () => undefined });
+    let prevented = 0;
+    draw.listeners["keydown"]!({ key: "ArrowRight", preventDefault: () => void (prevented += 1) });
+    tryTab.listeners["keydown"]!({ key: "ArrowLeft", preventDefault: () => void (prevented += 1) });
+    tryTab.listeners["keydown"]!({ key: "x", preventDefault: () => void (prevented += 1) });
+    expect(chosen).toEqual(["draw", "try", "draw"]);
+    expect(prevented).toBe(2);
+    expect(tryTab.focused).toBe(1);
+    expect(draw.focused).toBe(1);
   });
 
   it("applyView marks the chosen tab", () => {

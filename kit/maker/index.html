@@ -96,8 +96,8 @@
     </datalist>
 
     <div id="view-tabs" role="tablist" data-label="views">
-      <button type="button" role="tab" id="tab-draw" aria-selected="true" data-text="drawView"></button>
-      <button type="button" role="tab" id="tab-try" aria-selected="false" data-text="tryIt"></button>
+      <button type="button" role="tab" id="tab-draw" aria-selected="true" aria-controls="editor" tabindex="0" data-text="drawView"></button>
+      <button type="button" role="tab" id="tab-try" aria-selected="false" aria-controls="try-it" tabindex="-1" data-text="tryIt"></button>
     </div>
 
     <div id="toolbar" role="toolbar" data-label="tools">
@@ -121,13 +121,13 @@
     </div>
 
     <main id="page-main">
-      <section id="editor" aria-labelledby="editor-title">
+      <section id="editor" role="tabpanel" aria-labelledby="tab-draw">
         <h2 id="editor-title" class="visually-hidden" data-text="draw"></h2>
         <canvas id="editor-canvas" tabindex="0" data-label="draw" aria-describedby="tool-hint"></canvas>
         <p id="tool-hint"></p>
       </section>
       <div id="side-column">
-      <section id="try-it" aria-labelledby="try-title" hidden>
+      <section id="try-it" role="tabpanel" aria-labelledby="tab-try" hidden>
         <h2 id="try-title" data-text="tryIt"></h2>
         <div class="field">
           <label for="try-start" data-text="tryStart"></label>

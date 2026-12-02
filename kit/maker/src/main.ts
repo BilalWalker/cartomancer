@@ -35,8 +35,8 @@ import type { ButtonLike, InputCanvas } from "./ui/input.js";
 import { browserScheduler } from "./ui/scheduler.js";
 import { domChoiceList, mountTryPanel } from "./ui/try-panel.js";
 import type { SelectLike, TryButtonLike } from "./ui/try-panel.js";
-import { applyEditing, applyPageText, applyView, editingWidthQuery } from "./ui/page.js";
-import type { PageView, TabTarget, TextRoot } from "./ui/page.js";
+import { applyEditing, applyPageText, applyView, editingWidthQuery, layoutFor, wireTabs } from "./ui/page.js";
+import type { PageView, TabButton, TabTarget, TextRoot } from "./ui/page.js";
 
 function byId(id: string): HTMLElement {
   const el = document.getElementById(id);
@@ -55,14 +55,21 @@ function start(): void {
 
   // One listener decides the layout; the rest of the page gets a boolean.
   const wide = window.matchMedia(editingWidthQuery);
-  applyEditing(root, note, wide.matches);
-  wide.addEventListener("change", (event) => {
-    applyEditing(root, note, event.matches);
+  const layout = (): void => {
+    applyEditing(root, note, layoutFor(window.innerWidth).editing);
+  };
+  layout();
+  wide.addEventListener("change", () => {
+    layout();
     applyView(root, tabs, statusLine, "draw");
+    // The Tools are gone on a narrow screen: a finger on the ground pans.
+    if (!layoutFor(window.innerWidth).tools) byId("tool-select").click();
   });
 
-  byId("tab-draw").addEventListener("click", () => applyView(root, tabs, statusLine, "draw"));
-  byId("tab-try").addEventListener("click", () => applyView(root, tabs, statusLine, "try"));
+  wireTabs(
+    { draw: byId("tab-draw") as unknown as TabButton, try: byId("tab-try") as unknown as TabButton },
+    (view) => applyView(root, tabs, statusLine, view),
+  );
 
   // The editor canvas, showing an empty Document. The input comes first, so
   // that it decides on pointer-down whether a drag pans (see input.ts).
