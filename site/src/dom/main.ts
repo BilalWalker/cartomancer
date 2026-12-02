@@ -1,9 +1,12 @@
+import type { Engine } from "@kit/index.js";
 import { createHeroEngine } from "../core/hero-engine.js";
 import { pageVoice } from "../core/page-voice.js";
 import { paletteVariables } from "../core/palette-vars.js";
-import { GUIDANCE_LINE_ID, HERO_CANVAS_ID, HERO_ERROR_ID, HERO_LIVE_ID } from "../core/shell.js";
+import { GUIDANCE_LINE_ID, HERO_CANVAS_ID, HERO_ERROR_ID, HERO_LIVE_ID, SKIP_TARGET_ID } from "../core/shell.js";
+import { mountBlockTheRoad } from "./block-the-road.js";
 import { createFrameLoop } from "./frame-loop.js";
-import { mountHero } from "./hero.js";
+import { HERO_MAP_TEXT, mountHero } from "./hero.js";
+import type { HeroHandle } from "./hero.js";
 import { gateHero, watchHeroResize } from "./hero-gating.js";
 import { createLiveRegion } from "./live-region.js";
 import { createPlayButton, wirePlayButton } from "./play-button.js";
@@ -49,10 +52,10 @@ function wireButtons(doc: Document): void {
 }
 
 /** Mounts the live Hero map. The Hero shows its own errors and never stops the page. */
-function startHero(doc: Document, reducedMotion: boolean): void {
+function startHero(doc: Document, reducedMotion: boolean): { hero: HeroHandle; engine: Engine } | undefined {
   const canvas = doc.getElementById(HERO_CANVAS_ID);
   const errorSlot = doc.getElementById(HERO_ERROR_ID);
-  if (!(canvas instanceof HTMLCanvasElement) || errorSlot === null) return;
+  if (!(canvas instanceof HTMLCanvasElement) || errorSlot === null) return undefined;
   const line = doc.getElementById(GUIDANCE_LINE_ID);
   const announceRegion = createLiveRegion(doc, HERO_LIVE_ID);
   canvas.insertAdjacentElement("afterend", announceRegion);
@@ -82,6 +85,26 @@ function startHero(doc: Document, reducedMotion: boolean): void {
   if (typeof ResizeObserver === "function") {
     watchHeroResize(canvas, hero, (callback) => new ResizeObserver(callback));
   }
+  return { hero, engine };
+}
+
+/** How often a held-back announcement of the Block the road Section is checked. */
+const ANNOUNCE_FLUSH_MS = 500;
+
+/**
+ * Fills the Block the road Section. The Hero's frame loop stops while the Hero is off screen,
+ * where this button usually is, so a timer here writes announcements the throttle held back.
+ */
+function startBlockTheRoad(doc: Document, started: { hero: HeroHandle; engine: Engine } | undefined): void {
+  const section = doc.getElementById(SKIP_TARGET_ID);
+  if (started === undefined || section === null) return;
+  const block = mountBlockTheRoad(doc, section, {
+    engine: started.engine,
+    hero: started.hero,
+    originalText: HERO_MAP_TEXT,
+    now: () => performance.now(),
+  });
+  window.setInterval(() => block.flush(performance.now()), ANNOUNCE_FLUSH_MS);
 }
 
 /** Read once, when the page starts. */
@@ -90,4 +113,4 @@ const reducedMotion =
 
 applyPalette(document.documentElement);
 wireButtons(document);
-startHero(document, reducedMotion);
+startBlockTheRoad(document, startHero(document, reducedMotion));

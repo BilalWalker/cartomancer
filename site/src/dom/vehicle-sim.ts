@@ -5,6 +5,7 @@ import { FixedStepper } from "../../../apps/city-run/src/driving/stepper.js";
 import { driveStep, makeDriveWorld } from "../../../apps/city-run/src/driving/world-step.js";
 import type { DriveWorld } from "../../../apps/city-run/src/driving/world-step.js";
 import { DEFAULT_START_PLACE } from "../../../apps/city-run/src/game.js";
+import { loadCity } from "../../../apps/city-run/src/load-city.js";
 import { createRng } from "../../../apps/city-run/src/run/rng.js";
 import { pickNextPlace } from "../core/next-place.js";
 import { pageVoice } from "../core/page-voice.js";
@@ -41,7 +42,27 @@ export interface VehicleSim {
    * next pick differs from it and a refused click can restore it.
    */
   adoptDestination(destination: Destination): void;
+  /**
+   * Loads other map text into the engine, then puts the vehicle and its destination back,
+   * because `loadMap` clears the position and the route. The driving world is rebuilt from the
+   * new map. When the earlier destination has no route any more, another place with a route
+   * is chosen. A load error leaves the engine, the vehicle and the destination as they were.
+   */
+  reloadMap(text: string, nowMs: number): ReloadResult;
 }
+
+/**
+ * What a reload did with the destination:
+ * - `kept`: the earlier destination has a route (or the vehicle had none to keep);
+ * - `started`: there was no destination and a new one now has a route;
+ * - `replaced`: the earlier destination has no way, and another place now has a route;
+ * - `stuck`: no place has a way from the vehicle, so there is no route.
+ * `message` is the engine's own no-way message for `replaced` and `stuck`.
+ */
+export type ReloadResult =
+  | { ok: true; outcome: "kept" | "started" }
+  | { ok: true; outcome: "replaced" | "stuck"; message: string }
+  | { ok: false; message: string };
 
 const DEFAULT_SEED = 20261204;
 
@@ -62,7 +83,7 @@ export function createVehicleSim(deps: VehicleSimDeps): VehicleSim {
   const rng = deps.rng ?? createRng(DEFAULT_SEED);
   const stepper = new FixedStepper();
   const map = engine.getMap();
-  const world: DriveWorld | undefined = map ? makeDriveWorld(map) : undefined;
+  let world: DriveWorld | undefined = map ? makeDriveWorld(map) : undefined;
   const places = engine.getPlaces();
   const canDrive = world !== undefined && places.length >= 2;
   let vehicle: Car = { x: places[0]?.x ?? 0, y: places[0]?.y ?? 0, headingDegrees: 0, speed: 0 };
@@ -70,7 +91,13 @@ export function createVehicleSim(deps: VehicleSimDeps): VehicleSim {
   let stuck = false;
   let activeDestination: Destination | undefined;
 
-  const probe = (place: PlaceData): boolean => "parts" in engine.setDestination({ placeId: place.id });
+  let lastFailure: string | undefined;
+  const probe = (place: PlaceData): boolean => {
+    const answer = engine.setDestination({ placeId: place.id });
+    if ("parts" in answer) return true;
+    lastFailure = answer.message;
+    return false;
+  };
 
   /** Sets a route to a different reachable place; false when there is none. */
   function chooseNext(from: string | undefined): boolean {
@@ -173,6 +200,30 @@ export function createVehicleSim(deps: VehicleSimDeps): VehicleSim {
     adoptDestination(destination: Destination): void {
       activeDestination = destination;
       lastPlaceId = "placeId" in destination ? destination.placeId : undefined;
+    },
+    reloadMap(text: string, nowMs: number): ReloadResult {
+      const loaded = loadCity(engine, text);
+      if (!loaded.ok) return { ok: false, message: loaded.message };
+      const fresh = engine.getMap();
+      if (fresh) world = makeDriveWorld(fresh);
+      engine.feedPosition({ x: vehicle.x, y: vehicle.y, headingDegrees: vehicle.headingDegrees }, nowMs);
+      stuck = false;
+      lastFailure = undefined;
+      if (idle || !canDrive) return { ok: true, outcome: "kept" };
+      const previous = activeDestination;
+      if (previous !== undefined) {
+        const answer = engine.setDestination(previous);
+        if ("parts" in answer) return { ok: true, outcome: "kept" };
+        lastFailure = answer.message;
+      }
+      if (chooseNext(lastPlaceId)) {
+        faceRoute();
+        return previous === undefined
+          ? { ok: true, outcome: "started" }
+          : { ok: true, outcome: "replaced", message: lastFailure ?? "" };
+      }
+      stuck = true;
+      return { ok: true, outcome: "stuck", message: lastFailure ?? "" };
     },
   };
 }

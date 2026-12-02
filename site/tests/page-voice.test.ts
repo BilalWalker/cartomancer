@@ -34,6 +34,7 @@ function entries(): Array<{ name: string; text: string }> {
     { name: "nowhereToDrive", text: pageVoice.nowhereToDrive() },
     { name: "missingDestination", text: pageVoice.missingDestination(SAMPLE_PLACE) },
     { name: "streetOpen", text: pageVoice.streetOpen() },
+    { name: "blockRoadHeading", text: pageVoice.blockRoadHeading() },
     { name: "playButtonLabel", text: pageVoice.playButtonLabel() },
     { name: "roomButtonLabel", text: pageVoice.roomButtonLabel() },
     { name: "drawButtonLabel", text: pageVoice.drawButtonLabel() },

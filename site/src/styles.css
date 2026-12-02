@@ -156,6 +156,22 @@ main > section:not(.hero) {
   cursor: pointer;
 }
 
+.street-button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 20px;
+  border: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--page-button-text);
+  background: var(--page-button);
+  cursor: pointer;
+}
+
+.street-line {
+  margin: 12px 0 0;
+}
+
 .hero-error {
   position: absolute;
   top: 56px;

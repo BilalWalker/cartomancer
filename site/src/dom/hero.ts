@@ -11,6 +11,7 @@ import { blockWidthWorld, mapBoundsOf } from "../core/hero-framing.js";
 import { createHeroInteraction } from "./hero-interaction.js";
 import type { HeroInteraction } from "./hero-interaction.js";
 import { createVehicleSim } from "./vehicle-sim.js";
+import type { ReloadResult } from "./vehicle-sim.js";
 
 /** The City Run map text, the same file City Run loads (`apps/city-run/src/main.ts`). */
 export const HERO_MAP_TEXT: string = cityMapText;
@@ -72,6 +73,12 @@ export interface HeroHandle {
   getCamera(): Camera | undefined;
   /** True while the camera frames the Vehicle every frame; false after the visitor moved the camera. */
   isFollowing(): boolean;
+  /**
+   * Loads other map text into the shared engine at once (no frame needed), then feeds the
+   * Vehicle position and sets the earlier destination again, because `loadMap` clears both.
+   * The driving world follows the new map, and the camera keeps framing the Vehicle.
+   */
+  reloadMap(text: string): ReloadResult;
 }
 
 function show(slot: ErrorSlot, text: string): void {
@@ -106,6 +113,7 @@ export function mountHero(deps: HeroDeps): HeroHandle {
       play() {},
       getCamera: () => undefined,
       isFollowing: () => false,
+      reloadMap: () => ({ ok: false, message: loaded.message }),
     };
   }
 
@@ -183,6 +191,15 @@ export function mountHero(deps: HeroDeps): HeroHandle {
     isStill: () => sim.isIdle(),
     getCamera: () => heroInteraction.getCamera(),
     isFollowing: () => heroInteraction.isFollowing(),
+    reloadMap(text) {
+      const result = sim.reloadMap(text, lastNowMs);
+      if (!result.ok) return result;
+      heroInteraction.destinationSetBySim();
+      const sentence = deps.engine.getGuidanceSentence();
+      if (sentence !== "") heroInteraction.onGuidance(sentence);
+      if (heroInteraction.isFollowing()) heroInteraction.followVehicle();
+      return result;
+    },
     play() {
       if (!sim.isIdle()) return;
       sim.start();
