@@ -5,6 +5,7 @@ import { GUIDANCE_LINE_ID, HERO_CANVAS_ID, HERO_ERROR_ID, HERO_LIVE_ID } from ".
 import { createFrameLoop } from "./frame-loop.js";
 import { mountHero } from "./hero.js";
 import { createLiveRegion } from "./live-region.js";
+import { createPlayButton, wirePlayButton } from "./play-button.js";
 
 /** Sets every palette colour as a CSS custom property on the page root. */
 function applyPalette(root: HTMLElement): void {
@@ -45,7 +46,7 @@ function wireButtons(doc: Document): void {
 }
 
 /** Mounts the live Hero map. The Hero shows its own errors and never stops the page. */
-function startHero(doc: Document): void {
+function startHero(doc: Document, reducedMotion: boolean): void {
   const canvas = doc.getElementById(HERO_CANVAS_ID);
   const errorSlot = doc.getElementById(HERO_ERROR_ID);
   if (!(canvas instanceof HTMLCanvasElement) || errorSlot === null) return;
@@ -58,10 +59,23 @@ function startHero(doc: Document): void {
     errorSlot,
     announceRegion,
     guidanceLine: line ?? undefined,
+    reducedMotion,
   });
+  if (hero.isStill()) {
+    const button = createPlayButton(doc, pageVoice.heroPlayLabel());
+    canvas.insertAdjacentElement("beforebegin", button);
+    wirePlayButton(button, () => {
+      hero.play();
+      canvas.focus();
+    });
+  }
   createFrameLoop({ onFrame: (dtMs, nowMs) => hero.frame(nowMs, dtMs) }).start();
 }
 
+/** Read once, when the page starts. */
+const reducedMotion =
+  typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 applyPalette(document.documentElement);
 wireButtons(document);
-startHero(document);
+startHero(document, reducedMotion);

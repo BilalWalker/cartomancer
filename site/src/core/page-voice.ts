@@ -49,6 +49,7 @@ export interface PageVoice {
   cardAlt(card: CardKey): string;
   footerCredits(): string;
   skipLinkLabel(): string;
+  heroPlayLabel(): string;
 }
 
 export const pageVoice: PageVoice = {
@@ -75,4 +76,5 @@ export const pageVoice: PageVoice = {
   footerCredits: () =>
     "Original maps and art, no real-world map data, no server and no account. Free to copy and change.",
   skipLinkLabel: () => "Skip to the street closure",
+  heroPlayLabel: () => "Start the moving map",
 };

@@ -106,6 +106,19 @@ main {
   touch-action: none;
 }
 
+.play-motion {
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0 0 8px;
+  padding: 8px 20px;
+  border: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--page-button-text);
+  background: var(--page-button);
+  cursor: pointer;
+}
+
 .hero-error {
   margin: 8px 0 0;
   color: var(--page-text);

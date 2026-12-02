@@ -18,9 +18,19 @@ export interface VehicleSimDeps {
   rng?: () => number;
   /** Called each time the simulation itself sets a new destination. */
   onDestinationSet?: () => void;
+  /**
+   * Start still (reduced motion). The vehicle is placed once on the depot with one
+   * feedPosition so that the first drawn frame shows it, no destination is set, and
+   * `frame` does nothing until `start` is called.
+   */
+  idle?: boolean;
 }
 
 export interface VehicleSim {
+  /** Leaves the still state: sets the first destination and lets `frame` drive. Safe to call twice. */
+  start(): void;
+  /** True from creation with `idle` until `start` is called. */
+  isIdle(): boolean;
   /** One frame: fixed steps, one feedPosition, then arrival handling. */
   frame(nowMs: number, dtMs: number): void;
   getVehicle(): Car;
@@ -84,9 +94,20 @@ export function createVehicleSim(deps: VehicleSimDeps): VehicleSim {
     }
   }
 
+  let idle = deps.idle === true;
+  const depot = [...places].sort(
+    (a, b) => Number(b.id === DEFAULT_START_PLACE) - Number(a.id === DEFAULT_START_PLACE),
+  )[0];
+
   // Start on a place that has a route to another place, the depot first.
   if (!canDrive) {
     deps.showLine(pageVoice.nowhereToDrive());
+    idle = false;
+  } else if (idle) {
+    const start = depot as PlaceData;
+    vehicle = { x: start.x, y: start.y, headingDegrees: 0, speed: 0 };
+    engine.feedPosition({ x: start.x, y: start.y, headingDegrees: 0 }, 0);
+    lastPlaceId = start.id;
   } else {
     const starts = [...places].sort(
       (a, b) => Number(b.id === DEFAULT_START_PLACE) - Number(a.id === DEFAULT_START_PLACE),
@@ -111,7 +132,24 @@ export function createVehicleSim(deps: VehicleSimDeps): VehicleSim {
   }
 
   return {
+    start(): void {
+      if (!idle) return;
+      idle = false;
+      if (activeDestination !== undefined) {
+        faceRoute();
+        return;
+      }
+      if (chooseNext(lastPlaceId)) faceRoute();
+      else {
+        stuck = true;
+        deps.showLine(pageVoice.noDestination());
+      }
+    },
+    isIdle(): boolean {
+      return idle;
+    },
     frame(nowMs: number, dtMs: number): void {
+      if (idle) return;
       if (canDrive && !stuck) {
         for (const stepMs of stepper.advance(dtMs)) {
           vehicle = driveStep(world as DriveWorld, vehicle, autopilotControls(vehicle, engine.getRemainingRoute()), stepMs);

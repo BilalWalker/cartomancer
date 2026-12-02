@@ -42,6 +42,7 @@ function entries(): Array<{ name: string; text: string }> {
     { name: "threeViewNoWay", text: pageVoice.threeViewNoWay() },
     { name: "footerCredits", text: pageVoice.footerCredits() },
     { name: "skipLinkLabel", text: pageVoice.skipLinkLabel() },
+    { name: "heroPlayLabel", text: pageVoice.heroPlayLabel() },
   ];
   for (const view of VIEWS) {
     list.push({ name: `threeViewName(${view})`, text: pageVoice.threeViewName(view) });

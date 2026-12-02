@@ -43,6 +43,12 @@ export interface HeroDeps {
   mount?: MountFullMapFn;
   /** Replaces the map text (tests only). Default: the City Run map. */
   mapText?: string;
+  /**
+   * The visitor's `prefers-reduced-motion: reduce` setting, read once by main.ts. When true the
+   * Hero shows one still frame (the vehicle on the depot, no destination yet) and nothing moves
+   * until `play()` is called.
+   */
+  reducedMotion?: boolean;
 }
 
 export interface HeroHandle {
@@ -52,6 +58,10 @@ export interface HeroHandle {
   remount(): void;
   /** One simulation frame. The frame loop passes the time in. */
   frame(nowMs: number, dtMs: number): void;
+  /** True while the Hero is still, waiting for `play()`. Always false without reduced motion. */
+  isStill(): boolean;
+  /** Starts the Autopilot (first destination set now) and the follow. Safe to call twice. */
+  play(): void;
 }
 
 function show(slot: ErrorSlot, text: string): void {
@@ -77,7 +87,7 @@ export function mountHero(deps: HeroDeps): HeroHandle {
   const loaded = loadCity(deps.engine, deps.mapText ?? HERO_MAP_TEXT);
   if (!loaded.ok) {
     show(deps.errorSlot, loaded.message);
-    return { destroy() {}, remount() {}, frame() {} };
+    return { destroy() {}, remount() {}, frame() {}, isStill: () => false, play() {} };
   }
 
   let lastNowMs = 0;
@@ -96,6 +106,7 @@ export function mountHero(deps: HeroDeps): HeroHandle {
     rng: deps.rng,
     showLine: (text) => line.showPlain(text, lastNowMs),
     onDestinationSet: () => interaction?.destinationSetBySim(),
+    idle: deps.reducedMotion === true,
   });
   const heroInteraction = createHeroInteraction({
     engine: deps.engine,
@@ -138,6 +149,12 @@ export function mountHero(deps: HeroDeps): HeroHandle {
     remount() {
       if (handle !== undefined) return;
       mountView();
+    },
+    isStill: () => sim.isIdle(),
+    play() {
+      if (!sim.isIdle()) return;
+      sim.start();
+      handle?.follow();
     },
     frame(nowMs, dtMs) {
       lastNowMs = nowMs;
