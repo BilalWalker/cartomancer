@@ -730,6 +730,183 @@
         "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
         "timestamp": 1795859296268
       }
+    ],
+    "9.1 Blocked areas. Commands in `src/model/areas.ts` (add with at least 3 points, kind, move vertex, move whole, delete), the Area Tool (key A, finish with Enter or double click, plain message for fewer than 3 points), vertex handles and a whole-area drag, the Details panel, the kinds `mountain`, `water`, `wall`, and the Area Tool's one-line hint (6.3). Unit tests and the tool-machine table; a test that a Road through an area is listed by the Check and marked red (kit notice); property: area commands leave a loadable Document. Commit: `Maker: add blocked areas`.": [
+      {
+        "executionId": "309b9eee-1877-4998-b040-ea3fe90b8363",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795860042137
+      },
+      {
+        "executionId": "309b9eee-1877-4998-b040-ea3fe90b8363",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795860580965
+      }
+    ],
+    "9.2 Block props. Commands in `src/model/props.ts` (add with the kind defaults of Requirement 13.2, set width, depth, `blockHeight`, rotation, move, delete; bad numbers keep the old value), the Block Tool (key B), the Details panel fields, imported Props of other kinds kept and listed as unchanged, and the Block Tool's one-line hint (6.3). Unit tests; property: Prop commands leave a loadable Document and never touch Props of other kinds. Commit: `Maker: add block props with a height`.": [
+      {
+        "executionId": "309b9eee-1877-4998-b040-ea3fe90b8363",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795860586543
+      },
+      {
+        "executionId": "309b9eee-1877-4998-b040-ea3fe90b8363",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795860946830
+      }
+    ],
+    "9.3 Browser checks for part C: a Place added by mouse and named, a Blocked_Area drawn by keyboard, a Block_Prop dropped by touch at 820, the editor canvas hidden and shown (`display: none` at 1280, tab switch at 375) with pixels after the show and no leftover error note (design: hidden and zero-size views), export of the whole map loaded by `Engine.loadMap` with a route from one Place to another. Commit: `Maker: add browser checks for areas and block props`.": [
+      {
+        "executionId": "309b9eee-1877-4998-b040-ea3fe90b8363",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795860952616
+      },
+      {
+        "executionId": "309b9eee-1877-4998-b040-ea3fe90b8363",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795861202428
+      }
+    ],
+    "9.4 Fixes from the part C browser checks (reserved, empty at first). Same rule as 3.2. If there is nothing to fix, write \"nothing to fix\" in `docs/stage-notes.md` and make no commit here.": [
+      {
+        "executionId": "309b9eee-1877-4998-b040-ea3fe90b8363",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795861209911
+      }
+    ],
+    "9. Part C: blocked areas and block props": [
+      {
+        "executionId": "309b9eee-1877-4998-b040-ea3fe90b8363",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795861210163
+      }
+    ],
+    "10.1 Add `src/model/autosave.ts` (`save`, `load`, versioned JSON, storage injected, bad text and refused write handled) and `startOver` as an undoable command. Unit tests with a fake storage: first run, unknown version kept in storage, refused write. Property: Property 13 (round trip and bad text). Commit: `Maker: add autosave and start over with properties`.": [
+      {
+        "executionId": "309b9eee-1877-4998-b040-ea3fe90b8363",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795861216767
+      },
+      {
+        "executionId": "309b9eee-1877-4998-b040-ea3fe90b8363",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795861350580
+      }
+    ],
+    "10.2 Wire the Autosave to the page: write 1000 ms after the last change through the Scheduler, load on open with the plain note, the \"last saved\" line, the \"Start over\" button and its confirmation dialog, the not-kept note. Tests with stub elements and a fake storage and Scheduler. Commit: `Maker: wire autosave and start over to the page`.": [
+      {
+        "executionId": "309b9eee-1877-4998-b040-ea3fe90b8363",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795861355840
+      },
+      {
+        "executionId": "309b9eee-1877-4998-b040-ea3fe90b8363",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795861687014
+      }
+    ],
+    "10.3 Keyboard for every tool: the keyboard cursor in the Area, Place and Block Tools, Tab to the next item on the canvas, Shift for ten steps, the focus mark and tab order of all controls. Tests: every wired Tool in the key table has a key and a keyboard way to its main action, and each key of the table is listed in the help text; tool-machine tables for the keyboard path of each Tool. Commit: `Maker: finish keyboard use for every tool`.": [
+      {
+        "executionId": "309b9eee-1877-4998-b040-ea3fe90b8363",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795861692580
+      },
+      {
+        "executionId": "309b9eee-1877-4998-b040-ea3fe90b8363",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795861869487
+      }
+    ],
+    "10.4 Help panel: `?` and the Help button open it; Escape and Close close it and return focus; at most 150 words per Tool; the key list built from `src/keys.ts`; the limits of the maker from Requirement 26; the first-visit hint. Tests: word counts, focus return, every limit line present, every key listed. Commit: `Maker: add help panel`.": [
+      {
+        "executionId": "309b9eee-1877-4998-b040-ea3fe90b8363",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795861874852
+      },
+      {
+        "executionId": "309b9eee-1877-4998-b040-ea3fe90b8363",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795862292738
+      }
+    ],
+    "10.5 Small screen: below the Editing_Width the page shows the plain note, the Draw view and Try_It as two tabs, pan and zoom by touch, the Check list, Save and Open, and no Tool buttons; at or above it every Tool is offered. Tests: the layout choice as a pure function of the width, the tab wiring with stubs. Commit: `Maker: add small-screen mode with tabs`.": [
+      {
+        "executionId": "309b9eee-1877-4998-b040-ea3fe90b8363",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795862299126
+      },
+      {
+        "executionId": "309b9eee-1877-4998-b040-ea3fe90b8363",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795862451467
+      }
+    ],
+    "10.5a Side-by-side layout: on screens 1100 px wide and up, Try it sits beside the editor (editor left, Try it right, both visible without scrolling), so a change in the map shows in Try it at once; below 1100 px Try it stays under the editor (and at narrow widths the tab behaviour stays). The Details, Problems and Save panels stay reachable (the right column scrolls by itself or they move under). Unit test of the layout rules (CSS and media query contents). E2e check at 1280 by 800 and 1100 by 700: editor canvas and Try it canvas both inside the viewport, no page scroll, a road drawn in the editor shows in Try it within a second; at 1099 and 820 Try it is under the editor. Commit: `Maker: put Try it beside the editor on wide screens`.": [
+      {
+        "executionId": "309b9eee-1877-4998-b040-ea3fe90b8363",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795862458404
+      },
+      {
+        "executionId": "309b9eee-1877-4998-b040-ea3fe90b8363",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795862752763
+      }
+    ],
+    "10.6 Browser checks for part D: draw, reload, find the map again with the plain note; Start over and undo it; the whole page at 375 by 667 (no horizontal scroll, tabs, targets 44 px, view, Try_It, Save, Open); the side-by-side layout of 10.5a at 1280 by 800, 1100 by 700, 1099 and 820; a full keyboard-only session from a new map to a saved file. Commit: `Maker: add browser checks for comfort`.": [
+      {
+        "executionId": "309b9eee-1877-4998-b040-ea3fe90b8363",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795862753781
+      },
+      {
+        "executionId": "309b9eee-1877-4998-b040-ea3fe90b8363",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795863013177
+      }
+    ],
+    "10.7 Speed measurement. Add `scripts/measure.ts` (`npm run measure`): generate a map of 5,000 roads, report the time of `runCheck`, `documentToText` and `textToDocument`; add `e2e/frame-time.spec.ts` that loads the same map into the page and reports the editor frame time and the Try_It frame time. Report the numbers and the machine; set no pass or fail threshold. Test: the generator makes exactly 5,000 roads and a loadable map. Commit: `Maker: measure check, export and frame times on 5,000 roads`.": [
+      {
+        "executionId": "309b9eee-1877-4998-b040-ea3fe90b8363",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795863020733
+      },
+      {
+        "executionId": "309b9eee-1877-4998-b040-ea3fe90b8363",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795863299093
+      }
+    ],
+    "10.8 Hook check. Save a map file in the editor and finish one spec task, then record for each kit hook (`check-map-file`, `kit-tests-after-task`) whether it fired, the workspace folder and the output in `kit/maker/docs/hook-log.md`; if a hook did not fire, run its command by hand as in `kit/README.md` and record it as manual, with the line that the hooks fire when `kit/` is the workspace folder. Test: the log has an entry for each hook. Commit: `Maker: record kit hook check`.": [
+      {
+        "executionId": "309b9eee-1877-4998-b040-ea3fe90b8363",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795863306674
+      },
+      {
+        "executionId": "309b9eee-1877-4998-b040-ea3fe90b8363",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795863432784
+      }
+    ],
+    "10.9 Documents and Template_Notes. Write `kit/maker/README.md` (what it is, run, build, test, test:timing, test:e2e, measure, the parts built, the limits of Requirement 26, how the shipped maps open in it, where the logs and screenshots are; no existing product named; a line that the building tool and the background picture are built elsewhere). Do not edit `kit/README.md` (outside `kit/maker/`). Test: the README mentions every script in `package.json`. Then write the Template_Notes in `design.md` from the git log, `docs/kit-support.md`, `docs/early-look.md`, `docs/hook-log.md` and the checks: for each lesson of Requirement 27 say what helped, what was done and whether the template still lacks it, with proposals, and change no template file. Commits: `Maker: add README` and `Specs: record template notes for the map maker` (one commit each).": [
+      {
+        "executionId": "309b9eee-1877-4998-b040-ea3fe90b8363",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795863439296
+      },
+      {
+        "executionId": "309b9eee-1877-4998-b040-ea3fe90b8363",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795863582628
+      }
+    ],
+    "10.10 Final stop after part D. Run all suites as in 8.5, and `npm run measure`. Mark the finished tasks of groups 9 and 10 and commit the status files: `Specs: mark map-maker tasks done after comfort`. Give the final report: real `git status`; the commit list since the last stop; test results with times (Default_Suite, Timing_Harness alone and three at once, E2E_Suite); the measured speeds with the machine; which map-format features the maker does not cover (Requirement 26, and the three parts built elsewhere); every decision made on the user's behalf (design, \"Decisions taken on the user's behalf\"); anything not done or not verified. Then stop and wait for \"go\".": [
+      {
+        "executionId": "309b9eee-1877-4998-b040-ea3fe90b8363",
+        "chatSessionId": "sess_d720cca3-6b4f-4977-8574-0f7e1703e295",
+        "timestamp": 1795863589071
+      }
     ]
   }
 }
