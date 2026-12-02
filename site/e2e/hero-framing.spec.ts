@@ -67,8 +67,17 @@ class Dragger {
       return;
     }
     this.cdp ??= await page.context().newCDPSession(page);
+    // One finger scrolls the page since task 13.3 (Requirement 3.14); two fingers move the map.
     const send = (type: "touchStart" | "touchMove" | "touchEnd", p?: { x: number; y: number }): Promise<unknown> =>
-      this.cdp!.send("Input.dispatchTouchEvent", { type, touchPoints: p ? [{ x: p.x, y: p.y }] : [] });
+      this.cdp!.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: p
+          ? [
+              { x: p.x, y: p.y, id: 0 },
+              { x: p.x + 60, y: p.y, id: 1 },
+            ]
+          : [],
+      });
     await send("touchStart", from);
     for (let i = 1; i <= steps; i += 1) {
       const t = i / steps;

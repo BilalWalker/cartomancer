@@ -53,6 +53,12 @@ export interface PageVoice {
   skipLinkLabel(): string;
   heroPlayLabel(): string;
   siteName(): string;
+  zoomInLabel(): string;
+  zoomOutLabel(): string;
+  zoomInSymbol(): string;
+  zoomOutSymbol(): string;
+  zoomHint(): string;
+  touchHint(): string;
 }
 
 export const pageVoice: PageVoice = {
@@ -60,7 +66,7 @@ export const pageVoice: PageVoice = {
   heroSentence: () =>
     "A starter kit for browser maps: draw roads and places, then get a minimap and a route that updates when you leave it.",
   heroCanvasLabel: () =>
-    "A tilted map of a small town with a vehicle driving a route. Drag to pan, scroll to zoom, click a place to go there.",
+    "A tilted map of a small town with a vehicle driving a route. With a mouse, drag to pan and click a place to go there. With a finger, one finger scrolls the page, two fingers move the map and a pinch zooms. To zoom, hold Ctrl and scroll, press plus or minus, or use the two zoom buttons. Arrow keys move the map, and the right and left square brackets with Enter pick a place.",
   noDestination: () => "No place can be reached from here, so the vehicle stays where it is.",
   nowhereToDrive: () => "This map has fewer than two places, so there is nowhere to drive.",
   missingDestination: (label) => "Could not open " + label + ". The page it links to is not here.",
@@ -83,4 +89,10 @@ export const pageVoice: PageVoice = {
   skipLinkLabel: () => "Skip to the street closure",
   heroPlayLabel: () => "Start the moving map",
   siteName: () => "Cartomancer",
+  zoomInLabel: () => "Zoom in",
+  zoomOutLabel: () => "Zoom out",
+  zoomInSymbol: () => "+",
+  zoomOutSymbol: () => "−",
+  zoomHint: () => "Hold Ctrl and scroll to zoom the map.",
+  touchHint: () => "Use two fingers to move the map, pinch to zoom.",
 };

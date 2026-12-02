@@ -12,6 +12,7 @@ import { createCameraReturn } from "./camera-return.js";
 import type { CameraReturn } from "./camera-return.js";
 import { createHeroCamera } from "./hero-camera.js";
 import type { HeroCamera, HeroCameraDeps, HeroCameraHandle } from "./hero-camera.js";
+import type { HeroZoomAttachment } from "./hero-zoom.js";
 import type { VehicleSim } from "./vehicle-sim.js";
 
 /**
@@ -24,7 +25,8 @@ export const LAKE_ENGINE_MESSAGE = "The selected spot is in a blocked area, so n
 export const CLICK_MAX_MOVE_PX = 5;
 
 /** Keys of the kit's full map that move or zoom the camera. */
-const CAMERA_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "+", "=", "-", "_", "Home"]);
+const ZOOM_KEYS = "+=-_";
+const CAMERA_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", ...ZOOM_KEYS]);
 
 export type InteractionEngine = Pick<
   Engine,
@@ -36,10 +38,18 @@ export interface InteractionHandle extends HeroCameraHandle {
   select?(screenPoint: { x: number; y: number }): unknown;
 }
 
+/** What the interaction needs of the wheel, touch and button controls (dom/hero-zoom.ts). */
+export interface InteractionZoom {
+  attach(attachment: HeroZoomAttachment): void;
+  detach(): void;
+}
+
 /** The part of the canvas the interaction listens on. */
 export interface InteractionCanvas {
   clientWidth: number;
   clientHeight: number;
+  style?: { touchAction?: string };
+  getBoundingClientRect?(): { left: number; top: number };
   addEventListener?(type: string, listener: (event: InputLike) => void, options?: unknown): void;
   removeEventListener?(type: string, listener: (event: InputLike) => void, options?: unknown): void;
 }
@@ -63,6 +73,8 @@ export interface HeroInteractionDeps {
     /** The camera the view opens with, for when the view cannot be read yet. */
     fitCamera?: HeroCameraDeps["fitCamera"];
   };
+  /** The wheel, touch and zoom-button controls, bound to each fresh mount. */
+  zoom?: InteractionZoom;
   /** The camera was read back at the Follow_Range with the Vehicle on its row (the Framed_Gate opens). */
   onFramed?(): void;
 }
@@ -194,8 +206,6 @@ export function createHeroInteraction(deps: HeroInteractionDeps): HeroInteractio
           dragging = false;
         },
       ],
-      ["wheel", note],
-      ["touchmove", note],
       [
         "keydown",
         (e) => {
@@ -247,6 +257,7 @@ export function createHeroInteraction(deps: HeroInteractionDeps): HeroInteractio
     },
     attach(next, canvas) {
       unbind?.();
+      deps.zoom?.detach();
       handle = next;
       const heroCamera = createHeroCamera({
         handle: next,
@@ -271,6 +282,12 @@ export function createHeroInteraction(deps: HeroInteractionDeps): HeroInteractio
       });
       camera = returning;
       unbind = bindInput(canvas, returning, heroCamera);
+      deps.zoom?.attach({
+        handle: next,
+        canvas,
+        visitorInput: () => heroCamera.visitorInput(),
+        noteInput: () => returning.noteInput(nowMs),
+      });
       // Frame before the kit's first draw: the first call moves the view, the second reads it back.
       heroCamera.frame();
       heroCamera.frame();
@@ -286,6 +303,7 @@ export function createHeroInteraction(deps: HeroInteractionDeps): HeroInteractio
     detach() {
       unbind?.();
       unbind = undefined;
+      deps.zoom?.detach();
       camera = undefined;
       framing = undefined;
       handle = undefined;

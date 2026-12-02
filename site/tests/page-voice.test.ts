@@ -46,6 +46,12 @@ function entries(): Array<{ name: string; text: string }> {
     { name: "skipLinkLabel", text: pageVoice.skipLinkLabel() },
     { name: "heroPlayLabel", text: pageVoice.heroPlayLabel() },
     { name: "siteName", text: pageVoice.siteName() },
+    { name: "zoomInLabel", text: pageVoice.zoomInLabel() },
+    { name: "zoomOutLabel", text: pageVoice.zoomOutLabel() },
+    { name: "zoomInSymbol", text: pageVoice.zoomInSymbol() },
+    { name: "zoomOutSymbol", text: pageVoice.zoomOutSymbol() },
+    { name: "zoomHint", text: pageVoice.zoomHint() },
+    { name: "touchHint", text: pageVoice.touchHint() },
   ];
   for (const view of VIEWS) {
     list.push({ name: `threeViewName(${view})`, text: pageVoice.threeViewName(view) });
@@ -78,6 +84,17 @@ describe("Page_Voice limits", () => {
     expect(words(pageVoice.heroHeadline())).toBeLessThanOrEqual(6);
     expect(words(pageVoice.heroSentence())).toBeGreaterThanOrEqual(1);
     expect(words(pageVoice.heroSentence())).toBeLessThanOrEqual(25);
+  });
+
+  it("names the zoom controls and the inputs in the canvas label, and no longer says a plain wheel zooms", () => {
+    const label = pageVoice.heroCanvasLabel();
+    expect(label).toMatch(/zoom buttons/i);
+    expect(label).toMatch(/Ctrl/);
+    expect(label).toMatch(/one finger scrolls the page/i);
+    expect(label).toMatch(/two fingers move the map/i);
+    expect(label).toMatch(/pinch zooms/i);
+    expect(label).not.toMatch(/scroll to zoom/i);
+    expect(pageVoice.touchHint()).toBe("Use two fingers to move the map, pinch to zoom.");
   });
 
   it("uses the three button labels in the required words", () => {

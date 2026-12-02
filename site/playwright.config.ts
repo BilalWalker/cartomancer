@@ -16,6 +16,8 @@ export default defineConfig({
   projects: [
     {
       name: "desktop",
+      // Touch gestures need a touch context: they run on the phone project only.
+      testIgnore: "hero-touch.spec.ts",
       use: { viewport: { width: 1280, height: 800 } },
     },
     {

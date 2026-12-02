@@ -2,7 +2,7 @@
 // parameter (as City Run's and Room Finder's probes are). Browser checks read the Hero's
 // framing through it. Plain data; no call throws to the page; no clock is read.
 import { isViewError, projectTilted } from "@kit/index.js";
-import type { Engine } from "@kit/index.js";
+import type { Camera, Engine } from "@kit/index.js";
 import {
   HERO_TILT_DEGREES,
   blockWidthWorld,
@@ -29,6 +29,10 @@ export interface HeroProbeState {
   /** Block_Widths spanned by the canvas width on the camera-centre row. */
   blocksAcross: number | undefined;
   zoom: number | undefined;
+  /** The Hero's copy of the camera, or undefined before it is read. */
+  camera: Camera | undefined;
+  /** Where the current route ends (the destination as the engine holds it), or undefined without a route. */
+  routeEnd: Pt | undefined;
   bounds: MapBounds | undefined;
   /** Length of the whole route in world units, 0 without a route. */
   routeLength: number;
@@ -52,6 +56,12 @@ export interface HeroTestProbe {
    * a route. On false the engine holds no route, so the caller sets another place.
    */
   setDestination(placeId: string): boolean;
+}
+
+function routeEnd(engine: Engine): Pt | undefined {
+  const parts = engine.getRoute()?.parts ?? [];
+  const end = parts[parts.length - 1]?.end;
+  return end ? { x: end.x, y: end.y } : undefined;
 }
 
 export function createHeroProbe(deps: { hero: HeroHandle; engine: Engine; canvas: HTMLCanvasElement }): HeroTestProbe {
@@ -86,6 +96,8 @@ export function createHeroProbe(deps: { hero: HeroHandle; engine: Engine; canvas
       blockWidth,
       blocksAcross: camera && blockWidth ? width / (camera.zoom * blockWidth) : undefined,
       zoom: camera?.zoom,
+      camera: camera ? { ...camera } : undefined,
+      routeEnd: routeEnd(engine),
       bounds,
       routeLength: engine.getRoute()?.lengthWorldUnits ?? 0,
       routeRoadIds: [...new Set((engine.getRoute()?.parts ?? []).map((part) => part.roadId))],

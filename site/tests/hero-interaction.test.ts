@@ -210,14 +210,13 @@ describe("hero announcements", () => {
 });
 
 describe("hero camera return fed by input", () => {
-  it("does nothing for a click, and starts after 2 s idle for a drag, a wheel turn and a camera key", () => {
+  it("starts after 2 s idle for a mouse drag and a camera key", () => {
     for (const act of [
       (c: ReturnType<typeof fakeCanvas>) => {
         c.fire("pointerdown", { clientX: 100, clientY: 100 });
         c.fire("pointermove", { clientX: 140, clientY: 100 });
         c.fire("pointerup");
       },
-      (c: ReturnType<typeof fakeCanvas>) => c.fire("wheel"),
       (c: ReturnType<typeof fakeCanvas>) => c.fire("keydown", { key: "+" }),
     ]) {
       const { view, canvas, frame, hero } = setup();
@@ -248,9 +247,9 @@ describe("hero camera return fed by input", () => {
   it("a new gesture stops the return and restarts the 2 s wait", () => {
     const { canvas, frame, hero } = setup();
     frame(1000);
-    canvas.fire("wheel");
+    canvas.fire("keydown", { key: "+" });
     frame(2900);
-    canvas.fire("wheel");
+    canvas.fire("keydown", { key: "-" });
     frame(4800);
     expect(hero.isFollowing()).toBe(false);
     frame(4916);
@@ -274,7 +273,7 @@ describe("hero camera return fed by input", () => {
     const setDestination = vi.spyOn(engine, "setDestination");
     // The opening frame moved the view from the fall-back camera before the camera was set above.
     view.pans.length = 0;
-    canvas.fire("wheel");
+    canvas.fire("keydown", { key: "+" });
     frame(3016);
     expect(setDestination).not.toHaveBeenCalled();
     expect(view.pans.length).toBeGreaterThan(0);
@@ -291,10 +290,14 @@ describe("hero camera return fed by input", () => {
 
   it("removes its input listeners when the Hero is destroyed", () => {
     const { canvas, hero } = setup();
-    expect(canvas.count("wheel")).toBe(1);
-    hero.destroy();
+    expect(canvas.count("pointerdown")).toBe(1);
     expect(canvas.count("wheel")).toBe(0);
+    expect(canvas.count("touchmove")).toBe(0);
+    hero.destroy();
+    expect(canvas.count("pointerdown")).toBe(0);
     hero.remount();
-    expect(canvas.count("wheel")).toBe(1);
+    expect(canvas.count("pointerdown")).toBe(1);
+    expect(canvas.count("wheel")).toBe(0);
+    expect(canvas.count("touchmove")).toBe(0);
   });
 });

@@ -14,6 +14,11 @@ export const GUIDANCE_LINE_ID = "guidance-line";
 export const HERO_CANVAS_ID = "hero-canvas";
 export const HERO_ERROR_ID = "hero-error";
 
+/** Ids of the two Zoom_Buttons and of the slot of the Wheel_Hint and the Touch_Hint. */
+export const ZOOM_IN_ID = "hero-zoom-in";
+export const ZOOM_OUT_ID = "hero-zoom-out";
+export const HERO_HINT_ID = "hero-hint";
+
 /** Id of the polite live region the Hero announces into (created by main.ts). */
 export const HERO_LIVE_ID = "hero-live";
 
@@ -62,6 +67,11 @@ export function renderShell(voice: PageVoice): string {
     `<main>`,
     `<section id="${HERO_ID}" class="hero">`,
     `<canvas id="${HERO_CANVAS_ID}" class="hero-canvas" tabindex="0" aria-label="${escapeHtml(voice.heroCanvasLabel())}"></canvas>`,
+    `<div class="zoom-controls">`,
+    `<button type="button" id="${ZOOM_IN_ID}" class="zoom-button" aria-label="${escapeHtml(voice.zoomInLabel())}">${escapeHtml(voice.zoomInSymbol())}</button>`,
+    `<button type="button" id="${ZOOM_OUT_ID}" class="zoom-button" aria-label="${escapeHtml(voice.zoomOutLabel())}">${escapeHtml(voice.zoomOutSymbol())}</button>`,
+    `</div>`,
+    `<p id="${HERO_HINT_ID}" class="wheel-hint" aria-hidden="true" hidden></p>`,
     `<p id="${HERO_ERROR_ID}" class="hero-error" role="alert" hidden></p>`,
     `<div class="hero-band">`,
     `<div class="band-inner">`,

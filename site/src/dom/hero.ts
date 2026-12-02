@@ -9,7 +9,7 @@ import type { TextTarget } from "../core/announce-throttle.js";
 import { createGuidanceController } from "../core/guidance-hold.js";
 import { blockWidthWorld, fitCameraFor } from "../core/hero-framing.js";
 import { createHeroInteraction } from "./hero-interaction.js";
-import type { HeroInteraction } from "./hero-interaction.js";
+import type { HeroInteraction, InteractionZoom } from "./hero-interaction.js";
 import { createVehicleSim } from "./vehicle-sim.js";
 import type { ReloadResult } from "./vehicle-sim.js";
 
@@ -54,6 +54,8 @@ export interface HeroDeps {
    * until `play()` is called.
    */
   reducedMotion?: boolean;
+  /** The wheel, touch and zoom-button controls, bound again after every mount (main.ts makes them). */
+  zoom?: InteractionZoom;
 }
 
 export interface HeroHandle {
@@ -164,6 +166,7 @@ export function mountHero(deps: HeroDeps): HeroHandle {
       fitCamera: (size) => (map ? fitCameraFor(map, size) : undefined),
     },
     onFramed: () => setFramed(true),
+    zoom: deps.zoom,
   });
   interaction = heroInteraction;
 

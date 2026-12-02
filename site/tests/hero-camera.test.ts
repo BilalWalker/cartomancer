@@ -104,6 +104,13 @@ function fakeCanvas(size: { width: number; height: number }) {
   };
 }
 
+/** A mouse drag of 40 px on the canvas, the way the kit's own pointer events reach the Hero. */
+function drag(canvas: ReturnType<typeof fakeCanvas>): void {
+  canvas.fire("pointerdown", { clientX: 100, clientY: 100 });
+  canvas.fire("pointermove", { clientX: 140, clientY: 100 });
+  canvas.fire("pointerup");
+}
+
 function rig(size: { width: number; height: number }, extra: Partial<HeroDeps> = {}) {
   const kit = fakeKit(size);
   const canvas = fakeCanvas(size);
@@ -179,7 +186,7 @@ describe("hero camera and the visitor's drag", () => {
       const r = rig(size);
       r.frame(10);
       r.kit.handle.pan(-250, 150);
-      r.canvas.fire("wheel"); // the page learns that the visitor moved the camera
+      drag(r.canvas); // the page learns that the visitor moved the camera
       r.frame();
       expect(r.hero.isFollowing()).toBe(false);
     });
@@ -193,7 +200,7 @@ describe("hero camera return", () => {
       r.frame(30);
       // The visitor drags away, then lets go.
       r.kit.handle.pan(-200, 80);
-      r.canvas.fire("wheel");
+      drag(r.canvas);
       r.frame();
       expect(r.hero.isFollowing()).toBe(false);
       r.advance(IDLE_MS - 100);
@@ -216,12 +223,21 @@ describe("hero camera return", () => {
     const r = rig(SIZES[0]!);
     r.frame(30);
     r.kit.handle.pan(-200, 80);
-    r.canvas.fire("wheel");
+    drag(r.canvas);
     r.advance(IDLE_MS + 200);
     expect(r.hero.isFollowing()).toBe(false);
-    r.canvas.fire("wheel");
+    drag(r.canvas);
     r.advance(IDLE_MS - 200);
     expect(r.hero.isFollowing()).toBe(false);
+  });
+
+  it("a plain wheel and a one-finger move do not stop following", () => {
+    const r = rig(SIZES[0]!);
+    r.frame(30);
+    r.canvas.fire("wheel");
+    r.canvas.fire("touchmove");
+    r.frame(5);
+    expect(r.hero.isFollowing()).toBe(true);
   });
 });
 

@@ -40,6 +40,32 @@ describe("page shell", () => {
     expect(page.indexOf('id="hero-canvas"')).toBeLessThan(page.indexOf('id="block-the-road"'));
   });
 
+  it("has the two Zoom_Buttons after the canvas and before the band, with Page_Voice labels and symbols", () => {
+    for (const [id, label, symbol] of [
+      ["hero-zoom-in", pageVoice.zoomInLabel(), pageVoice.zoomInSymbol()],
+      ["hero-zoom-out", pageVoice.zoomOutLabel(), pageVoice.zoomOutSymbol()],
+    ] as const) {
+      expect(page).toContain(`<button type="button" id="${id}" class="zoom-button" aria-label="${label}">${symbol}</button>`);
+      expect(page.indexOf(`id="${id}"`)).toBeGreaterThan(page.indexOf('id="hero-canvas"'));
+      expect(page.indexOf(`id="${id}"`)).toBeLessThan(page.indexOf('class="hero-band"'));
+    }
+    expect(page).toMatch(/<p id="hero-hint" class="wheel-hint" aria-hidden="true" hidden><\/p>/);
+  });
+
+  it("puts the Zoom_Buttons top right at 44 px, and the hint below the Play button", () => {
+    const controls = rule(".zoom-controls");
+    expect(controls).toMatch(/position:\s*absolute/);
+    expect(controls).toMatch(/top:\s*56px/);
+    expect(controls).toMatch(/right:\s*16px/);
+    const button = rule(".zoom-button");
+    expect(button).toMatch(/min-width:\s*44px/);
+    expect(button).toMatch(/min-height:\s*44px/);
+    const hint = rule(".wheel-hint");
+    expect(hint).toMatch(/top:\s*112px/);
+    expect(hint).toMatch(/pointer-events:\s*none/);
+    expect(rule(".hero-canvas")).toMatch(/touch-action:\s*pan-y/);
+  });
+
   it("holds a list of Sections in main, each with its own id, the Hero holding canvas and band", () => {
     const main = page.slice(page.indexOf("<main>"), page.indexOf("</main>"));
     const ids = [...main.matchAll(/<section id="([^"]+)"/g)].map((m) => m[1]);

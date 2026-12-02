@@ -1,20 +1,29 @@
 import type { Engine } from "@kit/index.js";
+import { announceThrottled } from "../core/announce-throttle.js";
 import { createHeroEngine } from "../core/hero-engine.js";
+import { hintRules } from "../core/hero-zoom.js";
+import type { PointerKinds } from "../core/hero-zoom.js";
 import { pageVoice } from "../core/page-voice.js";
 import { paletteVariables } from "../core/palette-vars.js";
 import {
   GUIDANCE_LINE_ID,
   HERO_CANVAS_ID,
   HERO_ERROR_ID,
+  HERO_HINT_ID,
+  HERO_ID,
   HERO_LIVE_ID,
   SKIP_TARGET_ID,
   THREE_VIEWS_ID,
+  ZOOM_IN_ID,
+  ZOOM_OUT_ID,
 } from "../core/shell.js";
 import { mountBlockTheRoad } from "./block-the-road.js";
 import { createFrameLoop } from "./frame-loop.js";
 import { HERO_MAP_TEXT, mountHero } from "./hero.js";
 import type { HeroHandle } from "./hero.js";
 import { gateHero, watchHeroResize } from "./hero-gating.js";
+import { createHeroZoom } from "./hero-zoom.js";
+import type { GuardTarget, HeroZoom } from "./hero-zoom.js";
 import { createLiveRegion } from "./live-region.js";
 import { createPlayButton, wirePlayButton } from "./play-button.js";
 import { createSimOwnership } from "./sim-ownership.js";
@@ -61,6 +70,33 @@ function wireButtons(doc: Document): void {
   }
 }
 
+/** True when the media query matches. Every media query of the page is read through this, once, at start. */
+function mediaMatches(query: string): boolean {
+  return typeof window.matchMedia === "function" && window.matchMedia(query).matches;
+}
+
+/** Whether the device has a fine or a coarse pointer. */
+function readPointerKinds(): PointerKinds {
+  return { fine: mediaMatches("(any-pointer: fine)"), coarse: mediaMatches("(any-pointer: coarse)") };
+}
+
+/** The wheel, touch and zoom-button controls of the Hero (see hero-zoom.ts). */
+function createHeroControls(doc: Document, canvas: HTMLCanvasElement, announceRegion: HTMLElement): HeroZoom {
+  const section = doc.getElementById(HERO_ID) ?? canvas.parentElement ?? canvas;
+  const zoomIn = doc.getElementById(ZOOM_IN_ID);
+  const zoomOut = doc.getElementById(ZOOM_OUT_ID);
+  return createHeroZoom({
+    section: section as unknown as GuardTarget,
+    buttons: zoomIn !== null && zoomOut !== null ? { zoomIn, zoomOut } : undefined,
+    hint: doc.getElementById(HERO_HINT_ID) ?? undefined,
+    rules: hintRules(readPointerKinds()),
+    announce: (text) => announceThrottled(announceRegion, text, performance.now()),
+    schedule: (ms, fn) => {
+      window.setTimeout(fn, ms);
+    },
+  });
+}
+
 /** Mounts the live Hero map. The Hero shows its own errors and never stops the page. */
 function startHero(doc: Document, reducedMotion: boolean): { hero: HeroHandle; engine: Engine } | undefined {
   const canvas = doc.getElementById(HERO_CANVAS_ID);
@@ -77,6 +113,7 @@ function startHero(doc: Document, reducedMotion: boolean): { hero: HeroHandle; e
     announceRegion,
     guidanceLine: line ?? undefined,
     reducedMotion,
+    zoom: createHeroControls(doc, canvas, announceRegion),
   });
   if (hero.isStill()) {
     const button = createPlayButton(doc, pageVoice.heroPlayLabel());
@@ -138,8 +175,7 @@ function startBlockTheRoad(doc: Document, started: { hero: HeroHandle; engine: E
 }
 
 /** Read once, when the page starts. */
-const reducedMotion =
-  typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = mediaMatches("(prefers-reduced-motion: reduce)");
 
 applyPalette(document.documentElement);
 wireButtons(document);
