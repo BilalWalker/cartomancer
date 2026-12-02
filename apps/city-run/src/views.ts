@@ -60,6 +60,8 @@ export const TILT_ANGLE_DEGREES = 50;
  */
 export const BLOCK_DETAIL = { windows: true, roofRim: true, shadow: true } as const;
 
+export const HERO_VIEW_OPTIONS = { tiltAngleDegrees: TILT_ANGLE_DEGREES, blockDetail: BLOCK_DETAIL, playerMarker: "vehicle" } as const;
+
 /** The kit mount functions, injected so tests can use fakes. */
 export interface Mounts {
   mountTiltedView: typeof mountTiltedView;
