@@ -402,7 +402,26 @@ input[aria-invalid="true"] {
   #editor-canvas {
     flex: 1 1 0;
     height: auto;
-    min-height: 0;
+    min-height: 18rem;
+  }
+
+  /* Try it keeps its controls short so its canvas is in view; the rest of the
+     column (Details, Problems, Save) scrolls under it. */
+  #try-it {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+
+  #try-it > :not(.field) {
+    grid-column: 1 / -1;
+  }
+
+  #details,
+  #problems,
+  #save-panel {
+    flex: 0 0 auto;
   }
 }
 

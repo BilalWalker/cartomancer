@@ -102,6 +102,38 @@ describe("theme and styles", () => {
   });
 });
 
+describe("side-by-side layout rules", () => {
+  const wide = /@media \(min-width: 1100px\) \{([\s\S]*?)\n\}\n/.exec(css)?.[1] ?? "";
+
+  it("puts the editor left and the scrolling column with Try it right from 1100 px", () => {
+    expect(wide).not.toBe("");
+    expect(wide).toMatch(/#page-main\s*\{[^}]*display:\s*grid/);
+    expect(wide).toMatch(/#page-main\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\) 22rem/);
+    expect(wide).toMatch(/#editor\s*\{[^}]*grid-column:\s*1/);
+    expect(wide).toMatch(/#side-column\s*\{[^}]*grid-column:\s*2/);
+    expect(wide).toMatch(/#side-column\s*\{[^}]*overflow-y:\s*auto/);
+    expect(wide).toMatch(/body\s*\{[^}]*height:\s*100vh/);
+  });
+
+  it("keeps the editor from shrinking below a usable size and Try it controls compact", () => {
+    expect(wide).toMatch(/#editor-canvas\s*\{[^}]*min-height:\s*18rem/);
+    expect(wide).toMatch(/#try-it\s*\{[^}]*grid-template-columns:\s*1fr 1fr/);
+    expect(css).toMatch(/#try-canvas\s*\{[^}]*height:\s*40vh/);
+  });
+
+  it("leaves the stacked layout below 1100 px and puts the column in the page flow", () => {
+    const before = css.slice(0, css.indexOf("@media (min-width: 1100px)"));
+    expect(before).toMatch(/#page-main\s*\{[^}]*flex-direction:\s*column/);
+    expect(before).toMatch(/#side-column\s*\{\s*display:\s*contents/);
+  });
+
+  it("has the side column around Try it, Details, Problems and Save", () => {
+    const column = /<div id="side-column">[\s\S]*<\/div>\s*<\/main>/.exec(html)?.[0] ?? "";
+    for (const id of ["try-it", "details", "problems", "save-panel"]) expect(column, id).toContain(`id="${id}"`);
+    expect(column).not.toContain('id="editor"');
+  });
+});
+
 describe("page text comes from the voice file", () => {
   it("has no words in the body outside tags", () => {
     const body = (/<body[\s\S]*<\/body>/.exec(html)?.[0] ?? "").replace(/<script[\s\S]*?<\/script>/g, "");
