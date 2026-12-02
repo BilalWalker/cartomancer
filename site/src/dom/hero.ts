@@ -191,6 +191,7 @@ export function mountHero(deps: HeroDeps): HeroHandle {
       tiltAngleDegrees: HERO_VIEW_OPTIONS.tiltAngleDegrees,
       blockDetail: { ...HERO_VIEW_OPTIONS.blockDetail },
       playerMarker: HERO_VIEW_OPTIONS.playerMarker,
+      smoothPictures: HERO_VIEW_OPTIONS.smoothPictures,
       onSelect: (selection) => heroInteraction.onSelect(selection),
       onGuidance: (sentence) => heroInteraction.onGuidance(sentence),
       liveRegion: heroInteraction.liveRegion,

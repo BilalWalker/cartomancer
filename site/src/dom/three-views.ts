@@ -107,7 +107,10 @@ export function createThreeViews(deps: ThreeViewsDeps): ThreeViews {
 
   function mountAll(): void {
     const errors: string[] = [];
-    const pictures = deps.images === undefined ? {} : { images: deps.images };
+    const pictures = {
+      smoothPictures: HERO_VIEW_OPTIONS.smoothPictures,
+      ...(deps.images === undefined ? {} : { images: deps.images }),
+    };
     const keep = (result: unknown): void => {
       if (isViewError(result)) errors.push(viewError(result.message));
       else handles.push(result as Destroyable);

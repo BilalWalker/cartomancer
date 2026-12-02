@@ -60,7 +60,21 @@ export const TILT_ANGLE_DEGREES = 50;
  */
 export const BLOCK_DETAIL = { windows: true, roofRim: true, shadow: true } as const;
 
-export const HERO_VIEW_OPTIONS = { tiltAngleDegrees: TILT_ANGLE_DEGREES, blockDetail: BLOCK_DETAIL, playerMarker: "vehicle" } as const;
+/**
+ * The ground picture is large and a tilted view that follows the player
+ * redraws it every frame, so every view of this map draws it unsmoothed.
+ */
+export const SMOOTH_PICTURES = false;
+
+/** Tilt of a view that shows the town from further up, as the landing page's hero does. */
+export const HERO_TILT_ANGLE_DEGREES = 60;
+
+export const HERO_VIEW_OPTIONS = {
+  tiltAngleDegrees: HERO_TILT_ANGLE_DEGREES,
+  blockDetail: BLOCK_DETAIL,
+  playerMarker: "vehicle",
+  smoothPictures: SMOOTH_PICTURES,
+} as const;
 
 /** The kit mount functions, injected so tests can use fakes. */
 export interface Mounts {
@@ -125,9 +139,11 @@ export class Views {
     this.options.hud.showNotice(viewNotice(notice.message));
   };
 
-  /** The `images` option, only when the page gave pictures. */
-  private imageOption(): { images?: ImageLookup } {
-    return this.options.images === undefined ? {} : { images: this.options.images };
+  /** The picture options: unsmoothed drawing, and `images` only when the page gave pictures. */
+  private imageOption(): { images?: ImageLookup; smoothPictures: boolean } {
+    return this.options.images === undefined
+      ? { smoothPictures: SMOOTH_PICTURES }
+      : { images: this.options.images, smoothPictures: SMOOTH_PICTURES };
   }
 
   /** Mounts the tilted view and the minimap, once. */

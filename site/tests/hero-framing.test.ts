@@ -8,6 +8,7 @@ import {
   blockWidthWorld,
   cameraFor,
   mapBoundsOf,
+  heroBlocksAcross,
   zoomForBlocks,
 } from "../src/core/hero-framing.js";
 
@@ -92,6 +93,15 @@ describe("hero framing on the City Run map", () => {
     expect(blockWidthWorld({ nodes })).toBeUndefined();
   });
 
+  it("asks for 3 blocks across from 900 px, 1.4 up to 400 px and a straight line between", () => {
+    expect(heroBlocksAcross(1280)).toBe(3);
+    expect(heroBlocksAcross(900)).toBe(3);
+    expect(heroBlocksAcross(400)).toBe(1.4);
+    expect(heroBlocksAcross(375)).toBe(1.4);
+    expect(heroBlocksAcross(650)).toBeCloseTo(2.2, 9);
+    expect(heroBlocksAcross(Number.NaN)).toBe(1.4);
+  });
+
   it("returns no zoom for a canvas or block that is not above 0", () => {
     expect(zoomForBlocks(0, 100)).toBeUndefined();
     expect(zoomForBlocks(375, 0)).toBeUndefined();
@@ -101,15 +111,17 @@ describe("hero framing on the City Run map", () => {
     const label = `${size.width}x${size.height}`;
     const vehicle = { x: 600, y: 300 };
 
-    it(`spans about four blocks across at the Vehicle row at ${label}`, () => {
+    it(`spans about the wanted blocks across at the Vehicle row at ${label}`, () => {
       const zoom = zoomForBlocks(size.width, block)!;
       const camera = ok(cameraFor(vehicle, zoom, size));
       const row = 0.6 * size.height;
       const left = ok(unprojectTilted({ x: 0, y: row }, HERO_TILT_DEGREES, camera));
       const right = ok(unprojectTilted({ x: size.width, y: row }, HERO_TILT_DEGREES, camera));
       const blocks = Math.hypot(right.x - left.x, right.y - left.y) / block;
-      expect(blocks).toBeGreaterThanOrEqual(3.5);
-      expect(blocks).toBeLessThanOrEqual(4.5);
+      // Within an eighth of the count the canvas width asks for (3 wide, 1.4 on a phone).
+      const wanted = heroBlocksAcross(size.width);
+      expect(blocks).toBeGreaterThanOrEqual(wanted * 0.875);
+      expect(blocks).toBeLessThanOrEqual(wanted * 1.125);
     });
 
     it(`draws the Vehicle at 0.55 to 0.65 of the height and the centre at ${label}`, () => {

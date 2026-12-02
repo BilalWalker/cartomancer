@@ -18,14 +18,30 @@ import { HERO_VIEW_OPTIONS } from "../../../apps/city-run/src/views.js";
 /** The tilt of the Hero's view, the one City Run's Hero options carry. */
 export const HERO_TILT_DEGREES: number = HERO_VIEW_OPTIONS.tiltAngleDegrees;
 
-/** How many Block_Widths span the canvas width. */
-export const HERO_BLOCKS_ACROSS = 4;
+/**
+ * How many Block_Widths span the canvas width: 3 on a wide canvas, 1.4 on a
+ * phone, a straight line between 400 and 900 CSS pixels. A narrow canvas is
+ * tall, so at the same count it would look much further into the city and
+ * have far more buildings to draw each frame; these counts keep the Hero's
+ * frame at one screen refresh at both sizes (measured, see hero-round-report).
+ */
+export const HERO_BLOCKS_WIDE = 3;
+export const HERO_BLOCKS_NARROW = 1.4;
+const WIDE_FROM_PX = 900;
+const NARROW_UNTIL_PX = 400;
+
+export function heroBlocksAcross(canvasWidthPx: number): number {
+  if (!(canvasWidthPx > NARROW_UNTIL_PX)) return HERO_BLOCKS_NARROW;
+  if (canvasWidthPx >= WIDE_FROM_PX) return HERO_BLOCKS_WIDE;
+  const share = (canvasWidthPx - NARROW_UNTIL_PX) / (WIDE_FROM_PX - NARROW_UNTIL_PX);
+  return HERO_BLOCKS_NARROW + share * (HERO_BLOCKS_WIDE - HERO_BLOCKS_NARROW);
+}
 
 /** The Vehicle is drawn at this share of the canvas height. */
 export const HERO_ROW_FRACTION = 0.6;
 
 /** The Follow_Range: the canvas width spans between these many Block_Widths (Requirement 1.9). */
-export const FOLLOW_BLOCKS_MIN = 2;
+export const FOLLOW_BLOCKS_MIN = 1.2;
 export const FOLLOW_BLOCKS_MAX = 4.5;
 
 /** The Vehicle_Row band, as shares of the canvas height (Requirement 2.4). */
@@ -141,7 +157,7 @@ export function mapBoundsOf(map: MapBoundsSource): MapBounds | undefined {
 export function zoomForBlocks(
   canvasWidthPx: number,
   blockWidth: number,
-  blocks = HERO_BLOCKS_ACROSS,
+  blocks = heroBlocksAcross(canvasWidthPx),
 ): number | undefined {
   if (!(canvasWidthPx > 0) || !(blockWidth > 0) || !(blocks > 0)) return undefined;
   const zoom = canvasWidthPx / (blocks * blockWidth);

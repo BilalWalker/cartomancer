@@ -62,6 +62,14 @@ describe("pictures", () => {
     expect(calls.full.images).toBe(images);
   });
 
+  it("draws pictures unsmoothed in all three views, with or without pictures", () => {
+    for (const calls of [mountAll(), mountAll({})]) {
+      expect(calls.tilted.smoothPictures).toBe(false);
+      expect(calls.mini.smoothPictures).toBe(false);
+      expect(calls.full.smoothPictures).toBe(false);
+    }
+  });
+
   it("passes no images option when the page has none", () => {
     const calls = mountAll();
     expect("images" in calls.tilted).toBe(false);

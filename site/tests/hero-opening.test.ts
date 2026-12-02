@@ -87,7 +87,11 @@ function rig(size: { width: number; height: number }, over: Partial<HeroDeps> = 
   const mount = ((_canvas: unknown, _engine: unknown, given: FullMapMountOptions) => {
     options = given;
     state.attributeAtMount.push(attributes.get("data-framed"));
-    camera = { ...camera, centerX: 600, centerY: 300, zoom: 0.4 };
+    // A fresh view fits the whole city: the camera is the kit's own for this map and size.
+    const fitted = ok(
+      FullMap.create(engine.getMap()!, { ...HERO_VIEW_OPTIONS, tilted: true, width: size.width, height: size.height }),
+    );
+    camera = fitted.getCamera();
     return handle;
   }) as unknown as MountFullMapFn;
   const engine = new Engine();
@@ -165,10 +169,10 @@ describe("Opening_Frame", () => {
     r.frame(20);
     expect(r.gate()).toBe("false");
     r.state.ground = true;
-    // One frame reads the view and moves it, the next reads it back and opens the gate.
-    r.frame(1);
-    expect(r.gate()).toBe("false");
-    r.frame(1);
+    // The gate opens on a read-back, never before one: within two frames of the view finding
+    // ground. (While it found none, the Hero moved it with the fall-back camera, which is the
+    // kit's own fit to within 2%, so the first read-back may already show the framing.)
+    r.frame(2);
     expectOpening(r);
   });
 

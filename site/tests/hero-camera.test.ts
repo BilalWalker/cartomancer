@@ -5,6 +5,7 @@ import {
   HERO_TILT_DEGREES,
   blockWidthWorld,
   cameraFor,
+  heroBlocksAcross,
   zoomForBlocks,
 } from "../src/core/hero-framing.js";
 import { mountHero } from "../src/dom/hero.js";
@@ -143,14 +144,16 @@ describe("hero camera on mount", () => {
   for (const size of SIZES) {
     const label = `${size.width}x${size.height}`;
 
-    it(`zooms to about four blocks across at ${label}`, () => {
+    it(`zooms to the blocks across that suit the canvas width at ${label}`, () => {
       const r = rig(size);
       r.frame(3);
       const wanted = zoomForBlocks(size.width, r.blockWidth)!;
       expect(r.kit.camera().zoom).toBeCloseTo(wanted, 6);
       const blocks = size.width / r.kit.camera().zoom / r.blockWidth;
-      expect(blocks).toBeGreaterThanOrEqual(3.5);
-      expect(blocks).toBeLessThanOrEqual(4.5);
+      // 3 blocks on a wide canvas, 1.4 on a phone (heroBlocksAcross).
+      expect(blocks).toBeCloseTo(heroBlocksAcross(size.width), 6);
+      expect(heroBlocksAcross(1280)).toBe(3);
+      expect(heroBlocksAcross(375)).toBe(1.4);
     });
   }
 
