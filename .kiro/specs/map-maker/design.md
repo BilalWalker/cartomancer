@@ -227,7 +227,8 @@ Out of scope here (Requirement 15): built later by the user on another branch. A
 
 ## Layout and small screens
 
-- At least 1100 px: editor canvas left, a right column with Try_It on top and the Details and Problems panels below.
+- At least 1100 px: editor canvas left, a right column with Try_It on top and the Details, Problems and Save panels below. The page does not scroll: the editor and the right column each fill the viewport height, the Try_It canvas keeps a fixed share of the column, and the rest of the right column scrolls by itself (`overflow-y: auto`), so both canvases are always visible and a change in the map shows in Try_It after the 250 ms pause (Requirement 16.7, 16.12). The rule sits in one `@media (min-width: 1100px)` block of `styles.css`; a unit test reads the CSS text and checks the breakpoints (1100 side by side, below it stacked, tabs under 720).
+- Below 1100 px Try_It stays under the editor (Requirement 16.13).
 - 720 to 1099 px: editor, then Try_It, then Details and Problems, stacked.
 - Under 720 px (`Editing_Width`): a plain note "Editing needs a wider screen. You can look at the map, try it and save it here.", two tabs (Draw view, Try it), pan and zoom by touch, the Check list, Save and Open. No Tool buttons.
 - The layout is chosen by one `matchMedia("(min-width: 720px)")` listener in `main.ts`, passed to the rest as a boolean. Controls are at least 44 px high where touch is the input.

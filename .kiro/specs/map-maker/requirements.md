@@ -270,6 +270,8 @@ One City Run change (Requirement 24) and the export of the kit's `saveMap` (Requ
 9. IF the new Document text is refused by the Engine, THEN THE Try_It panel SHALL keep the last working map and say so in plain words.
 10. IF the Try_It canvas is hidden or has no size, THEN THE Try_It panel SHALL wait without error and draw when the canvas has a size.
 11. THE Try_It panel SHALL work at 375 px width.
+12. WHILE the page is 1100 px wide or more, THE Map_Maker SHALL show the Try_It panel beside the editor (editor left, Try_It right), with the editor canvas and the Try_It canvas both inside the viewport and no page scroll, so that a change in the map shows in Try_It at once; the Details, Problems and Save panels SHALL stay reachable, either by scrolling the right column by itself or by moving under the editor.
+13. WHILE the page is under 1100 px wide, THE Map_Maker SHALL show the Try_It panel under the editor, and at widths under the Editing_Width the tab behaviour of Requirement 20 SHALL stay.
 
 ### Requirement 17: Autosave and start over
 
