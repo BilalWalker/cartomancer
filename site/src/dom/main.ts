@@ -1,0 +1,44 @@
+import { pageVoice } from "../core/page-voice.js";
+import { paletteVariables } from "../core/palette-vars.js";
+import { GUIDANCE_LINE_ID } from "../core/shell.js";
+
+/** Sets every palette colour as a CSS custom property on the page root. */
+function applyPalette(root: HTMLElement): void {
+  for (const [name, value] of Object.entries(paletteVariables())) {
+    root.style.setProperty(name, value);
+  }
+}
+
+/**
+ * A button opens its page when the page exists. When the server answers
+ * that the page is missing, the Guidance_Line says so. When the check cannot
+ * run at all (for example a page opened from a folder), the link works as an
+ * ordinary link.
+ */
+function wireButtons(doc: Document): void {
+  const line = doc.getElementById(GUIDANCE_LINE_ID);
+  const links = Array.from(doc.querySelectorAll<HTMLAnchorElement>("a.button"));
+  for (const link of links) {
+    link.addEventListener("click", (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0) return;
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const href = link.href;
+      const label = link.textContent ?? "";
+      fetch(href, { method: "HEAD" })
+        .then((response) => {
+          if (response.ok) {
+            window.location.assign(href);
+          } else if (line) {
+            line.textContent = pageVoice.missingDestination(label);
+          }
+        })
+        .catch(() => {
+          window.location.assign(href);
+        });
+    });
+  }
+}
+
+applyPalette(document.documentElement);
+wireButtons(document);

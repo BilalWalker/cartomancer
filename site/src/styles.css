@@ -1,0 +1,106 @@
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 18px;
+}
+
+body {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--page-text);
+  background: var(--page-bg);
+  overflow-wrap: anywhere;
+}
+
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -100px;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  color: var(--page-button-text);
+  background: var(--page-button);
+}
+
+.skip-link:focus {
+  top: 8px;
+}
+
+.band {
+  color: var(--band-text);
+  background: var(--band-bg);
+}
+
+.band-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 16px;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.guidance {
+  min-height: 1.5em;
+  margin: 0 0 8px;
+}
+
+.lead {
+  margin: 0 0 24px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 20px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--band-button-text);
+  background: var(--band-button);
+}
+
+a:focus-visible,
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--page-focus);
+  outline-offset: 2px;
+}
+
+.band a:focus-visible {
+  outline-color: var(--band-focus);
+}
+
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+@media (min-width: 768px) {
+  h1 {
+    font-size: 44px;
+  }
+
+  .band-inner {
+    padding: 56px 16px;
+  }
+}
