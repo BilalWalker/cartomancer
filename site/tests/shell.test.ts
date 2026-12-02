@@ -86,9 +86,9 @@ describe("page shell", () => {
       label: m[2],
     }));
     expect(links).toEqual([
-      { href: "../city-run/", label: "Play City Run" },
-      { href: "../room-finder/", label: "Find a room" },
-      { href: "../maker/", label: "Draw your own map" },
+      { href: "./city-run/", label: "Play City Run" },
+      { href: "./room-finder/", label: "Find a room" },
+      { href: "./maker/", label: "Draw your own map" },
     ]);
     expect(links.map((l) => l.label)).toEqual([
       pageVoice.playButtonLabel(),

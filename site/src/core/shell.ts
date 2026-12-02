@@ -19,9 +19,9 @@ export const HERO_LIVE_ID = "hero-live";
 
 /** Relative targets of the three buttons. No leading slash, no scheme. */
 export const BUTTON_TARGETS = {
-  play: "../city-run/",
-  room: "../room-finder/",
-  draw: "../maker/",
+  play: "./city-run/",
+  room: "./room-finder/",
+  draw: "./maker/",
 } as const;
 
 export interface ShellButton {
