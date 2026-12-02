@@ -275,6 +275,9 @@ export const narrowNote = "Editing needs a wider screen. You can look at the map
 
 export const noProblems = "No problems. Your map is ready to try.";
 
+/** Shown in the Problems panel while the Check runs. */
+export const checking = "Checking...";
+
 export function problemCount(count: number): string {
   if (count === 0) return noProblems;
   return count === 1 ? "1 problem in your map." : `${count} problems in your map.`;
@@ -468,6 +471,7 @@ export const pageText = {
   tryViews: "Style of the view",
   narrowNote,
   noProblems,
+  checking,
   statusReady: status.ready,
   nothingSelected: status.nothingSelected,
   newMap: buttons.newMap,

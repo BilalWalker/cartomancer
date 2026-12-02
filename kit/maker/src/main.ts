@@ -275,6 +275,7 @@ function start(): void {
     scheduler: browserScheduler(window),
     makeEngine,
     body: byId("problems-body"),
+    checkingLine: byId("problems-checking"),
     list: byId("problems-list") as unknown as ListLike,
     createRow: domRowFactory(document as unknown as RowFactoryDocument),
     joinButton: byId("btn-join-crossings") as unknown as ButtonLike & { hidden: boolean },

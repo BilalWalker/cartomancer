@@ -46,5 +46,14 @@ is six refreshes. The editor draws about ten frames a second on this map while
 zooming, which is slow for smooth use. Try it, flat, mostly keeps up with 60 Hz.
 The tilted Try it varied between the two runs.
 
+## The Check pause (`e2e/check-pause.spec.ts`)
+
+The live Check waits for a quiet period after the last change: 250 ms on a map
+of fewer than 1,000 roads, 600 ms from 1,000 roads (`checkWaitMs`). While it
+runs the Problems panel says "Checking...". The page gets one frame to show
+that line before the Check starts, so the Check itself still blocks the page
+while it runs. The end-to-end check opens the 5,000-road map, sees "Checking..."
+and then the no-problem line. It reports behaviour only; no time limit is set.
+
 Not measured: a real mouse drag, a touch screen, a slower machine, or a headed
 browser.

@@ -5,13 +5,14 @@
 
 import { runCheck } from "../model/check.js";
 import type { CheckEngine } from "../model/check.js";
-import { Debouncer } from "../model/debounce.js";
+import { checkWaitMs, Debouncer } from "../model/debounce.js";
 import type { Scheduler } from "../model/debounce.js";
 import { joinCrossings } from "../model/junction.js";
 import { hasCrossing, problemTarget } from "../model/problem-target.js";
 import type { Document, ItemRef, Problem, Pt } from "../model/types.js";
 import {
   problem as problemSentence,
+  checking,
   problemCount,
   problemDetail,
   problemKindLabels,
@@ -42,6 +43,8 @@ export interface ProblemsDeps {
   makeEngine: () => CheckEngine;
   /** The count, or the "no problems" line. */
   body: TextLike;
+  /** The `role="status"` line "Checking...", hidden when not checking. */
+  checkingLine: TextLike & { hidden: boolean };
   list: ListLike;
   /** Makes one row; `pick` is what a click on it does. */
   createRow: (row: ProblemRow, pick: () => void) => unknown;
@@ -96,7 +99,29 @@ export function mountProblemsPanel(deps: ProblemsDeps): ProblemsPanel {
   };
 
   const check = (doc: Document): void => render(runCheck(doc, deps.makeEngine));
-  const debouncer = new Debouncer<Document>(deps.scheduler, check);
+
+  // After the pause: say "Checking...", give the page one frame to show it,
+  // then run the Check and show the Problems.
+  let cancelYield: (() => void) | undefined;
+  const stopChecking = (): void => {
+    cancelYield?.();
+    cancelYield = undefined;
+    deps.checkingLine.hidden = true;
+  };
+  const checkAfterPause = (doc: Document): void => {
+    stopChecking();
+    deps.checkingLine.textContent = checking;
+    deps.checkingLine.hidden = false;
+    cancelYield = deps.scheduler.after(0, () => {
+      cancelYield = undefined;
+      try {
+        check(doc);
+      } finally {
+        deps.checkingLine.hidden = true;
+      }
+    });
+  };
+  const debouncer = new Debouncer<Document>(deps.scheduler, checkAfterPause, checkWaitMs);
 
   deps.joinButton.addEventListener("click", () => {
     const doc = deps.getDocument();
@@ -111,9 +136,13 @@ export function mountProblemsPanel(deps: ProblemsDeps): ProblemsPanel {
 
   deps.joinButton.hidden = true;
   return {
-    documentChanged: (doc) => debouncer.schedule(doc),
+    documentChanged: (doc) => {
+      stopChecking();
+      debouncer.schedule(doc);
+    },
     runNow: (doc) => {
       debouncer.cancel();
+      stopChecking();
       check(doc);
     },
     get problems(): readonly Problem[] {

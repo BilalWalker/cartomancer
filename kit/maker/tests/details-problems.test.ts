@@ -241,6 +241,7 @@ function problemsSetup(start: Document) {
   const t = {
     scheduler,
     body: { textContent: "" as string | null },
+    checkingLine: { textContent: "" as string | null, hidden: true },
     rows: [] as ProblemRow[],
     picks: [] as Array<() => void>,
     joinButton: Object.assign(new FakeButton(), { hidden: true }),
@@ -309,6 +310,7 @@ describe("Problems panel", () => {
     t.panel.documentChanged(looseNode);
     expect(t.scheduler.waits).toEqual([250, 250]);
     expect(t.lists).toHaveLength(0);
+    t.scheduler.runAll();
     t.scheduler.runAll();
     expect(t.lists).toHaveLength(1);
     expect(t.panel.problems.map((p) => p.code)).toEqual(["loose-node"]);
