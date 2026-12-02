@@ -201,7 +201,109 @@ describe("select tool", () => {
     const s = selectState();
     expect(step(s, key("r")).state.tool).toBe("road");
     expect(step(s, key("p")).state.tool).toBe("place");
-    expect(step(s, key("a")).state.tool).toBe("select");
+    expect(step(s, key("a")).state.tool).toBe("area");
+    expect(step(s, key("b")).state.tool).toBe("select");
+  });
+});
+
+describe("area tool", () => {
+  const areaState = () => step(createToolState(emptyDocument()), key("a")).state;
+  const three: ToolEvent[] = [down(100, 100), down(300, 100), down(200, 300)];
+
+  // Each row: what happens, the events, the number of History steps, the areas after, the hints, the points still being drawn.
+  const table: Array<[string, ToolEvent[], number, number, string[], number]> = [
+    ["3 clicks and Enter make one area in one step", [...three, key("Enter")], 1, 1, [], 0],
+    ["3 clicks and a double click make one area in one step", [...three, dbl(200, 300)], 1, 1, [], 0],
+    ["Space and arrows draw with the keyboard", [key(" "), key("ArrowRight", { shift: true }), key(" "), key("ArrowDown", { shift: true }), key(" "), key("Enter")], 1, 1, [], 0],
+    ["Enter with no point says an area needs 3 points", [key("Enter")], 0, 0, ["area-needs-three-points"], 0],
+    ["Enter with 2 points says so and keeps the points", [down(100, 100), down(300, 100), key("Enter")], 0, 0, ["area-needs-three-points"], 2],
+    ["a double click with 2 points says so and keeps drawing", [down(100, 100), down(300, 100), dbl(300, 100)], 0, 0, ["area-needs-three-points"], 2],
+    ["the same spot twice is one point", [down(100, 100), down(100, 100)], 0, 0, ["doubled-point"], 1],
+    ["a click outside the work area is ignored", [down(-5, 20)], 0, 0, ["outside-area"], 0],
+    ["Escape cancels the drawing", [...three, key("Escape")], 0, 0, [], 0],
+  ];
+
+  for (const [name, events, steps, areas, hints, drawing] of table) {
+    it(name, () => {
+      const r = run(areaState(), events);
+      expect(commits(r), "steps").toHaveLength(steps);
+      expect(r.state.doc.blockedAreas, "areas").toHaveLength(areas);
+      expect(r.hints, "hints").toEqual(hints);
+      expect(r.state.drawing, "drawing").toHaveLength(drawing);
+    });
+  }
+
+  it("the area gets the chosen kind, is selected and keeps the tool", () => {
+    const s = step(areaState(), { type: "choose", choice: { areaKind: "water" } }).state;
+    const r = run(s, [...three, key("Enter")]);
+    expect(r.state.doc.blockedAreas[0]?.kind).toBe("water");
+    expect(r.state.selection).toEqual({ type: "area", id: "a1" });
+    expect(r.state.tool).toBe("area");
+  });
+
+  it("Enter with 2 points then a third click finishes the area", () => {
+    const r = run(areaState(), [down(100, 100), down(300, 100), key("Enter"), down(200, 300), key("Enter")]);
+    expect(commits(r)).toHaveLength(1);
+    expect(r.state.doc.blockedAreas[0]?.polygon).toHaveLength(3);
+  });
+
+  it("an area corner is not pulled to a Node or Road, but follows the Grid", () => {
+    const withRoad = withDocument(areaState(), oneRoad());
+    const s = step(withRoad, { type: "choose", choice: { gridStep: 20 } }).state;
+    const r = run(s, [down(103, 98), down(300, 140), down(200, 300), key("Enter")]);
+    expect(r.state.doc.blockedAreas[0]?.polygon).toEqual([
+      { x: 100, y: 100 },
+      { x: 300, y: 140 },
+      { x: 200, y: 300 },
+    ]);
+    expect(r.state.doc.nodes).toHaveLength(2);
+  });
+
+  describe("in Select", () => {
+    const selectState = (): ToolState => {
+      const made = run(areaState(), [down(100, 100), down(300, 100), down(300, 300), down(100, 300), key("Enter")]).state;
+      return { ...made, tool: "select", selection: null, options: { ...made.options, radiusWorld: 12 } };
+    };
+
+    it("a click inside selects the area; a drag moves the whole area as one step", () => {
+      const r = run(selectState(), [down(200, 200), move(230, 215), move(250, 240), up(250, 240)]);
+      expect(r.state.selection).toEqual({ type: "area", id: "a1" });
+      expect(commits(r)).toHaveLength(1);
+      expect(r.state.doc.blockedAreas[0]?.polygon[0]).toEqual({ x: 150, y: 140 });
+      expect(r.state.doc.blockedAreas[0]?.polygon[2]).toEqual({ x: 350, y: 340 });
+    });
+
+    it("with the area selected, a corner handle drags that corner only", () => {
+      const r = run(selectState(), [down(200, 200), up(200, 200), down(302, 99), move(350, 60), up(350, 60)]);
+      expect(r.state.selection).toEqual({ type: "area", id: "a1", vertex: 1 });
+      expect(commits(r)).toHaveLength(1);
+      expect(r.state.doc.blockedAreas[0]?.polygon).toEqual([
+        { x: 100, y: 100 },
+        { x: 350, y: 60 },
+        { x: 300, y: 300 },
+        { x: 100, y: 300 },
+      ]);
+    });
+
+    it("a click without movement makes no step, and Escape during a drag restores the area", () => {
+      const s = selectState();
+      expect(commits(run(s, [down(200, 200), up(200, 200)]))).toHaveLength(0);
+      const r = run(s, [down(200, 200), move(260, 260), key("Escape")]);
+      expect(r.state.doc).toBe(s.doc);
+    });
+
+    it("arrows move the selected area or corner; Delete removes the area", () => {
+      const s = selectState();
+      const area = run(s, [down(200, 200), up(200, 200), key("ArrowRight")]);
+      expect(area.state.doc.blockedAreas[0]?.polygon[0]).toEqual({ x: 110, y: 100 });
+      expect(commits(area)).toHaveLength(1);
+      const corner = run(s, [down(200, 200), up(200, 200), down(300, 300), up(300, 300), key("ArrowUp", { shift: true })]);
+      expect(corner.state.doc.blockedAreas[0]?.polygon[2]).toEqual({ x: 300, y: 200 });
+      expect(corner.state.doc.blockedAreas[0]?.polygon[0]).toEqual({ x: 100, y: 100 });
+      const gone = run(s, [down(200, 200), up(200, 200), key("Delete")]);
+      expect(gone.state.doc.blockedAreas).toEqual([]);
+      expect(commits(gone)).toHaveLength(1);
+    });
   });
 });
 

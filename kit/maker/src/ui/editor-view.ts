@@ -484,6 +484,26 @@ export function drawNodeHandles(canvas: CanvasInterface, camera: Camera, doc: Do
   canvas.restore();
 }
 
+/** Corner handles of the selected blocked area: small squares, so they show without colour as well. */
+export function drawAreaHandles(canvas: CanvasInterface, camera: Camera, doc: Document, selection: ItemRef | null): void {
+  if (selection === null || selection.type !== "area") return;
+  const area = doc.blockedAreas.find((a) => a.id === selection.id);
+  if (!area) return;
+  canvas.save();
+  canvas.setFillColor(palette.blue);
+  canvas.beginPath();
+  for (const corner of area.polygon) {
+    const p = project(camera, corner);
+    canvas.moveTo(p.x - HANDLE_HALF_PX, p.y - HANDLE_HALF_PX);
+    canvas.lineTo(p.x + HANDLE_HALF_PX, p.y - HANDLE_HALF_PX);
+    canvas.lineTo(p.x + HANDLE_HALF_PX, p.y + HANDLE_HALF_PX);
+    canvas.lineTo(p.x - HANDLE_HALF_PX, p.y + HANDLE_HALF_PX);
+    canvas.closePath();
+  }
+  canvas.fill();
+  canvas.restore();
+}
+
 /** Space between a selected road's edge and the selection line, in CSS pixels. */
 export const SELECTION_GAP_PX = 3;
 
@@ -908,6 +928,7 @@ export class EditorView {
     }
 
     drawNodeHandles(canvas, camera, doc);
+    drawAreaHandles(canvas, camera, doc, this.scene.selection);
     if (this.scene.selection !== null) {
       const outline = selectionOutline(doc, this.scene.selection);
       if (outline !== null) drawSelection(canvas, camera, outline);

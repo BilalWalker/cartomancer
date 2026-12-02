@@ -7,9 +7,11 @@
 // the History. After an undo or redo the caller gives the machine the
 // Document back with `withDocument`.
 
-import type { RoadKind } from "@kit/index.js";
+import type { BlockedAreaKind, RoadKind } from "@kit/index.js";
 import { actionFor, WIRED_TOOLS } from "../keys.js";
 import type { KeyAction, KeyInput, ToolId } from "../keys.js";
+import { addArea, DEFAULT_AREA_KIND, isAreaKind, moveArea, moveAreaVertex, MIN_AREA_POINTS } from "./areas.js";
+import type { AreaErrorCode } from "./areas.js";
 import { deleteItem, moveNode } from "./edit.js";
 import { distance, EPS, projectToSegment } from "./geometry.js";
 import { addRoadPath } from "./junction.js";
@@ -51,6 +53,8 @@ export interface ToolState {
   roadKind: RoadKind;
   /** null: the default width of the kind. */
   roadWidth: number | null;
+  /** The kind the next blocked area gets. */
+  areaKind: BlockedAreaKind;
 }
 
 export type ToolEvent =
@@ -64,10 +68,11 @@ export type Choice =
   | { tool: ToolId }
   | { roadKind: RoadKind }
   | { roadWidth: number | null }
+  | { areaKind: BlockedAreaKind }
   | { gridStep: number | null }
   | { radiusWorld: number };
 
-export type CommitLabel = "road" | "move" | "delete" | "place";
+export type CommitLabel = "road" | "move" | "delete" | "place" | "area";
 
 export type ToolCommand =
   | { type: "commit"; doc: Document; label: CommitLabel }
@@ -86,7 +91,8 @@ export type HintCode =
   | "outside-area"
   | "road-needs-two-points"
   | "bad-number"
-  | PlaceErrorCode;
+  | PlaceErrorCode
+  | AreaErrorCode;
 
 export interface Hint {
   code: HintCode;
@@ -111,6 +117,7 @@ export function createToolState(doc: Document, options?: Partial<ToolOptions>): 
     cursor: { x: doc.size.width / 2, y: doc.size.height / 2 },
     roadKind: "side",
     roadWidth: null,
+    areaKind: DEFAULT_AREA_KIND,
   };
 }
 
@@ -174,6 +181,20 @@ function addPlaceFromPage(state: ToolState, at: Pt, name: string, category: stri
 
 // --- hit test for Select -----------------------------------------------
 
+/** The nearest corner handle of the selected area within the hit radius, or null. */
+function vertexHit(state: ToolState, p: Pt): ItemRef | null {
+  const sel = state.selection;
+  if (!sel || sel.type !== "area") return null;
+  const area = state.doc.blockedAreas.find((a) => a.id === sel.id);
+  if (!area) return null;
+  let best: { vertex: number; d: number } | null = null;
+  area.polygon.forEach((v, i) => {
+    const d = distance(p, v);
+    if (d <= state.options.radiusWorld && (!best || d < best.d)) best = { vertex: i, d };
+  });
+  return best ? { type: "area", id: area.id, vertex: (best as { vertex: number }).vertex } : null;
+}
+
 const PRIORITY: Record<ItemRef["type"], number> = { node: 0, place: 1, prop: 2, road: 3, area: 4 };
 
 function insidePolygon(p: Pt, poly: readonly Pt[]): boolean {
@@ -234,7 +255,7 @@ export function step(state: ToolState, event: ToolEvent): StepResult {
     case "pointerUp":
       return pointerUp(state);
     case "doubleClick":
-      return state.tool === "road" ? finishRoad(state) : none(state);
+      return finishDrawing(state);
     case "choose":
       return choose(state, event.choice);
     case "addPlace":
@@ -249,6 +270,10 @@ export function step(state: ToolState, event: ToolEvent): StepResult {
 function choose(state: ToolState, choice: Choice): StepResult {
   if ("tool" in choice) return setTool(state, choice.tool);
   if ("roadKind" in choice) return none({ ...state, roadKind: choice.roadKind });
+  if ("areaKind" in choice) {
+    if (!isAreaKind(choice.areaKind)) return none(state);
+    return none({ ...state, areaKind: choice.areaKind });
+  }
   if ("roadWidth" in choice) {
     const w = choice.roadWidth;
     if (w !== null && !(Number.isFinite(w) && w > 0)) return none(state, [{ code: "bad-number" }]);
@@ -284,10 +309,12 @@ function pointerDown(state: ToolState, p: Pt): StepResult {
   }
   if (state.tool === "road") return addDrawingPoint(state, snapAt(state, p));
   if (state.tool === "place") return askPlaceAt(state, placeSnapAt(state, p));
+  // An area's corners are not snapped to Nodes or Roads, as for a Place.
+  if (state.tool === "area") return addDrawingPoint(state, placeSnapAt(state, p));
   if (state.tool !== "select") return none(state);
-  const hit = hitTest(state.doc, p, state.options.radiusWorld);
+  const hit = vertexHit(state, p) ?? hitTest(state.doc, p, state.options.radiusWorld);
   const next: ToolState = { ...state, selection: hit, cursor: p };
-  if (hit && (hit.type === "node" || hit.type === "place")) {
+  if (hit && (hit.type === "node" || hit.type === "place" || hit.type === "area")) {
     return none({ ...next, drag: { item: hit, start: p, startDoc: state.doc, moved: false } });
   }
   return none(next);
@@ -296,10 +323,11 @@ function pointerDown(state: ToolState, p: Pt): StepResult {
 function pointerMove(state: ToolState, p: Pt): StepResult {
   if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) return none(state);
   if (state.tool === "road") return none({ ...state, pointer: snapAt(state, p) });
-  if (state.tool === "place") return none({ ...state, pointer: placeSnapAt(state, p) });
+  if (state.tool === "place" || state.tool === "area") return none({ ...state, pointer: placeSnapAt(state, p) });
   const drag = state.drag;
   if (!drag) return none(state);
   if (drag.item.type === "place") return dragPlace(state, drag, p);
+  if (drag.item.type === "area") return dragArea(state, drag, p);
   // Snap to the other Nodes and Roads, not to the Node being moved.
   const others: Document = {
     ...drag.startDoc,
@@ -331,6 +359,26 @@ function dragPlace(state: ToolState, drag: DragState, p: Pt): StepResult {
   };
 }
 
+/** A corner (item has a `vertex`) follows the pointer; without one the whole area moves by the pointer's travel. */
+function dragArea(state: ToolState, drag: DragState, p: Pt): StepResult {
+  const item = drag.item;
+  let moved;
+  if (item.vertex !== undefined) {
+    const target = placeSnapAt({ ...state, doc: drag.startDoc }, p);
+    moved = moveAreaVertex(drag.startDoc, item.id, item.vertex, target.point);
+  } else {
+    const grid = state.options.gridStep;
+    const snapDelta = (d: number): number => (grid !== null ? Math.round(d / grid) * grid : d);
+    moved = moveArea(drag.startDoc, item.id, snapDelta(p.x - drag.start.x), snapDelta(p.y - drag.start.y));
+  }
+  if ("error" in moved) return none(state, [{ code: moved.error }]);
+  return {
+    state: { ...state, doc: moved.doc, drag: { ...drag, moved: moved.doc !== drag.startDoc } },
+    commands: [{ type: "working", doc: moved.doc }],
+    hints: [],
+  };
+}
+
 function pointerUp(state: ToolState): StepResult {
   const drag = state.drag;
   if (!drag) return none(state);
@@ -356,6 +404,30 @@ function finishRoad(state: ToolState): StepResult {
   };
 }
 
+function finishArea(state: ToolState): StepResult {
+  if (state.drawing.length < MIN_AREA_POINTS) return none(state, [{ code: "area-needs-three-points" }]);
+  const result = addArea(
+    state.doc,
+    state.areaKind,
+    state.drawing.map((s) => s.point),
+  );
+  const cleared = { ...state, drawing: [] as SnapResult[], pointer: null };
+  if ("error" in result) return none(cleared, [{ code: result.error }]);
+  const area = result.area;
+  if (!area) return none(cleared);
+  return {
+    state: { ...cleared, doc: result.doc, selection: { type: "area", id: area.id } },
+    commands: [{ type: "commit", doc: result.doc, label: "area" }],
+    hints: [],
+  };
+}
+
+function finishDrawing(state: ToolState): StepResult {
+  if (state.tool === "road") return finishRoad(state);
+  if (state.tool === "area") return finishArea(state);
+  return none(state);
+}
+
 function cancel(state: ToolState): StepResult {
   if (state.drawing.length > 0) return none({ ...state, drawing: [], pointer: null });
   if (state.drag) {
@@ -378,9 +450,10 @@ function onAction(state: ToolState, action: KeyAction): StepResult {
       if (state.drag) return none(state);
       if (state.tool === "road") return addDrawingPoint(state, snapAt(state, state.cursor));
       if (state.tool === "place") return askPlaceAt(state, placeSnapAt(state, state.cursor));
+      if (state.tool === "area") return addDrawingPoint(state, placeSnapAt(state, state.cursor));
       return none(state);
     case "finish":
-      return state.tool === "road" ? finishRoad(state) : none(state);
+      return finishDrawing(state);
     case "cancel":
       return cancel(state);
     case "arrow":
@@ -407,12 +480,13 @@ function arrow(state: ToolState, a: Extract<KeyAction, { type: "arrow" }>): Step
     const cursor = clampToSize({ x: state.cursor.x + a.dx * d, y: state.cursor.y + a.dy * d }, state.doc.size);
     return none({ ...state, cursor, pointer: snapAt(state, cursor) });
   }
-  if (state.tool === "place") {
+  if (state.tool === "place" || state.tool === "area") {
     const cursor = clampToSize({ x: state.cursor.x + a.dx * d, y: state.cursor.y + a.dy * d }, state.doc.size);
     return none({ ...state, cursor, pointer: placeSnapAt(state, cursor) });
   }
   const sel = state.selection;
   if (!sel) return { state, commands: [{ type: "pan", dx: a.dx * d, dy: a.dy * d }], hints: [] };
+  if (sel.type === "area") return arrowArea(state, sel, a.dx * d, a.dy * d);
   if (sel.type !== "node" && sel.type !== "place") return none(state);
   const item = sel.type === "node" ? state.doc.nodes.find((n) => n.id === sel.id) : state.doc.places.find((n) => n.id === sel.id);
   if (!item) return none(state);
@@ -422,6 +496,25 @@ function arrow(state: ToolState, a: Extract<KeyAction, { type: "arrow" }>): Step
   if ("error" in moved) return none(state, [{ code: moved.error }]);
   return {
     state: { ...state, doc: moved.doc, cursor: to },
+    commands: [{ type: "commit", doc: moved.doc, label: "move" }],
+    hints: [],
+  };
+}
+
+function arrowArea(state: ToolState, sel: ItemRef, dx: number, dy: number): StepResult {
+  const area = state.doc.blockedAreas.find((x) => x.id === sel.id);
+  if (!area) return none(state);
+  const corner = sel.vertex !== undefined ? area.polygon[sel.vertex] : undefined;
+  const moved =
+    sel.vertex !== undefined
+      ? corner
+        ? moveAreaVertex(state.doc, area.id, sel.vertex, { x: corner.x + dx, y: corner.y + dy })
+        : { doc: state.doc }
+      : moveArea(state.doc, area.id, dx, dy);
+  if ("error" in moved) return none(state, [{ code: moved.error }]);
+  if (moved.doc === state.doc) return none(state);
+  return {
+    state: { ...state, doc: moved.doc },
     commands: [{ type: "commit", doc: moved.doc, label: "move" }],
     hints: [],
   };

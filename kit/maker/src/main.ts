@@ -17,6 +17,7 @@ import { mountDetailsPanel } from "./ui/details-panel.js";
 import type { BoxLike, CheckLike, ChoiceFieldLike, FieldLike, FileFieldLike, NoteLike } from "./ui/dom-like.js";
 import { copyText, downloadText } from "./ui/download.js";
 import { mountGridPanel } from "./ui/grid-panel.js";
+import { mountAreaDetails } from "./ui/area-details.js";
 import { mountPlaceDetails } from "./ui/place-details.js";
 import { mountPlaceDialog } from "./ui/place-dialog.js";
 import { domRowFactory, mountProblemsPanel } from "./ui/problems-panel.js";
@@ -164,6 +165,14 @@ function start(): void {
     getDocument: shown,
     commit: (next) => void controller.commit(next),
   });
+  const areaDetails = mountAreaDetails({
+    form: byId("area-form") as unknown as BoxLike,
+    kindField: byId("area-kind") as unknown as FieldLike,
+    deleteButton: button("area-delete"),
+    statusLine,
+    getDocument: shown,
+    commit: (next) => void controller.commit(next),
+  });
   const placeDialog = mountPlaceDialog({
     box: byId("place-dialog") as unknown as BoxLike,
     nameField: byId("place-add-name") as unknown as FieldLike,
@@ -235,6 +244,7 @@ function start(): void {
   hooks.changed = (changedDoc, selection) => {
     details.show(changedDoc, selection);
     placeDetails.show(changedDoc, selection);
+    areaDetails.show(changedDoc, selection);
     if (changedDoc !== lastDoc) {
       lastDoc = changedDoc;
       problems.documentChanged(changedDoc);

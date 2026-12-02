@@ -42,6 +42,7 @@ export const buttons = {
   reverse: "Reverse direction",
   addPlace: "Add place",
   deletePlace: "Delete place",
+  deleteArea: "Delete area",
   gridOn: "Grid on",
   gridOff: "Grid off",
   copySnippet: "Copy snippet",
@@ -64,7 +65,14 @@ export const roadKindNames = {
   corridor: "Corridor",
 } as const;
 
+export const areaKindNames = {
+  mountain: "Mountain",
+  water: "Water",
+  wall: "Wall",
+} as const;
+
 export const fieldLabels = {
+  areaKind: "Kind of area",
   roadKind: "Kind of road",
   width: "Width",
   oneWay: "One way",
@@ -82,7 +90,7 @@ export const toolHints: Record<ToolId, string> = {
   select: "Click to select. Drag to move. Delete removes.",
   road: "Click to add points. Enter finishes. Escape cancels.",
   place: "Click where the place is, then name it. Space uses the cursor.",
-  area: "Click each corner of the area. Press Enter to finish.",
+  area: "Click each corner. Enter or a double click finishes. Escape cancels.",
   block: "Click to drop a block.",
   building: "Click an empty spot to build.",
   picture: "Choose a picture to trace over.",
@@ -105,6 +113,8 @@ export const status = {
   placeRenamed: "Place renamed.",
   placeCategoryChanged: "Place category changed.",
   placeAddCancelled: "No place was added.",
+  areaAdded: "Blocked area added.",
+  areaChanged: "Blocked area changed.",
   nothingToJoin: "No roads cross without a shared point, so nothing was joined.",
   zoomLimitIn: "You can't zoom in any closer.",
   zoomLimitOut: "You can't zoom out any further.",
@@ -324,6 +334,8 @@ export const toolMachineHints: Record<HintCode, string> = {
   "outside-area": "That spot is outside your map. Click inside the border.",
   "road-needs-two-points": "A road needs at least two different points. Keep clicking, or press Escape to stop.",
   "bad-number": editErrors["bad-number"],
+  "area-needs-three-points": "An area needs 3 points. Keep clicking, or press Escape to stop.",
+  "bad-kind": "That kind of area is not known. Choose mountain, water or wall.",
   "name-empty": placeErrors["name-empty"],
   "name-long": placeErrors["name-long"],
   "category-empty": placeErrors["category-empty"],
@@ -410,6 +422,12 @@ export const pageText = {
   placeCategory: fieldLabels.placeCategory,
   addPlace: buttons.addPlace,
   deletePlace: buttons.deletePlace,
+  areaDetails: "Blocked area",
+  areaKind: fieldLabels.areaKind,
+  kindMountain: areaKindNames.mountain,
+  kindWater: areaKindNames.water,
+  kindWall: areaKindNames.wall,
+  deleteArea: buttons.deleteArea,
   newMapTitle: titles.newMap,
   newMapConfirm: "You have changes that are not saved. A new map replaces them. You can still undo this.",
   mapWidth: fieldLabels.mapWidth,

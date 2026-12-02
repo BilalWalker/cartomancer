@@ -152,6 +152,17 @@
           <p id="road-error" role="alert" hidden></p>
           <button type="button" id="road-reverse" data-text="reverse"></button>
         </div>
+        <div id="area-form" role="group" data-label="areaDetails" hidden>
+          <div class="field">
+            <label for="area-kind" data-text="areaKind"></label>
+            <select id="area-kind">
+              <option value="mountain" data-text="kindMountain"></option>
+              <option value="water" data-text="kindWater"></option>
+              <option value="wall" data-text="kindWall"></option>
+            </select>
+          </div>
+          <button type="button" id="area-delete" data-text="deleteArea"></button>
+        </div>
         <div id="place-form" role="group" data-label="placeDetails" hidden>
           <div class="field">
             <label for="place-name" data-text="placeName"></label>
