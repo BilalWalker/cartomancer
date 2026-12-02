@@ -84,6 +84,12 @@ export const blockKindNames = {
   "wall-block": "Wall block",
 } as const;
 
+/** The labels of the kind lists beside the tool hint (not the Details fields). */
+export const chooserLabels = {
+  area: "Kind for new areas",
+  block: "Kind for new blocks",
+} as const;
+
 export const fieldLabels = {
   blockKind: "Kind of block",
   blockWidth: "Width",

@@ -91,6 +91,8 @@ export interface InputDeps {
   announce: TextLike;
   /** The one-line hint near the canvas; shows the hint of the active tool. */
   toolHint?: TextLike;
+  /** Called with the tool state after each render (the kind lists follow the tool). */
+  onState?: (state: ToolState) => void;
   toolButtons: Record<ToolId, ButtonLike>;
   undoButton: ButtonLike;
   redoButton: ButtonLike;
@@ -277,6 +279,7 @@ export function mountInput(canvas: InputCanvas, deps: InputDeps): InputControlle
     if (deps.toolHint !== undefined && deps.toolHint.textContent !== toolHints[state.tool]) {
       deps.toolHint.textContent = toolHints[state.tool];
     }
+    deps.onState?.(state);
     const sel = state.selection;
     const text = sel === null ? (announced === "" ? "" : status.nothingSelected) : selectionText(shown, sel);
     if (text !== announced) {

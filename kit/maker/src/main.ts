@@ -28,6 +28,9 @@ import { browserStorage } from "./ui/storage.js";
 import { mountFirstVisitHint, mountHelpPanel } from "./ui/help-panel.js";
 import type { HelpBodyLike, HelpDocument } from "./ui/help-panel.js";
 import { mountInput } from "./ui/input.js";
+import { mountKindChoosers } from "./ui/kind-choosers.js";
+import type { KindChooserElements } from "./ui/kind-choosers.js";
+import type { ToolState } from "./model/tool-machine.js";
 import { mountNewMapDialog } from "./ui/new-map-dialog.js";
 import { mountOpenPanel } from "./ui/open-panel.js";
 import { mountSavePanel } from "./ui/save-panel.js";
@@ -84,6 +87,7 @@ function start(): void {
     askPlace?: (at: Pt) => void;
     replacing?: () => void;
     openHelp?: () => void;
+    syncKinds?: (state: ToolState) => void;
   } = {};
   const button = (id: string): ButtonLike => byId(id) as unknown as ButtonLike;
   const controller = mountInput(canvas as unknown as InputCanvas, {
@@ -107,10 +111,29 @@ function start(): void {
     undoButton: button("btn-undo"),
     redoButton: button("btn-redo"),
     helpButton: button("btn-help"),
+    onState: (toolState) => hooks.syncKinds?.(toolState),
     onHelp: () => hooks.openHelp?.(),
     onAskPlace: (at) => hooks.askPlace?.(at),
     onChange: (change) => hooks.changed?.(change.doc, change.selection),
   });
+  const chooserParts = (prefix: string): KindChooserElements => ({
+    row: byId(`${prefix}-chooser`) as unknown as BoxLike,
+    labelText: byId(`${prefix}-chooser-label`),
+    list: byId(`${prefix}-chooser-kind`) as unknown as KindChooserElements["list"],
+  });
+  const kindChoosers = mountKindChoosers({
+    area: chooserParts("area"),
+    block: chooserParts("block"),
+    createOption: (value, label) => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = label;
+      return option;
+    },
+    choose: (choice) => controller.choose(choice),
+    focusCanvas: () => canvas.focus(),
+  });
+  hooks.syncKinds = (toolState) => kindChoosers.sync(toolState);
   const makeEngine = (): Engine => new Engine();
   // A map taken from the Autosave is not saved to a file, so it counts as changed.
   const saved = new SavedMark(opened.kind === "restored" ? blankDocument(DEFAULT_SIZE) : doc);
