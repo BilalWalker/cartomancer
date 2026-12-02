@@ -29,6 +29,8 @@ export interface NewMapDeps {
   isDirty: () => boolean;
   /** Replaces the Document. The page makes this one History step. */
   apply: (doc: Document) => void;
+  /** Called after the dialog closes by creating a map or by cancelling. */
+  onClosed: () => void;
 }
 
 export type NewMapStage = "closed" | "form" | "confirm";
@@ -97,12 +99,14 @@ export function mountNewMapDialog(deps: NewMapDeps): NewMapDialog {
     close();
     deps.apply(newDocument(size));
     deps.statusLine.textContent = statusNewMap(size.width, size.height);
+    deps.onClosed();
   };
 
   const cancel = (): void => {
     if (stage === "closed") return;
     close();
     deps.statusLine.textContent = statusNewMapCancelled;
+    deps.onClosed();
   };
 
   deps.openButton.addEventListener("click", open);

@@ -144,7 +144,7 @@ test("a full session with the keyboard alone: new map, road, place, area, block,
   await expect(page.locator("#status-line")).toContainText("600");
 
   // The keyboard cursor starts in the middle (300, 200); the arrow step is 10, with Shift 100.
-  await page.focus("#editor-canvas");
+  await expect(page.locator("#editor-canvas")).toBeFocused();
   await page.keyboard.press("r");
   await page.keyboard.press("Shift+ArrowLeft");
   await page.keyboard.press("Shift+ArrowLeft");

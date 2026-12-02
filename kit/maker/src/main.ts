@@ -182,6 +182,7 @@ function start(): void {
     statusLine,
     isDirty: () => saved.isDirty(present()),
     apply: replaceDocument,
+    onClosed: () => byId("editor-canvas").focus(),
   });
   mountSavePanel({
     saveButton: button("btn-save"),

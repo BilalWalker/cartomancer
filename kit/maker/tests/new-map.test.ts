@@ -82,11 +82,13 @@ function setup(dirty: boolean) {
     statusLine: { textContent: "" as string | null },
     applied: [] as Document[],
     dirty,
+    closed: { count: 0 },
   };
   const dialog = mountNewMapDialog({
     ...t,
     isDirty: () => t.dirty,
     apply: (doc) => void t.applied.push(doc),
+    onClosed: () => void (t.closed.count += 1),
   });
   return { ...t, dialog };
 }
@@ -105,6 +107,20 @@ describe("New map dialog", () => {
     expect(t.discardButton.hidden).toBe(true);
     expect(t.createButton.hidden).toBe(false);
     expect(t.openButton.attributes["aria-expanded"]).toBe("true");
+  });
+
+  it("calls onClosed on create and on cancel, not on refused input", () => {
+    const t = setup(false);
+    t.openButton.click();
+    t.heightField.value = "5000";
+    t.createButton.click();
+    expect(t.closed.count).toBe(0);
+    t.heightField.value = "300";
+    t.createButton.click();
+    expect(t.closed.count).toBe(1);
+    t.openButton.click();
+    t.cancelButton.click();
+    expect(t.closed.count).toBe(2);
   });
 
   it("names the wrong field, keeps the Document and stays open", () => {
