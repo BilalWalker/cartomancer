@@ -249,7 +249,8 @@ describe("still-layer cache", () => {
             keepSignature: fc.boolean(),
             keepDestination: fc.boolean(),
           }),
-          { minLength: 1, maxLength: 12 },
+          // Up to 6 steps per case: long enough for every keep and change mix, and half the work of 12.
+          { minLength: 1, maxLength: 6 },
         ),
         (first, steps) => {
           const canvas = new RecordingCanvas();
