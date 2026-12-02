@@ -4,17 +4,19 @@ import { stepCar } from "./car";
 import type { Car } from "./car";
 import { insideBlockedArea, insideExtent, mapExtent } from "./blocked";
 import type { Extent } from "./blocked";
-import { roadSurface } from "./surface";
+import { makeSurfaceIndex, roadSurfaceAt } from "./surface";
+import type { SurfaceIndex } from "./surface";
 
-/** The map the car drives on, with the extent computed once. */
+/** The map the car drives on, with the extent and the road lookup computed once. */
 export interface DriveWorld {
   readonly map: EngineMap;
   readonly extent: Extent;
+  readonly surfaces: SurfaceIndex;
 }
 
 /** Build a DriveWorld. Call once per map, not once per step. */
 export function makeDriveWorld(map: EngineMap): DriveWorld {
-  return { map, extent: mapExtent(map) };
+  return { map, extent: mapExtent(map), surfaces: makeSurfaceIndex(map) };
 }
 
 /**
@@ -35,7 +37,7 @@ export function driveStep(
   controls: Controls,
   dtMs: number,
 ): Car {
-  const surface = roadSurface(world.map, car);
+  const surface = roadSurfaceAt(world.surfaces, car);
   const next = stepCar(car, controls, dtMs, surface);
   if (!insideExtent(world.extent, next) || insideBlockedArea(world.map, next)) {
     return { x: car.x, y: car.y, headingDegrees: car.headingDegrees, speed: 0 };
