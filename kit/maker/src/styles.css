@@ -299,7 +299,25 @@ input[aria-invalid="true"] {
   gap: 0.5rem;
 }
 
+#autosave-open-note,
+#autosave-refused {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border-bottom: 2px solid var(--maker-amber);
+  color: var(--maker-amber);
+}
+
+#autosave-ignore {
+  margin: 0.5rem 1rem;
+}
+
+#autosave-saved {
+  margin: 0;
+  color: var(--maker-ink-soft);
+}
+
 #new-dialog,
+#start-over-dialog,
 #place-dialog {
   display: flex;
   flex-direction: column;

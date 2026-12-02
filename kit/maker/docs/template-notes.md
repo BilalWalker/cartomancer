@@ -11,8 +11,12 @@ the maker's own state.
 - `getDocumentCounts`, `getSelection`, `getTool`, `getProblems`,
   `getHistoryDepth`: filled from the maker's own state (Document, tool
   machine, Problems panel, History). Nothing from the kit was needed.
-- `getAutosaveStatus`: cannot be filled yet. Autosave arrives in Stage 4.
-  The probe returns `{ available: false, note }`. Not promised until then.
+- `getAutosaveStatus`: filled since task 10.2, from the Autosave panel:
+  `{ available: true, savedAtMs, pending, refused, opened }`. `savedAtMs` is
+  the time of the last successful write (or of the copy found on opening),
+  `pending` is true while a change waits for the 1000 ms pause, `refused` is
+  true after the browser refused a write, and `opened` is `none`, `restored`,
+  `unreadable` or `unknown-version`. Nothing from the kit was needed.
 - `getTry`: filled since task 8.2, from the Try_It panel and its `TrySession`:
   `start`, `destination` (a Place id or a point, or null), `routeLength`
   (`getRoute().lengthWorldUnits`, or null when there is no route),

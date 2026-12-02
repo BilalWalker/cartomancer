@@ -23,6 +23,8 @@ import { mountPlaceDetails } from "./ui/place-details.js";
 import { mountPlaceDialog } from "./ui/place-dialog.js";
 import { domRowFactory, mountProblemsPanel } from "./ui/problems-panel.js";
 import type { ListLike, RowFactoryDocument } from "./ui/problems-panel.js";
+import { mountAutosavePanel, readKept } from "./ui/autosave-panel.js";
+import { browserStorage } from "./ui/storage.js";
 import { mountInput } from "./ui/input.js";
 import { mountNewMapDialog } from "./ui/new-map-dialog.js";
 import { mountOpenPanel } from "./ui/open-panel.js";
@@ -62,7 +64,9 @@ function start(): void {
 
   // The editor canvas, showing an empty Document. The input comes first, so
   // that it decides on pointer-down whether a drag pans (see input.ts).
-  const doc = blankDocument(DEFAULT_SIZE);
+  const storage = browserStorage(window);
+  const opened = readKept(storage, new Engine());
+  const doc = opened.kind === "restored" ? opened.doc : blankDocument(DEFAULT_SIZE);
   const canvas = byId("editor-canvas");
   let editor: MountedEditor | undefined;
   // The panels are made after the input, which reports to them through this.
@@ -100,13 +104,39 @@ function start(): void {
     onChange: (change) => hooks.changed?.(change.doc, change.selection),
   });
   const makeEngine = (): Engine => new Engine();
-  const saved = new SavedMark(doc);
+  // A map taken from the Autosave is not saved to a file, so it counts as changed.
+  const saved = new SavedMark(opened.kind === "restored" ? blankDocument(DEFAULT_SIZE) : doc);
   const present = (): Document => controller.history.present;
   const replaceDocument = (next: Document): void => {
     hooks.replacing?.();
     controller.commit(next, { clearSelection: true, fit: true });
     saved.mark(controller.history.present);
   };
+
+  const autosave = mountAutosavePanel({
+    scheduler: browserScheduler(window),
+    storage,
+    now: () => Date.now(),
+    clock: (ms) => new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+    opened,
+    openNote: byId("autosave-open-note") as unknown as NoteLike,
+    ignoreButton: byId("autosave-ignore") as unknown as ButtonLike & { hidden: boolean },
+    savedLine: byId("autosave-saved") as unknown as NoteLike,
+    refusedLine: byId("autosave-refused") as unknown as NoteLike,
+    startOverButton: button("btn-start-over"),
+    startOverBox: byId("start-over-dialog") as unknown as BoxLike,
+    startOverQuestion: byId("start-over-question") as unknown as NoteLike,
+    startOverYes: button("start-over-yes"),
+    startOverCancel: button("start-over-cancel"),
+    statusLine,
+    getDocument: present,
+    startOver: () => {
+      hooks.replacing?.();
+      controller.commit(blankDocument(present().size), { clearSelection: true });
+    },
+    ignore: () => replaceDocument(blankDocument(DEFAULT_SIZE)),
+  });
+  window.addEventListener("pagehide", () => autosave.flush());
 
   mountNewMapDialog({
     box: byId("new-dialog") as unknown as BoxLike,
@@ -262,6 +292,7 @@ function start(): void {
     blockDetails.show(changedDoc, selection);
     if (changedDoc !== lastDoc) {
       lastDoc = changedDoc;
+      autosave.documentChanged(changedDoc);
       problems.documentChanged(changedDoc);
       tryPanel.documentChanged(changedDoc);
     }
@@ -287,6 +318,7 @@ function start(): void {
     getTool: () => controller.state.tool,
     getProblems: () => problems.problems,
     getHistory: () => controller.history,
+    getAutosave: () => autosave.status(),
     getTry: () => tryPanel.probe(),
   });
   lastDoc = doc;

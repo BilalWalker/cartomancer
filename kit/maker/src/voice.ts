@@ -40,6 +40,9 @@ export const buttons = {
   cancel: "Cancel",
   create: "Create map",
   discard: "Start a new map",
+  startOver: "Start over",
+  startOverYes: "Yes, start over",
+  ignoreAutosave: "Start with an empty map instead",
   joinCrossings: "Join crossings",
   reverse: "Reverse direction",
   addPlace: "Add place",
@@ -415,7 +418,24 @@ export const autosaveText = {
     "The work kept from your last visit could not be read, so you start with an empty map. The kept copy is left as it is.",
   unknownVersion:
     "The work kept from your last visit was written by another version of the maker, so you start with an empty map. The kept copy is left as it is.",
-  restored: "Your work from your last visit was opened.",
+  restored: "We found your last map and opened it.",
+  /** The "last saved" line; `clock` is the time of day as the person reads it. */
+  lastSaved: (clock: string): string => `Last saved in this browser at ${clock}.`,
+  /** The dialog title and question of "Start over". */
+  startOverTitle: "Start over",
+  startOverQuestion: (counts: { roads: number; places: number; areas: number; props: number }): string => {
+    const part = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
+    const list = [
+      part(counts.roads, "road", "roads"),
+      part(counts.places, "place", "places"),
+      part(counts.areas, "blocked area", "blocked areas"),
+      part(counts.props, "prop", "props"),
+    ].join(", ");
+    return `Start over removes everything on this map (${list}). The map keeps its size. You can still undo this.`;
+  },
+  startedOver: "The map is empty again. Undo brings your work back.",
+  startOverCancelled: "You kept your map as it was.",
+  ignored: "You started with an empty map. Undo brings the kept map back.",
 } as const;
 
 // --- page shell --------------------------------------------------------------
@@ -486,6 +506,10 @@ export const pageText = {
   mapHeight: fieldLabels.mapHeight,
   create: buttons.create,
   discard: buttons.discard,
+  startOver: buttons.startOver,
+  startOverTitle: autosaveText.startOverTitle,
+  startOverYes: buttons.startOverYes,
+  ignoreAutosave: buttons.ignoreAutosave,
   cancel: buttons.cancel,
   saveTitle: titles.save,
   fileName: fieldLabels.fileName,
@@ -571,8 +595,6 @@ export function snippet(fileName: string): string {
   ].join("\n");
 }
 
-/** Test probe: parts that do not exist yet. */
-export const probeAutosaveNotAvailable = "Autosave is not available yet.";
 
 // --- try it ---------------------------------------------------------------------
 

@@ -3,6 +3,7 @@ import { blankDocument } from "../src/model/blank";
 import { History } from "../src/model/history";
 import type { Document, ItemRef, Problem } from "../src/model/types";
 import { installProbe, wantsProbe } from "../src/test-probe";
+import type { AutosaveStatus } from "../src/ui/autosave-panel";
 import type { TryProbeData } from "../src/ui/try-panel";
 import type { ProbeSources, ProbeTarget } from "../src/test-probe";
 
@@ -17,6 +18,8 @@ const tryData: TryProbeData = {
   viewShown: true,
 };
 
+const autosaveData: AutosaveStatus = { available: true, savedAtMs: 5, pending: false, refused: false, opened: "none" };
+
 function stubSources(): { sources: ProbeSources; history: History<Document>; problems: Problem[]; sel: { ref: ItemRef | null } } {
   const history = new History(blankDocument({ width: 200, height: 100 }));
   const problems: Problem[] = [];
@@ -27,6 +30,7 @@ function stubSources(): { sources: ProbeSources; history: History<Document>; pro
     getTool: () => "road",
     getProblems: () => problems,
     getHistory: () => ({ undoDepth: history.undoDepth, redoDepth: history.redoDepth }),
+    getAutosave: () => autosaveData,
     getTry: () => tryData,
   };
   return { sources, history, problems, sel };
@@ -73,7 +77,7 @@ describe("test probe", () => {
     expect(probe.getProblems()).toHaveLength(1);
     expect(probe.getHistoryDepth()).toEqual({ undo: 1, redo: 0 });
 
-    expect(probe.getAutosaveStatus()).toMatchObject({ available: false });
+    expect(probe.getAutosaveStatus()).toEqual(autosaveData);
     expect(probe.getTry()).toEqual(tryData);
     expect("getCamera" in probe).toBe(false);
   });

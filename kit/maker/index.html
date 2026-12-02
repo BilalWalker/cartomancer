@@ -11,6 +11,7 @@
       <h1 data-text="title"></h1>
       <div id="file-actions" role="group" data-label="title">
         <button type="button" id="btn-new" data-text="newMap"></button>
+        <button type="button" id="btn-start-over" data-text="startOver" aria-expanded="false"></button>
         <button type="button" id="btn-open" data-text="open"></button>
         <button type="button" id="btn-save" data-text="save"></button>
         <button type="button" id="btn-undo" data-text="undo"></button>
@@ -23,6 +24,19 @@
     <p id="open-notes" aria-live="polite" hidden></p>
 
     <p id="narrow-note" data-text="narrowNote" hidden></p>
+
+    <p id="autosave-open-note" role="status" hidden></p>
+    <button type="button" id="autosave-ignore" data-text="ignoreAutosave" hidden></button>
+    <p id="autosave-refused" role="alert" hidden></p>
+
+    <section id="start-over-dialog" role="group" aria-labelledby="start-over-title" hidden>
+      <h2 id="start-over-title" data-text="startOverTitle"></h2>
+      <p id="start-over-question"></p>
+      <div class="actions">
+        <button type="button" id="start-over-yes" data-text="startOverYes"></button>
+        <button type="button" id="start-over-cancel" data-text="cancel"></button>
+      </div>
+    </section>
 
     <section id="new-dialog" role="group" aria-labelledby="new-title" hidden>
       <h2 id="new-title" data-text="newMapTitle"></h2>
@@ -233,6 +247,7 @@
 
     <footer id="page-footer">
       <p id="status-line" role="status" data-text="statusReady"></p>
+      <p id="autosave-saved" hidden></p>
       <p id="selection-announce" class="visually-hidden" aria-live="polite"></p>
     </footer>
     <script type="module" src="./src/main.ts"></script>
