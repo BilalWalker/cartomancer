@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Engine, isNoUsableRoad, snapToRoad } from "@kit/index.js";
 import type { MapFile } from "@kit/index.js";
+import { partSegmentDistance, type BuildingPart } from "../src/building-generator.js";
 import { DEPOT_ID, WORLD_HEIGHT, WORLD_WIDTH, layout } from "../src/city-layout.js";
 
 function loadLayout(): Engine {
@@ -80,13 +81,25 @@ describe("city areas and props", () => {
     }
   });
 
-  it("keeps props off the road centres", () => {
+  it("keeps props off the roads", () => {
     const map = loadLayout().getMap()!;
+    const nodes = new Map(map.nodes.map((n) => [n.id, n]));
     for (const p of layout.props) {
-      const snapped = snapToRoad(map, p);
-      if (!isNoUsableRoad(snapped)) {
-        const gap = Math.hypot(snapped.x - p.x, snapped.y - p.y);
-        expect(gap).toBeGreaterThan(Math.max(p.width, p.height) / 2 + 5);
+      if (p.kind === "tree") {
+        // A tree is small and round: its centre stays clear of the nearest road centre.
+        const snapped = snapToRoad(map, p);
+        if (!isNoUsableRoad(snapped)) {
+          const gap = Math.hypot(snapped.x - p.x, snapped.y - p.y);
+          expect(gap).toBeGreaterThan(Math.max(p.width, p.height) / 2 + 5);
+        }
+        continue;
+      }
+      // A building part is a turned rectangle: its footprint, measured at its
+      // own angle, stays at least 1 unit clear of every road's edge.
+      const part = { ...p, blockHeight: p.blockHeight ?? 0 } as BuildingPart;
+      for (const road of map.roads) {
+        const gap = partSegmentDistance(part, nodes.get(road.fromNodeId)!, nodes.get(road.toNodeId)!);
+        expect(gap).toBeGreaterThanOrEqual(road.width / 2 + 1);
       }
     }
   });

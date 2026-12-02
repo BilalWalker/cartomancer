@@ -3,14 +3,16 @@ import { describe, expect, it } from "vitest";
 import {
   buildBuildings,
   ENVELOPE,
+  partHitsPolygon,
   partRect,
+  partSegmentDistance,
   SHAPE_FAMILIES,
   type BuildingPart,
   type BuildingSite,
   type GeneratedBuilding,
   type ShapeFamily,
 } from "../src/building-generator";
-import { GRID_COLUMNS, GRID_ROWS, layout, MARGIN_Y, SPACING } from "../src/city-layout";
+import { buildSites, GRID_COLUMNS, GRID_ROWS, layout, MARGIN_Y, SPACING } from "../src/city-layout";
 
 /** Sites on the town's street blocks, without the cells the lake and ridge touch. */
 function townSites(): BuildingSite[] {
@@ -143,9 +145,67 @@ describe("building generator output", () => {
   });
 
   it("keeps every part off blocked areas and road widths on the town layout", () => {
+    // The town's own sites: they are turned with the bent streets around them.
+    const sites = buildSites();
     const context = { nodes: layout.nodes, roads: layout.roads, blockedAreas: layout.blockedAreas };
-    const checked = buildBuildings(SITES, 1, context);
-    expect(checked.length).toBe(SITES.length);
+    const checked = buildBuildings(sites, 1, context);
+    expect(checked.length).toBe(sites.length);
+    const nodes = new Map(layout.nodes.map((n) => [n.id, n]));
+    for (const building of checked) {
+      for (const part of building.parts) {
+        for (const area of layout.blockedAreas) expect(partHitsPolygon(part, area.polygon)).toBe(false);
+        for (const road of layout.roads) {
+          const gap = partSegmentDistance(part, nodes.get(road.fromNodeId)!, nodes.get(road.toNodeId)!);
+          expect(gap).toBeGreaterThanOrEqual(road.width / 2 + 1);
+        }
+      }
+    }
+  });
+
+  it("turns a building by any angle around its site and measures its footprint there", () => {
+    const part: BuildingPart = {
+      id: "p", kind: "building", x: 100, y: 100, width: 40, height: 20, rotationDegrees: 30, blockHeight: 10,
+    };
+    // A point on the part's long axis, 5 beyond its short side, is 5 away.
+    const rad = (30 * Math.PI) / 180;
+    const along = { x: 100 + 25 * Math.cos(rad), y: 100 + 25 * Math.sin(rad) };
+    expect(partSegmentDistance(part, along, along)).toBeCloseTo(5, 9);
+    // A point across the short axis, 4 beyond the long side, is 4 away.
+    const across = { x: 100 - 14 * Math.sin(rad), y: 100 + 14 * Math.cos(rad) };
+    expect(partSegmentDistance(part, across, across)).toBeCloseTo(4, 9);
+    // A segment through the centre meets it; a small square over one corner hits it.
+    expect(partSegmentDistance(part, { x: 60, y: 100 }, { x: 140, y: 100 })).toBe(0);
+    const corner = { x: 100 + 20 * Math.cos(rad) - 10 * Math.sin(rad), y: 100 + 20 * Math.sin(rad) + 10 * Math.cos(rad) };
+    const square = [
+      { x: corner.x - 1, y: corner.y - 1 },
+      { x: corner.x + 1, y: corner.y - 1 },
+      { x: corner.x + 1, y: corner.y + 1 },
+      { x: corner.x - 1, y: corner.y + 1 },
+    ];
+    expect(partHitsPolygon(part, square)).toBe(true);
+    expect(partHitsPolygon(part, square.map((q) => ({ x: q.x + 30, y: q.y + 30 })))).toBe(false);
+  });
+
+  it("keeps the parts of a turned building joined as in the upright one", () => {
+    const upright: BuildingSite = { id: "s", cx: 500, cy: 500, rotationDegrees: 0 };
+    const turned: BuildingSite = { ...upright, rotationDegrees: 17.3 };
+    for (let seed = 1; seed <= 20; seed += 1) {
+      const [a] = buildBuildings([upright], seed);
+      const [b] = buildBuildings([turned], seed);
+      expect(b!.parts.length).toBe(a!.parts.length);
+      const rad = (17.3 * Math.PI) / 180;
+      b!.parts.forEach((part, i) => {
+        const ref = a!.parts[i]!;
+        expect(part.width).toBe(ref.width);
+        expect(part.height).toBe(ref.height);
+        expect(part.rotationDegrees).toBe(17.3);
+        // The centre is the upright centre turned about the site, to 0.1 unit.
+        const dx = ref.x - 500;
+        const dy = ref.y - 500;
+        expect(Math.abs(part.x - (500 + dx * Math.cos(rad) - dy * Math.sin(rad)))).toBeLessThanOrEqual(0.051);
+        expect(Math.abs(part.y - (500 + dx * Math.sin(rad) + dy * Math.cos(rad)))).toBeLessThanOrEqual(0.051);
+      });
+    }
   });
 
   it("leaves out a building that cannot be placed clear of a blocked area", () => {

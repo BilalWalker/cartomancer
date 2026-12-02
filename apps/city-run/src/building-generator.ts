@@ -23,7 +23,8 @@ export interface BuildingSite {
   /** Centre of the street block the building stands in. */
   cx: number;
   cy: number;
-  rotationDegrees: 0 | 90;
+  /** Any angle. 0 and 90 are placed exactly; other angles are rounded to 0.1 unit. */
+  rotationDegrees: number;
 }
 
 export interface GeneratedBuilding {
@@ -147,7 +148,21 @@ const FAMILY_BUILDERS: Record<ShapeFamily, (d: readonly number[]) => LocalBox[]>
   "stepped-roof": shapeStepped,
 };
 
-/** Turns local boxes into parts at the site: mirrored or not, rotated 0 or 90. */
+/** A local offset turned by the site's angle. Quarter turns stay exact. */
+function turn(lx: number, ly: number, degrees: number): Point2 {
+  const quarter = ((degrees % 360) + 360) % 360;
+  if (quarter === 0) return { x: lx, y: ly };
+  if (quarter === 90) return { x: -ly, y: lx };
+  if (quarter === 180) return { x: -lx, y: -ly };
+  if (quarter === 270) return { x: ly, y: -lx };
+  const rad = (degrees * Math.PI) / 180;
+  return {
+    x: round1(lx * Math.cos(rad) - ly * Math.sin(rad)),
+    y: round1(lx * Math.sin(rad) + ly * Math.cos(rad)),
+  };
+}
+
+/** Turns local boxes into parts at the site: mirrored or not, turned by the site's angle. */
 function placeBoxes(
   boxes: readonly LocalBox[],
   site: BuildingSite,
@@ -157,8 +172,7 @@ function placeBoxes(
   return boxes.map((box, index) => {
     const lx = mirror ? -box.x : box.x;
     const ly = box.y;
-    const wx = site.rotationDegrees === 90 ? -ly : lx;
-    const wy = site.rotationDegrees === 90 ? lx : ly;
+    const { x: wx, y: wy } = turn(lx, ly, site.rotationDegrees);
     const height = clampHeight(box.height);
     return {
       id: `${buildingId}-${index}`,
@@ -188,7 +202,9 @@ function simplePart(site: BuildingSite, d: readonly number[]): BuildingPart {
   };
 }
 
-// ---- placement checks (axis-aligned, because parts turn by 0 or 90 only) ----
+// ---- placement checks ----
+// A part may be turned by any angle. The checks move the road or the area
+// into the part's own frame, where its footprint is an upright rectangle.
 
 interface Rect {
   minX: number;
@@ -197,7 +213,7 @@ interface Rect {
   maxY: number;
 }
 
-/** The part's footprint in the world. */
+/** The part's footprint in the world, for a part turned by 0, 90, 180 or 270 degrees. */
 export function partRect(part: BuildingPart): Rect {
   const turned = Math.abs(part.rotationDegrees) % 180 === 90;
   const halfW = (turned ? part.height : part.width) / 2;
@@ -283,17 +299,41 @@ export function segmentRectDistance(a: Point2, b: Point2, r: Rect): number {
   return best;
 }
 
+/** A world point seen from the part: its centre is the origin, its sides are upright. */
+function toPartFrame(part: BuildingPart, p: Point2): Point2 {
+  const rad = (-part.rotationDegrees * Math.PI) / 180;
+  const dx = p.x - part.x;
+  const dy = p.y - part.y;
+  return { x: dx * Math.cos(rad) - dy * Math.sin(rad), y: dx * Math.sin(rad) + dy * Math.cos(rad) };
+}
+
+function partFrameRect(part: BuildingPart): Rect {
+  return { minX: -part.width / 2, minY: -part.height / 2, maxX: part.width / 2, maxY: part.height / 2 };
+}
+
+/** Smallest distance between a part's footprint and a segment (0 when they meet), at any angle. */
+export function partSegmentDistance(part: BuildingPart, a: Point2, b: Point2): number {
+  return segmentRectDistance(toPartFrame(part, a), toPartFrame(part, b), partFrameRect(part));
+}
+
+/** True when a part's footprint and a polygon share any area or boundary, at any angle. */
+export function partHitsPolygon(part: BuildingPart, polygon: readonly Point2[]): boolean {
+  return rectHitsPolygon(
+    partFrameRect(part),
+    polygon.map((p) => toPartFrame(part, p)),
+  );
+}
+
 function partIsClear(part: BuildingPart, context: PlacementContext): boolean {
-  const rect = partRect(part);
   for (const area of context.blockedAreas) {
-    if (rectHitsPolygon(rect, area.polygon)) return false;
+    if (partHitsPolygon(part, area.polygon)) return false;
   }
   const byId = new Map(context.nodes.map((n) => [n.id, n]));
   for (const road of context.roads) {
     const from = byId.get(road.fromNodeId);
     const to = byId.get(road.toNodeId);
     if (from === undefined || to === undefined) continue;
-    if (segmentRectDistance(from, to, rect) < road.width / 2 + ROAD_MARGIN) return false;
+    if (partSegmentDistance(part, from, to) < road.width / 2 + ROAD_MARGIN) return false;
   }
   return true;
 }

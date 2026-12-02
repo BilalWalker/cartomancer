@@ -1,4 +1,5 @@
-// Data for the invented town: a 13 by 9 grid of nodes with a ring road.
+// Data for the invented town: 13 by 9 crossings with a ring road, laid out on
+// a grid and then bent, so the streets curve instead of running dead straight.
 // Streets carry no names. Places, areas and props sit in blocks between streets.
 import type {
   BlockedAreaData,
@@ -22,8 +23,30 @@ export const GRID_COLUMNS = 13;
 export const GRID_ROWS = 9;
 export const SPACING = 100;
 export const MARGIN_Y = 50;
-export const WORLD_WIDTH = (GRID_COLUMNS - 1) * SPACING;
+/** Room left and right of the grid for the bend to swing into. */
+export const MARGIN_X = 40;
+export const WORLD_WIDTH = (GRID_COLUMNS - 1) * SPACING + 2 * MARGIN_X;
 export const WORLD_HEIGHT = (GRID_ROWS - 1) * SPACING + 2 * MARGIN_Y;
+
+/** Each street between two crossings is cut into this many short pieces. */
+export const PIECES_PER_STREET = 4;
+
+/**
+ * The bend. A point of the straight grid plan (x from 0 to 1200, y from 50
+ * to 850) moves sideways by a slow wave along y and a diagonal ripple, and
+ * up or down by a slow wave along x. The waves are long compared with one
+ * street piece, so two pieces in a row differ by a few degrees at most and
+ * guidance still reads a curving street as "straight on".
+ */
+export function bend(x: number, y: number): { x: number; y: number } {
+  const dx = 24 * Math.sin((2 * Math.PI * y) / 760 + 0.6) + 9 * Math.sin((2 * Math.PI * (x + y)) / 540);
+  const dy = 22 * Math.sin((2 * Math.PI * x) / 880 + 1.1) + 8 * Math.sin((2 * Math.PI * (x - y)) / 610);
+  return { x: round1(MARGIN_X + x + dx), y: round1(y + dy) };
+}
+
+function round1(value: number): number {
+  return Math.round(value * 10) / 10;
+}
 
 export const MAIN_WIDTH = 10;
 export const SIDE_WIDTH = 7;
@@ -78,26 +101,82 @@ function makeRoad(
   return road;
 }
 
-function buildNodes(): NodeData[] {
+/** The crossing ids of a street piece chain: crossing, inner points, crossing. */
+function chainIds(from: string, to: string): string[] {
+  const ids = [from];
+  for (let k = 1; k < PIECES_PER_STREET; k += 1) ids.push(`${from}~${to}~${k}`);
+  ids.push(to);
+  return ids;
+}
+
+interface PlanStreet {
+  road: RoadData;
+  fromCol: number;
+  fromRow: number;
+  toCol: number;
+  toRow: number;
+}
+
+function planStreets(): PlanStreet[] {
+  const streets: PlanStreet[] = [];
+  for (let row = 0; row < GRID_ROWS; row += 1) {
+    for (let col = 0; col < GRID_COLUMNS - 1; col += 1) {
+      streets.push({ road: makeRoad(col, row, col + 1, row, true), fromCol: col, fromRow: row, toCol: col + 1, toRow: row });
+    }
+  }
+  for (let row = 0; row < GRID_ROWS - 1; row += 1) {
+    for (let col = 0; col < GRID_COLUMNS; col += 1) {
+      streets.push({ road: makeRoad(col, row, col, row + 1, false), fromCol: col, fromRow: row, toCol: col, toRow: row + 1 });
+    }
+  }
+  return streets;
+}
+
+function planPoint(col: number, row: number): { x: number; y: number } {
+  return { x: col * SPACING, y: MARGIN_Y + row * SPACING };
+}
+
+function buildNodes(streets: readonly PlanStreet[]): NodeData[] {
   const nodes: NodeData[] = [];
   for (let row = 0; row < GRID_ROWS; row += 1) {
     for (let col = 0; col < GRID_COLUMNS; col += 1) {
-      nodes.push({ id: nodeId(col, row), x: col * SPACING, y: MARGIN_Y + row * SPACING });
+      const p = planPoint(col, row);
+      nodes.push({ id: nodeId(col, row), ...bend(p.x, p.y) });
+    }
+  }
+  // Inner points of every street, placed on the bent line between its crossings.
+  for (const street of streets) {
+    const a = planPoint(street.fromCol, street.fromRow);
+    const b = planPoint(street.toCol, street.toRow);
+    const ids = chainIds(nodeId(street.fromCol, street.fromRow), nodeId(street.toCol, street.toRow));
+    for (let k = 1; k < PIECES_PER_STREET; k += 1) {
+      const t = k / PIECES_PER_STREET;
+      nodes.push({ id: ids[k] as string, ...bend(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t) });
     }
   }
   return nodes;
 }
 
-function buildRoads(): RoadData[] {
+/**
+ * Every street becomes a chain of short pieces. The first piece keeps the
+ * street's own id; the others add "~1", "~2" and so on. A one-way street
+ * written against the grid direction keeps its direction piece by piece.
+ */
+function buildRoads(streets: readonly PlanStreet[]): RoadData[] {
   const roads: RoadData[] = [];
-  for (let row = 0; row < GRID_ROWS; row += 1) {
-    for (let col = 0; col < GRID_COLUMNS - 1; col += 1) {
-      roads.push(makeRoad(col, row, col + 1, row, true));
-    }
-  }
-  for (let row = 0; row < GRID_ROWS - 1; row += 1) {
-    for (let col = 0; col < GRID_COLUMNS; col += 1) {
-      roads.push(makeRoad(col, row, col, row + 1, false));
+  for (const street of streets) {
+    const gridFrom = nodeId(street.fromCol, street.fromRow);
+    const gridTo = nodeId(street.toCol, street.toRow);
+    const reversed = street.road.fromNodeId !== gridFrom;
+    const ids = chainIds(gridFrom, gridTo);
+    if (reversed) ids.reverse();
+    for (let k = 0; k < PIECES_PER_STREET; k += 1) {
+      roads.push({
+        ...street.road,
+        id: k === 0 ? street.road.id : `${street.road.id}~${k}`,
+        fromNodeId: ids[k] as string,
+        toNodeId: ids[k + 1] as string,
+      });
     }
   }
   return roads;
@@ -106,8 +185,11 @@ function buildRoads(): RoadData[] {
 /** Id of the place where every run starts. */
 export const DEPOT_ID = "depot";
 
-/** Invented places. Each sits beside a street, within 15 units of its centre. */
-const PLACES: PlaceData[] = [
+/**
+ * Invented places, written on the straight grid plan. Each sits beside a
+ * street, within 15 units of its centre; the bend moves it with its street.
+ */
+const PLAN_PLACES: PlaceData[] = [
   { id: "depot", name: "Depot Yard", category: "depot", x: 606, y: 458 },
   { id: "lantern-market", name: "Lantern Market", category: "shop", x: 300, y: 358 },
   { id: "copper-kettle", name: "Copper Kettle", category: "food", x: 500, y: 242 },
@@ -131,7 +213,7 @@ const PLACES: PlaceData[] = [
  * and a ridge in the north-east that closes one crossing. Neither holds a
  * place, and the ring road stays whole.
  */
-const BLOCKED_AREAS: BlockedAreaData[] = [
+const PLAN_BLOCKED_AREAS: BlockedAreaData[] = [
   {
     id: "lake",
     kind: "water",
@@ -157,24 +239,42 @@ const BLOCKED_AREAS: BlockedAreaData[] = [
   },
 ];
 
+const PLACES: PlaceData[] = PLAN_PLACES.map((p) => ({ ...p, ...bend(p.x, p.y) }));
+const BLOCKED_AREAS: BlockedAreaData[] = PLAN_BLOCKED_AREAS.map((a) => ({
+  ...a,
+  polygon: a.polygon.map((pt) => bend(pt.x, pt.y)),
+}));
+
 /** Blocks (columns 0 to 11, rows 0 to 7) that the lake or ridge touches. */
 const NO_PROP_BLOCKS = new Set<string>(["1-3", "1-4", "10-0", "10-1", "11-0", "11-1"]);
 
 /** Seed of the building generator. Changing it changes the town's buildings. */
 export const CITY_SEED = 1;
 
-/** One site per street block that the lake and ridge leave free. */
-function buildSites(): BuildingSite[] {
+/** The way the plan's x direction points after the bend at a plan point, in degrees. */
+function streetAngle(x: number, y: number): number {
+  const a = bend(x - 10, y);
+  const b = bend(x + 10, y);
+  return round1((Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI);
+}
+
+/**
+ * One site per street block that the lake and ridge leave free. A building
+ * turns with the streets around its block, so it faces them squarely.
+ */
+export function buildSites(): BuildingSite[] {
   const sites: BuildingSite[] = [];
   for (let row = 0; row < GRID_ROWS - 1; row += 1) {
     for (let col = 0; col < GRID_COLUMNS - 1; col += 1) {
       if (NO_PROP_BLOCKS.has(`${col}-${row}`)) continue;
       sites.push({
         id: `building-${col}-${row}`,
-        // Centre of the block between four streets.
-        cx: col * SPACING + SPACING / 2,
-        cy: MARGIN_Y + row * SPACING + SPACING / 2,
-        rotationDegrees: (col + row) % 2 === 0 ? 0 : 90,
+        // Centre of the block between four streets, moved with the bend.
+        cx: bend(col * SPACING + SPACING / 2, MARGIN_Y + row * SPACING + SPACING / 2).x,
+        cy: bend(col * SPACING + SPACING / 2, MARGIN_Y + row * SPACING + SPACING / 2).y,
+        rotationDegrees:
+          ((col + row) % 2 === 0 ? 0 : 90) +
+          streetAngle(col * SPACING + SPACING / 2, MARGIN_Y + row * SPACING + SPACING / 2),
       });
     }
   }
@@ -190,8 +290,7 @@ function buildTrees(): PropData[] {
         trees.push({
           id: `tree-${col}-${row}`,
           kind: "tree",
-          x: col * SPACING + SPACING / 2 + 32,
-          y: MARGIN_Y + row * SPACING + SPACING / 2 + 32,
+          ...bend(col * SPACING + SPACING / 2 + 32, MARGIN_Y + row * SPACING + SPACING / 2 + 32),
           width: 12,
           height: 12,
           rotationDegrees: 0,
@@ -202,8 +301,9 @@ function buildTrees(): PropData[] {
   return trees;
 }
 
-const NODES = buildNodes();
-const ROADS = buildRoads();
+const STREETS = planStreets();
+const NODES = buildNodes(STREETS);
+const ROADS = buildRoads(STREETS);
 
 /** The town's props (building parts, then trees) for one generator seed. */
 export function buildProps(seed: number): PropData[] {
