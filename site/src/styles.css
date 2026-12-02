@@ -139,6 +139,11 @@ main > section:not(.hero) {
   touch-action: none;
 }
 
+/* The Framed_Gate: no frame at another camera is ever shown (Requirement 1.14). */
+.hero-canvas[data-framed="false"] {
+  visibility: hidden;
+}
+
 .play-motion {
   position: absolute;
   top: 56px;

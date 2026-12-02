@@ -11,7 +11,7 @@ import type { GuidanceController } from "../core/guidance-hold.js";
 import { createCameraReturn } from "./camera-return.js";
 import type { CameraReturn } from "./camera-return.js";
 import { createHeroCamera } from "./hero-camera.js";
-import type { HeroCamera, HeroCameraHandle } from "./hero-camera.js";
+import type { HeroCamera, HeroCameraDeps, HeroCameraHandle } from "./hero-camera.js";
 import type { VehicleSim } from "./vehicle-sim.js";
 
 /**
@@ -58,7 +58,13 @@ export interface HeroInteractionDeps {
   /** Offers text to the polite live region through the 2-second throttle. */
   announce(text: string, nowMs: number): void;
   /** What the camera needs to frame the Vehicle. */
-  framing?: { blockWidth: number | undefined };
+  framing?: {
+    blockWidth: number | undefined;
+    /** The camera the view opens with, for when the view cannot be read yet. */
+    fitCamera?: HeroCameraDeps["fitCamera"];
+  };
+  /** The camera was read back at the Follow_Range with the Vehicle on its row (the Framed_Gate opens). */
+  onFramed?(): void;
 }
 
 export interface HeroInteraction {
@@ -254,6 +260,8 @@ export function createHeroInteraction(deps: HeroInteractionDeps): HeroInteractio
         },
         groundAt,
         blockWidth: deps.framing?.blockWidth,
+        fitCamera: deps.framing?.fitCamera,
+        onFramed: deps.onFramed,
       });
       framing = heroCamera;
       const returning = createCameraReturn({
@@ -263,6 +271,8 @@ export function createHeroInteraction(deps: HeroInteractionDeps): HeroInteractio
       });
       camera = returning;
       unbind = bindInput(canvas, returning, heroCamera);
+      // Frame before the kit's first draw: the first call moves the view, the second reads it back.
+      heroCamera.frame();
       heroCamera.frame();
     },
     resized() {

@@ -12,6 +12,10 @@ import {
   HERO_TILT_DEGREES,
   cameraFor,
   zoomForBlocks,
+  HERO_ROW_MAX,
+  HERO_ROW_MIN,
+  FOLLOW_BLOCKS_MAX,
+  FOLLOW_BLOCKS_MIN,
 } from "../core/hero-framing.js";
 import type { CanvasSize } from "../core/hero-framing.js";
 
@@ -31,6 +35,16 @@ export interface HeroCameraDeps {
   groundAt(screen: Point): Point | undefined;
   /** The Block_Width in world units; without it the zoom is left as the view has it. */
   blockWidth: number | undefined;
+  /**
+   * Called once, after a read-back of the view shows the zoom in the Follow_Range and the Vehicle
+   * on the Vehicle_Row (the Framed_Gate opens). Not called again until a new camera is made.
+   */
+  onFramed?(): void;
+  /**
+   * The camera the kit's view starts with (the fit of the map into the canvas), computed without
+   * reading the view. Used only when the view cannot be read yet, so the first move can be made.
+   */
+  fitCamera?(size: CanvasSize): Camera | undefined;
 }
 
 export interface HeroCamera {
@@ -69,6 +83,9 @@ export function createHeroCamera(deps: HeroCameraDeps): HeroCamera {
   let needZoom = true;
   let verify = false;
   let sinceRead = 0;
+  let framedSent = false;
+  /** True while `cam` comes from the fall-back and the view has not been read: not shown to others. */
+  let provisional = false;
 
   const centrePixel = (size: CanvasSize): Point => ({ x: size.width / 2, y: PLAYER_SCREEN_FRACTION * size.height });
 
@@ -164,7 +181,9 @@ export function createHeroCamera(deps: HeroCameraDeps): HeroCamera {
         const result = deps.handle.zoomAt(centrePixel(size), ratio);
         if (isViewError(result)) return;
         // The view limits its own zoom: read what it did, and aim again at that zoom.
-        cam = read(size) ?? { ...cam, zoom: target.zoom };
+        const readBack = read(size);
+        if (readBack !== undefined) provisional = false;
+        cam = readBack ?? { ...cam, zoom: target.zoom };
         target = { ...target, zoom: cam.zoom };
         continue;
       }
@@ -175,6 +194,21 @@ export function createHeroCamera(deps: HeroCameraDeps): HeroCamera {
     moveCentre(size, target.centerX, target.centerY);
   }
 
+  /** Opens the Framed_Gate once, when a read-back shows the Follow_Range and the Vehicle_Row. */
+  function checkFramed(size: CanvasSize, camera: Camera): void {
+    if (framedSent || deps.onFramed === undefined) return;
+    if (deps.blockWidth !== undefined) {
+      const blocks = size.width / (camera.zoom * deps.blockWidth);
+      if (!(blocks >= FOLLOW_BLOCKS_MIN && blocks <= FOLLOW_BLOCKS_MAX)) return;
+    }
+    const screen = projectTilted(deps.vehicle(), 0, tilt, camera);
+    if (isViewError(screen)) return;
+    const row = screen.y / size.height;
+    if (!(row >= HERO_ROW_MIN && row <= HERO_ROW_MAX)) return;
+    framedSent = true;
+    deps.onFramed();
+  }
+
   return {
     frame() {
       const size = deps.size();
@@ -183,9 +217,18 @@ export function createHeroCamera(deps: HeroCameraDeps): HeroCamera {
         const fresh = read(size);
         if (fresh !== undefined) {
           cam = fresh;
+          provisional = false;
           dirty = false;
           sinceRead = 0;
-        } else if (cam === undefined || dirty) {
+          checkFramed(size, fresh);
+        } else if (cam === undefined) {
+          // The view cannot be read yet: start from the camera it opens with, then read it back.
+          const opening = deps.fitCamera?.(size);
+          if (opening === undefined) return;
+          cam = opening;
+          provisional = true;
+          sinceRead = 0;
+        } else if (dirty) {
           return;
         }
       }
@@ -207,6 +250,8 @@ export function createHeroCamera(deps: HeroCameraDeps): HeroCamera {
         verify = false;
         dirty = true;
       }
+      // Until the Framed_Gate has opened, every move is read back on the next frame.
+      if (!framedSent && deps.onFramed !== undefined) dirty = true;
     },
     visitorInput() {
       following = false;
@@ -218,12 +263,13 @@ export function createHeroCamera(deps: HeroCameraDeps): HeroCamera {
     },
     resized() {
       cam = undefined;
+      provisional = false;
       needZoom = true;
       dirty = true;
     },
     glideBy(dx, dy) {
       const size = deps.size();
-      if (size === undefined || cam === undefined) return;
+      if (size === undefined || cam === undefined || provisional) return;
       const start = { x: size.width / 2, y: size.height / 2 };
       const held = unprojectTilted(start, tilt, cam);
       const now = unprojectTilted({ x: start.x + dx, y: start.y + dy }, tilt, cam);
@@ -232,12 +278,12 @@ export function createHeroCamera(deps: HeroCameraDeps): HeroCamera {
     },
     vehicleOffset() {
       const size = deps.size();
-      if (size === undefined || cam === undefined) return undefined;
+      if (size === undefined || cam === undefined || provisional) return undefined;
       const screen = projectTilted(deps.vehicle(), 0, tilt, cam);
       if (isViewError(screen)) return undefined;
       return { x: screen.x - size.width / 2, y: screen.y - HERO_ROW_FRACTION * size.height };
     },
-    getCamera: () => (cam === undefined ? undefined : { ...cam }),
+    getCamera: () => (cam === undefined || provisional ? undefined : { ...cam }),
     isFollowing: () => following,
   };
 }

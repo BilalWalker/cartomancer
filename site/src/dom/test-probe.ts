@@ -38,6 +38,8 @@ export interface HeroProbeState {
   blockedRoadIds: string[];
   following: boolean;
   rerouteCount: number;
+  /** True while the canvas's Framed_Gate (`data-framed`) is open. */
+  framed: boolean;
 }
 
 export interface HeroTestProbe {
@@ -90,6 +92,7 @@ export function createHeroProbe(deps: { hero: HeroHandle; engine: Engine; canvas
       blockedRoadIds: engine.getBlockedRoads().map((blocked) => blocked.roadId),
       following: hero.isFollowing(),
       rerouteCount: engine.getRerouteCount(),
+      framed: canvas.getAttribute("data-framed") === "true",
     };
   };
 

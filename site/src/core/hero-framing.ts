@@ -1,8 +1,18 @@
 // Hero framing: close zoom and the Vehicle row. The camera is not limited to the map.
 // Pure functions: no DOM, no clock. All projection maths is the kit's own
 // (`createCamera`, `projectTilted`, `unprojectTilted`) at the Hero's real tilt.
-import { createCamera, isViewError, MAX_ZOOM, MIN_ZOOM, unprojectTilted } from "@kit/index.js";
-import type { Camera, Point, ViewError } from "@kit/index.js";
+import {
+  DEFAULT_FULL_MAP_ZOOM_MAX,
+  FIT_MARGIN_FRACTION,
+  createCamera,
+  isViewError,
+  MAX_ZOOM,
+  MIN_ZOOM,
+  unprojectTilted,
+} from "@kit/index.js";
+import type { Camera, Point, PropData, ViewError } from "@kit/index.js";
+import { largestBlockHeight } from "@kit/views/block-height.js";
+import { tiltedFitCentre, tiltedFitZoom } from "@kit/views/tilted-fit.js";
 import { HERO_VIEW_OPTIONS } from "../../../apps/city-run/src/views.js";
 
 /** The tilt of the Hero's view, the one City Run's Hero options carry. */
@@ -13,6 +23,14 @@ export const HERO_BLOCKS_ACROSS = 4;
 
 /** The Vehicle is drawn at this share of the canvas height. */
 export const HERO_ROW_FRACTION = 0.6;
+
+/** The Follow_Range: the canvas width spans between these many Block_Widths (Requirement 1.9). */
+export const FOLLOW_BLOCKS_MIN = 2;
+export const FOLLOW_BLOCKS_MAX = 4.5;
+
+/** The Vehicle_Row band, as shares of the canvas height (Requirement 2.4). */
+export const HERO_ROW_MIN = 0.55;
+export const HERO_ROW_MAX = 0.65;
 
 export interface CanvasSize {
   width: number;
@@ -90,6 +108,28 @@ export function zoomForBlocks(
   const zoom = canvasWidthPx / (blocks * blockWidth);
   if (!Number.isFinite(zoom)) return undefined;
   return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
+}
+
+/**
+ * The camera the kit's tilted full map opens with: the fit of the map bounds into the canvas
+ * (the same `tiltedFitZoom` and `tiltedFitCentre` the view uses, with the tallest block as
+ * lift). The map bounds here are the nodes, half a road and the blocked areas, so the result
+ * can differ from the view's own by a small share (about 1% in the City_Map's zoom, measured):
+ * it only seeds the first move, and the view is read back afterwards. Undefined for a map
+ * without bounds or a canvas without size.
+ */
+export function fitCameraFor(
+  map: MapBoundsSource & { props: readonly PropData[] },
+  size: CanvasSize,
+): Camera | undefined {
+  const bounds = mapBoundsOf(map);
+  if (bounds === undefined || !(size.width > 0) || !(size.height > 0)) return undefined;
+  const lift = largestBlockHeight(map.props, {});
+  const raw = tiltedFitZoom(bounds, HERO_TILT_DEGREES, size.width, size.height, FIT_MARGIN_FRACTION, MAX_ZOOM, lift);
+  const zoom = Math.min(Math.max(raw, MIN_ZOOM), DEFAULT_FULL_MAP_ZOOM_MAX);
+  const centre = tiltedFitCentre(bounds, HERO_TILT_DEGREES, zoom, size.width, size.height, lift);
+  const camera = cameraAt(centre, zoom, size);
+  return isViewError(camera) ? undefined : camera;
 }
 
 function cameraAt(centre: Point, zoom: number, size: CanvasSize, rotationDegrees = 0): Camera | ViewError {

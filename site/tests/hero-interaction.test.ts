@@ -234,6 +234,8 @@ describe("hero camera return fed by input", () => {
   it("treats a press that moves 5 px or less as a click: no camera input", () => {
     const { view, canvas, frame, hero } = setup();
     frame(1000);
+    // The opening frame moved the view from the fall-back camera before this click.
+    view.pans.length = 0;
     canvas.fire("pointerdown", { clientX: 100, clientY: 100 });
     canvas.fire("pointermove", { clientX: 103, clientY: 104 });
     canvas.fire("pointerup");
@@ -270,6 +272,8 @@ describe("hero camera return fed by input", () => {
     if (isViewError(start)) throw new Error("bad camera");
     view.camera = { centerX: start.centerX, centerY: start.centerY, zoom: start.zoom };
     const setDestination = vi.spyOn(engine, "setDestination");
+    // The opening frame moved the view from the fall-back camera before the camera was set above.
+    view.pans.length = 0;
     canvas.fire("wheel");
     frame(3016);
     expect(setDestination).not.toHaveBeenCalled();

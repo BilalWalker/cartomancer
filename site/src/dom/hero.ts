@@ -7,7 +7,7 @@ import { viewError } from "../../../apps/city-run/src/voice.js";
 import { announceThrottled, flushAnnouncement } from "../core/announce-throttle.js";
 import type { TextTarget } from "../core/announce-throttle.js";
 import { createGuidanceController } from "../core/guidance-hold.js";
-import { blockWidthWorld } from "../core/hero-framing.js";
+import { blockWidthWorld, fitCameraFor } from "../core/hero-framing.js";
 import { createHeroInteraction } from "./hero-interaction.js";
 import type { HeroInteraction } from "./hero-interaction.js";
 import { createVehicleSim } from "./vehicle-sim.js";
@@ -23,6 +23,9 @@ export interface ErrorSlot {
 }
 
 export type MountFullMapFn = typeof mountFullMap;
+
+/** The attribute of the Framed_Gate on the Hero canvas. */
+export const FRAMED_ATTRIBUTE = "data-framed";
 
 export interface HeroDeps {
   /** The shared Hero_Engine. The Hero loads the City Run map into it. */
@@ -156,11 +159,28 @@ export function mountHero(deps: HeroDeps): HeroHandle {
     sim,
     line,
     announce,
-    framing: { blockWidth: map ? blockWidthWorld(map) : undefined },
+    framing: {
+      blockWidth: map ? blockWidthWorld(map) : undefined,
+      fitCamera: (size) => (map ? fitCameraFor(map, size) : undefined),
+    },
+    onFramed: () => setFramed(true),
   });
   interaction = heroInteraction;
 
+  /** The Framed_Gate: CSS keeps the canvas hidden while this is "false" (Requirement 1.14). */
+  function setFramed(framed: boolean): void {
+    (deps.canvas as { setAttribute?: (name: string, value: string) => void }).setAttribute?.(
+      FRAMED_ATTRIBUTE,
+      String(framed),
+    );
+  }
+
   function mountView(): void {
+    setFramed(false);
+    // The kit draws only when the engine has a position, and it may draw on the very next
+    // animation frame: the Vehicle is in the engine before the view is mounted.
+    const car = sim.getVehicle();
+    deps.engine.feedPosition({ x: car.x, y: car.y, headingDegrees: car.headingDegrees }, lastNowMs);
     const result = mount(deps.canvas, deps.engine, {
       tilted: true,
       tiltAngleDegrees: HERO_VIEW_OPTIONS.tiltAngleDegrees,
@@ -194,6 +214,7 @@ export function mountHero(deps: HeroDeps): HeroHandle {
   return {
     destroy() {
       paused = true;
+      setFramed(false);
       heroInteraction.detach();
       handle?.destroy();
       handle = undefined;
