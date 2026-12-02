@@ -26,7 +26,10 @@ Found in the code (details in "Kit and application support"):
   state machine turns every wheel event into a zoom (factor `2^(-deltaY/100)`, held between 0.5
   and 2). A plain wheel over the Hero therefore traps the page today. The kit has no option to
   turn this off, and this round changes no kit file, so the site stops the event before it reaches
-  the kit (Decision D10).
+  the kit (Decision D10). The same binding sets `touchAction = "none"` inline, treats the pointer
+  events of one finger as a drag and calls `preventDefault()` on every touch event, so one finger
+  pans the map and the page cannot scroll over the Hero today; the site stops those events the
+  same way (Touch_Guard, below).
 - The kit's `mountFullMap` has no initial-camera option. It draws only on an animation frame
   (`schedule()` in `kit/engine/src/views/mount.ts` runs once at the end of the mount and after
   each frame; no frame is drawn synchronously) and `runFrame` draws nothing while the engine has
@@ -63,7 +66,11 @@ Found in the code (details in "Kit and application support"):
 - **Visibility_Gate**: the module that combines an `IntersectionObserver` entry and
   `document.visibilityState` into one boolean per Section ("may this Section's views draw and
   may its simulation advance").
-- **Follow_Range, Opening_Frame, Zoom_Buttons, Wheel_Hint, Hero_Ground**: as in `requirements.md`.
+- **Follow_Range, Opening_Frame, Zoom_Buttons, Wheel_Hint, Touch_Hint, Hero_Ground**: as in `requirements.md`.
+- **Touch_Guard**: the capturing touch and touch-pointer listeners that `dom/hero-zoom.ts` puts on
+  the Hero section element. They see every touch event aimed at the canvas before the kit's own
+  listeners and decide between "leave to the browser" (one finger scrolls the page) and "pan and
+  zoom the map ourselves" (two fingers).
 - **Wheel_Guard**: the capturing `wheel` listener that `dom/hero-zoom.ts` puts on the Hero section
   element. It sees every wheel event aimed at the canvas before the kit's own listener and decides
   between "leave to the browser" (plain wheel) and "zoom the map ourselves" (Ctrl+wheel).
@@ -89,7 +96,7 @@ site/
       palette.ts             # the one site/ colour file
       next-place.ts          # Requirement 2.5/2.7/2.8: choose a reachable place != last
       hero-framing.ts        # blockWidthWorld, zoomForBlocks, cameraFor (clampCamera removed in task 13.1)
-      hero-zoom.ts           # wheelAction (plain = scroll, Ctrl = zoom factor), button factor, hint rule (task 13.3)
+      hero-zoom.ts           # wheelAction (plain = scroll, Ctrl = zoom factor), touchAction (two-finger move and pinch), button factor, hint rule (task 13.3)
       street-closure.ts      # Requirement 6: build the wall polygon over one road
       lake-line.ts           # Requirement 4.6: the lake line, reusing voice.ts
       replay-script.ts       # Requirement 9: fixed list of maker-core steps
@@ -98,7 +105,7 @@ site/
       counts-types.ts        # the shape of the Counts_File
     dom/
       visibility-gate.ts     # IntersectionObserver + document.visibilityState -> boolean
-      hero-zoom.ts           # Wheel_Guard, Zoom_Buttons wiring, Wheel_Hint (task 13.3)
+      hero-zoom.ts           # Wheel_Guard, Touch_Guard, Zoom_Buttons wiring, Wheel_Hint, Touch_Hint (task 13.3)
       hero.ts                # mounts/destroys the Hero full map, drives Sim_Vehicle
       camera-return.ts       # Requirement 3.8/3.9: 2 s idle -> glide back to vehicle over 1 s
       three-views.ts         # mounts minimap + flat full map + tilted view on Hero_Engine
@@ -275,7 +282,7 @@ exists:
 - The Test_Probe adds `framed: boolean` (the attribute) to `HeroProbeState`, and
   `main.ts` leaves the rest as is.
 
-### Wheel, zoom buttons and hint (round amendment, Decision D10)
+### Wheel, touch, zoom buttons and hints (round amendment, Decision D10)
 
 - **Wheel_Guard (`dom/hero-zoom.ts`).** A listener `wheel` on the Hero section element with
   `{ capture: true, passive: false }`. For an event whose target is the canvas it calls
@@ -296,8 +303,46 @@ exists:
   - The old `["wheel", note]` entry in `bindInput` (`hero-interaction.ts`) is removed, and the
     `wheel` count in the "removes its input listeners" test changes accordingly.
 - **Keys.** `+`, `=`, `-`, `_` already reach the kit and `note()` (the `CAMERA_KEYS` set); they
-  stay as they are. Pinch on touch stays with the kit (`onTouch`); a single finger still drags and
-  does not scroll the page, as before (Requirement 3.1). This round does not change touch.
+  stay as they are.
+- **Touch today, and Touch_Guard (`dom/hero-zoom.ts`).** What the code does today: the kit's
+  `bindInput` writes `canvas.style.touchAction = "none"` inline (so the `touch-action: none` of
+  `.hero-canvas` in `styles.css` and any page CSS lose to it), treats the pointer events that a
+  one-finger touch produces as a drag, and calls `preventDefault()` on every `touchstart`,
+  `touchmove`, `touchend` and `touchcancel` (`passive: false`). So today one finger pans the map and
+  the page cannot scroll over the Hero; `hero-interaction.ts` only observes this (`["touchmove",
+  note]` and the pointer drag). The kit cannot be told to behave differently and this round changes
+  no kit file, so, like the Wheel_Guard, the Touch_Guard listens on the Hero section element with
+  `{ capture: true, passive: false }` for `touchstart`, `touchmove`, `touchend`, `touchcancel` and
+  for `pointerdown`, `pointermove`, `pointerup`, `pointercancel`, and for an event aimed at the
+  canvas (touch events, and pointer events whose `pointerType` is `"touch"`) it calls
+  `event.stopPropagation()` so the kit's listeners never run. Mouse and pen pointer events are not
+  touched and reach the kit as before, so a mouse drag pans (Requirement 3.1). Then:
+  - **One finger** (`touches.length === 1`): the guard calls no `preventDefault`, calls no `pan`,
+    and does not call `visitorInput` or `noteInput` (Requirement 3.16). The browser scrolls the
+    page because the canvas allows vertical panning: after every mount and remount the Hero sets
+    `canvas.style.touchAction = "pan-y"` (the kit's `destroy` restores its remembered value, and the
+    new mount writes `"none"` again, so this runs in `attach()` after each mount). The CSS
+    `touch-action: none` on `.hero-canvas` becomes `pan-y` too, for the time before the first
+    mount. A one-finger move offers the event to the Touch_Hint. A one-finger press and release
+    that moves under `CLICK_MAX_MOVE_PX` (5 px) is a tap: since the kit no longer sees that
+    pointer, the guard calls the handle's `select({ x, y })` with the canvas-local point on
+    `touchend`, and the existing `onSelect` path sets the destination (Requirements 3.4, 3.5, 3.7).
+  - **Two fingers** (`touches.length === 2`): the guard calls `preventDefault()` on `touchstart` and
+    `touchmove` (they are cancelable before the browser has taken the gesture over; the page then
+    neither scrolls nor zooms), and from the previous and the current positions of the two touches
+    the pure `touchAction` in `core/hero-zoom.ts` returns the midpoint move `(dx, dy)` and the pinch
+    factor `distance / previousDistance`, held between 0.5 and 2. The guard calls `handle.pan(dx,
+    dy)` (the map moves with the midpoint, so the grabbed point stays within 2 px, Requirement 3.17)
+    and then `handle.zoomAt(midpoint, factor)` (the point under the midpoint stays within 2 px, and
+    the kit's own limits hold, Requirements 3.2, 3.3), then `visitorInput()` and
+    `returning.noteInput(nowMs)`. `touchend` with fewer than two fingers ends the gesture; a finger
+    that stays down does not start a pan, it starts a one-finger scroll again.
+  - The old `["touchmove", note]` entry in `bindInput` (`hero-interaction.ts`) is removed, like the
+    wheel entry. The pointer drag entries there stay for the mouse.
+  - Stated limit, not verified until the browser check runs: if one finger has already started a
+    page scroll and a second finger then lands, the browser may have taken the gesture over and
+    reports the later `touchmove` events as not cancelable. The guard then calls no `preventDefault`
+    and no `pan`, and a new two-finger gesture started from a rest works.
 - **Zoom_Buttons.** `renderShell` (`core/shell.ts`) adds a `<div class="zoom-controls">` after the
   canvas with two `<button type="button">` (`#hero-zoom-in`, `#hero-zoom-out`), each with an
   `aria-label` from `pageVoice.zoomInLabel()` and `zoomOutLabel()`, and a visible symbol from
@@ -308,19 +353,25 @@ exists:
   at the top left. A press calls `handle.zoomAt({ x: width / 2, y: height / 2 }, ZOOM_BUTTON_FACTOR)`
   (1.5 in, its inverse out), then `visitorInput()` and `noteInput`. They are in tab order after
   the canvas and before the Hero_Band buttons. Enter and Space work because they are `<button>`.
-- **Wheel_Hint.** `core/hero-zoom.ts` has `createHintRule({ finePointer, now })` returning
-  `shouldShow(): boolean` true on the first call only, and only when `finePointer` is true
-  (`matchMedia("(any-pointer: fine)").matches`, read once in `main.ts`). `dom/hero-zoom.ts` calls
-  it on the first plain-wheel event, then writes `pageVoice.zoomHint()` into a `<p class="wheel-hint"
+- **Wheel_Hint and Touch_Hint.** `core/hero-zoom.ts` has `createHintRule({ enabled })` returning
+  `shouldShow(): boolean` true on the first call only, and only when `enabled` is true. `main.ts`
+  reads `matchMedia("(any-pointer: fine)")` and `matchMedia("(any-pointer: coarse)")` once and makes
+  two rules: the wheel rule is enabled when a fine pointer exists; the touch rule is enabled when a
+  coarse pointer exists and no fine pointer does. `dom/hero-zoom.ts` calls the wheel rule on the
+  first plain-wheel event and the touch rule on the first one-finger `touchmove`, then writes
+  `pageVoice.zoomHint()` or `pageVoice.touchHint()` into the same `<p class="wheel-hint"
   aria-hidden="true" hidden>` (top: 112px, left: 16px, `pointer-events: none`, clear of the
   header, the Play button, the Zoom_Buttons and the band) and announces the same text through the
   Hero's existing throttled polite live region (`announceThrottled`), so a screen reader hears it
-  once. `main.ts` passes a `schedule(ms, fn)` (`window.setTimeout`) so the hint hides after 5
-  seconds without a clock read in the module; a test passes a fake `schedule`.
+  once. Each rule shows at most once per page load. `main.ts` passes a `schedule(ms, fn)`
+  (`window.setTimeout`) so the hint hides after 5 seconds without a clock read in the module; a
+  test passes a fake `schedule`.
 - **Page_Voice.** New entries: `zoomInLabel`, `zoomOutLabel`, `zoomInSymbol`, `zoomOutSymbol`,
-  `zoomHint` (for example "Hold Ctrl and scroll to zoom the map."). `heroCanvasLabel` changes from
-  "...Drag to pan, scroll to zoom, click a place to go there." to a sentence that says: drag to
-  pan, hold Ctrl and scroll or pinch or press plus and minus or use the two zoom buttons to zoom,
+  `zoomHint` (for example "Hold Ctrl and scroll to zoom the map."), `touchHint` ("Use two fingers
+  to move the map, pinch to zoom."). `heroCanvasLabel` changes from
+  "...Drag to pan, scroll to zoom, click a place to go there." to a sentence that says: with a
+  mouse drag to pan; with a finger, one finger scrolls the page, two fingers move the map and a
+  pinch zooms; hold Ctrl and scroll or press plus and minus or use the two zoom buttons to zoom,
   arrow keys to move, `]` and `[` and Enter to pick a place (Requirement 14.5). The existing
   `page-voice.test.ts` entries list gets the new entries.
 
@@ -799,12 +850,22 @@ must run and report them.
   count cases stay; the `fire("wheel")` calls that stood for "the visitor moved the camera" become
   a drag or a Zoom_Button call; a new case: a plain wheel does not stop following),
   `site/tests/hero-interaction.test.ts` (the `clampCamera`/`mapBoundsOf` set-up at lines 272 to
-  273 goes; the `wheel` listener count becomes 0 on the canvas and the camera-return cases use a
-  drag, a Ctrl+wheel or a key), `site/tests/test-probe.test.ts` (no `quad` or `quadInsideBounds`),
+  273 goes; the `wheel` and `touchmove` listener counts become 0 on the canvas and the camera-return
+  cases use a mouse drag, a Ctrl+wheel or a key; its mouse pointer cases fire events without
+  `pointerType` touch and are not changed), `site/tests/test-probe.test.ts` (no `quad` or `quadInsideBounds`),
   `site/tests/page-voice.test.ts` and `site/tests/shell.test.ts` (new entries and the Zoom_Buttons).
 - New: `site/tests/hero-zoom.test.ts` (pure `wheelAction`: plain wheel gives scroll and no factor;
   Ctrl+wheel gives a factor between 0.5 and 2, below 1 for a positive `deltaY`; line-mode deltas;
-  the hint rule shows once, never without a fine pointer; a fake `schedule` hides the hint; the
+  pure `touchAction`: two touches that move together give the midpoint move and factor 1, two that
+  move apart give a factor above 1 held at 2, two that close give a factor below 1 held at 0.5; the
+  hint rule shows once, never when not enabled; a fake `schedule` hides the hint; the Touch_Guard
+  on a fake section element and a fake kit handle: touch events and `pointerType` touch pointer
+  events are stopped, mouse pointer events are not; one finger never calls `preventDefault`,
+  `pan` or `zoomAt`; two fingers call `preventDefault`, `pan` with the midpoint move and `zoomAt`
+  at the midpoint with the factor; a one-finger tap under 5 px calls `select` once with the
+  canvas-local point and a longer move does not; `touchAction` is `"pan-y"` after a mount and after
+  a remount; the Touch_Hint shows once on the first one-finger move when the device is coarse-only
+  and never otherwise; the
   Wheel_Guard on a fake section element never calls `preventDefault` for a plain wheel, calls it
   once for Ctrl+wheel, calls `stopPropagation` for both, and the fake kit handle's `zoomAt`
   receives the pointer anchor; the buttons call `zoomAt` with the canvas centre) and
@@ -855,6 +916,16 @@ must run and report them.
   overlap the headline, the sentence, the Guidance_Line or the three buttons (bounding boxes) at
   1280 by 800 and 375 by 667, and checks that the Wheel_Hint appears once after the first plain
   wheel on the desktop project and not at all on the phone project (touch, no fine pointer).
+- `hero-touch.spec.ts` (new, task 13.3, phone project, a `hasTouch` context at 375 px; touch
+  points sent with CDP `Input.dispatchTouchEvent`, as the Dragger of `hero-framing.spec.ts` does):
+  one finger moving up or down over the Hero canvas changes `window.scrollY` and leaves the
+  probe's camera unchanged; two fingers moving together move the probe camera with the grabbed
+  point within 2 px and `scrollY` unchanged; two fingers moving apart zoom the map with the point
+  under the midpoint within 2 px, inside the kit's limits, `scrollY` unchanged; a one-finger tap on
+  a place sets the destination (the probe's destination changes within one frame); the Touch_Hint
+  shows once after the first one-finger move. This check is also where the stated limit of the
+  Touch_Guard (a second finger landing after a scroll has started) is looked at; if the browser
+  does not behave as designed there, the report says so.
 - `frame-time.spec.ts`: follows `apps/city-run/e2e/frame-time.spec.ts` (collect
   `requestAnimationFrame` gaps, drop the first, report median, p95, max, mean, write JSON) at
   1280 px and 375 px, at least 300 frames after at least 60 warm-up frames. Unlike City Run's
@@ -931,8 +1002,15 @@ All decisions below were approved by the reviewer, and their amendments are appl
   every wheel event and cannot be told not to, so a capturing Wheel_Guard on the Hero section
   stops the event before the kit sees it and does the Ctrl+wheel zoom itself with the kit's
   `zoomAt` (no kit change). Requirement 3.2 is rewritten; 3.13 to 3.15 and 14.5 are new or
-  amended. Side effect, stated plainly: single-finger touch on the Hero canvas still drags the map
-  and does not scroll the page, as before (Requirement 3.1); this round does not change it.
+  amended. The same holds for touch (amendment to this round): the kit sets `touch-action: none`
+  inline and calls `preventDefault()` on every touch event, so one finger panned the map and the
+  page could not scroll. A capturing Touch_Guard on the Hero section stops touch events and the
+  pointer events of touches before the kit sees them: one finger scrolls the page (the canvas
+  gets `touch-action: pan-y` after every mount) and a one-finger tap sets the destination through
+  the handle's `select`; two fingers pan and pinch the map through `pan` and `zoomAt` and call
+  `preventDefault`. The mouse still drags to pan. Requirements 3.1 and 3.2 are rewritten, 3.8 and
+  3.9 name the two-finger move, 3.16 to 3.18 and 14.5 and 18.5 are new or amended. The earlier
+  note that one finger still drags the map and does not scroll the page is dropped.
 - **D11 (last hero round; amendment applied)**: Opening_Frame (Requirement 1.13, 1.14). The kit
   has no initial-camera option and draws on the next animation frame, so the Hero feeds the
   Vehicle position before mounting, frames the camera synchronously in `attach()` (with a computed
