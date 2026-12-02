@@ -223,6 +223,12 @@ describe("layout wiring", () => {
     expect(css).toMatch(/html\[data-editing="false"\] button,\s*html\[data-editing="false"\] select \{\s*min-height: 44px/);
   });
 
+  it("styles.css makes text and number fields on a narrow screen 44 px high", () => {
+    expect(css).toMatch(
+      /html\[data-editing="false"\] input\[type="text"\],\s*html\[data-editing="false"\] input\[type="number"\] \{\s*min-height: 44px/,
+    );
+  });
+
   it("tabAfterKey moves with arrows, wraps, and ignores other keys", () => {
     expect(tabAfterKey("draw", "ArrowRight")).toBe("try");
     expect(tabAfterKey("try", "ArrowRight")).toBe("draw");

@@ -456,6 +456,11 @@ html[data-editing="false"] select {
   min-width: 44px;
 }
 
+html[data-editing="false"] input[type="text"],
+html[data-editing="false"] input[type="number"] {
+  min-height: 44px;
+}
+
 /* Touch: targets of 44 px. This comes last so it wins over the rules above. */
 
 @media (pointer: coarse) {
