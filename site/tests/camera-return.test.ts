@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { createCameraReturn } from "../src/dom/camera-return";
 
-/** A fake handle on a fake screen: the vehicle sits at `offset`; a pan moves it by (dx, dy). */
+/**
+ * A fake handle on a fake screen: the vehicle sits at `offset` from its framed position; a pan
+ * moves it by (dx, dy). The kit's `follow()` is not part of the handle: the glide ends with
+ * `onArrived`, after which the Hero's own framing puts the vehicle on its framed position.
+ */
 function setup(offset = { x: 300, y: -120 }) {
   const calls: string[] = [];
   const state = { x: offset.x, y: offset.y };
@@ -11,13 +15,13 @@ function setup(offset = { x: 300, y: -120 }) {
       state.x += dx;
       state.y += dy;
     },
-    follow() {
-      calls.push("follow");
-      state.x = 0;
-      state.y = 0;
-    },
   };
-  const ret = createCameraReturn({ handle, vehicleOffset: () => ({ x: state.x, y: state.y }) });
+  const onArrived = (): void => {
+    calls.push("arrived");
+    state.x = 0;
+    state.y = 0;
+  };
+  const ret = createCameraReturn({ handle, onArrived, vehicleOffset: () => ({ x: state.x, y: state.y }) });
   return { calls, state, ret };
 }
 
@@ -39,19 +43,19 @@ describe("camera return", () => {
     expect(ret.isGliding()).toBe(true);
   });
 
-  it("pans toward the vehicle and ends with follow() within 1 s of the glide start", () => {
+  it("pans toward the framed position and ends within 1 s of the glide start", () => {
     const { calls, state, ret } = setup();
     ret.noteInput(0);
     let doneAt = -1;
     for (let t = 0; t <= 4000 && doneAt < 0; t += 16) {
       ret.tick(t);
-      if (calls.includes("follow")) doneAt = t;
+      if (calls.includes("arrived")) doneAt = t;
     }
     expect(doneAt).toBeGreaterThan(2000);
     expect(doneAt - 2000).toBeLessThanOrEqual(1000 + 16);
     expect(calls.filter((c) => c === "pan").length).toBeGreaterThan(10);
-    expect(calls.filter((c) => c === "follow")).toHaveLength(1);
-    expect(calls[calls.length - 1]).toBe("follow");
+    expect(calls.filter((c) => c === "arrived")).toHaveLength(1);
+    expect(calls[calls.length - 1]).toBe("arrived");
     expect(state).toEqual({ x: 0, y: 0 });
     const after = calls.length;
     for (let t = doneAt + 16; t < doneAt + 5000; t += 16) ret.tick(t);
@@ -83,26 +87,34 @@ describe("camera return", () => {
     const before = calls.length;
     for (let t = 2400; t < 4400; t += 16) ret.tick(t);
     expect(calls).toHaveLength(before);
-    expect(calls).not.toContain("follow");
+    expect(calls).not.toContain("arrived");
     ret.tick(4416);
     expect(calls.length).toBe(before + 1);
   });
 
-  it("calls follow() at once when the vehicle is already at the centre", () => {
+  it("ends at once when the vehicle is already at its framed position", () => {
     const { calls, ret } = setup({ x: 0, y: 0 });
     ret.noteInput(0);
     ret.tick(2000);
-    expect(calls).toEqual(["follow"]);
+    expect(calls).toEqual(["arrived"]);
   });
 
-  it("calls follow() when the vehicle position is unknown", () => {
+  it("ends at once when the vehicle position is unknown", () => {
     const calls: string[] = [];
     const ret = createCameraReturn({
-      handle: { pan: () => calls.push("pan"), follow: () => calls.push("follow") },
+      handle: { pan: () => calls.push("pan") },
+      onArrived: () => calls.push("arrived"),
       vehicleOffset: () => undefined,
     });
     ret.noteInput(0);
     ret.tick(2500);
-    expect(calls).toEqual(["follow"]);
+    expect(calls).toEqual(["arrived"]);
+  });
+
+  it("never touches the kit's follow(): the handle has no such call", () => {
+    const { calls, ret } = setup();
+    ret.noteInput(0);
+    for (let t = 0; t < 4000; t += 16) ret.tick(t);
+    expect(calls).not.toContain("follow");
   });
 });

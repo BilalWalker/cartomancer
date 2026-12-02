@@ -123,14 +123,14 @@ describe("hero gating", () => {
     expect(r.engine.getGuidance().distanceLeftWorldUnits).toBe(at);
   });
 
-  it("remounts on the same canvas with follow, and the first frame adds no hidden time", () => {
+  it("remounts on the same canvas (framing, never the kit's follow()), and the first frame adds no hidden time", () => {
     const r = rig();
     for (let i = 0; i < 30; i += 1) r.tick();
     r.gate.set(false);
     r.tick(60_000);
     r.gate.set(true);
     expect(r.mounts.count).toBe(2);
-    expect(r.mounts.follow).toBe(2);
+    expect(r.mounts.follow).toBe(0);
     expect(r.loopRunning()).toBe(true);
     const before = r.frames.length;
     r.tick(60_000);

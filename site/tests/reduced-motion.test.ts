@@ -77,7 +77,8 @@ describe("reduced motion still frame", () => {
     const before = follows();
     hero.play();
     expect(hero.isStill()).toBe(false);
-    expect(follows()).toBe(before + 1);
+    // Play asks for the framed view; the kit's own follow() (which centres the Vehicle) is not used.
+    expect(follows()).toBe(before);
     expect(engine.getRoute()).toBeDefined();
     runFrames(hero, 60);
     expect(feeds()).toBe(60);

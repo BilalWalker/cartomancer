@@ -50,7 +50,7 @@ describe("hero map text", () => {
 });
 
 describe("mountHero", () => {
-  it("mounts the tilted full map with City Run's view options, then follows", () => {
+  it("mounts the tilted full map with City Run's view options and never calls the kit's follow()", () => {
     const { mount, calls } = fakeMount();
     const engine = new Engine();
     mountHero(deps({ engine, mount }));
@@ -59,7 +59,8 @@ describe("mountHero", () => {
     expect(options).toMatchObject({ tilted: true, ...HERO_VIEW_OPTIONS });
     expect(options.blockDetail).toEqual(HERO_VIEW_OPTIONS.blockDetail);
     expect(options.blockDetail).not.toBe(HERO_VIEW_OPTIONS.blockDetail);
-    expect(calls.follow).toBe(1);
+    // follow() would centre the Vehicle; the Hero frames it low with pan calls instead.
+    expect(calls.follow).toBe(0);
     expect(engine.getPlaces().length).toBeGreaterThan(1);
   });
 
@@ -85,7 +86,7 @@ describe("mountHero", () => {
     expect(errorSlot.textContent).toBe(viewError("The canvas has no size."));
   });
 
-  it("destroys on a loss and mounts again with follow on a return", () => {
+  it("destroys on a loss and mounts again on a return, without follow()", () => {
     const { mount, calls } = fakeMount();
     const errorSlot = slot();
     const hero = mountHero(deps({ mount, errorSlot }));
@@ -95,7 +96,7 @@ describe("mountHero", () => {
     expect(calls.destroy).toBe(1);
     hero.remount();
     expect(calls.options).toHaveLength(2);
-    expect(calls.follow).toBe(2);
+    expect(calls.follow).toBe(0);
     expect(errorSlot.hidden).toBe(true);
   });
 });

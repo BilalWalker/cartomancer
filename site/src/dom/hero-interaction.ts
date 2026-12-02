@@ -10,7 +10,9 @@ import { lakeLine } from "../core/lake-line.js";
 import type { GuidanceController } from "../core/guidance-hold.js";
 import { createCameraReturn } from "./camera-return.js";
 import type { CameraReturn } from "./camera-return.js";
-import { createVehicleOffset } from "./vehicle-offset.js";
+import { createHeroCamera } from "./hero-camera.js";
+import type { HeroCamera, HeroCameraHandle } from "./hero-camera.js";
+import type { MapBounds } from "../core/hero-framing.js";
 import type { VehicleSim } from "./vehicle-sim.js";
 
 /**
@@ -23,7 +25,7 @@ export const LAKE_ENGINE_MESSAGE = "The selected spot is in a blocked area, so n
 export const CLICK_MAX_MOVE_PX = 5;
 
 /** Keys of the kit's full map that move or zoom the camera. */
-const CAMERA_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "+", "=", "-", "_", "Home", "f", "F"]);
+const CAMERA_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "+", "=", "-", "_", "Home"]);
 
 export type InteractionEngine = Pick<
   Engine,
@@ -31,9 +33,7 @@ export type InteractionEngine = Pick<
 >;
 
 /** The part of the kit's FullMapHandle the interaction uses. */
-export interface InteractionHandle {
-  pan(dx: number, dy: number): unknown;
-  follow(): unknown;
+export interface InteractionHandle extends HeroCameraHandle {
   select?(screenPoint: { x: number; y: number }): unknown;
 }
 
@@ -58,7 +58,8 @@ export interface HeroInteractionDeps {
   line: GuidanceController;
   /** Offers text to the polite live region through the 2-second throttle. */
   announce(text: string, nowMs: number): void;
-  tiltAngleDegrees: number;
+  /** What the camera needs to frame the Vehicle and stay inside the map. */
+  framing?: { bounds: MapBounds | undefined; blockWidth: number | undefined };
 }
 
 export interface HeroInteraction {
@@ -76,8 +77,16 @@ export interface HeroInteraction {
   destinationSetBySim(): void;
   /** Once per frame, with the frame loop's time. */
   frame(nowMs: number): void;
-  /** Binds the camera return and the input listeners to a freshly mounted handle. */
+  /** Binds the camera, the camera return and the input listeners to a freshly mounted handle, and frames the Vehicle. */
   attach(handle: InteractionHandle, canvas: InteractionCanvas): void;
+  /** The canvas changed size: zoom and frame again. */
+  resized(): void;
+  /** Frame the Vehicle from the next frame (Play, or the visitor's follow key). */
+  followVehicle(): void;
+  /** The Hero's copy of the camera (for the test probe), or undefined. */
+  getCamera: HeroCamera["getCamera"];
+  /** True while the camera frames the Vehicle every frame. */
+  isFollowing(): boolean;
   /** Unbinds them (the Hero was destroyed). */
   detach(): void;
 }
@@ -88,6 +97,7 @@ export function createHeroInteraction(deps: HeroInteractionDeps): HeroInteractio
   let probe: { selection?: FullMapSelection } | undefined;
   let handle: InteractionHandle | undefined;
   let camera: CameraReturn | undefined;
+  let framing: HeroCamera | undefined;
   let unbind: (() => void) | undefined;
 
   const classify = (reason: Parameters<typeof classifyNoWayCause>[0]): "lake" | "other" => {
@@ -134,13 +144,20 @@ export function createHeroInteraction(deps: HeroInteractionDeps): HeroInteractio
     }
   }
 
-  function bindInput(canvas: InteractionCanvas, returning: CameraReturn): (() => void) | undefined {
+  function bindInput(
+    canvas: InteractionCanvas,
+    returning: CameraReturn,
+    framing: HeroCamera,
+  ): (() => void) | undefined {
     if (typeof canvas.addEventListener !== "function" || typeof canvas.removeEventListener !== "function") {
       return undefined;
     }
     let down: { x: number; y: number } | undefined;
     let dragging = false;
-    const note = (): void => returning.noteInput(nowMs);
+    const note = (): void => {
+      framing.visitorInput();
+      returning.noteInput(nowMs);
+    };
     const listeners: [string, (event: InputLike) => void][] = [
       [
         "pointerdown",
@@ -177,7 +194,10 @@ export function createHeroInteraction(deps: HeroInteractionDeps): HeroInteractio
       [
         "keydown",
         (e) => {
-          if (typeof e.key === "string" && CAMERA_KEYS.has(e.key)) note();
+          if (typeof e.key !== "string") return;
+          // The kit's follow key would centre the Vehicle: it asks for the framed view instead.
+          if (e.key === "f" || e.key === "F") framing.followNow();
+          else if (CAMERA_KEYS.has(e.key)) note();
         },
       ],
     ];
@@ -217,29 +237,49 @@ export function createHeroInteraction(deps: HeroInteractionDeps): HeroInteractio
     frame(now) {
       nowMs = now;
       line.tick(now);
+      framing?.frame();
       camera?.tick(now);
     },
     attach(next, canvas) {
       unbind?.();
       handle = next;
-      camera = createCameraReturn({
+      const heroCamera = createHeroCamera({
         handle: next,
-        vehicleOffset: createVehicleOffset({
-          groundAt,
-          size: () => ({ width: canvas.clientWidth, height: canvas.clientHeight }),
-          vehicle: () => {
-            const car = sim.getVehicle();
-            return { x: car.x, y: car.y };
-          },
-          tiltAngleDegrees: deps.tiltAngleDegrees,
-        }),
+        size: () => {
+          const { clientWidth: width, clientHeight: height } = canvas;
+          return width > 0 && height > 0 ? { width, height } : undefined;
+        },
+        vehicle: () => {
+          const car = sim.getVehicle();
+          return { x: car.x, y: car.y };
+        },
+        groundAt,
+        bounds: deps.framing?.bounds,
+        blockWidth: deps.framing?.blockWidth,
       });
-      unbind = bindInput(canvas, camera);
+      framing = heroCamera;
+      const returning = createCameraReturn({
+        handle: { pan: (dx, dy) => heroCamera.glideBy(dx, dy) },
+        vehicleOffset: () => heroCamera.vehicleOffset(),
+        onArrived: () => heroCamera.followNow(),
+      });
+      camera = returning;
+      unbind = bindInput(canvas, returning, heroCamera);
+      heroCamera.frame();
     },
+    resized() {
+      framing?.resized();
+    },
+    followVehicle() {
+      framing?.followNow();
+    },
+    getCamera: () => framing?.getCamera(),
+    isFollowing: () => framing?.isFollowing() ?? false,
     detach() {
       unbind?.();
       unbind = undefined;
       camera = undefined;
+      framing = undefined;
       handle = undefined;
     },
   };

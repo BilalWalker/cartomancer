@@ -1,5 +1,5 @@
 import { Engine, isViewError, mountFullMap } from "@kit/index.js";
-import type { FullMapHandle, FullMapMountOptions } from "@kit/index.js";
+import type { Camera, FullMapHandle, FullMapMountOptions } from "@kit/index.js";
 import cityMapText from "../../../apps/city-run/maps/city.map.json?raw";
 import { loadCity } from "../../../apps/city-run/src/load-city.js";
 import { HERO_VIEW_OPTIONS } from "../../../apps/city-run/src/views.js";
@@ -7,6 +7,7 @@ import { viewError } from "../../../apps/city-run/src/voice.js";
 import { announceThrottled, flushAnnouncement } from "../core/announce-throttle.js";
 import type { TextTarget } from "../core/announce-throttle.js";
 import { createGuidanceController } from "../core/guidance-hold.js";
+import { blockWidthWorld, mapBoundsOf } from "../core/hero-framing.js";
 import { createHeroInteraction } from "./hero-interaction.js";
 import type { HeroInteraction } from "./hero-interaction.js";
 import { createVehicleSim } from "./vehicle-sim.js";
@@ -65,8 +66,12 @@ export interface HeroHandle {
   resize(): void;
   /** True while the Hero is still, waiting for `play()`. Always false without reduced motion. */
   isStill(): boolean;
-  /** Starts the Autopilot (first destination set now) and the follow. Safe to call twice. */
+  /** Starts the Autopilot (first destination set now) and the framing. Safe to call twice. */
   play(): void;
+  /** The Hero's copy of the camera, for the `?test` probe and tests, or undefined before it is read. */
+  getCamera(): Camera | undefined;
+  /** True while the camera frames the Vehicle every frame; false after the visitor moved the camera. */
+  isFollowing(): boolean;
 }
 
 function show(slot: ErrorSlot, text: string): void {
@@ -92,9 +97,19 @@ export function mountHero(deps: HeroDeps): HeroHandle {
   const loaded = loadCity(deps.engine, deps.mapText ?? HERO_MAP_TEXT);
   if (!loaded.ok) {
     show(deps.errorSlot, loaded.message);
-    return { destroy() {}, remount() {}, frame() {}, resize() {}, isStill: () => false, play() {} };
+    return {
+      destroy() {},
+      remount() {},
+      frame() {},
+      resize() {},
+      isStill: () => false,
+      play() {},
+      getCamera: () => undefined,
+      isFollowing: () => false,
+    };
   }
 
+  const map = deps.engine.getMap();
   let lastNowMs = 0;
   /** True between destroy() and remount(): no simulation step runs while hidden. */
   let paused = false;
@@ -120,7 +135,7 @@ export function mountHero(deps: HeroDeps): HeroHandle {
     sim,
     line,
     announce,
-    tiltAngleDegrees: HERO_VIEW_OPTIONS.tiltAngleDegrees,
+    framing: { bounds: map ? mapBoundsOf(map) : undefined, blockWidth: map ? blockWidthWorld(map) : undefined },
   });
   interaction = heroInteraction;
 
@@ -141,7 +156,7 @@ export function mountHero(deps: HeroDeps): HeroHandle {
     }
     clear(deps.errorSlot);
     handle = result;
-    handle.follow();
+    // No `follow()`: it would centre the Vehicle. The interaction frames it instead.
     heroInteraction.attach(handle, deps.canvas);
   }
 
@@ -160,13 +175,18 @@ export function mountHero(deps: HeroDeps): HeroHandle {
       mountView();
     },
     resize() {
-      handle?.resize();
+      if (handle === undefined) return;
+      handle.resize();
+      // The tilted view fits the whole city again on a resize: zoom in and frame the Vehicle again.
+      heroInteraction.resized();
     },
     isStill: () => sim.isIdle(),
+    getCamera: () => heroInteraction.getCamera(),
+    isFollowing: () => heroInteraction.isFollowing(),
     play() {
       if (!sim.isIdle()) return;
       sim.start();
-      handle?.follow();
+      heroInteraction.followVehicle();
     },
     frame(nowMs, dtMs) {
       if (paused) return;

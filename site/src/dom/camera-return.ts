@@ -1,13 +1,15 @@
 /** The part of the kit's FullMapHandle that the camera return uses. */
 export interface CameraHandle {
   pan(dx: number, dy: number): unknown;
-  follow(): unknown;
 }
 
 export interface CameraReturnOptions {
+  /** Moves the camera by a screen distance. The Hero passes its clamped pan, never the kit's `follow()`. */
   handle: CameraHandle;
+  /** Called when the glide ends: the camera is at the framed position and framing resumes. */
+  onArrived(): void;
   /**
-   * Screen offset of the vehicle from the canvas centre, in CSS pixels (x to the right, y down),
+   * Screen offset of the vehicle from its framed position, in CSS pixels (x to the right, y down),
    * or undefined when it is not known. Read on every tick of a glide.
    */
   vehicleOffset(): { x: number; y: number } | undefined;
@@ -24,16 +26,17 @@ export interface CameraReturn {
 
 export const IDLE_MS = 2000;
 export const GLIDE_MS = 1000;
-/** The glide ends with `follow()` once the vehicle is closer to the centre than this. */
+/** The glide ends once the vehicle is closer to its framed position than this. */
 export const ARRIVED_PX = 1;
 
 /**
- * Decision D4: after 2 s without camera input the camera glides to the vehicle over 1 s by
- * repeated `pan` calls, then `follow()` is called. `follow()` alone would recentre at once.
- * Time comes in as numbers; this module never reads a clock.
+ * Decision D4: after 2 s without camera input the camera glides to the framed position (the
+ * Vehicle low in the picture) over 1 s by repeated `pan` calls, then `onArrived` is called and
+ * the Hero's per-frame framing takes over. The kit's `follow()` is not used: it would centre
+ * the Vehicle. Time comes in as numbers; this module never reads a clock.
  */
 export function createCameraReturn(options: CameraReturnOptions): CameraReturn {
-  const { handle, vehicleOffset } = options;
+  const { handle, vehicleOffset, onArrived } = options;
   let lastInputMs: number | undefined;
   let glideStartMs: number | undefined;
   let glideLastMs = 0;
@@ -41,7 +44,7 @@ export function createCameraReturn(options: CameraReturnOptions): CameraReturn {
   const finish = (): void => {
     lastInputMs = undefined;
     glideStartMs = undefined;
-    handle.follow();
+    onArrived();
   };
 
   return {

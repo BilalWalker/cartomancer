@@ -4,6 +4,7 @@ import type { FullMapMountOptions } from "@kit/index.js";
 import { noWay } from "../../apps/city-run/src/voice.js";
 import { HERO_VIEW_OPTIONS } from "../../apps/city-run/src/views.js";
 import { HOLD_MS } from "../src/core/guidance-hold.js";
+import { clampCamera, mapBoundsOf } from "../src/core/hero-framing.js";
 import { mountHero } from "../src/dom/hero.js";
 import type { ErrorSlot, HeroDeps, MountFullMapFn } from "../src/dom/hero.js";
 import { LAKE_ENGINE_MESSAGE } from "../src/dom/hero-interaction.js";
@@ -220,38 +221,39 @@ describe("hero camera return fed by input", () => {
       (c: ReturnType<typeof fakeCanvas>) => c.fire("wheel"),
       (c: ReturnType<typeof fakeCanvas>) => c.fire("keydown", { key: "+" }),
     ]) {
-      const { view, canvas, frame } = setup();
-      expect(view.follow).toBe(1);
+      const { view, canvas, frame, hero } = setup();
       frame(1000);
       act(canvas);
       frame(2999);
-      expect(view.follow).toBe(1);
-      frame(3016); // no probe answers here, so the return ends with follow()
-      expect(view.follow).toBe(2);
+      expect(hero.isFollowing()).toBe(false);
+      frame(3016); // no probe answers here, so the return ends at once and framing resumes
+      expect(hero.isFollowing()).toBe(true);
+      expect(view.follow).toBe(0); // the kit's follow() is never used
     }
   });
 
   it("treats a press that moves 5 px or less as a click: no camera input", () => {
-    const { view, canvas, frame } = setup();
+    const { view, canvas, frame, hero } = setup();
     frame(1000);
     canvas.fire("pointerdown", { clientX: 100, clientY: 100 });
     canvas.fire("pointermove", { clientX: 103, clientY: 104 });
     canvas.fire("pointerup");
     canvas.fire("keydown", { key: "Tab" });
     frame(5000);
-    expect(view.follow).toBe(1);
+    expect(hero.isFollowing()).toBe(true);
+    expect(view.pans).toEqual([]);
   });
 
   it("a new gesture stops the return and restarts the 2 s wait", () => {
-    const { view, canvas, frame } = setup();
+    const { canvas, frame, hero } = setup();
     frame(1000);
     canvas.fire("wheel");
     frame(2900);
     canvas.fire("wheel");
     frame(4800);
-    expect(view.follow).toBe(1);
+    expect(hero.isFollowing()).toBe(false);
     frame(4916);
-    expect(view.follow).toBe(2);
+    expect(hero.isFollowing()).toBe(true);
   });
 
   it("glides with pan calls toward the vehicle when the view answers the probes", () => {
@@ -259,7 +261,18 @@ describe("hero camera return fed by input", () => {
     frame(1000);
     // Put the camera 30 world units east of the vehicle: the vehicle is left of the centre.
     const car = engine.getPosition()!;
-    view.camera = { centerX: car.x + 30, centerY: car.y, zoom: 2 };
+    // The camera is first put inside the map by the clamp, so that the first pan is the glide's.
+    const start = createCamera({
+      centerX: car.x + 30,
+      centerY: car.y,
+      zoom: 2,
+      viewportWidth: WIDTH,
+      viewportHeight: HEIGHT,
+    });
+    const bounds = mapBoundsOf(engine.getMap()!)!;
+    const inside = isViewError(start) ? start : clampCamera(start, { width: WIDTH, height: HEIGHT }, bounds);
+    if (isViewError(inside)) throw new Error("bad camera");
+    view.camera = { centerX: inside.centerX, centerY: inside.centerY, zoom: inside.zoom };
     const setDestination = vi.spyOn(engine, "setDestination");
     canvas.fire("wheel");
     frame(3016);
@@ -267,7 +280,7 @@ describe("hero camera return fed by input", () => {
     expect(view.pans.length).toBeGreaterThan(0);
     const [dx] = view.pans[0]!;
     expect(dx).toBeGreaterThan(0);
-    expect(view.follow).toBe(1);
+    expect(view.follow).toBe(0);
     // The probes agree with the kit's projection: the vehicle sits left of the centre pixel.
     const camera = createCamera({ ...view.camera, viewportWidth: WIDTH, viewportHeight: HEIGHT });
     if (isViewError(camera)) throw new Error("bad camera");
