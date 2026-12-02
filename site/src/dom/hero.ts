@@ -58,6 +58,11 @@ export interface HeroHandle {
   remount(): void;
   /** One simulation frame. The frame loop passes the time in. */
   frame(nowMs: number, dtMs: number): void;
+  /**
+   * Reads the canvas size again and resizes the view. The vehicle, the destination and the
+   * route are not touched. Does nothing while the view is destroyed.
+   */
+  resize(): void;
   /** True while the Hero is still, waiting for `play()`. Always false without reduced motion. */
   isStill(): boolean;
   /** Starts the Autopilot (first destination set now) and the follow. Safe to call twice. */
@@ -87,10 +92,12 @@ export function mountHero(deps: HeroDeps): HeroHandle {
   const loaded = loadCity(deps.engine, deps.mapText ?? HERO_MAP_TEXT);
   if (!loaded.ok) {
     show(deps.errorSlot, loaded.message);
-    return { destroy() {}, remount() {}, frame() {}, isStill: () => false, play() {} };
+    return { destroy() {}, remount() {}, frame() {}, resize() {}, isStill: () => false, play() {} };
   }
 
   let lastNowMs = 0;
+  /** True between destroy() and remount(): no simulation step runs while hidden. */
+  let paused = false;
   let interaction: HeroInteraction | undefined;
   const announce = (text: string, nowMs: number): void => {
     if (deps.announceRegion) announceThrottled(deps.announceRegion, text, nowMs);
@@ -142,13 +149,18 @@ export function mountHero(deps: HeroDeps): HeroHandle {
 
   return {
     destroy() {
+      paused = true;
       heroInteraction.detach();
       handle?.destroy();
       handle = undefined;
     },
     remount() {
+      paused = false;
       if (handle !== undefined) return;
       mountView();
+    },
+    resize() {
+      handle?.resize();
     },
     isStill: () => sim.isIdle(),
     play() {
@@ -157,6 +169,7 @@ export function mountHero(deps: HeroDeps): HeroHandle {
       handle?.follow();
     },
     frame(nowMs, dtMs) {
+      if (paused) return;
       lastNowMs = nowMs;
       sim.frame(nowMs, dtMs);
       heroInteraction.frame(nowMs);

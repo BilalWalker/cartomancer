@@ -4,8 +4,10 @@ import { paletteVariables } from "../core/palette-vars.js";
 import { GUIDANCE_LINE_ID, HERO_CANVAS_ID, HERO_ERROR_ID, HERO_LIVE_ID } from "../core/shell.js";
 import { createFrameLoop } from "./frame-loop.js";
 import { mountHero } from "./hero.js";
+import { gateHero, watchHeroResize } from "./hero-gating.js";
 import { createLiveRegion } from "./live-region.js";
 import { createPlayButton, wirePlayButton } from "./play-button.js";
+import { createVisibilityGate } from "./visibility-gate.js";
 
 /** Sets every palette colour as a CSS custom property on the page root. */
 function applyPalette(root: HTMLElement): void {
@@ -69,7 +71,12 @@ function startHero(doc: Document, reducedMotion: boolean): void {
       canvas.focus();
     });
   }
-  createFrameLoop({ onFrame: (dtMs, nowMs) => hero.frame(nowMs, dtMs) }).start();
+  const loop = createFrameLoop({ onFrame: (dtMs, nowMs) => hero.frame(nowMs, dtMs) });
+  const gate = createVisibilityGate(canvas);
+  gateHero(hero, loop, gate, doc.visibilityState === "visible");
+  if (typeof ResizeObserver === "function") {
+    watchHeroResize(canvas, hero, (callback) => new ResizeObserver(callback));
+  }
 }
 
 /** Read once, when the page starts. */
