@@ -1,5 +1,4 @@
 /// <reference types="vite/client" />
-import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { recordTiltedScenario, tiltedScenarioNames, type TiltedRecording } from "./helpers/tilted-recordings.js";
 
@@ -26,18 +25,16 @@ describe("Block_Drawing extraction leaves the Tilted_View unchanged", () => {
   });
 
   // Feature: city-buildings, Property 23: With every detail option off, the Tilted_View's drawing calls are unchanged
-  it("Property 23: recorded calls and notices equal the stored recordings", () => {
+  // The scenarios are a fixed list and recording is deterministic, so every
+  // scenario is checked exactly once. Drawing names at random 100 times
+  // re-recorded the same few scenarios and took over 5 s on a busy machine,
+  // without ever guaranteeing that each one was drawn.
+  it.each(tiltedScenarioNames())("Property 23: %s records the stored calls and notices", (name) => {
     // **Validates: Requirements 3.7, 7.2**
-    const names = tiltedScenarioNames();
-    fc.assert(
-      fc.property(fc.constantFrom(...names), (name) => {
-        const now = recordTiltedScenario(name);
-        const before = storedRecording(name);
-        expect(now.drew).toBe(before.drew);
-        expect(now.notices).toEqual(before.notices);
-        expect(now.calls).toEqual(before.calls);
-      }),
-      { numRuns: 100 },
-    );
+    const now = recordTiltedScenario(name);
+    const before = storedRecording(name);
+    expect(now.drew).toBe(before.drew);
+    expect(now.notices).toEqual(before.notices);
+    expect(now.calls).toEqual(before.calls);
   });
 });
