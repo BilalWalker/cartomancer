@@ -56,6 +56,8 @@ export interface HeroDeps {
   reducedMotion?: boolean;
   /** The wheel, touch and zoom-button controls, bound again after every mount (main.ts makes them). */
   zoom?: InteractionZoom;
+  /** The loaded pictures the City Run map refers to (its ground picture). */
+  images?: FullMapMountOptions["images"];
 }
 
 export interface HeroHandle {
@@ -193,6 +195,7 @@ export function mountHero(deps: HeroDeps): HeroHandle {
       onGuidance: (sentence) => heroInteraction.onGuidance(sentence),
       liveRegion: heroInteraction.liveRegion,
       services: deps.services,
+      ...(deps.images === undefined ? {} : { images: deps.images }),
     });
     if (isViewError(result)) {
       show(deps.errorSlot, viewError(result.message));

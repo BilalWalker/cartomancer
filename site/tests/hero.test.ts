@@ -49,6 +49,24 @@ describe("hero map text", () => {
   });
 });
 
+describe("mountHero pictures", () => {
+  it("gives the page's pictures to the kit view, on the first mount and after a remount", () => {
+    const { mount, calls } = fakeMount();
+    const images = { "city-ground": { image: {} as never, width: 3200, height: 2400 } };
+    const hero = mountHero(deps({ mount, images }));
+    hero.destroy();
+    hero.remount();
+    expect(calls.options).toHaveLength(2);
+    for (const options of calls.options) expect((options as { images?: unknown }).images).toBe(images);
+  });
+
+  it("passes no images option when the page has none", () => {
+    const { mount, calls } = fakeMount();
+    mountHero(deps({ mount }));
+    expect("images" in (calls.options[0] as object)).toBe(false);
+  });
+});
+
 describe("mountHero", () => {
   it("mounts the tilted full map with City Run's view options and never calls the kit's follow()", () => {
     const { mount, calls } = fakeMount();

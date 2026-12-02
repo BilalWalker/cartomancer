@@ -32,6 +32,8 @@ export interface GameDeps {
   engine: Engine;
   seed: number;
   startPlaceId?: string;
+  /** The shore of the land as a closed polygon; the car cannot drive past it. */
+  land?: readonly { x: number; y: number }[];
 }
 
 export interface FrameSummary {
@@ -71,7 +73,7 @@ export class Game {
 
   constructor(deps: GameDeps) {
     this.engine = deps.engine;
-    this.world = makeDriveWorld(deps.engine.getMap()!);
+    this.world = makeDriveWorld(deps.engine.getMap()!, deps.land);
     this.startPlaceId = deps.startPlaceId ?? DEFAULT_START_PLACE;
     this.rng = createRng(deps.seed);
     this.detector = new RerouteDetector(deps.engine);

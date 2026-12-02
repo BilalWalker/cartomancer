@@ -97,10 +97,13 @@ describe("city areas and props", () => {
       // A building part is a turned rectangle: its footprint, measured at its
       // own angle, stays at least 1 unit clear of every road's edge.
       const part = { ...p, blockHeight: p.blockHeight ?? 0 } as BuildingPart;
+      // The smallest clearance over all roads, asserted once per part.
+      let clearance = Infinity;
       for (const road of map.roads) {
         const gap = partSegmentDistance(part, nodes.get(road.fromNodeId)!, nodes.get(road.toNodeId)!);
-        expect(gap).toBeGreaterThanOrEqual(road.width / 2 + 1);
+        clearance = Math.min(clearance, gap - road.width / 2);
       }
+      expect(clearance).toBeGreaterThanOrEqual(1);
     }
   });
 });

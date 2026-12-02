@@ -1,4 +1,6 @@
-import type { Engine } from "@kit/index.js";
+import type { Engine, ImageLookup } from "@kit/index.js";
+import groundSvg from "../../../apps/city-run/assets/city-ground.svg?raw";
+import { loadGroundPicture } from "../../../apps/city-run/src/ground-picture.js";
 import { announceThrottled } from "../core/announce-throttle.js";
 import { createHeroEngine } from "../core/hero-engine.js";
 import { hintRules } from "../core/hero-zoom.js";
@@ -98,7 +100,11 @@ function createHeroControls(doc: Document, canvas: HTMLCanvasElement, announceRe
 }
 
 /** Mounts the live Hero map. The Hero shows its own errors and never stops the page. */
-function startHero(doc: Document, reducedMotion: boolean): { hero: HeroHandle; engine: Engine } | undefined {
+function startHero(
+  doc: Document,
+  reducedMotion: boolean,
+  images: ImageLookup,
+): { hero: HeroHandle; engine: Engine } | undefined {
   const canvas = doc.getElementById(HERO_CANVAS_ID);
   const errorSlot = doc.getElementById(HERO_ERROR_ID);
   if (!(canvas instanceof HTMLCanvasElement) || errorSlot === null) return undefined;
@@ -114,6 +120,7 @@ function startHero(doc: Document, reducedMotion: boolean): { hero: HeroHandle; e
     guidanceLine: line ?? undefined,
     reducedMotion,
     zoom: createHeroControls(doc, canvas, announceRegion),
+    images,
   });
   if (hero.isStill()) {
     const button = createPlayButton(doc, pageVoice.heroPlayLabel());
@@ -145,6 +152,7 @@ function startHero(doc: Document, reducedMotion: boolean): { hero: HeroHandle; e
     threeViews = mountThreeViews(doc, threeViewsSection, {
       engine,
       hero,
+      images,
       gate: createVisibilityGate(threeViewsSection),
       loop: ownership.views,
     });
@@ -179,4 +187,8 @@ const reducedMotion = mediaMatches("(prefers-reduced-motion: reduce)");
 
 applyPalette(document.documentElement);
 wireButtons(document);
-startBlockTheRoad(document, startHero(document, reducedMotion));
+// The City Run map's ground (land, beach, lawns) is a picture; the views are mounted once it is
+// decoded, so the first frame already shows the land. Without it they draw the streets alone.
+void loadGroundPicture(groundSvg).then((images) => {
+  startBlockTheRoad(document, startHero(document, reducedMotion, images));
+});

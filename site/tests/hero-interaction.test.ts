@@ -8,6 +8,10 @@ import { mountHero } from "../src/dom/hero.js";
 import type { ErrorSlot, HeroDeps, MountFullMapFn } from "../src/dom/hero.js";
 import { LAKE_ENGINE_MESSAGE } from "../src/dom/hero-interaction.js";
 import type { InputLike } from "../src/dom/hero-interaction.js";
+import { bend } from "../../apps/city-run/src/city-layout.js";
+
+// The middle of City Run's lake: (150, 450) on its grid plan, moved with the town's bend.
+const LAKE_POINT = bend(150, 450);
 
 const TILT = HERO_VIEW_OPTIONS.tiltAngleDegrees;
 const WIDTH = 800;
@@ -130,7 +134,7 @@ describe("hero selection paths", () => {
     frame(1000);
     const before = routeEnd(engine);
     const spy = vi.spyOn(engine, "setDestination");
-    view.options.onSelect?.({ kind: "point", point: { x: 150, y: 450 } });
+    view.options.onSelect?.({ kind: "point", point: LAKE_POINT });
     expect(spy).not.toHaveBeenCalled();
     expect(guidanceLine.textContent).toBe(noWay("lake", LAKE_ENGINE_MESSAGE));
     expect(guidanceLine.textContent).toContain("The lake disagrees.");
@@ -191,12 +195,12 @@ describe("hero announcements", () => {
   it("announces a changed Guidance_Line text once and not an unchanged one", () => {
     const { view, announceRegion, frame } = setup();
     frame(20_000);
-    view.options.onSelect?.({ kind: "point", point: { x: 150, y: 450 } });
+    view.options.onSelect?.({ kind: "point", point: LAKE_POINT });
     const lake = announceRegion.textContent;
     expect(lake).toContain("The lake disagrees.");
     const write = vi.fn();
     Object.defineProperty(announceRegion, "textContent", { get: () => lake, set: write, configurable: true });
-    view.options.onSelect?.({ kind: "point", point: { x: 150, y: 450 } });
+    view.options.onSelect?.({ kind: "point", point: LAKE_POINT });
     expect(write).not.toHaveBeenCalled();
   });
 

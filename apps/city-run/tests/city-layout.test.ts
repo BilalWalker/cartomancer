@@ -6,6 +6,8 @@ import {
   GRID_ROWS,
   MAIN_WIDTH,
   PIECES_PER_STREET,
+  SHIFT_X,
+  SHIFT_Y,
   SIDE_WIDTH,
   WORLD_HEIGHT,
   WORLD_WIDTH,
@@ -35,8 +37,9 @@ describe("city layout", () => {
     expect(layout.nodes.filter((n) => isCrossing(n.id)).length).toBe(GRID_COLUMNS * GRID_ROWS);
     expect(layout.nodes.length).toBe(GRID_COLUMNS * GRID_ROWS + STREETS * (PIECES_PER_STREET - 1));
     expect(layout.roads.length).toBe(STREETS * PIECES_PER_STREET);
-    expect(WORLD_WIDTH).toBe(1280);
-    expect(WORLD_HEIGHT).toBe(900);
+    // The grid plan (1200 by 900) with room for the beach and the sea on every side.
+    expect(WORLD_WIDTH).toBe(1600);
+    expect(WORLD_HEIGHT).toBe(1200);
     for (const n of layout.nodes) {
       expect(n.x).toBeGreaterThanOrEqual(0);
       expect(n.x).toBeLessThanOrEqual(WORLD_WIDTH);
@@ -105,7 +108,7 @@ describe("city layout", () => {
         const n = layout.nodes.find((m) => m.id === `n-${col}-${row}`)!;
         const plan = { x: col * 100, y: 50 + row * 100 };
         expect({ x: n.x, y: n.y }).toEqual(bend(plan.x, plan.y));
-        expect(Math.hypot(n.x - 40 - plan.x, n.y - plan.y)).toBeLessThan(45);
+        expect(Math.hypot(n.x - SHIFT_X - plan.x, n.y - SHIFT_Y - plan.y)).toBeLessThan(45);
       }
     }
   });

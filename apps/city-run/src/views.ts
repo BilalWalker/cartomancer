@@ -16,7 +16,7 @@ import {
   mountMinimap,
   mountTiltedView,
 } from "@kit/index.js";
-import type { Engine, FullMapHandle, FullMapSelection } from "@kit/index.js";
+import type { Engine, FullMapHandle, FullMapSelection, ImageLookup } from "@kit/index.js";
 
 import { openingZoomFactor } from "./open-zoom.js";
 import type { OpenZoomExtent } from "./open-zoom.js";
@@ -84,6 +84,8 @@ export interface ViewsOptions extends Partial<Mounts> {
   canvases: { main: HTMLCanvasElement; mini: HTMLCanvasElement };
   onSelect: (selection: FullMapSelection) => void;
   liveRegion: HTMLElement;
+  /** The loaded pictures the map refers to (the ground picture), given to every view. */
+  images?: ImageLookup;
 }
 
 interface Handle {
@@ -123,6 +125,11 @@ export class Views {
     this.options.hud.showNotice(viewNotice(notice.message));
   };
 
+  /** The `images` option, only when the page gave pictures. */
+  private imageOption(): { images?: ImageLookup } {
+    return this.options.images === undefined ? {} : { images: this.options.images };
+  }
+
   /** Mounts the tilted view and the minimap, once. */
   mountStatic(): void {
     if (this.staticDone) return;
@@ -135,6 +142,7 @@ export class Views {
       blockDetail: { ...BLOCK_DETAIL },
       playerMarker: "vehicle",
       onNotice: this.onNotice,
+      ...this.imageOption(),
     });
     const tiltedMessage = messageOf(tilted);
     if (tiltedMessage !== undefined) hud.showError(viewError(tiltedMessage));
@@ -144,6 +152,7 @@ export class Views {
       zoom: 1.5,
       playerMarker: "vehicle",
       onNotice: this.onNotice,
+      ...this.imageOption(),
     });
     const miniMessage = messageOf(minimap);
     if (miniMessage !== undefined) hud.showError(viewError(miniMessage));
@@ -167,6 +176,7 @@ export class Views {
       onNotice: this.onNotice,
       liveRegion,
       services: { createResizeObserver: this.createResizeObserver },
+      ...this.imageOption(),
     });
     const message = messageOf(result);
     if (message !== undefined) {

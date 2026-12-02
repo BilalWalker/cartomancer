@@ -1,5 +1,5 @@
 import { isViewError, mountFullMap, mountMinimap, mountTiltedView } from "@kit/index.js";
-import type { Destination, Engine, FullMapSelection } from "@kit/index.js";
+import type { Destination, Engine, FullMapSelection, ImageLookup } from "@kit/index.js";
 import { HERO_VIEW_OPTIONS } from "../../../apps/city-run/src/views.js";
 import { viewError } from "../../../apps/city-run/src/voice.js";
 import { pageVoice } from "../core/page-voice.js";
@@ -48,6 +48,8 @@ export interface ThreeViewsDeps {
   errorSlot: MessageSlot;
   /** Replaces the kit mount functions (tests pass fakes). */
   mounts?: Partial<ThreeViewsMounts>;
+  /** The loaded pictures the City Run map refers to (its ground picture), for all three views. */
+  images?: ImageLookup;
 }
 
 export interface ThreeViews {
@@ -105,6 +107,7 @@ export function createThreeViews(deps: ThreeViewsDeps): ThreeViews {
 
   function mountAll(): void {
     const errors: string[] = [];
+    const pictures = deps.images === undefined ? {} : { images: deps.images };
     const keep = (result: unknown): void => {
       if (isViewError(result)) errors.push(viewError(result.message));
       else handles.push(result as Destroyable);
@@ -113,6 +116,7 @@ export function createThreeViews(deps: ThreeViewsDeps): ThreeViews {
       mounts.minimap(deps.canvases.mini, deps.engine, {
         zoom: 1.5,
         playerMarker: HERO_VIEW_OPTIONS.playerMarker,
+        ...pictures,
       }),
     );
     keep(
@@ -120,6 +124,7 @@ export function createThreeViews(deps: ThreeViewsDeps): ThreeViews {
         tilted: false,
         playerMarker: HERO_VIEW_OPTIONS.playerMarker,
         onSelect: select,
+        ...pictures,
       }),
     );
     keep(
@@ -127,6 +132,7 @@ export function createThreeViews(deps: ThreeViewsDeps): ThreeViews {
         tiltAngleDegrees: HERO_VIEW_OPTIONS.tiltAngleDegrees,
         blockDetail: { ...HERO_VIEW_OPTIONS.blockDetail },
         playerMarker: HERO_VIEW_OPTIONS.playerMarker,
+        ...pictures,
       }),
     );
     deps.errorSlot.textContent = errors.join(" ");
@@ -200,7 +206,7 @@ function figure(doc: Document, view: ViewKey): { figure: HTMLElement; canvas: HT
 export function mountThreeViews(
   doc: Document,
   section: HTMLElement,
-  deps: Pick<ThreeViewsDeps, "engine" | "gate" | "loop" | "hero" | "mounts">,
+  deps: Pick<ThreeViewsDeps, "engine" | "gate" | "loop" | "hero" | "mounts" | "images">,
 ): ThreeViews {
   const heading = doc.createElement("h2");
   heading.textContent = pageVoice.threeViewsHeading();

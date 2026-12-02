@@ -53,6 +53,8 @@ interface MapBoundsSource {
   nodes: readonly { x: number; y: number }[];
   roads: readonly { width: number }[];
   blockedAreas: readonly { polygon: readonly { x: number; y: number }[] }[];
+  places?: readonly { x: number; y: number }[];
+  props?: readonly { x: number; y: number; width: number; height: number }[];
 }
 
 function medianOf(values: number[]): number {
@@ -109,7 +111,11 @@ export function blockWidthWorld(map: MapLike): number | undefined {
   return lengths.length === 0 ? undefined : medianOf(lengths);
 }
 
-/** The box that holds every node (widened by half a road), and every blocked-area corner. */
+/**
+ * The box that holds every node (widened by half a road), every blocked-area corner, every
+ * place and every prop (widened by half its diagonal), as the kit's own extent does. Props
+ * matter on a map whose shore is marked by trees beyond the outermost street.
+ */
 export function mapBoundsOf(map: MapBoundsSource): MapBounds | undefined {
   const box: MapBounds = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
   const add = (x: number, y: number, reach = 0): void => {
@@ -122,6 +128,8 @@ export function mapBoundsOf(map: MapBoundsSource): MapBounds | undefined {
   for (const road of map.roads) if (Number.isFinite(road.width)) halfRoad = Math.max(halfRoad, road.width / 2);
   for (const node of map.nodes) add(node.x, node.y, halfRoad);
   for (const area of map.blockedAreas) for (const p of area.polygon) add(p.x, p.y);
+  for (const place of map.places ?? []) add(place.x, place.y);
+  for (const prop of map.props ?? []) add(prop.x, prop.y, Math.hypot(prop.width, prop.height) / 2);
   return Number.isFinite(box.minX) ? box : undefined;
 }
 
@@ -144,8 +152,8 @@ export function zoomForBlocks(
 /**
  * The camera the kit's tilted full map opens with: the fit of the map bounds into the canvas
  * (the same `tiltedFitZoom` and `tiltedFitCentre` the view uses, with the tallest block as
- * lift). The map bounds here are the nodes, half a road and the blocked areas, so the result
- * can differ from the view's own by a small share (about 1% in the City_Map's zoom, measured):
+ * lift). The map bounds here are worked out from the map data and not read from the view's
+ * spatial index, so the result can differ from the view's own by a small share (under 2% in zoom):
  * it only seeds the first move, and the view is read back afterwards. Undefined for a map
  * without bounds or a canvas without size.
  */

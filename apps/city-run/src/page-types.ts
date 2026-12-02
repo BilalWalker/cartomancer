@@ -1,6 +1,6 @@
 // Types of the page wiring. Every browser object is a structural type, so
 // the wiring runs in Node with stubs.
-import type { Engine } from "@kit/index.js";
+import type { Engine, ImageLookup } from "@kit/index.js";
 
 import type { Game } from "./game.js";
 import type { Car } from "./driving/car.js";
@@ -35,6 +35,10 @@ export interface PageDeps {
   requestFrame(callback: () => void): number;
   cancelFrame(handle: number): void;
   now(): number;
+  /** The loaded pictures the map refers to (the ground picture). None: the views draw without. */
+  images?: ImageLookup;
+  /** The shore of the land as a closed polygon; the car cannot drive past it. */
+  land?: readonly { x: number; y: number }[];
   /** Kit mount functions; the real ones when left out. */
   mounts?: Partial<Mounts>;
   /** Runs a function after the current event handler. Default: queueMicrotask. */

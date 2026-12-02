@@ -15,6 +15,8 @@ export interface Palette {
   colors: Record<string, string>;
   lineStyles: Record<string, PaletteLineStyle>;
   hud: Record<string, string>;
+  /** Colours of the ground picture (src/ground-art.ts). They never reach the map file. */
+  ground: Record<string, string>;
 }
 
 /** A HUD text colour and the HUD background it is drawn on (keys of `hud`). */
@@ -30,7 +32,8 @@ export const palette: Palette = {
     "road.footpath": "#d6cbb0",
     "road.corridor": "#dcd3e6",
     roadOutline: "#7c7566",
-    ground: "#dfe8d2",
+    // The map's ground is the sea; the land is the ground picture.
+    ground: "#86bbd3",
     "blockedArea.mountain": "#9b9484",
     "blockedArea.water": "#8fc1d6",
     "blockedArea.wall": "#6d6a66",
@@ -73,6 +76,22 @@ export const palette: Palette = {
     errorBackground: "#fbe9e5",
     focusRing: "#4a90c8",
     page: "#2b3a3f",
+  },
+  ground: {
+    sea: "#86bbd3",
+    shallows: "#a9d4e3",
+    sand: "#ecdcb0",
+    grass: "#d3e2c1",
+    grassAlt: "#cbdcb8",
+    grassEdge: "#b7cba2",
+    paved: "#e7e0cf",
+    sidewalk: "#d8d0bd",
+    park: "#b9d3a0",
+    parkPath: "#e9dfc4",
+    lot: "#8f9494",
+    lotLine: "#f2f2ec",
+    pier: "#a5825c",
+    pierEdge: "#6f5438",
   },
 };
 

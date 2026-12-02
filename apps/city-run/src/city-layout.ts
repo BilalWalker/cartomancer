@@ -10,42 +10,27 @@ import type {
   RoadKind,
 } from "@kit/index.js";
 import { buildBuildings, type BuildingSite } from "./building-generator.js";
+import {
+  GRID_COLUMNS,
+  GRID_ROWS,
+  MARGIN_Y,
+  PIECES_PER_STREET,
+  SPACING,
+  bend,
+  round1,
+} from "./city-plan.js";
+import { shoreTrees } from "./land.js";
+
+export * from "./city-plan.js";
 
 export interface CityLayout {
+  /** The ground picture; written into the map file by the map builder. */
+  backgroundPicture?: { ref: string; scale: number; opacity: number };
   nodes: NodeData[];
   roads: RoadData[];
   places: PlaceData[];
   blockedAreas: BlockedAreaData[];
   props: PropData[];
-}
-
-export const GRID_COLUMNS = 13;
-export const GRID_ROWS = 9;
-export const SPACING = 100;
-export const MARGIN_Y = 50;
-/** Room left and right of the grid for the bend to swing into. */
-export const MARGIN_X = 40;
-export const WORLD_WIDTH = (GRID_COLUMNS - 1) * SPACING + 2 * MARGIN_X;
-export const WORLD_HEIGHT = (GRID_ROWS - 1) * SPACING + 2 * MARGIN_Y;
-
-/** Each street between two crossings is cut into this many short pieces. */
-export const PIECES_PER_STREET = 4;
-
-/**
- * The bend. A point of the straight grid plan (x from 0 to 1200, y from 50
- * to 850) moves sideways by a slow wave along y and a diagonal ripple, and
- * up or down by a slow wave along x. The waves are long compared with one
- * street piece, so two pieces in a row differ by a few degrees at most and
- * guidance still reads a curving street as "straight on".
- */
-export function bend(x: number, y: number): { x: number; y: number } {
-  const dx = 24 * Math.sin((2 * Math.PI * y) / 760 + 0.6) + 9 * Math.sin((2 * Math.PI * (x + y)) / 540);
-  const dy = 22 * Math.sin((2 * Math.PI * x) / 880 + 1.1) + 8 * Math.sin((2 * Math.PI * (x - y)) / 610);
-  return { x: round1(MARGIN_X + x + dx), y: round1(y + dy) };
-}
-
-function round1(value: number): number {
-  return Math.round(value * 10) / 10;
 }
 
 export const MAIN_WIDTH = 10;
@@ -313,10 +298,14 @@ export function buildProps(seed: number): PropData[] {
     blockedAreas: BLOCKED_AREAS,
   });
   const parts: PropData[] = buildings.flatMap((b) => b.parts.map((part) => ({ ...part })));
-  return [...parts, ...buildTrees()];
+  return [...parts, ...buildTrees(), ...shoreTrees()];
 }
 
+/** The reference and scale of the ground picture (drawn by src/ground-art.ts). */
+export const GROUND_PICTURE = { ref: "city-ground", scale: 0.5, opacity: 1 } as const;
+
 export const layout: CityLayout = {
+  backgroundPicture: { ...GROUND_PICTURE },
   nodes: NODES,
   roads: ROADS,
   places: PLACES,

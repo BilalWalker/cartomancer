@@ -65,6 +65,24 @@ describe("hero framing on the City Run map", () => {
     expect(blockWidthWorld({ nodes: [...nodes, ...leaves], roads })).toBe(100);
   });
 
+  it("counts places and props in the map bounds, a prop by half its diagonal", () => {
+    const base = {
+      nodes: [
+        { x: 0, y: 0 },
+        { x: 100, y: 0 },
+      ],
+      roads: [{ width: 10 }],
+      blockedAreas: [],
+    };
+    expect(mapBoundsOf(base)).toEqual({ minX: -5, minY: -5, maxX: 105, maxY: 5 });
+    const withMore = {
+      ...base,
+      places: [{ x: 50, y: -40 }],
+      props: [{ x: 200, y: 60, width: 6, height: 8 }],
+    };
+    expect(mapBoundsOf(withMore)).toEqual({ minX: -5, minY: -40, maxX: 205, maxY: 65 });
+  });
+
   it("has no Block_Width without a street between two crossings", () => {
     const nodes = [
       { id: "a", x: 0, y: 0 },

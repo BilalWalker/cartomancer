@@ -18,7 +18,7 @@ function buildStyle(palette: Palette): StyleData {
 
 /** Make the map file (format version 1) for a layout and a palette. */
 export function buildMap(layout: CityLayout, palette: Palette): MapFile {
-  return {
+  const map: MapFile = {
     formatVersion: 1,
     nodes: layout.nodes.map((n) => ({ ...n })),
     roads: layout.roads.map((r) => ({ ...r })),
@@ -30,4 +30,6 @@ export function buildMap(layout: CityLayout, palette: Palette): MapFile {
     props: layout.props.map((p) => ({ ...p })),
     style: buildStyle(palette),
   };
+  if (layout.backgroundPicture !== undefined) map.backgroundPicture = { ...layout.backgroundPicture };
+  return map;
 }

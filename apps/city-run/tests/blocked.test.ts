@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Engine } from "@kit/index.js";
 import type { EngineMap } from "@kit/index.js";
-import { DEPOT_ID, layout } from "../src/city-layout.js";
+import { DEPOT_ID, bend, layout } from "../src/city-layout.js";
 import {
   EXTENT_MARGIN,
   insideBlockedArea,
@@ -140,7 +140,8 @@ describe("on the real city map", () => {
     for (const node of map.nodes) expect(insideExtent(extent, node)).toBe(true);
   });
   it("puts the lake centre inside a blocked area", () => {
-    expect(insideBlockedArea(map, { x: 150, y: 450 })).toBe(true);
+    // (150, 450) on the grid plan is the middle of the lake; the bend moves it with the town.
+    expect(insideBlockedArea(map, bend(150, 450))).toBe(true);
   });
   it("keeps the depot outside every blocked area", () => {
     const depot = map.places.find((p) => p.id === DEPOT_ID)!;

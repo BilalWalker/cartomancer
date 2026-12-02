@@ -357,4 +357,28 @@ describe("three views labels", () => {
       );
     });
   });
+
+  it("gives the page's pictures to all three views, and no images option without them", () => {
+    const images = { "city-ground": { image: {} as never, width: 3200, height: 2400 } };
+    for (const given of [images, undefined]) {
+      const calls: MountCall[] = [];
+      createThreeViews({
+        engine: createHeroEngine(),
+        canvases: { mini: {} as never, flat: {} as never, tilted: {} as never },
+        gate: fakeGate(true),
+        loop: { start() {}, stop() {} },
+        hero: { adoptDestination() {} },
+        noWaySlot: slot(),
+        errorSlot: slot(),
+        mounts: fakeMounts(calls),
+        ...(given === undefined ? {} : { images: given }),
+      });
+      expect(calls).toHaveLength(3);
+      for (const call of calls) {
+        const options = call.options as { images?: unknown };
+        if (given === undefined) expect("images" in options).toBe(false);
+        else expect(options.images).toBe(given);
+      }
+    }
+  });
 });

@@ -154,10 +154,13 @@ describe("building generator output", () => {
     for (const building of checked) {
       for (const part of building.parts) {
         for (const area of layout.blockedAreas) expect(partHitsPolygon(part, area.polygon)).toBe(false);
+        // The smallest clearance over all roads, asserted once per part.
+        let clearance = Infinity;
         for (const road of layout.roads) {
           const gap = partSegmentDistance(part, nodes.get(road.fromNodeId)!, nodes.get(road.toNodeId)!);
-          expect(gap).toBeGreaterThanOrEqual(road.width / 2 + 1);
+          clearance = Math.min(clearance, gap - road.width / 2);
         }
+        expect(clearance).toBeGreaterThanOrEqual(1);
       }
     }
   });

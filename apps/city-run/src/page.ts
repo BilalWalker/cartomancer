@@ -86,13 +86,18 @@ function wireGame(shared: Shared): Running {
   const { deps, hud, keyboard, touch, unbinders } = shared;
   const { doc, win } = deps;
   const queueTask = deps.queueTask ?? ((task: () => void) => queueMicrotask(task));
-  const game = new Game({ engine: deps.engine, seed: deps.seed });
+  const game = new Game({
+    engine: deps.engine,
+    seed: deps.seed,
+    ...(deps.land === undefined ? {} : { land: deps.land }),
+  });
   const panel = buildPanel(shared, game);
   let overlay: MapOverlay | undefined;
 
   const views = new Views({
     ...deps.mounts,
     engine: deps.engine,
+    ...(deps.images === undefined ? {} : { images: deps.images }),
     hud,
     canvases: {
       main: element<HTMLCanvasElement>(doc, ELEMENT_IDS.mainView),

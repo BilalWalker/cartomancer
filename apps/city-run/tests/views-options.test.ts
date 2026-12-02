@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { palette } from "../src/palette.js";
 import { BLOCK_DETAIL, TILT_ANGLE_DEGREES, Views } from "../src/views.js";
 
-function mountAll() {
+function mountAll(images?: Record<string, unknown>) {
   const calls: Record<"tilted" | "mini" | "full", Record<string, unknown>> = {
     tilted: {},
     mini: {},
@@ -23,6 +23,7 @@ function mountAll() {
     canvases: { main: {} as HTMLCanvasElement, mini: {} as HTMLCanvasElement },
     onSelect: vi.fn(),
     liveRegion: {} as HTMLElement,
+    ...(images === undefined ? {} : { images: images as never }),
   });
   views.mountStatic();
   views.openFullMap({} as HTMLCanvasElement);
@@ -49,6 +50,23 @@ describe("view options", () => {
     expect(mini.tilted).toBeUndefined();
     expect(mini.tiltAngleDegrees).toBeUndefined();
     expect(mini.blockDetail).toBeUndefined();
+  });
+});
+
+describe("pictures", () => {
+  it("gives the page's pictures to all three views", () => {
+    const images = { "city-ground": { image: {}, width: 3200, height: 2400 } };
+    const calls = mountAll(images);
+    expect(calls.tilted.images).toBe(images);
+    expect(calls.mini.images).toBe(images);
+    expect(calls.full.images).toBe(images);
+  });
+
+  it("passes no images option when the page has none", () => {
+    const calls = mountAll();
+    expect("images" in calls.tilted).toBe(false);
+    expect("images" in calls.mini).toBe(false);
+    expect("images" in calls.full).toBe(false);
   });
 });
 
