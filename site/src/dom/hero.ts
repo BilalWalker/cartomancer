@@ -168,6 +168,7 @@ export function mountHero(deps: HeroDeps): HeroHandle {
       fitCamera: (size) => (map ? fitCameraFor(map, size) : undefined),
     },
     onFramed: () => setFramed(true),
+    onUnframed: () => setFramed(false),
     zoom: deps.zoom,
   });
   interaction = heroInteraction;

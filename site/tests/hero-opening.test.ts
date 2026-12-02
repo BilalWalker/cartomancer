@@ -176,6 +176,19 @@ describe("Opening_Frame", () => {
     expectOpening(r);
   });
 
+  it("closes the gate on a resize and opens it again once the view is framed", () => {
+    for (const size of SIZES) {
+      const r = rig(size);
+      r.frame(3);
+      expectOpening(r);
+      // The kit fits the whole map again on a resize; nothing unframed may be shown meanwhile.
+      r.hero.resize();
+      expect(r.gate()).toBe("false");
+      r.frame(3);
+      expectOpening(r);
+    }
+  });
+
   it("keeps the gate false from the first mount while the view finds no ground", () => {
     const r = rig(SIZES[1]!, {}, false);
     expect(r.draw().framed).toBe("false");

@@ -77,6 +77,8 @@ export interface HeroInteractionDeps {
   zoom?: InteractionZoom;
   /** The camera was read back at the Follow_Range with the Vehicle on its row (the Framed_Gate opens). */
   onFramed?(): void;
+  /** A resize made the drawn view unframed again (the Framed_Gate closes until `onFramed`). */
+  onUnframed?(): void;
 }
 
 export interface HeroInteraction {
@@ -273,6 +275,7 @@ export function createHeroInteraction(deps: HeroInteractionDeps): HeroInteractio
         blockWidth: deps.framing?.blockWidth,
         fitCamera: deps.framing?.fitCamera,
         onFramed: deps.onFramed,
+        onUnframed: deps.onUnframed,
       });
       framing = heroCamera;
       const returning = createCameraReturn({

@@ -40,6 +40,8 @@ export interface HeroCameraDeps {
    * on the Vehicle_Row (the Framed_Gate opens). Not called again until a new camera is made.
    */
   onFramed?(): void;
+  /** Called when a resize makes the drawn view unframed again; `onFramed` follows once it is framed. */
+  onUnframed?(): void;
   /**
    * The camera the kit's view starts with (the fit of the map into the canvas), computed without
    * reading the view. Used only when the view cannot be read yet, so the first move can be made.
@@ -266,6 +268,12 @@ export function createHeroCamera(deps: HeroCameraDeps): HeroCamera {
       provisional = false;
       needZoom = true;
       dirty = true;
+      // The kit fits the whole map again on a resize, so what is drawn until the next read-back
+      // is not framed: close the gate until it is.
+      if (framedSent) {
+        framedSent = false;
+        deps.onUnframed?.();
+      }
     },
     glideBy(dx, dy) {
       const size = deps.size();
