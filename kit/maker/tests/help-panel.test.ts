@@ -1,7 +1,7 @@
 // The help panel and the first-visit hint, with stub elements.
 
 import { describe, expect, it } from "vitest";
-import { KEY_TABLE } from "../src/keys.js";
+import { KEY_TABLE, WIRED_TOOLS } from "../src/keys.js";
 import type { AutosaveStorage } from "../src/model/autosave.js";
 import { FIRST_VISIT_KEY, mountFirstVisitHint, mountHelpPanel } from "../src/ui/help-panel.js";
 import type { HelpElement } from "../src/ui/help-panel.js";
@@ -72,7 +72,7 @@ describe("help text", () => {
   });
 
   it("explains each wired Tool", () => {
-    expect([...helpToolIds]).toEqual(["select", "road", "place", "area", "block"]);
+    expect([...helpToolIds]).toEqual([...WIRED_TOOLS]);
     for (const id of helpToolIds) expect(helpToolText[id].length, id).toBeGreaterThan(0);
   });
 

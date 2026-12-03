@@ -817,7 +817,7 @@ export const helpRows: readonly HelpRow[] = [
   { keys: ["A"], does: "Blocked area tool" },
   { keys: ["B"], does: "Block tool" },
   { keys: ["G"], does: "Building tool" },
-  { keys: ["I"], does: "Picture tool" },
+  { keys: ["I"], does: "Picture tool (not in this version, so the key does nothing)" },
   { keys: ["Space"], does: "Place a point at the cursor" },
   { keys: ["Enter"], does: "Finish the road or area" },
   { keys: ["Escape"], does: "Cancel, close a panel, or go back to Select" },
@@ -839,7 +839,7 @@ export const helpRows: readonly HelpRow[] = [
 ];
 
 /** The Tools the help explains, in the order of the Tool bar. */
-export const helpToolIds = ["select", "road", "place", "area", "block"] as const satisfies readonly ToolId[];
+export const helpToolIds = ["select", "road", "place", "area", "block", "building"] as const satisfies readonly ToolId[];
 
 /** For each wired Tool: how to draw, finish, cancel and undo. At most 150 words each (a test counts). */
 export const helpToolText: Record<(typeof helpToolIds)[number], readonly string[]> = {
@@ -850,8 +850,8 @@ export const helpToolText: Record<(typeof helpToolIds)[number], readonly string[
     "Escape clears the selection. Undo brings back a deleted or moved item.",
   ],
   road: [
-    "Click to add points. Each click adds one straight piece of road. Ends snap to a point or road that is close.",
-    "Press Enter, or double click, to finish the road. Press Escape to cancel it.",
+    "Click to add points. Ends snap to a point or road that is close. Above the map, tick Curved road to bend the road smoothly through its points, or Bridge to let it pass over the roads it crosses.",
+    "Click the last point again, double click, press Enter or pick another tool to finish the road. Press Escape to cancel it.",
     "Roads that cross are joined at the crossing when you choose Join crossings. Undo takes back the last road.",
   ],
   place: [
@@ -861,13 +861,18 @@ export const helpToolText: Record<(typeof helpToolIds)[number], readonly string[
   ],
   area: [
     "Click each corner of the area. It needs at least three corners.",
-    "Press Enter, or double click, to finish. Press Escape to cancel.",
+    "Click the last corner again, double click, press Enter or pick another tool to finish. Press Escape to cancel.",
     "Choose mountain, water or wall under Details. Roads that go through an area cannot be used, and show in red. Undo takes back the last area.",
   ],
   block: [
     "Click to drop a block. A block is only decoration, and the tilted view raises it into a building.",
     "Set its kind, size, height and rotation under Details. Escape goes back to Select.",
     "Undo takes back the last block or change.",
+  ],
+  building: [
+    "Choose what to put down in Building to put down: a building in the style of the Buildings list, a ready-made design, or one of My buildings. Click on the map, or press Space at the cursor, to put one down. It lines up with a road nearby, when there is one.",
+    "Design a building opens the designer. Start from a ready-made design, then set the size, the tiers, the roof and the colours while the 3D preview shows the result. Put this building down makes it the one the tool puts down. Save to My buildings keeps it in this browser.",
+    "Undo takes back the last building. Escape goes back to Select.",
   ],
 };
 
