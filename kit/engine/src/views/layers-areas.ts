@@ -23,6 +23,9 @@ export interface WorldRegion {
   maxY: number;
 }
 
+/** The box of each ground area's outline (all NaN for an outline with a point that is not finite). */
+const groundBoxes = new WeakMap<object, WorldRegion>();
+
 /** Prop kinds whose Prop is a picture reference; drawn as a labelled placeholder. */
 const PICTURE_PREFIXES = ["picture:", "upload:"];
 
@@ -146,12 +149,34 @@ export function checkBackgroundPicture(
  * An area with too few points, a point that is not finite or no colour is
  * left out without a Notice: it is decoration.
  */
-export function drawGroundAreas(canvas: CanvasInterface, areas: readonly GroundAreaData[] | undefined): void {
+export function drawGroundAreas(
+  canvas: CanvasInterface,
+  areas: readonly GroundAreaData[] | undefined,
+  region?: WorldRegion,
+): void {
   for (const area of areas ?? []) {
     const points = area.polygon;
     if (!Array.isArray(points) || points.length < 3) continue;
     if (typeof area.color !== "string" || area.color === "") continue;
-    if (!points.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y))) continue;
+    // The box round the outline, worked out once: it tells an outline with a point that is not
+    // finite, and, with a region, an area wholly out of sight, which is then not drawn.
+    let box = groundBoxes.get(points);
+    if (box === undefined) {
+      box = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
+      for (const p of points) {
+        if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) {
+          box = { minX: NaN, minY: NaN, maxX: NaN, maxY: NaN };
+          break;
+        }
+        if (p.x < box.minX) box.minX = p.x;
+        if (p.y < box.minY) box.minY = p.y;
+        if (p.x > box.maxX) box.maxX = p.x;
+        if (p.y > box.maxY) box.maxY = p.y;
+      }
+      groundBoxes.set(points, box);
+    }
+    if (Number.isNaN(box.minX)) continue;
+    if (region !== undefined && (box.minX > region.maxX || box.maxX < region.minX || box.minY > region.maxY || box.maxY < region.minY)) continue;
     canvas.beginPath();
     canvas.moveTo(points[0]!.x, points[0]!.y);
     for (let i = 1; i < points.length; i++) canvas.lineTo(points[i]!.x, points[i]!.y);

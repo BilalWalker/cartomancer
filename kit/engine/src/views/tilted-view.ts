@@ -143,6 +143,15 @@ export class TiltedView {
   private tiltDegrees = DEFAULT_TILT_DEGREES;
   private heightFactors: Record<string, number> = {};
   private blockLayer: BlockLayer | undefined;
+  /** How each prop of the map is drawn, worked out once for a map, a style and a set of height factors. */
+  private sorted:
+    | {
+        map: EngineMap;
+        version: number;
+        lift: number;
+        props: { prop: PropData; as: "flat" | "picture" | "raised"; height: number; notice?: Notice }[];
+      }
+    | undefined;
   private widestRoad: number;
   private smoothingDurationMs: number;
   private reducedMotion: boolean;
@@ -438,8 +447,32 @@ export class TiltedView {
     });
   }
 
+  /**
+   * Every prop of the map with how it is drawn (flat, as a picture, or as a
+   * raised block of a height), and the greatest block height. A frame of a
+   * town of thousands of props only looks up which of them are in sight.
+   */
+  private sortedProps(): NonNullable<TiltedView["sorted"]> {
+    const known = this.sorted;
+    if (known !== undefined && known.map === this.map && known.version === this.styleVersion) return known;
+    const props: NonNullable<TiltedView["sorted"]>["props"] = [];
+    for (const prop of this.map.props) {
+      if (!RAISED_KINDS.includes(prop.kind) || !hasUsableFootprint(prop)) {
+        props.push({ prop, as: pictureRefOfKind(prop.kind) === undefined ? "flat" : "picture", height: 0 });
+        continue;
+      }
+      const h = blockHeightOf(prop, this.heightFactors);
+      if (typeof h !== "number") props.push({ prop, as: "flat", height: 0, notice: h });
+      else props.push({ prop, as: "raised", height: h });
+    }
+    const made = { map: this.map, version: this.styleVersion, lift: largestBlockHeight(this.map.props, this.heightFactors), props };
+    this.sorted = made;
+    return made;
+  }
+
   private paint(canvas: CanvasInterface, camera: Camera, state: TiltedViewState): Notice[] {
-    const lift = largestBlockHeight(this.map.props, this.heightFactors);
+    const sorted = this.sortedProps();
+    const lift = sorted.lift;
     const region = tiltedVisibleRegion(camera, this.tiltDegrees, lift, this.regionMargin(camera));
     if (isViewError(region)) return [notice(`${region.message} Nothing was drawn.`)];
     const visible = computeVisibleSet(this.index, region);
@@ -452,19 +485,12 @@ export class TiltedView {
     const flat: PropData[] = [];
     const pictures: PropData[] = [];
     const raised: RaisedBlock[] = [];
-    for (const prop of this.map.props) {
+    for (const entry of sorted.props) {
+      const prop = entry.prop;
       if (!visible.propIds.has(prop.id)) continue;
-      if (!RAISED_KINDS.includes(prop.kind) || !hasUsableFootprint(prop)) {
-        (pictureRefOfKind(prop.kind) === undefined ? flat : pictures).push(prop);
-        continue;
-      }
-      const h = blockHeightOf(prop, this.heightFactors);
-      if (typeof h !== "number") {
-        notices.push(h);
-        flat.push(prop);
-        continue;
-      }
-      raised.push({ id: prop.id, ground: { x: prop.x, y: prop.y }, prop, height: h });
+      if (entry.notice !== undefined) notices.push(entry.notice);
+      if (entry.as === "raised") raised.push({ id: prop.id, ground: { x: prop.x, y: prop.y }, prop, height: entry.height });
+      else (entry.as === "flat" ? flat : pictures).push(prop);
     }
 
     // Every ground layer is drawn point by point under the identity transform.

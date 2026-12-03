@@ -213,8 +213,39 @@ export function placeRoadLabels(
   } = {},
 ): RoadLabel[] {
   const labels: RoadLabel[] = [];
-  // What a name may not touch: the names placed before it, and the place markers given.
-  const discs: { x: number; y: number; r: number }[] = [...(avoid.discs ?? [])];
+  // What a name may not touch: the names placed before it, and the place markers given. Each is
+  // a group of discs with the box round them, so a name is compared only with groups near it.
+  interface Group {
+    minX: number;
+    minY: number;
+    maxX: number;
+    maxY: number;
+    discs: readonly { x: number; y: number; r: number }[];
+  }
+  const groupOf = (discs: readonly { x: number; y: number; r: number }[]): Group => {
+    const group = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity, discs };
+    for (const d of discs) {
+      group.minX = Math.min(group.minX, d.x - d.r);
+      group.minY = Math.min(group.minY, d.y - d.r);
+      group.maxX = Math.max(group.maxX, d.x + d.r);
+      group.maxY = Math.max(group.maxY, d.y + d.r);
+    }
+    return group;
+  };
+  const groups: Group[] = (avoid.discs ?? []).map((d) => groupOf([d]));
+  /** True when one of the discs touches a disc placed before. */
+  const touchesPlaced = (mine: readonly { x: number; y: number; r: number }[]): boolean => {
+    const box = groupOf(mine);
+    for (const group of groups) {
+      if (group.minX > box.maxX || group.maxX < box.minX || group.minY > box.maxY || group.maxY < box.minY) continue;
+      for (const m of mine) {
+        for (const d of group.discs) {
+          if (Math.hypot(m.x - d.x, m.y - d.y) < m.r + d.r) return true;
+        }
+      }
+    }
+    return false;
+  };
   const rects = avoid.rects ?? [];
   /** True when the disc touches one of the rectangles to keep clear of. */
   const onRect = (m: { x: number; y: number; r: number }): boolean =>
@@ -301,7 +332,7 @@ export function placeRoadLabels(
           y: from.y + ((to.y - from.y) * k) / count,
           r: radius,
         }));
-        if (mine.some((m) => onRect(m) || discs.some((d) => Math.hypot(m.x - d.x, m.y - d.y) < m.r + d.r))) continue;
+        if (mine.some(onRect) || touchesPlaced(mine)) continue;
         // Something stands in front of the street here (a building): the name would be written across it.
         if (covered !== undefined) {
           // Each try costs a look at the blocks about the spot: a view drawn every frame gives up
@@ -317,7 +348,7 @@ export function placeRoadLabels(
         if (angle > Math.PI / 2) angle -= Math.PI;
         else if (angle <= -Math.PI / 2) angle += Math.PI;
         labels.push({ name: street.name, x: mid.x, y: mid.y, angle, width, height: fontPx });
-        discs.push(...mine);
+        groups.push(groupOf(mine));
         placedAt.push(at);
         lastAt = at;
       }

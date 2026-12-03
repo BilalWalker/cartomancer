@@ -134,7 +134,7 @@ function belowGroup(canvas: CanvasInterface, input: DrawMapLayersInput, region: 
   applyCameraTransform(canvas, camera);
   mark("ground");
   notices.push(...drawGround(canvas, style, region));
-  drawGroundAreas(canvas, map.groundAreas);
+  drawGroundAreas(canvas, map.groundAreas, region);
   mark("backgroundPicture");
   notices.push(...drawBackgroundPicture(canvas, map.backgroundPicture, resolve, region));
   mark("blockedAreas");

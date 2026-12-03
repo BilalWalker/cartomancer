@@ -34,11 +34,33 @@ export function pictureRefOfKind(kind: string): string | undefined {
   return undefined;
 }
 
-/** Every Picture_Prop reference and the background `ref` of a map, each once, in order. */
+/** What `collectPictureReferences` found for a map, with what it was found from. */
+const referencesOf = new WeakMap<object, { props: object; count: number; background: string | undefined; found: string[] }>();
+
+/**
+ * Every Picture_Prop reference and the background `ref` of a map, each once,
+ * in order. A View asks every frame, so the answer is kept for the map as
+ * long as its list of props and its background are the same ones.
+ */
 export function collectPictureReferences(map: {
   props: readonly { kind: string }[];
   backgroundPicture?: { ref: string };
 }): string[] {
+  const known = referencesOf.get(map);
+  if (
+    known !== undefined &&
+    known.props === map.props &&
+    known.count === map.props.length &&
+    known.background === map.backgroundPicture?.ref
+  ) {
+    return known.found;
+  }
+  const found = collectReferences(map);
+  referencesOf.set(map, { props: map.props, count: map.props.length, background: map.backgroundPicture?.ref, found });
+  return found;
+}
+
+function collectReferences(map: { props: readonly { kind: string }[]; backgroundPicture?: { ref: string } }): string[] {
   const seen = new Set<string>();
   if (map.backgroundPicture !== undefined) seen.add(map.backgroundPicture.ref);
   for (const prop of map.props) {
