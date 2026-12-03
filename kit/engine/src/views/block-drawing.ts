@@ -53,6 +53,14 @@ export interface BlockDetailOptions {
    * `#rrggbb` are shaded; any other colour is drawn as it is.
    */
   shading?: boolean;
+  /**
+   * Pitched roofs. Off by default: every block has a flat roof. `true` gives
+   * each block of the kind "house" with a four-cornered footprint a gabled
+   * roof: a ridge along its longer side, two slopes in shades of the roof
+   * colour and a gable in the wall colour at each end. Other kinds keep a
+   * flat roof.
+   */
+  roofs?: boolean;
 }
 
 /** The detail options with every field present; what `drawRaisedBlocks` takes. */
@@ -66,6 +74,8 @@ export interface ResolvedBlockDetail {
   roadShapes?: true;
   /** Present, and true, only when the caller asked for walls lit by the sun. */
   shading?: true;
+  /** Present, and true, only when the caller asked for pitched roofs on houses. */
+  roofs?: true;
 }
 
 export const DEFAULT_BLOCK_DETAIL: ResolvedBlockDetail = { windows: false, roofRim: false, shadow: false };
@@ -80,16 +90,17 @@ export function resolveBlockDetail(options: BlockDetailOptions | undefined): Res
   if (options?.outline === false) resolved.outline = false;
   if (options?.roadShapes === true) resolved.roadShapes = true;
   if (options?.shading === true) resolved.shading = true;
+  if (options?.roofs === true) resolved.roofs = true;
   return resolved;
 }
 
 /**
  * A canonical string of the detail options for a cache key, for example
  * "w1r0s1", "w1r0s1o0" with the outline off, "w1r0s1p1" with roads as shapes,
- * "w1r0s1l1" with walls lit by the sun.
+ * "w1r0s1l1" with walls lit by the sun, "w1r0s1g1" with pitched roofs.
  */
 export function blockDetailKey(detail: ResolvedBlockDetail): string {
-  return `w${detail.windows ? 1 : 0}r${detail.roofRim ? 1 : 0}s${detail.shadow ? 1 : 0}${detail.outline === false ? "o0" : ""}${detail.roadShapes === true ? "p1" : ""}${detail.shading === true ? "l1" : ""}`;
+  return `w${detail.windows ? 1 : 0}r${detail.roofRim ? 1 : 0}s${detail.shadow ? 1 : 0}${detail.outline === false ? "o0" : ""}${detail.roadShapes === true ? "p1" : ""}${detail.shading === true ? "l1" : ""}${detail.roofs === true ? "g1" : ""}`;
 }
 
 /** One block ready to draw: the prop it came from, its ground point and its height. */
@@ -188,7 +199,11 @@ export function drawRaisedBlocks(
         }
       }
     }
-    canvas.setFillColor(block.prop.color ?? style.raisedBlockTopColor);
+    const roofColor = block.prop.color ?? style.raisedBlockTopColor;
+    if (detail.roofs === true && block.height > 0 && drawGabledRoof(canvas, block, corners, top, view, roofColor, sideColor, lit, outlined)) {
+      continue;
+    }
+    canvas.setFillColor(roofColor);
     tracePolygon(canvas, top);
     canvas.fill();
     if (outlined) canvas.stroke();
@@ -196,6 +211,79 @@ export function drawRaisedBlocks(
   }
   canvas.restore();
   return notices;
+}
+
+/** The kind of block that gets a pitched roof when `blockDetail.roofs` is on. */
+export const PITCHED_ROOF_KIND = "house";
+
+/** The ridge of a pitched roof stands this share of the shorter side above the walls. */
+export const ROOF_RISE_SHARE = 0.38;
+
+/** The ridge never stands higher above the walls than this, in world units. */
+export const ROOF_RISE_MAX = 5;
+
+/** How high the ridge of a pitched roof stands above the walls of a footprint with these four corners. */
+export function roofRise(corners: readonly Point[]): number {
+  if (corners.length !== 4) return 0;
+  const a = Math.hypot(corners[1]!.x - corners[0]!.x, corners[1]!.y - corners[0]!.y);
+  const b = Math.hypot(corners[2]!.x - corners[1]!.x, corners[2]!.y - corners[1]!.y);
+  return Math.min(ROOF_RISE_MAX, Math.min(a, b) * ROOF_RISE_SHARE);
+}
+
+/**
+ * Draws a gabled roof on a house with a four-cornered footprint: the ridge
+ * runs along the longer side, half way between the two long walls. The two
+ * slopes are filled in shades of the roof colour (the slope that faces the
+ * sun lighter), the two gables in the wall colour, far faces first. Returns
+ * false, and draws nothing, when the block is not such a house or a point
+ * of the roof cannot be put on the screen; the caller then draws a flat roof.
+ */
+function drawGabledRoof(
+  canvas: CanvasInterface,
+  block: RaisedBlock,
+  corners: readonly Point[],
+  top: readonly Point[],
+  view: TiltedGroundView,
+  roofColor: string,
+  wallColor: string,
+  lit: readonly number[] | undefined,
+  outlined: boolean,
+): boolean {
+  if (block.prop.kind !== PITCHED_ROOF_KIND || corners.length !== 4 || top.length !== 4) return false;
+  const rise = roofRise(corners);
+  if (!(rise > 0)) return false;
+  const length = (i: number): number => Math.hypot(corners[(i + 1) % 4]!.x - corners[i]!.x, corners[(i + 1) % 4]!.y - corners[i]!.y);
+  // `first` is a long side: the eaves are sides first and first + 2, the gables the other two.
+  const first = length(0) >= length(1) ? 0 : 1;
+  const at = (i: number): number => (first + i) % 4;
+  const middle = (i: number, j: number): Point => ({ x: (corners[i]!.x + corners[j]!.x) / 2, y: (corners[i]!.y + corners[j]!.y) / 2 });
+  const ridgeWorld = [middle(at(1), at(2)), middle(at(3), at(0))];
+  const ridge: Point[] = [];
+  for (const point of ridgeWorld) {
+    const placed = projectTilted(point, block.height + rise, view.tiltAngleDegrees, view.camera);
+    if (isViewError(placed) || !Number.isFinite(placed.x) || !Number.isFinite(placed.y)) return false;
+    ridge.push(placed);
+  }
+  const lights = lit ?? wallLights(corners);
+  const faces: { shape: Point[]; color: string; ground: Point }[] = [
+    { shape: [top[at(0)]!, top[at(1)]!, ridge[0]!, ridge[1]!], color: shadeColor(roofColor, lights[at(0)]!), ground: middle(at(0), at(1)) },
+    { shape: [top[at(2)]!, top[at(3)]!, ridge[1]!, ridge[0]!], color: shadeColor(roofColor, lights[at(2)]!), ground: middle(at(2), at(3)) },
+    { shape: [top[at(1)]!, top[at(2)]!, ridge[0]!], color: lit === undefined ? wallColor : shadeColor(wallColor, lights[at(1)]!), ground: ridgeWorld[0]! },
+    { shape: [top[at(3)]!, top[at(0)]!, ridge[1]!], color: lit === undefined ? wallColor : shadeColor(wallColor, lights[at(3)]!), ground: ridgeWorld[1]! },
+  ];
+  // Far faces first, so a near slope covers the far one where they overlap on the screen.
+  const depth = (p: Point): number => {
+    const d = depthOf(p, view.camera);
+    return typeof d === "number" ? d : 0;
+  };
+  faces.sort((a, b) => depth(a.ground) - depth(b.ground));
+  for (const face of faces) {
+    canvas.setFillColor(face.color);
+    tracePolygon(canvas, face.shape);
+    canvas.fill();
+    if (outlined) canvas.stroke();
+  }
+  return true;
 }
 
 /** How much lighter the wall that faces the sun squarely is, and how much darker the one that faces away. */
