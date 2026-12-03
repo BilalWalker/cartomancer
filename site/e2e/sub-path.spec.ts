@@ -152,7 +152,7 @@ for (const entry of PAGES) {
 }
 
 const BUTTONS = [
-  { label: "Play City Run", path: "city-run/" },
+  { label: "Play City Run", path: "city-run/?map=harbour" },
   { label: "Find a room", path: "room-finder/" },
   { label: "Draw your own map", path: "maker/" },
 ];
@@ -166,7 +166,8 @@ for (const button of BUTTONS) {
     const link = page.getByRole("link", { name: button.label });
     await expect(link).toHaveAttribute("href", `./${button.path}`);
     await link.click();
-    await page.waitForURL(`${origin}${PREFIX}${button.path}`);
+    // A function, not a pattern: "?" in a pattern matches any one character.
+    await page.waitForURL((url) => url.href === `${origin}${PREFIX}${button.path}`);
     await settle(page);
     expect(page.url()).toBe(`${origin}${PREFIX}${button.path}`);
     expect(await page.title()).not.toBe("");

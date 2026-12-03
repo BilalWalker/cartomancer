@@ -117,7 +117,7 @@ describe("page shell", () => {
     expect(section).toContain(`<h2>${pageVoice.cardsHeading()}</h2>`);
     const links = [...section.matchAll(/<a class="card-link" data-card="([^"]+)" href="([^"]+)">/g)].map((m) => [m[1], m[2]]);
     expect(links).toEqual([
-      ["cityRun", "./city-run/"],
+      ["cityRun", "./city-run/?map=harbour"],
       ["roomFinder", "./room-finder/"],
       ["maker", "./maker/"],
     ]);
@@ -202,7 +202,7 @@ describe("page shell", () => {
       label: m[2],
     }));
     expect(links).toEqual([
-      { href: "./city-run/", label: "Play City Run" },
+      { href: "./city-run/?map=harbour", label: "Play City Run" },
       { href: "./room-finder/", label: "Find a room" },
       { href: "./maker/", label: "Draw your own map" },
     ]);

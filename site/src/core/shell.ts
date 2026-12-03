@@ -22,9 +22,15 @@ export const HERO_HINT_ID = "hero-hint";
 /** Id of the polite live region the Hero announces into (created by main.ts). */
 export const HERO_LIVE_ID = "hero-live";
 
+/** Where City Run lives, relative to the landing page. */
+export const CITY_RUN_PATH = "./city-run/";
+
+/** The map the "Play" button opens: the harbour city, a full town with a coast and bridges. */
+export const PLAY_MAP_ID = "harbour";
+
 /** Relative targets of the three buttons. No leading slash, no scheme. */
 export const BUTTON_TARGETS = {
-  play: "./city-run/",
+  play: `${CITY_RUN_PATH}?map=${PLAY_MAP_ID}`,
   room: "./room-finder/",
   draw: "./maker/",
 } as const;
@@ -96,7 +102,7 @@ export function renderShell(voice: PageVoice): string {
     .join("");
   const maps = MAP_CARDS.map(
     (card) =>
-      `<li class="card"><a class="card-link" data-map="${card.mapId}" href="${BUTTON_TARGETS.play}?map=${card.mapId}">` +
+      `<li class="card"><a class="card-link" data-map="${card.mapId}" href="${CITY_RUN_PATH}?map=${card.mapId}">` +
       picture(`map-${card.mapId}`, voice.mapAlt(card.key), MAP_PICTURE_SIZE) +
       `<span class="card-name">${escapeHtml(voice.mapName(card.key))}</span></a>` +
       `<p class="card-text">${escapeHtml(voice.mapSentence(card.key))}</p></li>`,
