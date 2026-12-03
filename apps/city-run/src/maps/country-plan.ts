@@ -163,7 +163,8 @@ export const countryPlan: MapPlan = {
     { id: "far-wood", x: 2080, y: 700, r: 80 },
     { id: "lake-wood", x: 1560, y: 1250, r: 60 },
   ],
-  trees: 230,
+  trees: 1200,
+  openTrees: { spacing: 13, gaps: 0.35, lone: 140 },
   rivers: [
     { id: "river", width: 20, points: [[1440, 40], [1420, 300], [1300, 520], [1120, 640], [1060, 820], [1180, 1000], [1320, 1120], [1380, 1290], [1420, 1380]] },
   ],

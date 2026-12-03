@@ -263,6 +263,87 @@ export function buildPlan(plan: MapPlan): BuiltMap {
     }
   }
 
+  // Trees in the open country, for a plan that asks: along the edges of the fields, as a
+  // hedgerow has them, and some on their own in the meadows. Each keeps clear of the roads,
+  // the water, the buildings, the landmarks and the other trees.
+  const open = plan.openTrees;
+  if (open !== undefined) {
+    const openRng = createRng(plan.seed + 11);
+    const standing: Point2[] = trees.map((t) => ({ x: t.x, y: t.y }));
+    const clear = (p: Point2, size: number): boolean => {
+      if (!builtLands.some((land) => pointInPolygon(p, land))) return false;
+      if (blockedAreas.some((a) => pointInPolygon(p, a.polygon))) return false;
+      if (landmarks.some((l) => Math.hypot(p.x - l.x, p.y - l.y) < l.r)) return false;
+      for (const b of buildings) {
+        if (Math.hypot(p.x - b.x, p.y - b.y) < Math.max(b.width, b.height) / 2 + size / 2 + 2) return false;
+      }
+      for (const t of standing) {
+        if (Math.hypot(p.x - t.x, p.y - t.y) < size * 0.8) return false;
+      }
+      for (const chain of net.chains) {
+        for (let i = 1; i < chain.points.length; i += 1) {
+          if (pointSegmentDistance(p, chain.points[i - 1] as Point2, chain.points[i] as Point2) < chain.width / 2 + size / 2 + 2) return false;
+        }
+      }
+      return true;
+    };
+    const plant = (id: string, p: Point2, size: number): void => {
+      const at = { x: round1(p.x), y: round1(p.y) };
+      if (!clear(at, size)) return;
+      standing.push(at);
+      trees.push({ id, kind: "tree", x: at.x, y: at.y, width: size, height: size, rotationDegrees: 0 });
+    };
+    const fieldOutlines: Point2[][] = [];
+    plan.fields.forEach((field, f) => {
+      const r = (field.turn * Math.PI) / 180;
+      const cos = Math.cos(r);
+      const sin = Math.sin(r);
+      const corner = (lx: number, ly: number): Point2 => ({ x: field.x + lx * cos - ly * sin, y: field.y + lx * sin + ly * cos });
+      const corners = [corner(-field.w / 2, -field.h / 2), corner(field.w / 2, -field.h / 2), corner(field.w / 2, field.h / 2), corner(-field.w / 2, field.h / 2)];
+      fieldOutlines.push(corners);
+      let n = 0;
+      for (let e = 0; e < 4; e += 1) {
+        const a = corners[e] as Point2;
+        const b = corners[(e + 1) % 4] as Point2;
+        const length = Math.hypot(b.x - a.x, b.y - a.y);
+        // Just outside the field: the side's direction turned outwards.
+        const ox = ((b.y - a.y) / length) * -1;
+        const oy = (b.x - a.x) / length;
+        for (let s = open.spacing / 2; s < length; s += open.spacing) {
+          if (openRng() < open.gaps) continue;
+          const along = s + (openRng() - 0.5) * open.spacing * 0.5;
+          const out = 3 + openRng() * 3;
+          const t = Math.min(1, Math.max(0, along / length));
+          const size = Math.round(6 + openRng() * 5);
+          plant(`hedge-${f}-${n}`, { x: a.x + (b.x - a.x) * t + ox * out, y: a.y + (b.y - a.y) * t + oy * out }, size);
+          n += 1;
+        }
+      }
+    });
+    // Lone trees: anywhere on the land that is not a wood or a field.
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    for (const land of builtLands) {
+      for (const p of land) {
+        minX = Math.min(minX, p.x);
+        minY = Math.min(minY, p.y);
+        maxX = Math.max(maxX, p.x);
+        maxY = Math.max(maxY, p.y);
+      }
+    }
+    let lone = 0;
+    for (let attempt = 0; attempt < open.lone * 30 && lone < open.lone && Number.isFinite(minX); attempt += 1) {
+      const p = { x: minX + openRng() * (maxX - minX), y: minY + openRng() * (maxY - minY) };
+      if (groves.some((g) => pointInPolygon(p, g.outline))) continue;
+      if (fieldOutlines.some((outline) => pointInPolygon(p, outline))) continue;
+      const before = trees.length;
+      plant(`lone-${lone}`, p, Math.round(8 + openRng() * 6));
+      if (trees.length > before) lone += 1;
+    }
+  }
+
   // Landmarks: their blocks and their rows of trees.
   const landmarkProps: PropData[] = [];
   for (const landmark of landmarks) {

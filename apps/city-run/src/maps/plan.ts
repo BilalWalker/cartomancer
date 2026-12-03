@@ -91,6 +91,12 @@ export interface MapPlan {
   hills: readonly { id: string; points: readonly XY[] }[];
   /** Field patches: centre, size and turn in degrees. */
   fields: readonly { x: number; y: number; w: number; h: number; turn: number }[];
+  /**
+   * Trees in the open country: one about every `spacing` units along the
+   * edges of each field (a share `gaps` of them left out, as in a hedgerow),
+   * and `lone` more on their own in the meadows. None when absent.
+   */
+  openTrees?: { spacing: number; gaps: number; lone: number };
   /** Wide beaches: sand blobs on the land, besides the sand along every shore. */
   beaches?: readonly Blob[];
   /** Which details the tilted views draw on this map's buildings. Default: all of them. */
