@@ -12,7 +12,7 @@ import type {
 } from "./chooser/chooser-view.js";
 import type { ChoiceOutcome, Game } from "./game.js";
 import type { GuidanceDisplay } from "./guidance-page.js";
-import { clearRouteLabel, stepsReplaced } from "./voice.js";
+import { arrivedNext, clearRouteLabel, pickAnotherLabel, stepsReplaced } from "./voice.js";
 
 export interface ChoosingPageOptions {
   doc: ChooserDocument;
@@ -26,6 +26,8 @@ export interface ChoosingPageOptions {
   nowMs: () => number;
   /** Called after every outcome is shown (the page keeps the link in step). */
   onChange?: () => void;
+  /** The box under the guidance block that takes the "Pick another room" button. */
+  arrivalActions?: ChooserNode;
   /** The guidance block, refreshed after every outcome. */
   guidance?: GuidanceDisplay;
 }
@@ -37,6 +39,12 @@ export interface ChoosingPage {
   onSelect(selection: FullMapSelection): void;
   /** Show an outcome from the Game: the Steps, the line and the chosen Rooms. */
   show(outcome: ChoiceOutcome): void;
+  /**
+   * The visitor has arrived (true) or is on the way again (false). On arrival
+   * the status line says what can be done next and a "Pick another room"
+   * button is shown.
+   */
+  setArrived(arrived: boolean): void;
 }
 
 export function wireChoosing(options: ChoosingPageOptions): ChoosingPage {
@@ -85,7 +93,18 @@ export function wireChoosing(options: ChoosingPageOptions): ChoosingPage {
   clearButton.id = "clear-route";
   clearButton.textContent = clearRouteLabel();
   clearButton.addEventListener("click", () => show(game.clearRoute()));
+  // Shown only on arrival; it leads back to the destination search field.
+  const pickAnother = doc.createElement("button");
+  pickAnother.type = "button";
+  pickAnother.id = "pick-another";
+  pickAnother.textContent = pickAnotherLabel();
+  pickAnother.hidden = true;
+  pickAnother.addEventListener("click", () => {
+    doc.getElementById?.("chooser-destination-input")?.focus?.();
+  });
   clearBox.append(clearButton);
+  // It sits right under the arrival line; without a place for it, it is not shown.
+  options.arrivalActions?.append(pickAnother);
   choosers.append(startBox, destinationBox, clearBox);
 
   const startChooser = createChooserView({
@@ -112,5 +131,9 @@ export function wireChoosing(options: ChoosingPageOptions): ChoosingPage {
     destinationChooser,
     onSelect: (selection) => show(game.applySelection(selection, nowMs())),
     show,
+    setArrived(arrived) {
+      pickAnother.hidden = !arrived;
+      if (arrived) liveRegion.textContent = arrivedNext();
+    },
   };
 }

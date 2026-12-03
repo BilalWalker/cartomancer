@@ -37,6 +37,7 @@ export interface ChooserEvent {
 
 export interface ChooserDocument {
   createElement(tag: string): ChooserNode;
+  getElementById?(id: string): { focus?(): void } | null;
 }
 
 /** The Live_Region: only its text is written. */

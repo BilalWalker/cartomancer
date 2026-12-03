@@ -131,6 +131,19 @@ export function arrived(name: string): string {
   return `${name} is here. You have arrived.`;
 }
 
+/**
+ * The status line on arrival. The guidance block says the arrival itself, so
+ * this line only says what can be done next and does not repeat it.
+ */
+export function arrivedNext(): string {
+  return "The walk is done. Pick another room to go on from here.";
+}
+
+/** The button shown on arrival; it puts the focus in the "I want to go to" field. */
+export function pickAnotherLabel(): string {
+  return "Pick another room";
+}
+
 /** Written after the last Step once the visitor has arrived (text, not colour). */
 export function stepDoneMark(): string {
   return "(done)";
@@ -329,6 +342,8 @@ export const VOICE_PHRASES: readonly string[] = [
   "Pick another room.",
   "A new one is ready from where you stand.",
   "You have arrived.",
+  "The walk is done.",
+  "Pick another room to go on from here.",
   "keep straight on",
   "turn around",
   "is on your left. You are there.",

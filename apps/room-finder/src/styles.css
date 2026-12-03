@@ -221,6 +221,14 @@ label {
   grid-column: 1 / -1;
 }
 
+#pick-another {
+  margin: 0 0 8px;
+}
+
+#pick-another[hidden] {
+  display: none;
+}
+
 /* One option per row. A row is one button plus the gap under it; a list shows
    about five rows and scrolls inside its own box, so the plan is not pushed
    far down a phone. The buttons in it take focus, so the keyboard reaches

@@ -40,9 +40,12 @@ export function wireGuidance(options: {
   container: GuidanceNode;
   /** When given, the last Step is marked done on arrival. */
   stepList?: StepListNode;
+  /** Called once when the visitor arrives (true) and once when that ends (false). */
+  onArrival?: (arrived: boolean) => void;
 }): GuidanceDisplay {
-  const { game, container, stepList } = options;
+  const { game, container, stepList, onArrival } = options;
   let shown: string | undefined;
+  let wasArrived = false;
   // The item marked done, with the text it had before the mark.
   let marked: { item: StepItemNode; original: string | null } | undefined;
 
@@ -68,6 +71,10 @@ export function wireGuidance(options: {
     refresh() {
       const arrivalName = game.getArrivalName?.();
       markLastStep(arrivalName !== undefined);
+      if ((arrivalName !== undefined) !== wasArrived) {
+        wasArrived = arrivalName !== undefined;
+        onArrival?.(wasArrived);
+      }
       const sentence = game.getGuidanceSentence();
       const left = game.getDistanceLeft();
       const text =

@@ -57,6 +57,7 @@ if (typeof document !== "undefined") {
       game,
       container: document.getElementById("guidance") as HTMLElement,
       stepList: document.getElementById("step-list") as HTMLElement,
+      onArrival: (arrived) => choosing.setArrived(arrived),
     });
     const follower = createAddressFollower({
       game,
@@ -71,6 +72,7 @@ if (typeof document !== "undefined") {
       game,
       choosers: document.getElementById("choosers") as unknown as ChooserNode,
       stepList: document.getElementById("step-list") as unknown as ChooserNode,
+      arrivalActions: document.getElementById("arrival-actions") as unknown as ChooserNode,
       liveRegion,
       nowMs: () => performance.now(),
     });
