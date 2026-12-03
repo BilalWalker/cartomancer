@@ -1,0 +1,289 @@
+// Turns hand-drawn streets into the nodes and roads of a map file.
+//
+// A street is a short list of points. It is smoothed into a curve; where two
+// streets cross, or one ends on another, they get a shared node, so the
+// author never has to name a junction. Each stretch between two junctions is
+// then cut into short straight pieces, short enough that guidance reads a
+// curve as "straight on". Pure and deterministic.
+import type { NodeData, RoadData, RoadKind } from "@kit/index.js";
+
+import { distance, lengthOf, pointAlong, round1, smooth, totalTurn, type Point2 } from "./curve.js";
+
+export interface StreetPlan {
+  id: string;
+  kind: RoadKind;
+  width: number;
+  /** Points the street passes through, as [x, y]. */
+  points: readonly (readonly [number, number])[];
+  /** The street returns to its first point. */
+  closed?: boolean;
+  oneWay?: boolean;
+  /** False for a street no building may face (a highway, a bridge, a trail). */
+  frontage?: boolean;
+}
+
+/** One street after the build: the positions of its nodes, in order. */
+export interface StreetChain {
+  id: string;
+  kind: RoadKind;
+  width: number;
+  frontage: boolean;
+  points: Point2[];
+}
+
+export interface RoadNet {
+  nodes: NodeData[];
+  roads: RoadData[];
+  chains: StreetChain[];
+}
+
+/** Spacing of the dense curve the junctions are found on. */
+const DENSE_STEP = 5;
+/** A street end this close to another street is joined to it. */
+const SNAP = 14;
+/** Junctions closer than this become one node. */
+const MERGE = 6;
+/** A loose end shorter than this past its last junction is cut off. */
+const STUB = 12;
+/** The wanted length of one road piece, and the most it may turn. */
+const PIECE = 26;
+const PIECE_TURN_DEGREES = 14;
+
+interface Vertex extends Point2 {
+  junction: boolean;
+}
+
+interface Cut {
+  segment: number;
+  t: number;
+  point: Point2;
+}
+
+function nearestOnSegment(p: Point2, a: Point2, b: Point2): { t: number; point: Point2; d: number } {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const len2 = dx * dx + dy * dy;
+  const t = len2 === 0 ? 0 : Math.min(1, Math.max(0, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2));
+  const point = { x: a.x + dx * t, y: a.y + dy * t };
+  return { t, point, d: distance(p, point) };
+}
+
+function crossing(a: Point2, b: Point2, c: Point2, d: Point2): { t: number; u: number; point: Point2 } | undefined {
+  const rx = b.x - a.x;
+  const ry = b.y - a.y;
+  const sx = d.x - c.x;
+  const sy = d.y - c.y;
+  const denominator = rx * sy - ry * sx;
+  if (Math.abs(denominator) < 1e-9) return undefined;
+  const t = ((c.x - a.x) * sy - (c.y - a.y) * sx) / denominator;
+  const u = ((c.x - a.x) * ry - (c.y - a.y) * rx) / denominator;
+  if (t < 0 || t > 1 || u < 0 || u > 1) return undefined;
+  return { t, u, point: { x: a.x + rx * t, y: a.y + ry * t } };
+}
+
+interface Box {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+}
+
+function boxOf(points: readonly Point2[], grow: number): Box {
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const p of points) {
+    minX = Math.min(minX, p.x);
+    minY = Math.min(minY, p.y);
+    maxX = Math.max(maxX, p.x);
+    maxY = Math.max(maxY, p.y);
+  }
+  return { minX: minX - grow, minY: minY - grow, maxX: maxX + grow, maxY: maxY + grow };
+}
+
+function boxesMeet(a: Box, b: Box): boolean {
+  return a.minX <= b.maxX && b.minX <= a.maxX && a.minY <= b.maxY && b.minY <= a.maxY;
+}
+
+/** Builds the nodes, roads and street chains of a set of streets. */
+export function buildRoadNet(streets: readonly StreetPlan[]): RoadNet {
+  const dense: Point2[][] = streets.map((s) =>
+    smooth(
+      s.points.map(([x, y]) => ({ x, y })),
+      DENSE_STEP,
+      s.closed === true,
+    ),
+  );
+  const cuts: Cut[][] = streets.map(() => []);
+  const endJunction: [boolean, boolean][] = streets.map((s) => [s.closed === true, s.closed === true]);
+
+  // 1. Join every loose street end to a street it ends on (or nearly on).
+  streets.forEach((street, i) => {
+    if (street.closed === true) return;
+    const line = dense[i] as Point2[];
+    for (const which of [0, 1] as const) {
+      const end = line[which === 0 ? 0 : line.length - 1] as Point2;
+      let best: { street: number; segment: number; t: number; point: Point2; d: number } | undefined;
+      dense.forEach((other, j) => {
+        if (j === i) return;
+        for (let k = 1; k < other.length; k += 1) {
+          const hit = nearestOnSegment(end, other[k - 1] as Point2, other[k] as Point2);
+          if (hit.d <= SNAP && (best === undefined || hit.d < best.d)) best = { street: j, segment: k - 1, ...hit };
+        }
+      });
+      if (best === undefined) continue;
+      end.x = best.point.x;
+      end.y = best.point.y;
+      (cuts[best.street] as Cut[]).push({ segment: best.segment, t: best.t, point: best.point });
+      (endJunction[i] as [boolean, boolean])[which] = true;
+    }
+  });
+
+  // 2. Find where two streets cross.
+  const boxes = dense.map((line) => boxOf(line, 1));
+  for (let i = 0; i < dense.length; i += 1) {
+    for (let j = i + 1; j < dense.length; j += 1) {
+      if (!boxesMeet(boxes[i] as Box, boxes[j] as Box)) continue;
+      const a = dense[i] as Point2[];
+      const b = dense[j] as Point2[];
+      for (let k = 1; k < a.length; k += 1) {
+        const a0 = a[k - 1] as Point2;
+        const a1 = a[k] as Point2;
+        const segmentBox = boxOf([a0, a1], 0.01);
+        if (!boxesMeet(segmentBox, boxes[j] as Box)) continue;
+        for (let m = 1; m < b.length; m += 1) {
+          const b0 = b[m - 1] as Point2;
+          const b1 = b[m] as Point2;
+          if (Math.max(b0.x, b1.x) < segmentBox.minX || Math.min(b0.x, b1.x) > segmentBox.maxX) continue;
+          if (Math.max(b0.y, b1.y) < segmentBox.minY || Math.min(b0.y, b1.y) > segmentBox.maxY) continue;
+          const hit = crossing(a0, a1, b0, b1);
+          if (hit === undefined) continue;
+          (cuts[i] as Cut[]).push({ segment: k - 1, t: hit.t, point: hit.point });
+          (cuts[j] as Cut[]).push({ segment: m - 1, t: hit.u, point: hit.point });
+        }
+      }
+    }
+  }
+
+  // 3. Put the junction points into each street's line.
+  const lines: Vertex[][] = dense.map((line, i) => {
+    const ends = endJunction[i] as [boolean, boolean];
+    const own = (cuts[i] as Cut[]).slice().sort((p, q) => p.segment - q.segment || p.t - q.t);
+    const out: Vertex[] = [];
+    let next = 0;
+    for (let k = 0; k < line.length; k += 1) {
+      const p = line[k] as Point2;
+      out.push({ x: p.x, y: p.y, junction: (k === 0 && ends[0]) || (k === line.length - 1 && ends[1]) });
+      while (next < own.length && (own[next] as Cut).segment === k) {
+        const cut = own[next] as Cut;
+        out.push({ x: cut.point.x, y: cut.point.y, junction: true });
+        next += 1;
+      }
+    }
+    return out;
+  });
+
+  // 4. Junction points that lie close together become one node.
+  const junctions: Point2[] = [];
+  const junctionOf = new Map<Vertex, number>();
+  for (const line of lines) {
+    for (const vertex of line) {
+      if (!vertex.junction) continue;
+      let index = junctions.findIndex((j) => distance(j, vertex) <= MERGE);
+      if (index < 0) {
+        index = junctions.length;
+        junctions.push({ x: round1(vertex.x), y: round1(vertex.y) });
+      }
+      junctionOf.set(vertex, index);
+    }
+  }
+
+  // 5. Cut each stretch between two junctions into short pieces.
+  const nodes: NodeData[] = [];
+  const nodeIds = new Set<string>();
+  const addNode = (id: string, p: Point2): void => {
+    if (nodeIds.has(id)) return;
+    nodeIds.add(id);
+    nodes.push({ id, x: round1(p.x), y: round1(p.y) });
+  };
+  const roads: RoadData[] = [];
+  const chains: StreetChain[] = [];
+
+  streets.forEach((street, i) => {
+    const line = lines[i] as Vertex[];
+    const marks: number[] = [];
+    line.forEach((vertex, k) => {
+      if (vertex.junction) marks.push(k);
+    });
+    // Loose ends count as stretch ends too, unless they are short stubs.
+    const stretchEnds: number[] = marks.slice();
+    const first = marks[0];
+    const last = marks[marks.length - 1];
+    if (first === undefined || last === undefined) {
+      stretchEnds.push(0, line.length - 1);
+    } else {
+      if (first > 0 && lengthOf(line.slice(0, first + 1)) >= STUB) stretchEnds.unshift(0);
+      if (last < line.length - 1 && lengthOf(line.slice(last)) >= STUB) stretchEnds.push(line.length - 1);
+    }
+    stretchEnds.sort((a, b) => a - b);
+
+    const chain: Point2[] = [];
+    let inner = 0;
+    let piece = 0;
+    const idAt = (k: number): { id: string; point: Point2 } => {
+      const vertex = line[k] as Vertex;
+      const junction = junctionOf.get(vertex);
+      if (junction !== undefined) return { id: `x${junction}`, point: junctions[junction] as Point2 };
+      inner += 1;
+      return { id: `${street.id}~${inner}`, point: { x: round1(vertex.x), y: round1(vertex.y) } };
+    };
+    let from = stretchEnds.length > 0 ? idAt(stretchEnds[0] as number) : undefined;
+    for (let s = 1; s < stretchEnds.length && from !== undefined; s += 1) {
+      const startIndex = stretchEnds[s - 1] as number;
+      const endIndex = stretchEnds[s] as number;
+      if (endIndex === startIndex) continue;
+      const to = idAt(endIndex);
+      const path: Point2[] = [from.point, ...line.slice(startIndex + 1, endIndex), to.point];
+      const length = lengthOf(path);
+      if (from.id === to.id && length < 2 * STUB) continue;
+      const pieces = Math.max(1, Math.round(length / PIECE), Math.ceil(totalTurn(path) / PIECE_TURN_DEGREES));
+      addNode(from.id, from.point);
+      if (chain.length === 0) chain.push(from.point);
+      let previous = from;
+      for (let k = 1; k <= pieces; k += 1) {
+        let here: { id: string; point: Point2 };
+        if (k === pieces) {
+          here = to;
+        } else {
+          inner += 1;
+          const p = pointAlong(path, (length * k) / pieces);
+          here = { id: `${street.id}~${inner}`, point: { x: round1(p.x), y: round1(p.y) } };
+        }
+        addNode(here.id, here.point);
+        const road: RoadData = {
+          id: `${street.id}-${piece}`,
+          fromNodeId: previous.id,
+          toNodeId: here.id,
+          width: street.width,
+          kind: street.kind,
+        };
+        if (street.oneWay === true) road.oneWay = true;
+        roads.push(road);
+        chain.push(here.point);
+        piece += 1;
+        previous = here;
+      }
+      from = to;
+    }
+    chains.push({
+      id: street.id,
+      kind: street.kind,
+      width: street.width,
+      frontage: street.frontage ?? street.kind !== "footpath",
+      points: chain,
+    });
+  });
+
+  return { nodes, roads, chains };
+}
