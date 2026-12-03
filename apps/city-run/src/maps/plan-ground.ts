@@ -116,7 +116,12 @@ export function planGroundAreas(built: BuiltMap): GroundAreaData[] {
     built.lands.forEach((land, i) => add(`sand-${i}`, c.sand, land.map((p) => ({ ...p }))));
     built.lands.forEach((land, i) => add(`land-${i}`, c.grass, plan.beach > 0 ? grown(land, -plan.beach) : land.map((p) => ({ ...p }))));
   }
-  const kept = (shape: readonly Point2[]): Point2[] => (hasSea ? onLand(shape, mainland) : shape.map((p) => ({ x: round1(p.x), y: round1(p.y) })));
+  // A shape stays on the land its middle lies on.
+  const kept = (shape: readonly Point2[]): Point2[] => {
+    if (!hasSea) return shape.map((p) => ({ x: round1(p.x), y: round1(p.y) }));
+    const middle = centroid(shape);
+    return onLand(shape, built.lands.find((land) => pointInPolygon(middle, land)) ?? mainland);
+  };
 
   // Shoals: light patches in the open sea.
   for (const shoal of plan.shoals ?? []) {
@@ -191,6 +196,34 @@ export function planGroundAreas(built: BuiltMap): GroundAreaData[] {
   for (const landmark of plan.landmarks ?? []) {
     (landmark.areas ?? []).forEach((area, k) => {
       add(`${landmark.id}-area-${k}`, c[area.color], area.points.map(([x, y]) => ({ x, y })));
+    });
+  }
+  // Bridges over the sea: where a road leaves every land it gets a deck, with its shadow on the water.
+  if (hasSea) {
+    const dry = (p: Point2): boolean => built.lands.some((land) => pointInPolygon(p, land));
+    built.net.chains.forEach((chain, i) => {
+      let span: Point2[] = [];
+      let spans = 0;
+      const flush = (): void => {
+        if (span.length >= 2) {
+          add(`sea-bridge-${i}-${spans}-shadow`, c.bridgeShadow, ribbon(span.map((p) => ({ x: p.x + 5, y: p.y + 8 })), chain.width + 6));
+          add(`sea-bridge-${i}-${spans}-edge`, c.bridgeEdge ?? c.casing, ribbon(span, chain.width + 9));
+          add(`sea-bridge-${i}-${spans}`, c.bridge ?? c.sidewalk, ribbon(span, chain.width + 6));
+        }
+        span = [];
+        spans += 1;
+      };
+      for (let k = 1; k < chain.points.length; k += 1) {
+        const a = chain.points[k - 1] as Point2;
+        const b = chain.points[k] as Point2;
+        if (dry(a) && dry(b)) {
+          flush();
+          continue;
+        }
+        if (span.length === 0) span.push(a);
+        span.push(b);
+      }
+      flush();
     });
   }
   // Pavements in built-up areas, a verge under every other road; then the highway casing.

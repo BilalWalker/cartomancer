@@ -14,15 +14,22 @@ export interface DriveWorld {
   readonly surfaces: SurfaceIndex;
   /** The shore of the land, when the town has one: the car cannot leave it. */
   readonly land?: readonly Point[];
+  /** The shores of further lands (islands, a second shore) the car may also drive on. */
+  readonly otherLands?: readonly (readonly Point[])[];
 }
 
 /**
  * Build a DriveWorld. Call once per map, not once per step. `land` is the
  * shore as a closed polygon; without it only the extent bounds the car.
  */
-export function makeDriveWorld(map: EngineMap, land?: readonly Point[]): DriveWorld {
+export function makeDriveWorld(
+  map: EngineMap,
+  land?: readonly Point[],
+  otherLands?: readonly (readonly Point[])[],
+): DriveWorld {
   const world = { map, extent: mapExtent(map), surfaces: makeSurfaceIndex(map) };
-  return land === undefined ? world : { ...world, land };
+  if (land === undefined) return world;
+  return otherLands === undefined || otherLands.length === 0 ? { ...world, land } : { ...world, land, otherLands };
 }
 
 /**
@@ -30,7 +37,7 @@ export function makeDriveWorld(map: EngineMap, land?: readonly Point[]): DriveWo
  *
  * The surface is looked up once, at the car's current position. If the
  * stepped position would lie inside a blocked area, outside the extent or
- * off the land (in the sea),
+ * off the land (in the sea, and not on a bridge),
  * the car keeps its previous position and heading and its speed becomes 0,
  * so it does not spin in place against a wall.
  *
@@ -46,7 +53,12 @@ export function driveStep(
 ): Car {
   const surface = roadSurfaceAt(world.surfaces, car);
   const next = stepCar(car, controls, dtMs, surface);
-  const offLand = world.land !== undefined && !pointInPolygon(next, world.land);
+  // Off every land the car may still be on a road: a bridge carries it over the water.
+  const offLand =
+    world.land !== undefined &&
+    !pointInPolygon(next, world.land) &&
+    !(world.otherLands ?? []).some((land) => pointInPolygon(next, land)) &&
+    !roadSurfaceAt(world.surfaces, next).onRoad;
   if (offLand || !insideExtent(world.extent, next) || insideBlockedArea(world.map, next)) {
     return { x: car.x, y: car.y, headingDegrees: car.headingDegrees, speed: 0 };
   }

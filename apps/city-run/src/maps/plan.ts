@@ -60,8 +60,14 @@ export interface MapPlan {
   world: { width: number; height: number };
   seed: number;
   palette: Palette;
-  /** Shore outlines; the first is the mainland the car drives on. None: the land fills the world. */
+  /**
+   * Shore outlines; the first is the mainland. None: the land fills the world.
+   * The lands listed in `builtLands` (by position; the mainland always) carry
+   * buildings and the car may drive on them; the rest are scenery.
+   */
   lands: readonly (readonly XY[])[];
+  /** How many of the lands, counted from the first, are built on and driven on. Default 1. */
+  builtLands?: number;
   /** Width of the sand inside the shore. */
   beach: number;
   streets: readonly StreetPlan[];
@@ -118,6 +124,12 @@ export function mainland(plan: MapPlan): Point2[] {
   const line = rounded(smooth(toPoints(first), SHORE_STEP, true));
   line.pop();
   return line;
+}
+
+/** Every smoothed shore outline of the plan, mainland first; one rectangle when it has no shore. */
+export function landOutlines(plan: MapPlan): Point2[][] {
+  if (plan.lands.length === 0) return [mainland(plan)];
+  return plan.lands.map((land, i) => (i === 0 ? mainland(plan) : closedSmooth(land, SHORE_STEP)));
 }
 
 /** A wobbly closed outline around a blob, the same every time. */

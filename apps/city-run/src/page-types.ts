@@ -41,6 +41,8 @@ export interface PageDeps {
   blockDetail?: { windows?: boolean; roofRim?: boolean; shadow?: boolean; outline?: boolean };
   /** The shore of the land as a closed polygon; the car cannot drive past it. */
   land?: readonly { x: number; y: number }[];
+  /** The shores of further lands the car may also drive on (islands, a second shore). */
+  otherLands?: readonly (readonly { x: number; y: number }[])[];
   /** Kit mount functions; the real ones when left out. */
   mounts?: Partial<Mounts>;
   /** Runs a function after the current event handler. Default: queueMicrotask. */

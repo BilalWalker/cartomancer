@@ -8,7 +8,7 @@ import type { CityLayout } from "../city-layout.js";
 import { createRng } from "../run/rng.js";
 import { distance, lengthOf, pointAlong, pointInPolygon, pointSegmentDistance, ribbon, round1, smooth, type Point2 } from "./curve.js";
 import { buildFrontageLots, type Lot } from "./frontage.js";
-import { SHORE_STEP, blobOutline, closedSmooth, mainland, toPoints, type Blob, type District, type MapPlan, type XY } from "./plan.js";
+import { blobOutline, closedSmooth, landOutlines, toPoints, type Blob, type District, type MapPlan } from "./plan.js";
 import { planGroundAreas } from "./plan-ground.js";
 import { buildRoadNet, type RoadNet } from "./road-net.js";
 
@@ -127,8 +127,9 @@ function riverBands(line: readonly Point2[], width: number, bridges: readonly { 
 /** Builds the layout of a plan. Deterministic: the plan's seed drives every random choice. */
 export function buildPlan(plan: MapPlan): BuiltMap {
   const net = buildRoadNet(plan.streets);
-  const lands: Point2[][] =
-    plan.lands.length === 0 ? [mainland(plan)] : plan.lands.map((_, i) => (i === 0 ? mainland(plan) : closedSmooth(plan.lands[i] as XY[], SHORE_STEP)));
+  const lands: Point2[][] = landOutlines(plan);
+  /** The lands that carry buildings and trees. */
+  const builtLands = lands.slice(0, plan.builtLands ?? 1);
   const parks = plan.parks.map((blob) => ({ blob, outline: blobOutline(blob) }));
   const woods = plan.woods.map((blob) => ({ blob, outline: blobOutline(blob, 18) }));
   const lakes = plan.lakes.map((lake) => closedSmooth(lake.points, 16));
@@ -154,7 +155,7 @@ export function buildPlan(plan: MapPlan): BuiltMap {
   const landmarks = plan.landmarks ?? [];
   const { parts: buildings, lots } = buildFrontageLots({
     chains: net.chains,
-    land: [lands[0] as Point2[]],
+    land: builtLands,
     shoreMargin: plan.lands.length === 0 ? 20 : plan.beach + 8,
     keepOut: [...blockedAreas.map((a) => a.polygon), ...parks.map((p) => p.outline), ...woods.map((w) => w.outline)],
     keepClear: [...places.map((p) => ({ x: p.x, y: p.y, r: 10 })), ...landmarks.map((l) => ({ x: l.x, y: l.y, r: l.r }))],
@@ -182,7 +183,7 @@ export function buildPlan(plan: MapPlan): BuiltMap {
     const reach = Math.sqrt(rng()) * grove.blob.r * 0.92;
     const size = Math.round(8 + rng() * 6);
     const p = { x: round1(grove.blob.x + reach * Math.cos(angle)), y: round1(grove.blob.y + reach * Math.sin(angle)) };
-    if (!pointInPolygon(p, grove.outline) || !pointInPolygon(p, lands[0] as Point2[])) continue;
+    if (!pointInPolygon(p, grove.outline) || !builtLands.some((land) => pointInPolygon(p, land))) continue;
     if (blockedAreas.some((a) => pointInPolygon(p, a.polygon))) continue;
     let clear = true;
     for (const chain of net.chains) {
@@ -207,7 +208,7 @@ export function buildPlan(plan: MapPlan): BuiltMap {
       for (const side of [1, -1]) {
         const out = chain.width / 2 + 1.6;
         const p = { x: round1(at.x - Math.sin(at.angle) * side * out), y: round1(at.y + Math.cos(at.angle) * side * out) };
-        if (!pointInPolygon(p, lands[0] as Point2[])) continue;
+        if (!builtLands.some((land) => pointInPolygon(p, land))) continue;
         if (landmarks.some((l) => Math.hypot(p.x - l.x, p.y - l.y) < l.r)) continue;
         // Not on another road: a crossing has no kerb.
         let clear = true;

@@ -90,6 +90,7 @@ function wireGame(shared: Shared): Running {
     engine: deps.engine,
     seed: deps.seed,
     ...(deps.land === undefined ? {} : { land: deps.land }),
+    ...(deps.otherLands === undefined ? {} : { otherLands: deps.otherLands }),
   });
   const panel = buildPanel(shared, game);
   let overlay: MapOverlay | undefined;

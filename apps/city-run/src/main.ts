@@ -42,6 +42,7 @@ async function start(): Promise<void> {
     seed,
     images,
     land: source.land,
+    ...(source.otherLands === undefined ? {} : { otherLands: source.otherLands }),
     ...(source.blockDetail === undefined ? {} : { blockDetail: source.blockDetail }),
     doc: document,
     win: window,

@@ -2,7 +2,7 @@
 // its map text, its ground picture when it has one, and the shore.
 import { TOWN } from "./map-choice.js";
 import { PLANS } from "./maps/index.js";
-import { mainland } from "./maps/plan.js";
+import { landOutlines } from "./maps/plan.js";
 
 export interface MapSource {
   mapText: string;
@@ -10,6 +10,8 @@ export interface MapSource {
   ground?: { svg: string; picture: { ref: string; widthPx: number; heightPx: number } };
   /** The shore the car cannot leave, as a closed outline. */
   land: readonly { x: number; y: number }[];
+  /** The shores of further lands the car may also drive on. */
+  otherLands?: readonly (readonly { x: number; y: number }[])[];
   /** The building detail of the map's look, when it differs from City Run's usual one. */
   blockDetail?: { windows?: boolean; roofRim?: boolean; shadow?: boolean; outline?: boolean };
 }
@@ -35,9 +37,11 @@ export async function loadMapSource(id: string): Promise<MapSource> {
       land: art.landEdge(),
     };
   }
+  const [land, ...otherLands] = landOutlines(plan).slice(0, plan.builtLands ?? 1);
   return {
     mapText: (await mapText()).default,
-    land: mainland(plan),
+    land: land as readonly { x: number; y: number }[],
+    ...(otherLands.length === 0 ? {} : { otherLands }),
     ...(plan.blockDetail === undefined ? {} : { blockDetail: plan.blockDetail }),
   };
 }
