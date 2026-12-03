@@ -34,6 +34,11 @@ function make(tilt: number, width: number, height: number): FullMap {
   return view;
 }
 
+/** The camera after the view's keep-in-view rule: a fifth of the map stays inside the viewport. */
+function keptInView(view: FullMap, camera: Camera): Camera {
+  return (view as unknown as { clampPan(camera: Camera): Camera }).clampPan(camera);
+}
+
 const tiltArb = fc.double({ min: 20, max: 70, noNaN: true });
 const sizeArb = fc.record({ width: fc.integer({ min: 240, max: 900 }), height: fc.integer({ min: 240, max: 700 }) });
 const unit = fc.double({ min: 0, max: 1, noNaN: true });
@@ -80,15 +85,57 @@ describe("Property 12: north stays up and the camera anchor is preserved under t
         expect(isViewError(result)).toBe(false);
         const after = view.getCamera();
         expect(after.zoom).toBeGreaterThanOrEqual(before.zoom);
+        expect(after.rotationDegrees).toBe(0);
+
+        // The camera that keeps the ground point under the anchor at the new zoom.
+        const moved = unprojectTilted(anchor, tilt, { ...before, zoom: after.zoom });
+        expect(isViewError(moved)).toBe(false);
+        if (isViewError(moved)) return;
+        const free: Camera = {
+          ...before,
+          zoom: after.zoom,
+          centerX: before.centerX + (ground.x - moved.x),
+          centerY: before.centerY + (ground.y - moved.y),
+        };
+        // A zoom far into a corner would push the map out of the view. The
+        // view then keeps a fifth of the map inside (the rule of every pan),
+        // and the anchor gives way by exactly that much, never by more.
+        const kept = keptInView(view, free);
+        expect(after.centerX).toBeCloseTo(kept.centerX, 9);
+        expect(after.centerY).toBeCloseTo(kept.centerY, 9);
+        if (kept.centerX !== free.centerX || kept.centerY !== free.centerY) return;
+
         const s = projectTilted(ground, 0, tilt, after);
         expect(isViewError(s)).toBe(false);
         if (isViewError(s)) return;
         expect(Math.abs(s.x - anchor.x)).toBeLessThan(TOLERANCE_PX);
         expect(Math.abs(s.y - anchor.y)).toBeLessThan(TOLERANCE_PX);
-        expect(after.rotationDegrees).toBe(0);
       }),
       RUNS,
     );
+  });
+
+  it("gives way at the anchor only by what keeps the map in view (a zoom far into a corner)", () => {
+    // Found by the property above about once in ten thousand cases.
+    const view = make(20, 240, 471);
+    const before = view.getCamera();
+    const anchor = screenPoint(0, 0.9996713111427566, 240, 471);
+    const ground = unprojectTilted(anchor, 20, before);
+    if (isViewError(ground)) throw new Error(ground.message);
+    expect(isViewError(view.zoomAt(anchor, 1.6))).toBe(false);
+    const after = view.getCamera();
+    const moved = unprojectTilted(anchor, 20, { ...before, zoom: after.zoom });
+    if (isViewError(moved)) throw new Error(moved.message);
+    const free: Camera = {
+      ...before,
+      zoom: after.zoom,
+      centerX: before.centerX + (ground.x - moved.x),
+      centerY: before.centerY + (ground.y - moved.y),
+    };
+    const kept = keptInView(view, free);
+    expect(kept).not.toEqual(free);
+    expect(after.centerX).toBeCloseTo(kept.centerX, 9);
+    expect(after.centerY).toBeCloseTo(kept.centerY, 9);
   });
 
   it("refuses a pointer above the horizon and leaves the camera unchanged", () => {
