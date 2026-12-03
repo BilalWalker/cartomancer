@@ -101,11 +101,17 @@ export function setBlockKind(doc: Document, id: string, kind: BlockKind): PropRe
   return { doc: replaceProp(doc, id, (p) => ({ ...p, kind })) };
 }
 
+/** The largest width, depth or height of a block: as far as a map reaches. */
+export const MAX_BLOCK_SIZE = 100_000;
+
+/** The largest turn of a block either way, in degrees: one full circle. */
+export const MAX_BLOCK_ROTATION = 360;
+
 function isSize(value: number): boolean {
-  return typeof value === "number" && Number.isFinite(value) && value > 0;
+  return typeof value === "number" && Number.isFinite(value) && value > 0 && value <= MAX_BLOCK_SIZE;
 }
 
-/** Sets the width. Not a number above 0 keeps the old value and gives `bad-size`. */
+/** Sets the width. Not a number above 0 and up to `MAX_BLOCK_SIZE` keeps the old value and gives `bad-size`. */
 export function setBlockWidth(doc: Document, id: string, width: number): PropResult {
   if (!isSize(width)) return refuse(doc, "bad-size");
   const prop = findBlock(doc, id);
@@ -113,7 +119,7 @@ export function setBlockWidth(doc: Document, id: string, width: number): PropRes
   return { doc: replaceProp(doc, id, (p) => ({ ...p, width })) };
 }
 
-/** Sets the depth (the Prop's `height`). Not a number above 0 keeps the old value and gives `bad-size`. */
+/** Sets the depth (the Prop's `height`). Not a number above 0 and up to `MAX_BLOCK_SIZE` keeps the old value and gives `bad-size`. */
 export function setBlockDepth(doc: Document, id: string, depth: number): PropResult {
   if (!isSize(depth)) return refuse(doc, "bad-size");
   const prop = findBlock(doc, id);
@@ -121,9 +127,9 @@ export function setBlockDepth(doc: Document, id: string, depth: number): PropRes
   return { doc: replaceProp(doc, id, (p) => ({ ...p, height: depth })) };
 }
 
-/** Sets `blockHeight`. Not a number of 0 or more keeps the old value and gives `bad-block-height`. */
+/** Sets `blockHeight`. Not a number from 0 to `MAX_BLOCK_SIZE` keeps the old value and gives `bad-block-height`. */
 export function setBlockHeight(doc: Document, id: string, blockHeight: number): PropResult {
-  if (typeof blockHeight !== "number" || !Number.isFinite(blockHeight) || blockHeight < 0) {
+  if (typeof blockHeight !== "number" || !Number.isFinite(blockHeight) || blockHeight < 0 || blockHeight > MAX_BLOCK_SIZE) {
     return refuse(doc, "bad-block-height");
   }
   const prop = findBlock(doc, id);
@@ -156,9 +162,11 @@ export function setBlockColour(doc: Document, id: string, colour: string | null)
   return { doc: replaceProp(doc, id, (p) => ({ ...p, color, sideColor })) };
 }
 
-/** Sets the rotation in degrees. Not a number keeps the old value and gives `bad-rotation`. */
+/** Sets the rotation in degrees. Not a number within `MAX_BLOCK_ROTATION` either way keeps the old value and gives `bad-rotation`. */
 export function setBlockRotation(doc: Document, id: string, degrees: number): PropResult {
-  if (typeof degrees !== "number" || !Number.isFinite(degrees)) return refuse(doc, "bad-rotation");
+  if (typeof degrees !== "number" || !Number.isFinite(degrees) || Math.abs(degrees) > MAX_BLOCK_ROTATION) {
+    return refuse(doc, "bad-rotation");
+  }
   const prop = findBlock(doc, id);
   if (!prop || prop.rotationDegrees === degrees) return { doc };
   return { doc: replaceProp(doc, id, (p) => ({ ...p, rotationDegrees: degrees })) };

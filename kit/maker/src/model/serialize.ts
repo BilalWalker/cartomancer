@@ -6,6 +6,7 @@ import { saveMap } from "@kit/index.js";
 import type { Engine, EngineMap } from "@kit/index.js";
 import { importErrors } from "../voice.js";
 import { countersFromDocument } from "./ids.js";
+import { MAX_BLOCK_ROTATION, MAX_BLOCK_SIZE } from "./props.js";
 import type { Document, WorkAreaSize } from "./types.js";
 
 /** Largest file text the maker reads, in characters. */
@@ -137,6 +138,23 @@ function reachesTooFar(doc: Omit<Document, "size" | "counters">): boolean {
   );
 }
 
+/** True when a block or tree is wider, deeper or higher than `MAX_BLOCK_SIZE`. */
+function hasTooBigProp(props: EngineMap["props"]): boolean {
+  return props.some((p) => p.width > MAX_BLOCK_SIZE || p.height > MAX_BLOCK_SIZE || (p.blockHeight ?? 0) > MAX_BLOCK_SIZE);
+}
+
+/**
+ * The props with every turn within one full circle either way: a turn
+ * beyond that is drawn the same as its remainder, and the remainder is a
+ * number the Details panel can show and take back.
+ */
+function withTurnsInOneCircle(props: EngineMap["props"]): EngineMap["props"] {
+  if (props.every((p) => Math.abs(p.rotationDegrees) <= MAX_BLOCK_ROTATION)) return props;
+  return props.map((p) =>
+    Math.abs(p.rotationDegrees) <= MAX_BLOCK_ROTATION ? p : { ...p, rotationDegrees: (p.rotationDegrees % 360) + 0 },
+  );
+}
+
 /**
  * Reads map file text through `engine` (which keeps the loaded map as a side
  * effect). On any failure no Document is returned and `error` is the first
@@ -167,13 +185,17 @@ export function textToDocument(text: string, engine: Pick<Engine, "loadMap" | "g
     roads: map.roads,
     places: map.places,
     blockedAreas: map.blockedAreas,
-    props: map.props,
+    props: withTurnsInOneCircle(map.props),
     ...(map.groundAreas !== undefined ? { groundAreas: map.groundAreas } : {}),
     ...(map.backgroundPicture !== undefined ? { backgroundPicture: map.backgroundPicture } : {}),
     style: map.style,
   };
   if (reachesTooFar(parts)) {
     const error = importErrors.tooFar;
+    return { error, errors: [error] };
+  }
+  if (hasTooBigProp(parts.props)) {
+    const error = importErrors.tooBig;
     return { error, errors: [error] };
   }
   const size = deriveSize(parts);

@@ -490,9 +490,9 @@ export function placeError(code: PlaceErrorCode, when: "add" | "change"): string
 
 /** What is wrong with a block's size, height, rotation or colour, in plain words. The old value is kept. */
 export const propErrors = {
-  "bad-size": "The width and depth must be a number above 0. The old value is kept.",
-  "bad-block-height": "The height must be a number, 0 or more. The old value is kept.",
-  "bad-rotation": "The rotation must be a number of degrees. The old value is kept.",
+  "bad-size": "The width and depth must be a number above 0, up to 100000. The old value is kept.",
+  "bad-block-height": "The height must be a number from 0 to 100000. The old value is kept.",
+  "bad-rotation": "The rotation must be a number of degrees from -360 to 360. The old value is kept.",
   "bad-colour": "That is not a colour. The old colour is kept.",
 } as const satisfies Partial<Record<PropErrorCode, string>>;
 
@@ -523,6 +523,7 @@ export const importErrors = {
   tooLarge: "This file is larger than 20 MB, which is too large for a map file.",
   unreadable: "The file could not be read as a map.",
   tooFar: "Something in this map lies more than 100000 units from the top left corner, which is too far away for the maker to work on.",
+  tooBig: "A block or tree in this map is more than 100000 units wide, deep or high, which is too large for the maker to work on.",
 } as const;
 
 export const importNotes = {
