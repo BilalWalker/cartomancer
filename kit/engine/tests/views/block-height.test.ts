@@ -5,6 +5,7 @@ import {
   RAISED_KINDS,
   blockHeightOf,
   blockHeightValue,
+  blockTopOf,
   largestBlockHeight,
   validateHeightFactor,
 } from "../../src/views/block-height.js";
@@ -69,6 +70,58 @@ describe("block height", () => {
     expect(largestBlockHeight(props, {})).toBe(24);
     expect(largestBlockHeight(props, { tower: 0.5 })).toBe(12);
     expect(largestBlockHeight([], {})).toBe(0);
+  });
+
+  it("reaches to the top of the tiers and the spire, so a tall spire stays in the fit", () => {
+    const spired = prop("tower", {
+      width: 20,
+      height: 20,
+      blockHeight: 200,
+      shape: { tiers: [{ inset: 3, height: 14 }], roof: "spire", spireHeight: 200 },
+    });
+    expect(blockTopOf(spired, 200)).toBe(414);
+    expect(largestBlockHeight([spired, prop("tower", { id: "t" })], {})).toBe(414);
+  });
+
+  it("gives a spire without a height the shorter side of the top part", () => {
+    const spired = prop("tower", {
+      width: 20,
+      height: 30,
+      shape: { tiers: [{ inset: 4, height: 10 }], roof: "spire" },
+    });
+    // The tier moves in by 4 on each side: the top part's shorter side is 12.
+    expect(blockTopOf(spired, 24)).toBe(24 + 10 + 12);
+  });
+
+  it("stops the tiers where the mesh stops them", () => {
+    const shaped = prop("tower", {
+      width: 10,
+      height: 10,
+      shape: {
+        tiers: [
+          { inset: 2, height: 5 },
+          { inset: 0, height: 0 },
+          { inset: 1, height: 50 },
+        ],
+      },
+    });
+    expect(blockTopOf(shaped, 24)).toBe(29);
+    const tooNarrow = prop("tower", { width: 10, height: 10, shape: { tiers: [{ inset: 5, height: 50 }] } });
+    expect(blockTopOf(tooNarrow, 24)).toBe(24);
+  });
+
+  it("adds the rise of a gabled roof to a plain house and a pitched shape", () => {
+    expect(blockTopOf(prop("house", { width: 10, height: 8 }), 6)).toBeCloseTo(6 + 8 * 0.38);
+    expect(blockTopOf(prop("house", { width: 100, height: 100 }), 6)).toBe(11);
+    const pitched = prop("building", { width: 10, height: 10, shape: { roof: "pitched" } });
+    expect(blockTopOf(pitched, 12)).toBeCloseTo(12 + 10 * 0.38);
+    expect(blockTopOf(prop("building", { width: 10, height: 10 }), 12)).toBe(12);
+  });
+
+  it("gives a block without a base no top, whatever its roof", () => {
+    const spired = prop("tower", { shape: { roof: "spire", spireHeight: 40 } });
+    expect(blockTopOf(spired, 0)).toBe(0);
+    expect(largestBlockHeight([prop("tower", { blockHeight: -1, shape: { roof: "spire" } })], {})).toBe(0);
   });
 
   it("checks the factor at its boundaries", () => {

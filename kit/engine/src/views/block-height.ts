@@ -2,9 +2,11 @@
 //
 // The height of a block comes from the optional `blockHeight` field of a
 // prop, else from the default of its kind. The footprint `height` field of a
-// prop is the ground size and is never used here.
+// prop is the ground size: it is never a block height, and only sizes the
+// roof and the spire on the top of a block.
 
 import type { PropData } from "../types.js";
+import { PITCHED_ROOF_KIND, ROOF_RISE_MAX, ROOF_RISE_SHARE } from "./block-drawing.js";
 import {
   badNumber,
   notice,
@@ -75,8 +77,37 @@ export function validateHeightFactor(kind: string, factor: number): ViewError | 
 }
 
 /**
- * The largest drawn height among the props, in world units, for the margin of
- * the visible region. Props that would be drawn flat count as 0.
+ * How high the top of a block reaches above the ground, in world units, given
+ * its drawn base height: the base, every tier the mesh stands on it (a tier
+ * stops the stack where the mesh stops it), and the roof of the top part (a
+ * spire, or a gabled roof on a shaped pitched building or a plain house).
+ * The fit and the margin of the visible region use it, so the tip of a spire
+ * stays in view. A block without a base reaches 0.
+ */
+export function blockTopOf(prop: PropData, base: number): number {
+  if (!(base > 0)) return 0;
+  let shorter = Math.min(prop.width, prop.height);
+  const roofRise = (): number => (shorter > 0 ? Math.min(ROOF_RISE_MAX, shorter * ROOF_RISE_SHARE) : 0);
+  const shape = prop.shape;
+  if (shape === undefined) return prop.kind === PITCHED_ROOF_KIND ? base + roofRise() : base;
+  let top = base;
+  for (const tier of shape.tiers ?? []) {
+    if (!(tier.height > 0) || !(tier.inset >= 0) || !(tier.inset * 2 < shorter - 1)) break;
+    top += tier.height;
+    shorter -= tier.inset * 2;
+  }
+  if (shape.roof === "spire") {
+    const spire = typeof shape.spireHeight === "number" && shape.spireHeight > 0 ? shape.spireHeight : shorter;
+    return top + Math.max(0, spire);
+  }
+  if (shape.roof === "pitched") return top + roofRise();
+  return top;
+}
+
+/**
+ * The highest top among the props (see `blockTopOf`), in world units, for the
+ * fit of the tilted view and the margin of the visible region. Props that
+ * would be drawn flat count as 0.
  */
 export function largestBlockHeight(
   props: readonly PropData[],
@@ -85,7 +116,9 @@ export function largestBlockHeight(
   let largest = 0;
   for (const prop of props) {
     const h = blockHeightOf(prop, heightFactors);
-    if (typeof h === "number" && h > largest) largest = h;
+    if (typeof h !== "number") continue;
+    const top = blockTopOf(prop, h);
+    if (top > largest) largest = top;
   }
   return largest;
 }
