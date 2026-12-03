@@ -156,9 +156,20 @@ function expectFloorInside(handle: FullMapHandle, width: number, height: number)
   // selected: two points near the centre give the scale, and the corners follow.
   const cx = width / 2;
   const cy = height / 2;
+  // The second point must be bare floor: with the plan drawn larger, a fixed
+  // offset can land on a Room, which answers with the Room and not a point.
   const a = worldAt(handle, cx, cy);
-  const b = worldAt(handle, cx + 40, cy + 40);
-  const scale = 40 / (b.x - a.x);
+  let offset = 0;
+  let b = a;
+  for (const tried of [40, 30, 20, 12, 6, 3]) {
+    const result = handle.select({ x: cx + tried, y: cy + tried });
+    if (isViewError(result) || result.selection.kind !== "point") continue;
+    offset = tried;
+    b = result.selection.point;
+    break;
+  }
+  expect(offset).toBeGreaterThan(0);
+  const scale = offset / (b.x - a.x);
   const topLeft = { x: a.x - cx / scale, y: a.y - cy / scale };
   const bottomRight = { x: a.x + (width - cx) / scale, y: a.y + (height - cy) / scale };
   expect(topLeft.y).toBeLessThanOrEqual(floor.minY);

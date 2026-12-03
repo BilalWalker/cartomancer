@@ -12,6 +12,23 @@ import type { Engine, FullMapHandle, FullMapSelection, ImageEntry } from "@kit/i
 import { FLOOR_PLAN_REF } from "./map/clinic-layout.js";
 import { pictureMissing, viewError, viewNotice } from "./voice.js";
 
+/**
+ * The highest zoom, in CSS pixels per metre. The kit's own limit (8) is made
+ * for a city: on this 60 m floor it stops the fit at 480 pixels, so the plan
+ * stayed small on a wide page and the wheel could not make it larger. At 48
+ * the fit fills a page of 1400 pixels and a room can still be looked at
+ * twice as close.
+ */
+export const FLOOR_MAX_ZOOM = 48;
+
+/**
+ * The lowest zoom, in CSS pixels per metre. It is given because the kit,
+ * when only a highest zoom is given, keeps the lowest zoom at the fit of the
+ * first canvas size; after a resize to a smaller canvas the floor then no
+ * longer fits. At 3 the 60 m floor fits a canvas from 200 pixels wide.
+ */
+export const FLOOR_MIN_ZOOM = 3;
+
 /** How many frames a refused fit is tried again. */
 const FIT_RETRY_FRAMES = 3;
 
@@ -87,6 +104,8 @@ export async function mountFloorView(deps: FloorViewDeps): Promise<FloorView> {
 
   const result = mount(deps.canvas, deps.engine, {
     playerMarker: "arrow",
+    minZoom: FLOOR_MIN_ZOOM,
+    maxZoom: FLOOR_MAX_ZOOM,
     onNotice: (notice) => {
       // A canvas without a size is a view that waits, not an error for the
       // visitor; the note would also stay on the page after the size returns.
