@@ -60,6 +60,10 @@ The maker does not do these things.
 - It does not offer a link that carries the map in the address.
 - It does not check whether a blocked area crosses itself.
 - It does not open a map with an item more than 100000 units from the top left corner, or a file larger than 20 MB. It says so and keeps the map on the page.
+- It does not take a block wider, deeper or higher than 100000 units, or turned by more than 360 degrees either way. A typed value beyond that is refused, a file with such a size is not opened, and a turn beyond a full circle in a file is read as the same turn within one circle.
+- It does not take a picture width on the map below 0.1 or above 100000.
+- It is not quick on a very large map. A map of more than 50000 points, roads, places, blocks and corners opens with a note that the maker will be slow with it.
+- It does not keep a map between visits when the browser has no room for it. It then says that the map is too large to keep and that you should save a file.
 - It does not use non-Latin letters in a picture's name: the name kept in the map file has only the letters A to Z, digits, dots, dashes and underscores of the file name.
 
 ## The shipped maps
