@@ -9,3 +9,5 @@ export type { FrontageInput, FrontageProfile, Lot } from "./frontage.js";
 export type { BuildingPart } from "./rect.js";
 export { buildBlockLots, cutIntoLots, findBlocks, insetBlock } from "./lots.js";
 export type { BlockLot, LotsInput, LotsResult } from "./lots.js";
+export { gridStreets, ringStreets } from "./street-patterns.js";
+export type { GridPattern, RingPattern } from "./street-patterns.js";

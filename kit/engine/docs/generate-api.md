@@ -88,3 +88,27 @@ It returns `parts` (the block props), `lots` (each lot's outline, and
 whether it is built on) and `blocks` (the outline of each block that was
 cut, moved in from its streets). The steps are exported too: `findBlocks`,
 `insetBlock` and `cutIntoLots`.
+
+## Street patterns
+
+Two helpers return whole districts of streets as `StreetPlan`s for
+`buildRoadNet`.
+
+`gridStreets(pattern)` fills a closed shape (`within`, as `[x, y]` corners)
+with two families of straight streets: one along `angleDegrees`, one across
+it, `spacing` apart. Each street runs from edge to edge of the shape, so when
+the edge is itself a street (an avenue round the district) the road network
+joins them. `holes` are circles the grid stays out of, for a round district
+or a park; `through` is a point one street of each family passes; `mainEvery`
+with `mainWidth` makes every n-th street a main street; a stretch shorter
+than `shortest` (by default the smaller spacing) is left out.
+
+`ringStreets(pattern)` makes a round district: a closed ring for each of
+`radii` about `centre`, `spokes` straight streets from the innermost ring to
+the outermost, and `extraSpokes` shorter ones between each two, starting one
+ring further out. `outerWidth` makes the outermost ring a main street;
+`toCentre` runs the spokes on to the centre.
+
+Give a grid a hole of the round district's outer radius and the two become
+one network. With `buildBlockLots` on the result, every block of both is
+built on.
