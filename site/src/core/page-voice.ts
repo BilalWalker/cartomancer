@@ -17,15 +17,15 @@ const CARD_NAMES = {
 } as const;
 
 const CARD_SENTENCES = {
-  cityRun: "A small town to drive around with the keyboard, with missions, a timer and a minimap.",
+  cityRun: "Drive five maps with the keyboard, from an island town to a city of 5,500 buildings, with a timer and a minimap.",
   roomFinder: "An indoor guide for one floor of a clinic: search a room and read the way in plain words.",
-  maker: "Draw streets, places, ground and buildings, try a route on them and save one map file.",
+  maker: "Draw streets, places and ground, design buildings of your own, try a route in 3D and save one map file.",
 } as const;
 
 const CARD_ALTS = {
-  cityRun: "A tilted view of a small town with roads, raised buildings and a vehicle.",
+  cityRun: "Driving through Kingsmere: a dense city of raised buildings with lit walls and windows, the route line, a round minimap and the next turn.",
   roomFinder: "A clinic floor plan with a route line from the entrance to a named room.",
-  maker: "The map maker with three streets lined with buildings and a park, and the same map tilted beside it.",
+  maker: "The map maker in its dark editor look: a tool rail, two streets lined with buildings, and the building designer showing a stepped tower.",
 } as const;
 
 const MAP_NAMES = {
@@ -63,7 +63,7 @@ const BOX_NAMES = {
 const BOX_SENTENCES = {
   engine: "Loads a map file, finds the quickest way, follows the player, finds a new way when they leave it and says what to do next in plain words.",
   views: "A minimap, a full map and a tilted view with lit buildings, raised bridges and street names, on a plain canvas; buildings on the graphics card.",
-  maker: "Curved roads, buildings along the streets in five styles, ground shapes, landmarks, names and speeds, with undo for every step.",
+  maker: "Curved roads, buildings in five styles, a designer for buildings with tiers and spires, ground shapes, landmarks, street names, and undo for every step.",
   generators: "Smooth streets from a few points, junctions found for you, flyovers, whole districts as grids or rings, and buildings on every lot of every block.",
   agent: "Steering files, hooks and a spec template, so an agent that opens the kit already knows the map file and the engine.",
 } as const;
