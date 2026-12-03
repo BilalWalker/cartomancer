@@ -34,6 +34,7 @@ Run these in this folder.
 - **Blocks and landmarks:** the Block tool drops one raised block, or a ready-made landmark (a stadium, a park with a pond, a car park, a container yard, a tower on a square) made of ground shapes and blocks.
 - **Fill streets with buildings:** buildings on the free lots along the streets, in five styles (plain, centre, town, suburb, village), on the whole map or inside a selected ground shape. Remove filled buildings takes them away again.
 - **Building tool (G):** puts down one building, turned to the nearest road: one in the style of the Buildings list, one of seven ready-made designs (cube, cuboid, house, terrace, tower with a spire, stepped skyscraper, tower on a podium), or one of your own.
+- **Picture tool (I):** choose a picture (a floor plan, a sketch, a screenshot) to trace over. It lies under the map from the top left corner, fitted to the work area at half strength; set its width on the map and its strength, or remove it. The map file keeps its name, scale and strength; a map opened later asks for the picture again.
 - **Building designer:** shape a building from a base, tiers that step in, and a flat, pitched or spire roof, with roof and wall colours. A 3D preview turns left and right. Save to My buildings keeps the design in the browser.
 - **Try it:** the map in a flat and a tilted view, with the look of the example maps when tilted. Choose a start and a destination to see the route. Where the graphics card can be used the raised buildings, also the shaped ones, are drawn with WebGL; elsewhere they are drawn in 2D, a shaped building as its base block.
 - **Autosave and start over:** the work is kept in the browser between visits. Start over clears it.
@@ -43,8 +44,6 @@ Run these in this folder.
 - **Save and open** a map file, and Copy snippet for the lines that load it.
 - **Test probe:** `window.__mapMaker`, there only when the page opens with `?test`.
 
-The background picture tool is not built.
-
 ## Limits
 
 The maker does not do these things.
@@ -53,6 +52,7 @@ The maker does not do these things.
 - It does not create picture props (`picture:` and `upload:`). Such props in an opened file are kept as they are.
 - It does not place a background picture anywhere but the top left corner, because the format has no position field.
 - It does not store picture bytes in the map file.
+- It does not keep a chosen picture between visits: the picture stays in the open page only.
 - It does not save a curve as a curve: the format holds straight roads only, so a curved road is saved as short straight pieces.
 - It has no select-many, no copy and paste, no group rotation, and keeps no undo history between visits.
 - It does not let you walk or drive in Try it. You choose the start and the destination, and a new start shows how the route changes.

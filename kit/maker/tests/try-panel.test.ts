@@ -2,7 +2,7 @@
 // switch, updates through the Debouncer, no way, and a ViewError that leaves
 // the rest of the page alone.
 import { Engine } from "@kit/index.js";
-import type { FullMapCanvas, FullMapEngine, FullMapHandle, FullMapMountOptions, FullMapSelection, LiveRegionElement } from "@kit/index.js";
+import type { FullMapCanvas, FullMapEngine, FullMapHandle, FullMapMountOptions, FullMapSelection, ImageLookup, LiveRegionElement } from "@kit/index.js";
 import { describe, expect, it } from "vitest";
 import { CHECK_DELAY_MS } from "../src/model/debounce.js";
 import type { Document } from "../src/model/types.js";
@@ -102,7 +102,7 @@ interface Rig {
   select(selection: FullMapSelection): void;
 }
 
-function rig(): Rig {
+function rig(extra: { images?: ImageLookup } = {}): Rig {
   const mounts: Mounted[] = [];
   const failWith: { message: string | undefined } = { message: undefined };
   const scheduler = new FakeScheduler();
@@ -146,6 +146,7 @@ function rig(): Rig {
     fitButton: asButton(fit),
     guidanceLine: guidance,
     messageLine: message,
+    ...extra,
   });
   return {
     panel,
@@ -221,6 +222,30 @@ describe("Try_It panel: mounting", () => {
     expect(r.startList.value).toBe("p1");
     expect(r.destinationList.value).toBe("");
     expect(r.startList.disabled).toBe(false);
+  });
+});
+
+describe("Try_It panel: pictures", () => {
+  it("passes the page's pictures to the view, and mounts it again when a picture is read", () => {
+    const images: ImageLookup = () => undefined;
+    const r = rig({ images });
+    r.panel.sizeChanged(300, 200);
+    r.panel.runNow(townDoc());
+    expect(r.mounts).toHaveLength(1);
+    expect(r.mounts[0]!.options.images).toBe(images);
+    r.panel.picturesChanged();
+    expect(r.mounts[0]!.destroyed).toBe(1);
+    expect(r.mounts).toHaveLength(2);
+    expect(r.mounts[1]!.options.images).toBe(images);
+  });
+
+  it("passes no pictures when the page has none, and does nothing on a picture before a view is mounted", () => {
+    const r = rig();
+    r.panel.picturesChanged();
+    expect(r.mounts).toHaveLength(0);
+    r.panel.sizeChanged(300, 200);
+    r.panel.runNow(townDoc());
+    expect("images" in r.mounts[0]!.options).toBe(false);
   });
 });
 

@@ -50,6 +50,7 @@ describe("fitPictureScale and the width on the map", () => {
   const area = { width: 800, height: 600 };
 
   it("fits a wide and a tall picture whole inside the work area", () => {
+    expect(pictureWidthOnMap(1200, fitPictureScale(1200, 900, area)!)).toBe(800);
     expect(fitPictureScale(1600, 600, area)).toBe(0.5);
     expect(fitPictureScale(400, 1200, area)).toBe(0.5);
     expect(fitPictureScale(200, 150, area)).toBe(4);
@@ -61,13 +62,14 @@ describe("fitPictureScale and the width on the map", () => {
     expect(fitPictureScale(100, 100, { width: 0, height: 600 })).toBeUndefined();
   });
 
-  it("never lets a fitted picture reach past the work area", () => {
+  it("fits a picture exactly: as wide or as high as the work area, never past it", () => {
     fc.assert(
       fc.property(fc.integer({ min: 1, max: 20_000 }), fc.integer({ min: 1, max: 20_000 }), (w, h) => {
         const scale = fitPictureScale(w, h, area)!;
         expect(scale).toBeGreaterThan(0);
         expect(w * scale).toBeLessThanOrEqual(area.width + 1e-9);
         expect(h * scale).toBeLessThanOrEqual(area.height + 1e-9);
+        expect(Math.max(w * scale - area.width, h * scale - area.height)).toBeGreaterThan(-1e-9);
       }),
       { numRuns: 300 },
     );

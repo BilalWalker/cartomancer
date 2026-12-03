@@ -1,8 +1,7 @@
 // The one key table of the Map_Maker. The tool machine reads it, and the
 // help text (voice file, later) is built from it. Rows hold key names and
 // action ids only; words for the help come from the voice file.
-// Only the Select, Road, Place, Area and Block Tools are wired so far; the other Tools have a
-// key here already so that the table is complete.
+// Every Tool here is wired: Select, Road, Place, Area, Block, Building and Picture.
 
 export type ToolId = "select" | "road" | "place" | "area" | "block" | "building" | "picture";
 
@@ -22,7 +21,7 @@ export const TOOL_KEYS: readonly ToolKey[] = [
 ];
 
 /** Tools the tool machine handles at present. */
-export const WIRED_TOOLS: readonly ToolId[] = ["select", "road", "place", "area", "block", "building"];
+export const WIRED_TOOLS: readonly ToolId[] = ["select", "road", "place", "area", "block", "building", "picture"];
 
 export type KeyAction =
   | { type: "tool"; tool: ToolId }

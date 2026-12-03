@@ -41,16 +41,14 @@ export function pictureRefFor(fileName: string): string {
 
 /**
  * The scale (world units for one pixel) at which a picture of the given size
- * fits inside the work area, whole, at its top left corner. Rounded down to
- * four places, so the rounding never takes it past the edge; undefined for a
- * size that is not above 0.
+ * fits inside the work area, whole, at its top left corner: the picture is as
+ * wide or as high as the work area. Undefined for a size that is not above 0.
  */
 export function fitPictureScale(widthPx: number, heightPx: number, area: { width: number; height: number }): number | undefined {
   if (!(widthPx > 0) || !(heightPx > 0) || !Number.isFinite(widthPx) || !Number.isFinite(heightPx)) return undefined;
   if (!(area.width > 0) || !(area.height > 0)) return undefined;
   const scale = Math.min(area.width / widthPx, area.height / heightPx);
-  const rounded = Math.floor(scale * 10_000) / 10_000;
-  return rounded > 0 ? rounded : scale;
+  return scale > 0 && Number.isFinite(scale) ? scale : undefined;
 }
 
 /** The width in world units that a picture of `widthPx` pixels takes at `scale`. */

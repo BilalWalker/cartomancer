@@ -2,7 +2,7 @@
 // under `src/ui/`.
 
 import { Engine, mountFullMap } from "@kit/index.js";
-import type { CanvasLike, FullMapCanvas, LiveRegionElement } from "@kit/index.js";
+import type { CanvasLike, FullMapCanvas, ImageLookup, LiveRegionElement } from "@kit/index.js";
 import { blankDocument } from "./model/blank.js";
 import { SavedMark } from "./model/saved-mark.js";
 import { DEFAULT_SIZE } from "./model/serialize.js";
@@ -32,6 +32,8 @@ import { domRowFactory, mountProblemsPanel } from "./ui/problems-panel.js";
 import type { ListLike, RowFactoryDocument } from "./ui/problems-panel.js";
 import { mountAutosavePanel, readKept } from "./ui/autosave-panel.js";
 import { mountDesigner } from "./ui/designer.js";
+import { browserPictureLoader, mountPicturePanel } from "./ui/picture-panel.js";
+import type { PictureFileFieldLike, PictureNumberFieldLike } from "./ui/picture-panel.js";
 import { mountDock } from "./ui/dock.js";
 import { browserStorage } from "./ui/storage.js";
 import { mountFirstVisitHint, mountHelpPanel } from "./ui/help-panel.js";
@@ -111,6 +113,7 @@ function start(): void {
     replacing?: () => void;
     openHelp?: () => void;
     syncKinds?: (state: ToolState) => void;
+    pictures?: (lookup: ImageLookup) => void;
   } = {};
   const button = (id: string): ButtonLike => byId(id) as unknown as ButtonLike;
   const controller = mountInput(canvas as unknown as InputCanvas, {
@@ -206,8 +209,24 @@ function start(): void {
     choose: (choice) => controller.choose(choice),
     mount: (target, engine, options) => mountFullMap(target as unknown as FullMapCanvas, engine, options),
   });
+  // The Picture tool: a picture to trace over, under the map, and its width and strength.
+  const picturePanel = mountPicturePanel({
+    row: byId("picture-row") as unknown as BoxLike,
+    chooseButton: button("btn-picture-choose"),
+    fileField: byId("picture-file") as unknown as PictureFileFieldLike,
+    widthField: byId("picture-width") as unknown as PictureNumberFieldLike,
+    strengthField: byId("picture-strength") as unknown as PictureNumberFieldLike,
+    removeButton: button("btn-picture-remove"),
+    message: byId("picture-message"),
+    present: () => controller.state.doc,
+    commit: (next) => void controller.commit(next),
+    loadPicture: browserPictureLoader((file) => createImageBitmap(file)),
+    picturesChanged: (lookup) => hooks.pictures?.(lookup),
+  });
+  picturePanel.show(controller.state.doc);
   hooks.syncKinds = (toolState) => {
     kindChoosers.sync(toolState);
+    picturePanel.syncTool(toolState.tool);
     const area = toolState.tool === "area";
     if (drawsRow.hidden === area) drawsRow.hidden = !area;
     const drawn = toolState.areaGround ?? "";
@@ -480,7 +499,12 @@ function start(): void {
     fitButton: button("try-fit") as unknown as TryButtonLike,
     guidanceLine: byId("try-guidance") as unknown as NoteLike,
     messageLine: byId("try-message") as unknown as NoteLike,
+    images: picturePanel.lookup,
   });
+  hooks.pictures = (lookup) => {
+    editor?.view.setScene({ images: lookup });
+    tryPanel.picturesChanged();
+  };
   hooks.replacing = () => tryPanel.willReplace();
   byId("try-it").hidden = false;
   new ResizeObserver(() => tryPanel.sizeChanged(tryCanvas.clientWidth, tryCanvas.clientHeight)).observe(tryCanvas);
@@ -490,6 +514,7 @@ function start(): void {
   let lastDoc: Document | undefined;
   hooks.changed = (changedDoc, selection) => {
     details.show(changedDoc, selection);
+    picturePanel.show(changedDoc);
     fillButton.textContent = fillButtonText(selection);
     lineDetails.show(changedDoc, selection);
     streetFields.show(changedDoc, selection);
@@ -521,6 +546,8 @@ function start(): void {
     return;
   }
   editor = mounted;
+  // Pictures chosen with the Picture tool are drawn under the map.
+  mounted.view.setScene({ images: picturePanel.lookup });
   installProbe(window as unknown as ProbeTarget, window.location.search, {
     getDocument: shown,
     getSelection: () => controller.state.selection,

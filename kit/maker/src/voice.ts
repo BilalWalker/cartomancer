@@ -174,7 +174,7 @@ export const toolHints: Record<ToolId, string> = {
   area: "Click each corner. Click the last corner again, double click, press Enter or pick another tool to finish. Escape cancels.",
   block: "Click to drop a block or a landmark. Set a block's size under Details.",
   building: "Click to put down the chosen building. It lines up with a road nearby. Design a building makes your own.",
-  picture: "Choose a picture to trace over.",
+  picture: "Choose a picture to trace over. It lies under the map, so you can draw over it with the other tools.",
 };
 
 export const status = {
@@ -744,6 +744,10 @@ export const pageText = {
   designerSave: "Save to My buildings",
   designerDelete: "Remove from My buildings",
   designerClose: "Close",
+  pictureChoose: "Choose a picture",
+  pictureWidth: "Width on the map",
+  pictureFade: "Strength",
+  pictureRemove: "Remove the picture",
 } as const satisfies Record<string, string>;
 
 export type PageTextKey = keyof typeof pageText;
@@ -798,6 +802,21 @@ export const designer = {
   tooManyTiers: "A building has at most 12 tiers.",
 } as const;
 
+// --- background picture ----------------------------------------------------
+
+export const picture = {
+  /** Shown while the map has no picture. */
+  none: "Choose a floor plan, a sketch or a screenshot. It lies under the map, faded, so you can draw over it.",
+  shown: (ref: string): string => `${ref} lies under the map. Draw over it, then remove it or keep it.`,
+  /** The map names a picture that this browser does not have: the file holds only its name. */
+  missing: (ref: string): string =>
+    `This map traces over ${ref}, which is not saved inside the map file. Choose that picture to see it.`,
+  notAPicture: "That file is not a picture this page can show. Choose a PNG, JPEG, WebP or GIF file.",
+  notRead: "This browser could not read that picture. Try another file.",
+  badWidth: "The width on the map must be a number above 0. The picture keeps its old width.",
+  removed: "The picture is gone from under the map.",
+} as const;
+
 // --- help ------------------------------------------------------------------
 
 export interface HelpRow {
@@ -817,7 +836,7 @@ export const helpRows: readonly HelpRow[] = [
   { keys: ["A"], does: "Blocked area tool" },
   { keys: ["B"], does: "Block tool" },
   { keys: ["G"], does: "Building tool" },
-  { keys: ["I"], does: "Picture tool (not in this version, so the key does nothing)" },
+  { keys: ["I"], does: "Picture tool" },
   { keys: ["Space"], does: "Place a point at the cursor" },
   { keys: ["Enter"], does: "Finish the road or area" },
   { keys: ["Escape"], does: "Cancel, close a panel, or go back to Select" },
@@ -839,7 +858,7 @@ export const helpRows: readonly HelpRow[] = [
 ];
 
 /** The Tools the help explains, in the order of the Tool bar. */
-export const helpToolIds = ["select", "road", "place", "area", "block", "building"] as const satisfies readonly ToolId[];
+export const helpToolIds = ["select", "road", "place", "area", "block", "building", "picture"] as const satisfies readonly ToolId[];
 
 /** For each wired Tool: how to draw, finish, cancel and undo. At most 150 words each (a test counts). */
 export const helpToolText: Record<(typeof helpToolIds)[number], readonly string[]> = {
@@ -874,14 +893,19 @@ export const helpToolText: Record<(typeof helpToolIds)[number], readonly string[
     "Design a building opens the designer. Start from a ready-made design, then set the size, the tiers, the roof and the colours while the 3D preview shows the result. Put this building down makes it the one the tool puts down. Save to My buildings keeps it in this browser.",
     "Undo takes back the last building. Escape goes back to Select.",
   ],
+  picture: [
+    "Choose a picture to trace over: a floor plan, a sketch or a screenshot (PNG, JPEG, WebP or GIF). It lies under the map from the top left corner, sized to fit the map, at half strength.",
+    "Width on the map makes it larger or smaller. Strength makes it fainter or stronger. Draw the roads, places and areas over it with the other tools.",
+    "Remove the picture takes it away. Undo takes back the last change to the picture. Escape goes back to Select.",
+  ],
 };
 
 /** What the maker does not do (Requirement 26), one plain line each. */
 export const helpLimits: readonly string[] = [
   "You cannot change the colours and line styles of a map. A map you open keeps its own.",
   "You cannot add pictures as props. Pictures in a map you open are kept as they are.",
-  "A background picture, when a map has one, stays in the top left corner. The map format has no place to say where it goes.",
-  "The picture itself is not saved inside the map file.",
+  "The picture to trace over always lies from the top left corner of the map. The map format has no place to say where it goes.",
+  "The picture itself is not saved inside the map file or kept in this browser, only its name. Choose it again after you open the map.",
   "A curved road is saved as short straight pieces. The map format holds straight roads only.",
   "You cannot select many items at once, copy and paste, or turn a group. Your undo steps are not kept between visits.",
   "In Try it you cannot walk or drive. You choose a start and a destination, and a new start shows how the route changes.",

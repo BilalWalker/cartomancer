@@ -218,14 +218,14 @@ describe("select tool", () => {
     expect(r.commands.map((c) => c.type)).toEqual(["undo", "redo", "zoom", "help"]);
   });
 
-  it("a tool key switches the tool; tools not wired yet are ignored", () => {
+  it("a tool key switches the tool", () => {
     const s = selectState();
     expect(step(s, key("r")).state.tool).toBe("road");
     expect(step(s, key("p")).state.tool).toBe("place");
     expect(step(s, key("a")).state.tool).toBe("area");
     expect(step(s, key("b")).state.tool).toBe("block");
     expect(step(s, key("g")).state.tool).toBe("building");
-    expect(step(s, key("i")).state.tool).toBe("select");
+    expect(step(s, key("i")).state.tool).toBe("picture");
   });
 });
 

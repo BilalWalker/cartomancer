@@ -441,6 +441,16 @@ input[aria-invalid="true"] {
   gap: 0.375rem;
 }
 
+/* The Picture tool's row: a short width field, and its message on a line of its own. */
+#picture-width {
+  width: 5.5rem;
+}
+
+#picture-message {
+  flex-basis: 100%;
+  color: var(--maker-ink-soft);
+}
+
 #grid-group {
   flex-wrap: nowrap;
   margin-left: auto;

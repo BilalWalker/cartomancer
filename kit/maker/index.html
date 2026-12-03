@@ -147,6 +147,14 @@
               <option value="#b3a98f" data-text="drawsRock"></option>
             </select>
           </label>
+          <div id="picture-row" class="kind-chooser" hidden>
+            <button type="button" id="btn-picture-choose" data-text="pictureChoose"></button>
+            <input type="file" id="picture-file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+            <label><span data-text="pictureWidth"></span> <input type="number" id="picture-width" min="1" step="any" /></label>
+            <label><span data-text="pictureFade"></span> <input type="range" id="picture-strength" min="0" max="100" step="5" /></label>
+            <button type="button" id="btn-picture-remove" data-text="pictureRemove"></button>
+            <span id="picture-message" role="status"></span>
+          </div>
           <div id="road-curved-row" class="kind-chooser" hidden>
             <label><input type="checkbox" id="road-curved" /> <span data-text="roadCurved"></span></label>
             <label><input type="checkbox" id="road-over" /> <span data-text="roadOver"></span></label>

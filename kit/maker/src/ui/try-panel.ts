@@ -14,6 +14,7 @@ import type {
   FullMapCanvas,
   FullMapEngine,
   FullMapHandle,
+  ImageLookup,
   FullMapMountOptions,
   FullMapSelection,
   LiveRegionElement,
@@ -122,6 +123,8 @@ export interface TryPanelDeps {
   guidanceLine: NoteLike;
   /** Everything else the panel has to say: errors, notes, the Fit offer. */
   messageLine: NoteLike;
+  /** The pictures the page has read, such as the background picture to trace over. */
+  images?: ImageLookup;
 }
 
 /** What the test probe reads. */
@@ -148,6 +151,8 @@ export interface TryPanel {
   runNow(doc: Document): void;
   /** The canvas has this size in CSS pixels. A size below one pixel is waited out. */
   sizeChanged(cssWidth: number, cssHeight: number): void;
+  /** A picture was read: the view is mounted again so that it draws it. */
+  picturesChanged(): void;
   probe(): TryProbeData;
   readonly view: TryView;
   readonly clickMode: ClickMode;
@@ -243,6 +248,7 @@ export function mountTryPanel(deps: TryPanelDeps): TryPanel {
       // cannot be had the kit draws them in 2D.
       renderer: "webgl",
       blockDetail: TRY_BLOCK_DETAIL,
+      ...(deps.images !== undefined ? { images: deps.images } : {}),
       liveRegion: deps.liveRegion,
       onSelect: (selection) => choose(selection),
       onNotice: (notice) => {
@@ -363,6 +369,14 @@ export function mountTryPanel(deps: TryPanelDeps): TryPanel {
     runNow: (doc) => {
       debouncer.cancel();
       load(doc);
+    },
+    picturesChanged() {
+      if (destroyed || handle === undefined) return;
+      handle.destroy();
+      handle = undefined;
+      viewNote = undefined;
+      ensureMounted();
+      render();
     },
     sizeChanged(cssWidth, cssHeight) {
       if (destroyed) return;

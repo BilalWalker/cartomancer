@@ -361,9 +361,9 @@ describe("keyboard", () => {
     expect(t.toolButtons.area.disabled).toBe(false);
     expect(t.toolButtons.block.disabled).toBe(false);
     expect(t.toolButtons.building.disabled).toBe(false);
-    // A tool that does nothing yet is greyed out and hidden.
-    expect(t.toolButtons.picture.disabled).toBe(true);
-    expect(t.toolButtons.picture.hidden).toBe(true);
+    // Every tool is wired now: none is greyed out or hidden.
+    expect(t.toolButtons.picture.disabled).toBe(false);
+    expect(t.toolButtons.picture.hidden).toBe(false);
     expect(t.toolButtons.building.hidden).toBe(false);
     t.key("z", { ctrlKey: true });
     expect(t.statusLine.textContent).toBe(status.nothingToUndo);
