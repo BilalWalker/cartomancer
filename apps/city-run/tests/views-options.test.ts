@@ -31,7 +31,7 @@ function mountAll(images?: Record<string, unknown>) {
 }
 
 describe("view options", () => {
-  const all = { windows: true, roofRim: true, shadow: true, shading: true };
+  const all = { windows: true, roofRim: true, shadow: true, shading: true, facades: true };
 
   it("turns every block detail on for the main view", () => {
     expect(mountAll().tilted.blockDetail).toEqual(all);

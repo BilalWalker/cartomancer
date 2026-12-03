@@ -61,7 +61,7 @@ export const TILT_ANGLE_DEGREES = 50;
 /** Following the player from straight above, the map is this many times nearer than fitted to the whole city. */
 export const FLAT_FOLLOW_ZOOM = 3;
 
-export const BLOCK_DETAIL = { windows: true, roofRim: true, shadow: true, shading: true } as const;
+export const BLOCK_DETAIL = { windows: true, roofRim: true, shadow: true, shading: true, facades: true } as const;
 
 /**
  * What draws the buildings of the driving view. The graphics card draws

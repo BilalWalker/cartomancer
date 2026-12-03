@@ -105,7 +105,7 @@ export const countryPlan: MapPlan = {
   seed: 23,
   palette: countryPalette,
   beach: 0,
-  blockDetail: { windows: false, roofRim: false, shadow: true, outline: false, roadShapes: true, shading: true, roofs: true },
+  blockDetail: { windows: false, roofRim: false, shadow: true, outline: false, roadShapes: true, shading: true, roofs: true, facades: true },
   lands: [],
   streets: [
     // The valley road, west to east through Millbrook and Highmoor.
