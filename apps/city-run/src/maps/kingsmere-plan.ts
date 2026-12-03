@@ -68,7 +68,7 @@ export const kingsmerePlan: MapPlan = {
   fill: "blocks",
   palette: harbourPalette,
   beach: 14,
-  blockDetail: { windows: false, roofRim: false, shadow: true, outline: false, roadShapes: true, shading: true, roofs: true, facades: true },
+  blockDetail: { windows: false, roofRim: false, shadow: true, outline: false, roadShapes: true, shading: true, roofs: true, facades: true, trees: true },
   lands: [
     // The coast: headlands and shallow bays all round, a deeper bay south of the plaza.
     [
