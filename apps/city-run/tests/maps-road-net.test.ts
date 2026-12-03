@@ -112,6 +112,23 @@ describe("buildRoadNet", () => {
     expect(new Set(pairs).size).toBe(pairs.length);
   });
 
+  it("joins two streets that end together on a third to that third, not only to each other", () => {
+    // Two ramps leave a highway at one point, one to each side; the point is 5 units beside the highway.
+    const net = buildRoadNet([
+      street("highway", [[0, 0], [400, 0]], { kind: "main", width: 16 }),
+      street("ramp-a", [[200, 5], [230, 60], [300, 120]]),
+      street("ramp-b", [[200, 5], [170, -60], [100, -120]]),
+    ]);
+    const meeting = net.nodes.filter((n) => n.id.startsWith("x"));
+    expect(meeting).toHaveLength(1);
+    expect(meeting[0]).toMatchObject({ y: 0 });
+    const touching = (prefix: string): number =>
+      net.roads.filter((r) => r.id.startsWith(prefix) && (r.fromNodeId === meeting[0]!.id || r.toNodeId === meeting[0]!.id)).length;
+    expect(touching("highway-")).toBe(2);
+    expect(touching("ramp-a-")).toBe(1);
+    expect(touching("ramp-b-")).toBe(1);
+  });
+
   it("gives the same net for the same streets", () => {
     const streets = [street("a", [[0, 100], [300, 120]]), street("b", [[150, 0], [140, 220]])];
     expect(buildRoadNet(streets)).toEqual(buildRoadNet(streets));

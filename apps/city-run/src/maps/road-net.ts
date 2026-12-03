@@ -129,14 +129,33 @@ export function buildRoadNet(streets: readonly StreetPlan[]): RoadNet {
     for (const which of [0, 1] as const) {
       const end = line[which === 0 ? 0 : line.length - 1] as Point2;
       let best: { street: number; segment: number; t: number; point: Point2; d: number } | undefined;
+      let along: typeof best;
+      // The nearest point of every other street that comes within reach of the end.
+      const reached = new Map<number, { point: Point2; d: number }>();
       dense.forEach((other, j) => {
         if (j === i) return;
         for (let k = 1; k < other.length; k += 1) {
           const hit = nearestOnSegment(end, other[k - 1] as Point2, other[k] as Point2);
-          if (hit.d <= SNAP && (best === undefined || hit.d < best.d)) best = { street: j, segment: k - 1, ...hit };
+          if (hit.d > SNAP) continue;
+          // The loose end of another street is a poor thing to join: a point along a street
+          // comes first, so two ramps that end together both reach the road they end on.
+          const atItsEnd = (k === 1 && hit.t < 0.001) || (k === other.length - 1 && hit.t > 0.999);
+          const closed = streets[j]?.closed === true;
+          if (!atItsEnd || closed) {
+            if (along === undefined || hit.d < along.d) along = { street: j, segment: k - 1, ...hit };
+          }
+          if (best === undefined || hit.d < best.d) best = { street: j, segment: k - 1, ...hit };
+          const known = reached.get(j);
+          if (known === undefined || hit.d < known.d) reached.set(j, { point: hit.point, d: hit.d });
         }
       });
+      if (along !== undefined) best = along;
       if (best === undefined) continue;
+      // Where several streets meet at the end's new place, it joins all of them, not only the
+      // nearest: two ramps that end on a highway at one point must both meet the highway.
+      for (const [j, hit] of reached) {
+        if (j !== best.street && distance(hit.point, best.point) <= MERGE) joins.push({ street: j, point: hit.point });
+      }
       end.x = best.point.x;
       end.y = best.point.y;
       // Drop the curve's own points close to the moved end, the more the
