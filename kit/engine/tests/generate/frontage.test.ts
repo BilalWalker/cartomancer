@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { partSegmentDistance } from "../src/building-generator.js";
-import { distanceToOutline, pointInPolygon } from "../src/maps/curve.js";
+import { partSegmentDistance } from "../../src/generate/rect.js";
+import { distanceToOutline, pointInPolygon } from "../../src/generate/curve.js";
 import {
   ROAD_MARGIN,
   buildFrontage,
@@ -9,8 +9,8 @@ import {
   partsTouch,
   type FrontageInput,
   type FrontageProfile,
-} from "../src/maps/frontage.js";
-import { buildRoadNet } from "../src/maps/road-net.js";
+} from "../../src/generate/frontage.js";
+import { buildRoadNet } from "../../src/generate/road-net.js";
 
 const PROFILE: FrontageProfile = {
   lot: [16, 28],

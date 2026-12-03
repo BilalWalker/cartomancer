@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { lengthOf, ribbon, smooth, totalTurn } from "../src/maps/curve.js";
-import { buildRoadNet, type StreetPlan } from "../src/maps/road-net.js";
+import { lengthOf, ribbon, smooth, totalTurn } from "../../src/generate/curve.js";
+import { buildRoadNet, type StreetPlan } from "../../src/generate/road-net.js";
 
 const street = (id: string, points: [number, number][], extra: Partial<StreetPlan> = {}): StreetPlan => ({
   id,
