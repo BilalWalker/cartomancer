@@ -174,6 +174,10 @@ function start(): void {
   // With a ground shape selected only the streets inside it are filled, so a
   // map can have a centre of one style and suburbs of another.
   const styleList = byId("fill-style") as HTMLSelectElement;
+  // The Building tool puts down one building in the same style.
+  styleList.addEventListener("change", () => {
+    if (isFillStyle(styleList.value)) controller.choose({ buildingStyle: styleList.value });
+  });
   const fillButton = byId("btn-fill-buildings");
   fillButton.addEventListener("click", () => {
     const { doc: now, selection } = controller.state;

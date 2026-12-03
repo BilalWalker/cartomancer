@@ -22,7 +22,7 @@ export const TOOL_KEYS: readonly ToolKey[] = [
 ];
 
 /** Tools the tool machine handles at present. */
-export const WIRED_TOOLS: readonly ToolId[] = ["select", "road", "place", "area", "block"];
+export const WIRED_TOOLS: readonly ToolId[] = ["select", "road", "place", "area", "block", "building"];
 
 export type KeyAction =
   | { type: "tool"; tool: ToolId }

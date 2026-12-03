@@ -16,6 +16,7 @@ import { FakeCanvasElement, FakeFrames } from "./fake-canvas.js";
 const SIZE = { width: 800, height: 600 };
 
 class FakeButton implements ButtonLike {
+  hidden = false;
   disabled = false;
   readonly attributes: Record<string, string> = {};
   private readonly clicks: Array<() => void> = [];
@@ -359,7 +360,11 @@ describe("keyboard", () => {
     expect(t.toolButtons.place.disabled).toBe(false);
     expect(t.toolButtons.area.disabled).toBe(false);
     expect(t.toolButtons.block.disabled).toBe(false);
-    expect(t.toolButtons.building.disabled).toBe(true);
+    expect(t.toolButtons.building.disabled).toBe(false);
+    // A tool that does nothing yet is greyed out and hidden.
+    expect(t.toolButtons.picture.disabled).toBe(true);
+    expect(t.toolButtons.picture.hidden).toBe(true);
+    expect(t.toolButtons.building.hidden).toBe(false);
     t.key("z", { ctrlKey: true });
     expect(t.statusLine.textContent).toBe(status.nothingToUndo);
   });

@@ -36,6 +36,8 @@ import { deleteItem, moveNode } from "./edit.js";
 import { addBlock, DEFAULT_BLOCK_KIND, deleteBlock, isBlockKind, isBlockProp, moveBlock } from "./props.js";
 import type { BlockKind, PropErrorCode } from "./props.js";
 import { distance, EPS, projectToSegment } from "./geometry.js";
+import { addStyledBuilding, isFillStyle } from "./fill-buildings.js";
+import type { FillStyle } from "./fill-buildings.js";
 import { addLandmark, isLandmarkKind } from "./landmarks.js";
 import type { LandmarkKind } from "./landmarks.js";
 import { addBridgePath } from "./bridge-road.js";
@@ -92,6 +94,8 @@ export interface ToolState {
   groundCarries: boolean;
   /** The landmark the Block tool drops instead of one block, or null for a block. */
   blockLandmark: LandmarkKind | null;
+  /** The style of the building the Building tool puts down: the one chosen in the Buildings list. */
+  buildingStyle: FillStyle;
 }
 
 export type ToolEvent =
@@ -112,6 +116,7 @@ export type Choice =
   | { blockKind: BlockKind }
   | { blockLandmark: LandmarkKind | null }
   | { groundCarries: boolean }
+  | { buildingStyle: FillStyle }
   | { gridStep: number | null }
   | { radiusWorld: number };
 
@@ -172,6 +177,7 @@ export function createToolState(doc: Document, options?: Partial<ToolOptions>): 
     blockKind: DEFAULT_BLOCK_KIND,
     blockLandmark: null,
     groundCarries: false,
+    buildingStyle: "plain",
   };
 }
 
@@ -242,6 +248,18 @@ function addBlockAt(state: ToolState, snap: SnapResult): StepResult {
   }
   const result = addBlock(state.doc, state.blockKind, snap.point);
   if ("error" in result) return none(next, [{ code: result.error }]);
+  const prop = result.prop;
+  if (!prop) return none(next);
+  return {
+    state: { ...next, doc: result.doc, selection: { type: "prop", id: prop.id } },
+    commands: [{ type: "commit", doc: result.doc, label: "block" }],
+    hints: [],
+  };
+}
+
+function addBuildingAt(state: ToolState, snap: SnapResult): StepResult {
+  const next = { ...state, cursor: snap.point, pointer: snap };
+  const result = addStyledBuilding(state.doc, state.buildingStyle, snap.point);
   const prop = result.prop;
   if (!prop) return none(next);
   return {
@@ -397,6 +415,10 @@ function choose(state: ToolState, choice: Choice): StepResult {
     return none({ ...state, areaKind: choice.areaKind });
   }
   if ("groundCarries" in choice) return none({ ...state, groundCarries: choice.groundCarries === true });
+  if ("buildingStyle" in choice) {
+    if (!isFillStyle(choice.buildingStyle)) return none(state);
+    return none({ ...state, buildingStyle: choice.buildingStyle });
+  }
   if ("blockLandmark" in choice) {
     if (choice.blockLandmark !== null && !isLandmarkKind(choice.blockLandmark)) return none(state);
     return none({ ...state, blockLandmark: choice.blockLandmark });
@@ -444,6 +466,7 @@ function pointerDown(state: ToolState, p: Pt): StepResult {
   // An area's corners are not snapped to Nodes or Roads, as for a Place.
   if (state.tool === "area") return addDrawingPoint(state, placeSnapAt(state, p));
   if (state.tool === "block") return addBlockAt(state, placeSnapAt(state, p));
+  if (state.tool === "building") return addBuildingAt(state, placeSnapAt(state, p));
   if (state.tool !== "select") return none(state);
   const found = vertexHit(state, p) ?? hitTest(state.doc, p, state.options.radiusWorld);
   // A press on a side of the selected shape may lie just outside it: it
@@ -470,7 +493,7 @@ function pointerDown(state: ToolState, p: Pt): StepResult {
 function pointerMove(state: ToolState, p: Pt): StepResult {
   if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) return none(state);
   if (state.tool === "road") return none({ ...state, pointer: snapAt(state, p) });
-  if (state.tool === "place" || state.tool === "area" || state.tool === "block") {
+  if (state.tool === "place" || state.tool === "area" || state.tool === "block" || state.tool === "building") {
     return none({ ...state, pointer: placeSnapAt(state, p) });
   }
   const drag = state.drag;
@@ -682,6 +705,7 @@ function onAction(state: ToolState, action: KeyAction): StepResult {
       if (state.tool === "place") return askPlaceAt(state, placeSnapAt(state, state.cursor));
       if (state.tool === "area") return addDrawingPoint(state, placeSnapAt(state, state.cursor));
       if (state.tool === "block") return addBlockAt(state, placeSnapAt(state, state.cursor));
+      if (state.tool === "building") return addBuildingAt(state, placeSnapAt(state, state.cursor));
       return none(state);
     case "finish":
       return finishDrawing(state);
@@ -713,7 +737,7 @@ function arrow(state: ToolState, a: Extract<KeyAction, { type: "arrow" }>): Step
     const cursor = clampToSize({ x: state.cursor.x + a.dx * d, y: state.cursor.y + a.dy * d }, state.doc.size);
     return none({ ...state, cursor, pointer: snapAt(state, cursor) });
   }
-  if (state.tool === "place" || state.tool === "area" || state.tool === "block") {
+  if (state.tool === "place" || state.tool === "area" || state.tool === "block" || state.tool === "building") {
     const cursor = clampToSize({ x: state.cursor.x + a.dx * d, y: state.cursor.y + a.dy * d }, state.doc.size);
     return none({ ...state, cursor, pointer: placeSnapAt(state, cursor) });
   }

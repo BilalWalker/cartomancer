@@ -173,7 +173,7 @@ export const toolHints: Record<ToolId, string> = {
   place: "Click where the place is, then name it. Space uses the cursor.",
   area: "Click each corner. Enter or a double click finishes. Escape cancels.",
   block: "Click to drop a block or a landmark. Set a block's size under Details.",
-  building: "Click an empty spot to build.",
+  building: "Click to put down one building in the style of the Buildings list, turned to the nearest road.",
   picture: "Choose a picture to trace over.",
 };
 

@@ -64,6 +64,8 @@ export interface InputCanvas {
 }
 
 export interface ButtonLike {
+  /** A tool that does nothing yet is hidden, not only greyed out. */
+  hidden?: boolean;
   disabled: boolean;
   setAttribute(name: string, value: string): void;
   addEventListener(type: string, listener: () => void): void;
@@ -279,6 +281,7 @@ export function mountInput(canvas: InputCanvas, deps: InputDeps): InputControlle
     deps.redoButton.disabled = !history.canRedo();
     for (const [tool, button] of Object.entries(deps.toolButtons) as Array<[ToolId, ButtonLike]>) {
       button.disabled = !WIRED_TOOLS.includes(tool);
+      button.hidden = !WIRED_TOOLS.includes(tool);
       button.setAttribute("aria-pressed", String(tool === state.tool));
     }
     if (deps.toolHint !== undefined && deps.toolHint.textContent !== toolHints[state.tool]) {
@@ -489,6 +492,7 @@ export function mountInput(canvas: InputCanvas, deps: InputDeps): InputControlle
   deps.redoButton.disabled = true;
   for (const [tool, button] of Object.entries(deps.toolButtons) as Array<[ToolId, ButtonLike]>) {
     button.disabled = !WIRED_TOOLS.includes(tool);
+    button.hidden = !WIRED_TOOLS.includes(tool);
     button.setAttribute("aria-pressed", String(tool === state.tool));
   }
 

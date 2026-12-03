@@ -37,9 +37,11 @@ test.describe("wide screen", () => {
   test("offers every Tool at 720 px", async ({ page }) => {
     await openMaker(page);
     await expect(page.locator("#narrow-note")).toBeHidden();
-    for (const id of ["select", "road", "place", "area", "block", "building", "picture"]) {
+    for (const id of ["select", "road", "place", "area", "block", "building"]) {
       await expect(page.locator(`#tool-${id}`)).toBeVisible();
     }
+    // A tool that does nothing yet is hidden.
+    await expect(page.locator("#tool-picture")).toBeHidden();
     await expect(page.locator("#view-tabs")).toBeHidden();
   });
 });

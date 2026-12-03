@@ -7,6 +7,7 @@
 import { buildFrontage } from "@kit/index.js";
 import type { FrontageProfile, StreetChain } from "@kit/index.js";
 import type { Document, PropData, Pt, RoadData } from "./types.js";
+import { nextId } from "./ids.js";
 
 /** Roof and wall colours a style chooses from, one pair for each building. */
 type Colours = readonly (readonly [string, string])[];
@@ -200,4 +201,66 @@ export function fillBuildings(
     doc: { ...doc, props: [...doc.props, ...props], counters: { ...doc.counters, building: base + last + 1 } },
     buildings: last + 1,
   };
+}
+
+/** A road nearer than this to a new building turns the building to face along it. */
+export const FACE_ROAD_WITHIN = 80;
+
+/**
+ * Adds one building in a fill style at a point: as wide, deep and high as a
+ * lot of that style (a little more or less, by the new id, so two in a row
+ * differ), a house for a style of houses, in one of the style's colours,
+ * and turned along the nearest road within `FACE_ROAD_WITHIN`. Nothing is
+ * added for a point that is not finite.
+ */
+export function addStyledBuilding(doc: Document, style: FillStyle, at: Pt): { doc: Document; prop?: PropData } {
+  if (!Number.isFinite(at.x) || !Number.isFinite(at.y)) return { doc };
+  const profile: FrontageProfile = FILL_STYLES[style];
+  const { id, counters } = nextId(doc, "prop");
+  // A share from 0 to 1 that the id picks, the same every time.
+  let hash = 2166136261;
+  for (let k = 0; k < id.length; k++) hash = Math.imul(hash ^ id.charCodeAt(k), 16777619) >>> 0;
+  const pick = (range: readonly [number, number], shift: number): number => {
+    const share = ((hash >>> shift) & 255) / 255;
+    return Math.round((range[0] + (range[1] - range[0]) * share) * 10) / 10;
+  };
+  const p = {
+    x: Math.min(Math.max(at.x, 0), doc.size.width),
+    y: Math.min(Math.max(at.y, 0), doc.size.height),
+  };
+  const nodes = new Map(doc.nodes.map((n) => [n.id, n]));
+  let nearest = FACE_ROAD_WITHIN;
+  let rotationDegrees = 0;
+  for (const road of doc.roads) {
+    const a = nodes.get(road.fromNodeId);
+    const b = nodes.get(road.toNodeId);
+    if (!a || !b) continue;
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const length2 = dx * dx + dy * dy;
+    if (length2 === 0) continue;
+    const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / length2));
+    const distance = Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+    if (distance < nearest) {
+      nearest = distance;
+      rotationDegrees = Math.round(((Math.atan2(dy, dx) * 180) / Math.PI) * 10) / 10;
+    }
+  }
+  const prop: PropData = {
+    id,
+    kind: profile.houses === true ? "house" : "building",
+    x: p.x,
+    y: p.y,
+    width: pick(profile.lot, 0),
+    height: pick(profile.depth, 8),
+    rotationDegrees,
+    blockHeight: pick(profile.height, 16),
+  };
+  const colours = profile.colors;
+  if (colours !== undefined && colours.length > 0) {
+    const [roof, walls] = colours[hash % colours.length]!;
+    prop.color = roof;
+    prop.sideColor = walls;
+  }
+  return { doc: { ...doc, props: [...doc.props, prop], counters }, prop };
 }
