@@ -359,13 +359,22 @@ export function drawTiltedRoadShapes(
   }
   const notices = drawRoadShapeSet(canvas, map, ground, view, style, pass);
   if (pass === "fills" && up.length > 0) {
+    // The slab of the deck: the outline once more, a little lower, so the near edge of a raised
+    // road shows a dark band under it and the road reads as a deck with a thickness.
+    notices.push(...drawRoadShapeSet(canvas, map, up, view, style, "outlines", DECK_THICKNESS));
     notices.push(...drawRoadShapeSet(canvas, map, up, view, style, "outlines"));
     notices.push(...drawRoadShapeSet(canvas, map, up, view, style, "fills"));
   }
   return notices;
 }
 
-/** Draws one set of roads in one pass; see `drawTiltedRoadShapes`. */
+/** How thick the deck of a raised road is drawn, in world units. */
+export const DECK_THICKNESS = 1.6;
+
+/**
+ * Draws one set of roads in one pass; see `drawTiltedRoadShapes`. With
+ * `drop` every road is drawn that much lower (not below the ground).
+ */
 function drawRoadShapeSet(
   canvas: CanvasInterface,
   map: EngineMap,
@@ -373,6 +382,7 @@ function drawRoadShapeSet(
   view: TiltedGroundView,
   style: ResolvedStyle,
   pass: "outlines" | "fills",
+  drop = 0,
 ): Notice[] {
   const project = groundProjector(view);
   if (isViewError(project)) return [notice(`${project.message} The roads were not drawn.`)];
@@ -429,7 +439,8 @@ function drawRoadShapeSet(
       }
       const length = Math.hypot(s.x2 - s.x1, s.y2 - s.y1);
       if (!(length > 0)) continue;
-      const heights: [number, number] = raised ? roadEndElevations(map, id) : [0, 0];
+      const ends: [number, number] = raised ? roadEndElevations(map, id) : [0, 0];
+      const heights: [number, number] = drop === 0 ? ends : [Math.max(0, ends[0] - drop), Math.max(0, ends[1] - drop)];
       const reach = road.width * ROAD_SHAPE_REACH;
       const dash = style.roadLineStyles[kind].dash;
       if (pass === "outlines") {

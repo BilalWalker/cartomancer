@@ -7,7 +7,7 @@ import { RecordingCanvas } from "../../src/views/recording-canvas.js";
 import { DEFAULT_STYLE } from "../../src/views/style.js";
 import { drawTiltedDestinationMarker, drawTiltedPlaceMarkers, drawTiltedPlayerMarker, drawTiltedRouteLine } from "../../src/views/tilted-ground.js";
 import { projectTilted } from "../../src/views/tilted-projection.js";
-import { drawTiltedRoadShapes, tiltedRoadPieces } from "../../src/views/tilted-roads.js";
+import { DECK_THICKNESS, drawTiltedRoadShapes, tiltedRoadPieces } from "../../src/views/tilted-roads.js";
 import { isViewError } from "../../src/views/view-errors.js";
 
 const TILT = 50;
@@ -252,8 +252,31 @@ describe("a raised road over a road on the ground", () => {
     };
     // The outline pass holds only the road on the ground.
     expect(colours("outlines")).toEqual([DEFAULT_STYLE.roadOutlineColor]);
-    // The fill pass: the lower road, then the deck's outline, then the deck.
-    expect(colours("fills")).toEqual([DEFAULT_STYLE.roadColors.side, DEFAULT_STYLE.roadOutlineColor, DEFAULT_STYLE.roadColors.main]);
+    // The fill pass: the lower road, then the deck's slab and its outline, then the deck.
+    expect(colours("fills")).toEqual([
+      DEFAULT_STYLE.roadColors.side,
+      DEFAULT_STYLE.roadOutlineColor,
+      DEFAULT_STYLE.roadOutlineColor,
+      DEFAULT_STYLE.roadColors.main,
+    ]);
+  });
+
+  it("draws the slab of the deck as the outline again, a deck's thickness lower", () => {
+    const map = overpass();
+    const rec = new RecordingCanvas();
+    drawTiltedRoadShapes(rec, map, ["deck"], view(), DEFAULT_STYLE, "fills");
+    const points = rec.getCalls().filter((c) => c.op === "moveTo" || c.op === "lineTo").map((c) => ({ x: c.args[0] as number, y: c.args[1] as number }));
+    // The first shape is the slab, the second the outline: same corners in x, each lower on the screen.
+    const slab = points.slice(0, 4);
+    const outline = points.slice(4, 8);
+    slab.forEach((p, i) => {
+      expect(p.y).toBeGreaterThan(outline[i]!.y);
+      expect(Math.abs(p.x - outline[i]!.x)).toBeLessThan(2);
+    });
+    // By the thickness: a corner of the slab is where the same corner projects 1.6 lower.
+    const lower = at(0, 0, 10 - DECK_THICKNESS).y - at(0, 0, 10).y;
+    expect(slab[0]!.y - outline[0]!.y).toBeGreaterThan(lower * 0.5);
+    expect(slab[0]!.y - outline[0]!.y).toBeLessThan(lower * 2);
   });
 
   it("draws a map with no raised road in the two passes as before", () => {
