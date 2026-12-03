@@ -218,3 +218,22 @@ for (const size of SIZES) {
     expect(canvas.width).toBeGreaterThan(0);
   });
 }
+
+test("at 375 by 667 the plan stays in view when a Room far down a list is picked", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto("/?test");
+  await expect(page.locator("#map-canvas")).toBeVisible();
+  const row = page.locator('#chooser-destination-list button[data-room-id="radiology"]');
+  await row.scrollIntoViewIfNeeded();
+  await row.click();
+  await expect(page.locator("#step-list li")).not.toHaveCount(0);
+  const map = await boxOf(page, "#map-container");
+  expect(map.y).toBeGreaterThanOrEqual(0);
+  expect(map.y + map.height).toBeLessThanOrEqual(667);
+  // The pressed row is not under the plan.
+  const pressed = await boxOf(page, '#chooser-destination-list button[data-room-id="radiology"]');
+  expect(pressed.y).toBeGreaterThanOrEqual(map.y + map.height);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+  ).toBe(0);
+});

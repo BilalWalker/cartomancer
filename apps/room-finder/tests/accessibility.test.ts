@@ -175,6 +175,21 @@ describe("built page", () => {
       expect(narrow).toContain("grid-template-columns:minmax(0,1fr)");
     });
 
+    it("keeps the floor plan at the top of a tall one-column page while the rest scrolls", () => {
+      const tall = squash(
+        blockAfter(
+          css,
+          /@media\s*\(\s*(max-width\s*:\s*|width\s*<=\s*)899px\s*\)\s*and\s*\(\s*(min-height\s*:\s*|height\s*>=\s*)600px\s*\)/,
+        ) ?? "",
+      );
+      const region = squash(blockAfter(tall, /#map-region\s*\{/) ?? "");
+      expect(region).toContain("position:sticky");
+      expect(region).toContain("top:0");
+      // The rows that scroll under the plan must not show through it.
+      expect(region).toContain("background:var(--page-page)");
+      expect(tall).toContain("scroll-padding-top:");
+    });
+
     it("keeps the one-floor and cannot-locate lines in a closed details element", () => {
       const details = /<details id="about-details">([\s\S]*?)<\/details>/.exec(html)?.[1] ?? "";
       expect(details).toContain('<summary id="about-summary">');

@@ -113,6 +113,26 @@ p {
   }
 }
 
+/* One column on a window tall enough for it (a phone held upright): the
+   floor plan stays at the top while the lists and the steps scroll under
+   it, so a Room picked from a list shows its route at once. A low window
+   (a phone on its side) keeps the plain flow: the plan would fill it. */
+@media (max-width: 899px) and (min-height: 600px) {
+  #map-region {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin: 0;
+    padding-bottom: 4px;
+    background: var(--page-page);
+  }
+
+  /* A control that takes the focus is scrolled to below the plan, not under it. */
+  html {
+    scroll-padding-top: calc((100vw - 24px) * 0.75 + 110px);
+  }
+}
+
 #page-error {
   padding: 8px 12px;
   color: var(--page-error-text);
