@@ -36,11 +36,19 @@ export interface BlockLayer {
   /**
    * Draws the blocks. Returns the picture to draw into the 2D canvas over
    * the whole View, or nothing when the blocks could not be drawn here.
+   * `part` picks what the picture holds: the shadows and the blocks (the
+   * default), only the shadows, or only the blocks. A View that draws
+   * something between the two (a route line on the ground) asks for the
+   * shadows, draws the picture, draws its own things, then asks for the
+   * blocks; each picture must be drawn before the next call.
    */
-  paint(frame: BlockLayerFrame): ImageHandle | undefined;
+  paint(frame: BlockLayerFrame, part?: BlockLayerPart): ImageHandle | undefined;
   /** Frees the buffers and the program. The layer draws nothing afterwards. */
   destroy(): void;
 }
+
+/** What a picture of the block layer holds. */
+export type BlockLayerPart = "all" | "shadows" | "blocks";
 
 /** The part of a canvas this file uses. */
 interface GlCanvas {
@@ -185,7 +193,7 @@ export function createBlockLayer(
   });
 
   return {
-    paint(frame: BlockLayerFrame): ImageHandle | undefined {
+    paint(frame: BlockLayerFrame, part: BlockLayerPart = "all"): ImageHandle | undefined {
       if (destroyed || lost || !ready || context.isContextLost()) return undefined;
       try {
         let ratio = frame.pixelRatio > 0 ? frame.pixelRatio : 1;
@@ -217,11 +225,13 @@ export function createBlockLayer(
         context.clearStencil(0);
         context.clear(context.COLOR_BUFFER_BIT | context.DEPTH_BUFFER_BIT | context.STENCIL_BUFFER_BIT);
         context.disable(context.CULL_FACE);
-        if (shadowCount > 0 || vertexCount > 0) {
+        const shadows = part !== "blocks" && shadowCount > 0;
+        const blocks = part !== "shadows" && vertexCount > 0;
+        if (shadows || blocks) {
           context.useProgram(program);
           context.uniformMatrix4fv(matrixAt, false, frame.matrix);
         }
-        if (shadowCount > 0) {
+        if (shadows) {
           // The shadows first, flat on the ground: each pixel is darkened by the first shadow
           // that reaches it and marked, and a second shadow on a marked pixel is not drawn.
           context.disable(context.DEPTH_TEST);
@@ -238,7 +248,7 @@ export function createBlockLayer(
           context.drawArrays(context.TRIANGLES, 0, shadowCount);
           context.disable(context.STENCIL_TEST);
         }
-        if (vertexCount > 0) {
+        if (blocks) {
           context.enable(context.DEPTH_TEST);
           context.depthFunc(context.LEQUAL);
           context.disable(context.BLEND);

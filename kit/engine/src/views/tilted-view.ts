@@ -74,7 +74,7 @@ import {
   validateTilt,
   tiltedClipMatrix,
 } from "./tilted-projection.js";
-import type { BlockLayer } from "./block-layer.js";
+import type { BlockLayer, BlockLayerPart } from "./block-layer.js";
 import { buildBlockMesh } from "./block-mesh.js";
 import { badSize, isViewError, notice, type Notice, type ViewError } from "./view-errors.js";
 import { buildSpatialIndex, computeVisibleSet, type SpatialIndex } from "./visible-set.js";
@@ -421,8 +421,8 @@ export class TiltedView {
     return Math.max(this.widestRoad, routePx / (0.5 * camera.zoom));
   }
 
-  /** The picture of the raised blocks from the block layer; undefined when there is none or it could not draw. */
-  private renderBlockLayer(canvas: CanvasInterface, camera: Camera): unknown {
+  /** A picture of the block layer (the shadows, or the blocks); undefined when there is none or it could not draw. */
+  private renderBlockLayer(canvas: CanvasInterface, camera: Camera, part: BlockLayerPart): unknown {
     const layer = this.blockLayer;
     if (layer === undefined) return undefined;
     const matrix = tiltedClipMatrix(camera, this.tiltDegrees);
@@ -444,7 +444,7 @@ export class TiltedView {
       cssWidth: this.width,
       cssHeight: this.height,
       pixelRatio: canvas.getPixelRatio(),
-    });
+    }, part);
   }
 
   /**
@@ -509,16 +509,26 @@ export class TiltedView {
       notices.push(...drawTiltedRoadFills(canvas, this.map, visible.roadIds, view, this.style));
     }
     notices.push(...drawTiltedBlockedRoadMarks(canvas, this.map, visible.roadIds, view, this.style));
-    // With a block layer the graphics card draws the blocks and their shadows off the page now, and
-    // the picture is put down where the blocks go. Without one (or when it cannot draw) the
-    // shadows go on the ground here, before the route line and the markers, so none is darkened.
-    const blockPicture = this.renderBlockLayer(canvas, camera);
-    if (blockPicture === undefined) drawBlockShadows(canvas, raised, view, this.style, this.blockDetail);
+    // The shadows go on the ground before the route line and the markers, so none is darkened.
+    // With a block layer the graphics card draws them off the page and the picture is put down
+    // here; the blocks follow in a second picture after the markers. Without one (or when it
+    // cannot draw) both are drawn in 2D.
+    let useLayer = this.blockLayer !== undefined;
+    if (this.blockDetail.shadow) {
+      const shadowPicture = useLayer ? this.renderBlockLayer(canvas, camera, "shadows") : undefined;
+      if (shadowPicture === undefined) {
+        useLayer = false;
+        drawBlockShadows(canvas, raised, view, this.style, this.blockDetail);
+      } else {
+        canvas.drawImage(shadowPicture, 0, 0, this.width, this.height);
+      }
+    }
     notices.push(...drawTiltedRouteLine(canvas, state.remainingRoute, this.style, view, this.map));
     notices.push(...drawTiltedDestinationMarker(canvas, state.remainingRoute, this.style, view, this.map));
     notices.push(...drawTiltedPlaceMarkers(canvas, this.style, places, view, this.map));
     canvas.restore();
 
+    const blockPicture = useLayer ? this.renderBlockLayer(canvas, camera, "blocks") : undefined;
     if (blockPicture === undefined) {
       notices.push(...drawRaisedBlocks(canvas, raised, view, this.style, { ...this.blockDetail, shadow: false }));
     } else {

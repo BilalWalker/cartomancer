@@ -4,8 +4,15 @@
 
 import { describe, expect, it } from "vitest";
 
-import type { EngineMap } from "../../src/types.js";
-import { createBlockLayer, BLOCK_LAYER_MAX_SIDE, type BlockLayer, type BlockLayerFrame } from "../../src/views/block-layer.js";
+import type { EngineMap, Route } from "../../src/types.js";
+import { DEFAULT_STYLE } from "../../src/views/style.js";
+import {
+  createBlockLayer,
+  BLOCK_LAYER_MAX_SIDE,
+  type BlockLayer,
+  type BlockLayerFrame,
+  type BlockLayerPart,
+} from "../../src/views/block-layer.js";
 import type { BlockMesh } from "../../src/views/block-mesh.js";
 import { RecordingCanvas } from "../../src/views/recording-canvas.js";
 import { FullMap } from "../../src/views/full-map.js";
@@ -174,6 +181,26 @@ describe("a block layer's frame", () => {
     expect(f.attributes).toMatchObject({ stencil: true });
   });
 
+  it("draws only the shadows, or only the blocks, when asked for one part", () => {
+    const shadowed: BlockMesh = {
+      ...mesh,
+      shadowPositions: new Float32Array(27),
+      shadowVertexCount: 9,
+      shadowColor: [51, 102, 153, 128],
+    };
+    const { f, layer } = made();
+    expect(layer.paint(frame({ mesh: () => shadowed }), "shadows")).toBe(f.canvas);
+    expect(f.calls.filter((c) => c[0] === "drawArrays")).toEqual([["drawArrays", 13, 0, 9]]);
+    f.calls.length = 0;
+    expect(layer.paint(frame({ mesh: () => shadowed }), "blocks")).toBe(f.canvas);
+    // Each picture starts clear: the shadows of the first are gone.
+    expect(names(f)).toContain("clear");
+    expect(f.calls.filter((c) => c[0] === "drawArrays")).toEqual([["drawArrays", 13, 0, 6]]);
+    f.calls.length = 0;
+    layer.paint(frame({ mesh: () => shadowed }), "all");
+    expect(f.calls.filter((c) => c[0] === "drawArrays")).toEqual([["drawArrays", 13, 0, 9], ["drawArrays", 13, 0, 6]]);
+  });
+
   it("clears and draws nothing for an empty mesh, and keeps a large view inside the size limit", () => {
     const { f, layer } = made();
     const empty: BlockMesh = { positions: new Float32Array(0), colors: new Uint8Array(0), vertexCount: 0, ...NO_SHADOWS };
@@ -252,6 +279,48 @@ describe("a tilted view with a block layer", () => {
     const failing = view();
     failing.setBlockLayer({ paint: () => undefined, destroy: () => undefined });
     expect(calls(failing)).toBe(calls(view()));
+  });
+
+  it("with shadows on, puts the shadows under the route line and the blocks over it", () => {
+    const route: Route = {
+      parts: [{ roadId: "r1", direction: "forward", start: { x: 0, y: 0 }, end: { x: 100, y: 0 } }],
+      lengthWorldUnits: 100,
+      destination: { placeId: "p1" },
+    };
+    const shadowPicture = { the: "shadows" };
+    const blockPicture = { the: "blocks" };
+    const parts: (BlockLayerPart | undefined)[] = [];
+    const v = TiltedView.create(town(), { width: 300, height: 300, blockDetail: { shadow: true } });
+    if (isViewError(v)) throw new Error(v.message);
+    v.setBlockLayer({
+      paint: (_f, part) => (parts.push(part), part === "shadows" ? shadowPicture : blockPicture),
+      destroy: () => undefined,
+    });
+    const canvas = new RecordingCanvas();
+    v.draw(canvas, { position: state.position, remainingRoute: route }, 0);
+    expect(parts).toEqual(["shadows", "blocks"]);
+    const calls = canvas.getCalls();
+    const at = (picture: object): number => calls.findIndex((c) => c.op === "drawImage" && c.args[0] === picture);
+    const routeColour = calls.findIndex((c) => c.op === "setStrokeColor" && c.args[0] === DEFAULT_STYLE.routeLineColor);
+    expect(at(shadowPicture)).toBeGreaterThanOrEqual(0);
+    expect(routeColour).toBeGreaterThan(at(shadowPicture));
+    expect(at(blockPicture)).toBeGreaterThan(routeColour);
+  });
+
+  it("with shadows on, draws shadows and blocks in 2D when the layer cannot draw, exactly as without a layer", () => {
+    const calls = (v: TiltedView): string => {
+      const canvas = new RecordingCanvas();
+      v.draw(canvas, state, 0);
+      return JSON.stringify(canvas.getCalls().map((c) => [c.op, c.args.length]));
+    };
+    const shadowed = (): TiltedView => {
+      const made = TiltedView.create(town(), { width: 300, height: 300, blockDetail: { shadow: true } });
+      if (isViewError(made)) throw new Error(made.message);
+      return made;
+    };
+    const failing = shadowed();
+    failing.setBlockLayer({ paint: () => undefined, destroy: () => undefined });
+    expect(calls(failing)).toBe(calls(shadowed()));
   });
 
   it("asks for a new mesh after the map or a height factor changes", () => {
