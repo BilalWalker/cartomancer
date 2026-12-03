@@ -87,6 +87,9 @@ test("one finger moving over the Hero canvas scrolls the page and leaves the cam
 });
 
 test("two fingers moving together move the map with the grabbed point within 2 px and do not scroll", async ({ page }) => {
+  // The Vehicle stands still (reduced motion, Play not pressed), so the camera does not follow it
+  // between reading the state and the gesture; the check then measures the pan alone.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await openHero(page);
   const before = await state(page);
   const a: P = { x: MIDDLE.x - 50, y: MIDDLE.y };
