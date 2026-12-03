@@ -36,6 +36,7 @@ export const buttons = {
   undo: "Undo",
   redo: "Redo",
   fillBuildings: "Fill streets with buildings",
+  clearBuildings: "Remove filled buildings",
   deleteGround: "Delete this ground shape",
   help: "Help",
   close: "Close",
@@ -172,6 +173,7 @@ export const status = {
   placeIconChanged: "Place icon changed.",
   buildingsNone: "No free lot along the streets, so no building was added.",
   buildingsNoneWithin: "No free lot along the streets inside the selected ground shape, so no building was added.",
+  buildingsNoneToRemove: "The map has no filled buildings to remove.",
   placeColorChanged: "Place colour changed.",
   placeAddCancelled: "No place was added.",
   areaAdded: "Blocked area added.",
@@ -523,6 +525,7 @@ export const pageText = {
   save: buttons.save,
   undo: buttons.undo,
   fillBuildings: buttons.fillBuildings,
+  clearBuildings: buttons.clearBuildings,
   fillStyle: "Buildings",
   stylePlain: fillStyleNames.plain,
   styleCentre: fillStyleNames.centre,
@@ -809,4 +812,9 @@ export function buildingsAddedWithin(count: number): string {
   return count === 1
     ? "1 building added inside the selected ground shape."
     : `${count} buildings added inside the selected ground shape.`;
+}
+
+/** What the status line says after the filled buildings were removed. */
+export function buildingsRemoved(count: number): string {
+  return count === 1 ? "1 filled building removed." : `${count} filled buildings removed.`;
 }

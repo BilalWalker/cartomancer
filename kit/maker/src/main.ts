@@ -10,7 +10,7 @@ import type { Document, ItemRef, Pt } from "./model/types.js";
 import { applyTheme } from "./theme.js";
 import { installProbe } from "./test-probe.js";
 import type { ProbeTarget } from "./test-probe.js";
-import { buildingsAdded, buildingsAddedWithin, status, statusViewProblem } from "./voice.js";
+import { buildingsAdded, buildingsAddedWithin, buildingsRemoved, status, statusViewProblem } from "./voice.js";
 import { mountEditorView } from "./ui/editor-view.js";
 import type { EditorCanvasElement, MountedEditor } from "./ui/editor-view.js";
 import { mountDetailsPanel } from "./ui/details-panel.js";
@@ -29,7 +29,7 @@ import { browserStorage } from "./ui/storage.js";
 import { mountFirstVisitHint, mountHelpPanel } from "./ui/help-panel.js";
 import type { HelpBodyLike, HelpDocument } from "./ui/help-panel.js";
 import { mountInput } from "./ui/input.js";
-import { fillBuildings, isFillStyle } from "./model/fill-buildings.js";
+import { clearBuildings, fillBuildings, isFillStyle } from "./model/fill-buildings.js";
 import { mountKindChoosers } from "./ui/kind-choosers.js";
 import type { KindChooserElements } from "./ui/kind-choosers.js";
 import type { ToolState } from "./model/tool-machine.js";
@@ -168,6 +168,15 @@ function start(): void {
     }
     void controller.commit(result.doc);
     statusLine.textContent = shape === undefined ? buildingsAdded(result.buildings) : buildingsAddedWithin(result.buildings);
+  });
+  byId("btn-clear-buildings").addEventListener("click", () => {
+    const result = clearBuildings(controller.state.doc);
+    if (result.removed === 0) {
+      statusLine.textContent = status.buildingsNoneToRemove;
+      return;
+    }
+    void controller.commit(result.doc);
+    statusLine.textContent = buildingsRemoved(result.removed);
   });
   const makeEngine = (): Engine => new Engine();
   // A map taken from the Autosave is not saved to a file, so it counts as changed.

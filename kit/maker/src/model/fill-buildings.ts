@@ -128,6 +128,11 @@ export function streetChains(doc: Document): StreetChain[] {
   return chains;
 }
 
+/** True for a building part the fill made. */
+export function isGenerated(prop: PropData): boolean {
+  return GENERATED.test(prop.id);
+}
+
 function inside(p: Pt, poly: readonly Pt[]): boolean {
   let hit = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -136,6 +141,14 @@ function inside(p: Pt, poly: readonly Pt[]): boolean {
     if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) hit = !hit;
   }
   return hit;
+}
+
+/** Takes every building the fill made off the map. A map with none gives the same Document. */
+export function clearBuildings(doc: Document): { doc: Document; removed: number } {
+  const kept = doc.props.filter((p) => !isGenerated(p));
+  const removed = new Set(doc.props.filter(isGenerated).map((p) => (GENERATED.exec(p.id) as RegExpExecArray)[1])).size;
+  if (removed === 0) return { doc, removed: 0 };
+  return { doc: { ...doc, props: kept }, removed };
 }
 
 /**
