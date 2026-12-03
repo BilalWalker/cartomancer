@@ -110,6 +110,11 @@ export interface FullMapOptions {
    * the nearest point on a usable road, so a marker can be put anywhere.
    */
   selectAnywhere?: boolean;
+  /**
+   * Write the names of named streets along them. Default `true`. `false`
+   * leaves them out, for a page that must keep every frame as short as it can.
+   */
+  roadLabels?: boolean;
   /** Viewport width in CSS pixels. Default 400. */
   width?: number;
   /** Viewport height in CSS pixels. Default 300. */
@@ -224,6 +229,7 @@ export class FullMap {
   private engine: DestinationTarget | undefined;
   private onSelect: ((selection: FullMapSelection) => void) | undefined;
   private selectAnywhere = false;
+  private roadLabels = true;
   private camera: Camera;
   private zoomMin = ZOOM_RANGE_MIN;
   private zoomMax = DEFAULT_FULL_MAP_ZOOM_MAX;
@@ -312,6 +318,7 @@ export class FullMap {
     view.engine = options.engine;
     view.onSelect = options.onSelect;
     view.selectAnywhere = options.selectAnywhere === true;
+    view.roadLabels = options.roadLabels !== false;
     return view;
   }
 
@@ -940,7 +947,7 @@ export class FullMap {
         destinationPlaceId: state.destinationPlaceId,
         images: this.images,
         playerMarker: this.playerMarker,
-        roadLabels: true,
+        roadLabels: this.roadLabels,
         tiltAngleDegrees,
         blockDetail,
       },
@@ -980,7 +987,7 @@ export class FullMap {
         destinationPlaceId: state.destinationPlaceId,
         images: this.images,
         playerMarker: this.playerMarker,
-        roadLabels: true,
+        roadLabels: this.roadLabels,
       },
       this.cache,
       {

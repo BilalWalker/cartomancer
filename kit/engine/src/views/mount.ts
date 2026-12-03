@@ -132,8 +132,8 @@ export interface BaseMountOptions {
    */
   smoothPictures?: boolean;
   /**
-   * Write the names of named streets along them in the tilted view. Default
-   * `true`. The full map always writes them; the minimap never does.
+   * Write the names of named streets along them in the tilted view and the
+   * full map. Default `true`. The minimap never writes them.
    */
   roadLabels?: boolean;
   /**
@@ -1018,6 +1018,7 @@ export function mountFullMap(
           engine,
           onSelect: options?.onSelect,
           selectAnywhere: options?.selectAnywhere === true,
+          roadLabels: options?.roadLabels,
           width,
           height,
           images: options?.images,

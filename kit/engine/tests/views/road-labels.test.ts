@@ -14,6 +14,7 @@ import {
   type NamedStreet,
 } from "../../src/views/road-labels.js";
 import { DEFAULT_STYLE } from "../../src/views/style.js";
+import { FullMap } from "../../src/views/full-map.js";
 import { TiltedView } from "../../src/views/tilted-view.js";
 import { isViewError } from "../../src/views/view-errors.js";
 
@@ -286,5 +287,22 @@ describe("the roadLabels option of the tilted view", () => {
     expect(texts()).toContain("Mill Road");
     expect(texts(true)).toContain("Mill Road");
     expect(texts(false)).toEqual([]);
+  });
+});
+
+describe("the roadLabels option of the full map", () => {
+  const names = (options: { roadLabels?: boolean; tilted?: boolean }) => {
+    const view = FullMap.create(loaded(), { width: 800, height: 600, ...options });
+    if (isViewError(view)) throw new Error(view.message);
+    const rec = new RecordingCanvas();
+    view.draw(rec, { position: { x: 150, y: 0, headingDegrees: 0 } }, 0);
+    return [...rec.findCalls("drawText"), ...rec.getLayers().flatMap((l) => l.canvas.findCalls("drawText"))].map((c) => c.args[0]);
+  };
+
+  it("writes the street names by default, flat and tilted, and leaves them out for `false`", () => {
+    for (const tilted of [false, true]) {
+      expect(names({ tilted }), String(tilted)).toContain("Mill Road");
+      expect(names({ tilted, roadLabels: false }), String(tilted)).not.toContain("Mill Road");
+    }
   });
 });
