@@ -239,6 +239,32 @@ export function drawTiltedGround(
   return [];
 }
 
+interface AreaBox {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+}
+
+/** The box of each ground area's outline, worked out once per outline. */
+const areaBoxes = new WeakMap<readonly Point[], AreaBox>();
+
+/** The box around some points; a point that is not finite makes the box not finite. */
+function boxOf(points: readonly Point[]): AreaBox {
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const p of points) {
+    if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) return { minX: NaN, minY: NaN, maxX: NaN, maxY: NaN };
+    if (p.x < minX) minX = p.x;
+    if (p.y < minY) minY = p.y;
+    if (p.x > maxX) maxX = p.x;
+    if (p.y > maxY) maxY = p.y;
+  }
+  return { minX, minY, maxX, maxY };
+}
+
 /**
  * Fills each ground area clipped and projected, in its own colour, in list
  * order, with no outline. An area that cannot be drawn is left out without a
@@ -252,11 +278,20 @@ export function drawTiltedGroundAreas(
   if (areas === undefined || areas.length === 0) return;
   const frame = makeFrame(view);
   if (isViewError(frame)) return;
+  // The box around the ground the view can see: an area wholly outside it is skipped unprojected.
+  const footprint = tiltedFootprint(view.camera, view.tiltAngleDegrees, frame.f);
+  const seen = isViewError(footprint) ? undefined : boxOf(footprint);
   for (const area of areas) {
     const points = area.polygon;
     if (!Array.isArray(points) || points.length < 3) continue;
     if (typeof area.color !== "string" || area.color === "") continue;
-    if (!points.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y))) continue;
+    let box = areaBoxes.get(points);
+    if (box === undefined) {
+      box = boxOf(points);
+      areaBoxes.set(points, box);
+    }
+    if (![box.minX, box.minY, box.maxX, box.maxY].every(Number.isFinite)) continue;
+    if (seen !== undefined && (box.minX > seen.maxX || box.maxX < seen.minX || box.minY > seen.maxY || box.maxY < seen.minY)) continue;
     const { screen } = clippedScreenPolygon(frame, points);
     if (screen === undefined) continue;
     tracePolygon(canvas, screen);

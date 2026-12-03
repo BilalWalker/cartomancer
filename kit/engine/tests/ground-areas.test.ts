@@ -138,6 +138,21 @@ describe("drawing ground areas", () => {
     }
   });
 
+  it("skips an area far outside the ground the tilted view can see, and still draws one in view", () => {
+    const camera = createCamera({ centerX: 65, centerY: 60, zoom: 2, rotationDegrees: 30, viewportWidth: 600, viewportHeight: 400 });
+    if (isViewError(camera)) throw new Error(camera.message);
+    const far: GroundAreaData = { ...PARK, id: "far", polygon: PARK.polygon.map((p) => ({ x: p.x + 90000, y: p.y - 90000 })) };
+    const rec = new RecordingCanvas();
+    drawTiltedGroundAreas(rec, [far], { camera, tiltAngleDegrees: 50 });
+    expect(rec.getCalls()).toHaveLength(0);
+    drawTiltedGroundAreas(rec, [far, PARK, far], { camera, tiltAngleDegrees: 50 });
+    expect(rec.findCalls("fill")).toHaveLength(1);
+    // The same areas again give the same drawing: the remembered boxes change nothing.
+    const again = new RecordingCanvas();
+    drawTiltedGroundAreas(again, [far, PARK, far], { camera, tiltAngleDegrees: 50 });
+    expect(again.getCalls().map((c) => [c.op, c.args])).toEqual(rec.getCalls().map((c) => [c.op, c.args]));
+  });
+
   it("draws nothing tilted for no areas", () => {
     const camera = createCamera({ centerX: 0, centerY: 0, zoom: 1, rotationDegrees: 0, viewportWidth: 300, viewportHeight: 200 });
     if (isViewError(camera)) throw new Error(camera.message);
