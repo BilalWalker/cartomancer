@@ -118,6 +118,16 @@ describe("Hud", () => {
     expect(els.message.attrs.has("data-kind")).toBe(false);
   });
 
+  it("takes away the one error it is asked to, and no other", () => {
+    const { els, hud } = setup();
+    hud.showError("A view would not start.");
+    hud.clearError("Map failed.");
+    expect(els.message.textContent).toBe("A view would not start.");
+    hud.clearError("A view would not start.");
+    expect(els.message.textContent).toBe("");
+    expect(els.message.attrs.has("data-kind")).toBe(false);
+  });
+
   it("shows summary.message while set and clears it when unset", () => {
     const { els, hud } = setup();
     hud.update(summary({ message: "No way." }), 10000);

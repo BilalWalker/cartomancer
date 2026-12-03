@@ -118,6 +118,8 @@ export const realMounts: Mounts = { mountTiltedView, mountMinimap, mountFullMap 
 export interface ViewsHud {
   showNotice(text: string): void;
   showError(text: string): void;
+  /** Takes the error away when it is still `text`. */
+  clearError?(text: string): void;
 }
 
 export interface ViewsOptions extends Partial<Mounts> {
@@ -377,12 +379,27 @@ export class Views {
     return this.fullMap !== undefined;
   }
 
-  /** Tells every mounted view to read its canvas size again. */
+  /** The error the last failed resize put on the HUD, until a resize goes well. */
+  private resizeError: string | undefined;
+
+  /**
+   * Tells every mounted view to read its canvas size again. An error from
+   * a size too small to draw in stays only until every view takes its size.
+   */
   resizeAll(): void {
+    let failed: string | undefined;
     for (const handle of [this.tilted, this.minimap, this.fullMap]) {
       if (handle === undefined) continue;
       const message = messageOf(handle.resize());
-      if (message !== undefined) this.options.hud.showError(viewError(message));
+      if (message !== undefined) failed = viewError(message);
+    }
+    if (failed !== undefined) {
+      this.options.hud.showError(failed);
+      this.resizeError = failed;
+    } else if (this.resizeError !== undefined) {
+      // The window is usable again: the error of the too-small window goes.
+      this.options.hud.clearError?.(this.resizeError);
+      this.resizeError = undefined;
     }
     this.afterFullMapResize();
   }

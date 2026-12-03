@@ -150,6 +150,33 @@ describe("Views", () => {
     expect(s.hud.showError).toHaveBeenCalledWith(viewError("too small"));
   });
 
+  it("takes the resize error away once every view takes its size again", () => {
+    const s = setup();
+    const clearError = vi.fn();
+    (s.hud as { clearError?: unknown }).clearError = clearError;
+    s.views.mountStatic();
+    s.handles.mini[0]!.resize.mockReturnValue({ message: "too small" });
+    s.views.resizeAll();
+    expect(clearError).not.toHaveBeenCalled();
+    s.views.resizeAll();
+    expect(clearError).not.toHaveBeenCalled();
+    s.handles.mini[0]!.resize.mockReturnValue(undefined);
+    s.views.resizeAll();
+    expect(clearError).toHaveBeenCalledTimes(1);
+    expect(clearError).toHaveBeenCalledWith(viewError("too small"));
+    s.views.resizeAll();
+    expect(clearError).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves other errors alone when a resize goes well", () => {
+    const s = setup();
+    const clearError = vi.fn();
+    (s.hud as { clearError?: unknown }).clearError = clearError;
+    s.views.mountStatic();
+    s.views.resizeAll();
+    expect(clearError).not.toHaveBeenCalled();
+  });
+
   it("forwards notice messages to the HUD", () => {
     const s = setup();
     s.views.mountStatic();

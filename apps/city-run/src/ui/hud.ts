@@ -119,6 +119,13 @@ export class Hud {
     this.renderMessage();
   }
 
+  /** Takes the error away when it is still `text`; another error stays. */
+  clearError(text: string): void {
+    if (this.error !== text) return;
+    this.error = undefined;
+    this.renderMessage();
+  }
+
   clearMessage(): void {
     this.error = undefined;
     this.notice = undefined;
