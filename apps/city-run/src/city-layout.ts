@@ -3,6 +3,7 @@
 // Streets carry no names. Places, areas and props sit in blocks between streets.
 import type {
   BlockedAreaData,
+  GroundAreaData,
   NodeData,
   PlaceData,
   PropData,
@@ -26,6 +27,8 @@ export * from "./city-plan.js";
 export interface CityLayout {
   /** The ground picture; written into the map file by the map builder. */
   backgroundPicture?: { ref: string; scale: number; opacity: number };
+  /** Shapes of the ground the kit draws itself; a map plan uses these instead of a picture. */
+  groundAreas?: GroundAreaData[];
   nodes: NodeData[];
   roads: RoadData[];
   places: PlaceData[];

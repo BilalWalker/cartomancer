@@ -1,6 +1,6 @@
 // Writes the map file and the ground picture of every map:
 // maps/city.map.json and assets/city-ground.svg from the first town, then
-// maps/<id>.map.json and assets/<id>-ground.svg for each map plan.
+// maps/<id>.map.json for each map plan (its ground is in the map file).
 // Run with: npm run make-map
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
@@ -9,7 +9,7 @@ import { layout } from "../src/city-layout.js";
 import { cityMapText } from "../src/city-map-text.js";
 import { groundArtSvg } from "../src/ground-art.js";
 import { PLANS } from "../src/maps/index.js";
-import { planFiles } from "../src/maps/plan-files.js";
+import { planMapText } from "../src/maps/plan-files.js";
 import { palette } from "../src/palette.js";
 
 const target = fileURLToPath(new URL("../maps/city.map.json", import.meta.url));
@@ -23,11 +23,7 @@ writeFileSync(ground, groundArtSvg(layout, palette), "utf8");
 console.log(`Wrote ${ground}`);
 
 for (const plan of PLANS) {
-  const files = planFiles(plan);
   const mapTarget = fileURLToPath(new URL(`../maps/${plan.id}.map.json`, import.meta.url));
-  writeFileSync(mapTarget, files.mapText, "utf8");
+  writeFileSync(mapTarget, planMapText(plan), "utf8");
   console.log(`Wrote ${mapTarget}`);
-  const groundTarget = fileURLToPath(new URL(`../assets/${plan.id}-ground.svg`, import.meta.url));
-  writeFileSync(groundTarget, files.groundSvg, "utf8");
-  console.log(`Wrote ${groundTarget}`);
 }

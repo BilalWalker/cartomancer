@@ -9,6 +9,7 @@ import { createRng } from "../run/rng.js";
 import { distance, lengthOf, pointAlong, pointInPolygon, pointSegmentDistance, ribbon, round1, smooth, type Point2 } from "./curve.js";
 import { buildFrontage } from "./frontage.js";
 import { SHORE_STEP, blobOutline, closedSmooth, mainland, toPoints, type Blob, type District, type MapPlan, type XY } from "./plan.js";
+import { planGroundAreas } from "./plan-ground.js";
 import { buildRoadNet, type RoadNet } from "./road-net.js";
 
 export interface BuiltMap {
@@ -173,12 +174,13 @@ export function buildPlan(plan: MapPlan): BuiltMap {
   }
 
   const layout: CityLayout = {
-    backgroundPicture: { ref: plan.picture.ref, scale: plan.picture.scale, opacity: 1 },
     nodes: net.nodes,
     roads: net.roads,
     places,
     blockedAreas,
     props: [...buildings.map((part) => ({ ...part })), ...trees],
   };
-  return { plan, layout, net, lands, parks, woods, rivers, lakes, hills };
+  const built: BuiltMap = { plan, layout, net, lands, parks, woods, rivers, lakes, hills };
+  layout.groundAreas = planGroundAreas(built);
+  return built;
 }

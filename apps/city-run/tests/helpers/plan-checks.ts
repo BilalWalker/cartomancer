@@ -10,7 +10,7 @@ import { partSegmentDistance, type BuildingPart } from "../../src/building-gener
 import { buildPlan } from "../../src/maps/build-plan.js";
 import { pointSegmentDistance, totalTurn } from "../../src/maps/curve.js";
 import { ROAD_MARGIN } from "../../src/maps/frontage.js";
-import { planFiles } from "../../src/maps/plan-files.js";
+import { planMapText } from "../../src/maps/plan-files.js";
 import type { MapPlan } from "../../src/maps/plan.js";
 
 function read(relative: string): string {
@@ -20,31 +20,36 @@ function read(relative: string): string {
 export function describePlan(plan: MapPlan): void {
   const built = buildPlan(plan);
   const { layout, net } = built;
-  const files = planFiles(plan);
+  const mapText = planMapText(plan);
   const nodes = new Map(layout.nodes.map((n) => [n.id, n]));
   const segments = layout.roads.map((road) => ({ road, a: nodes.get(road.fromNodeId)!, b: nodes.get(road.toNodeId)! }));
 
   describe(`${plan.id}: written files`, () => {
     it("map file equals the build (run `npm run make-map` when it differs)", () => {
-      expect(read(`maps/${plan.id}.map.json`)).toBe(files.mapText);
+      expect(read(`maps/${plan.id}.map.json`)).toBe(mapText);
     });
 
-    it("ground picture equals the build (run `npm run make-map` when it differs)", () => {
-      expect(read(`assets/${plan.id}-ground.svg`)).toBe(files.groundSvg);
-    });
-
-    it("ground picture has the world's size over the picture scale", () => {
-      const width = plan.world.width / plan.picture.scale;
-      const height = plan.world.height / plan.picture.scale;
-      expect(Number.isInteger(width) && Number.isInteger(height)).toBe(true);
-      expect(files.groundSvg.startsWith(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${plan.world.width} ${plan.world.height}">`)).toBe(true);
-      expect(layout.backgroundPicture).toEqual({ ref: plan.picture.ref, scale: plan.picture.scale, opacity: 1 });
+    it("carries its ground as ground areas, not as a picture", () => {
+      const areas = layout.groundAreas ?? [];
+      expect(areas.length).toBeGreaterThan(20);
+      expect(layout.backgroundPicture).toBeUndefined();
+      expect(new Set(areas.map((g) => g.id)).size).toBe(areas.length);
+      const colours = new Set(Object.values(plan.palette.ground));
+      for (const area of areas) {
+        expect(colours.has(area.color), area.id).toBe(true);
+        expect(area.polygon.length, area.id).toBeGreaterThanOrEqual(3);
+        for (const p of area.polygon) {
+          expect(Number.isFinite(p.x) && Number.isFinite(p.y), area.id).toBe(true);
+          expect(p.x > -200 && p.x < plan.world.width + 200 && p.y > -200 && p.y < plan.world.height + 200, area.id).toBe(true);
+        }
+      }
+      expect(JSON.parse(mapText).groundAreas).toEqual(areas);
     });
   });
 
   describe(`${plan.id}: in the engine`, () => {
     const engine = new Engine();
-    const result = engine.loadMap(files.mapText);
+    const result = engine.loadMap(mapText);
 
     it("loads without errors and no road is cut by water or hills", () => {
       expect("errors" in result ? result.errors : []).toEqual([]);

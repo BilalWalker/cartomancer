@@ -4,8 +4,8 @@ import { Engine } from "@kit/index.js";
 import { buildMap } from "../src/map-builder.js";
 import { buildPlan } from "../src/maps/build-plan.js";
 import { pointInPolygon } from "../src/maps/curve.js";
-import { planGroundSvg } from "../src/maps/plan-art.js";
-import { planFiles } from "../src/maps/plan-files.js";
+import { planMapText } from "../src/maps/plan-files.js";
+import { grown } from "../src/maps/plan-ground.js";
 import { blobOutline, mainland, type MapPlan } from "../src/maps/plan.js";
 import { palette } from "../src/palette.js";
 
@@ -33,7 +33,6 @@ const PLAN: MapPlan = {
   id: "fixture",
   name: "Fixture",
   world: { width: 800, height: 600 },
-  picture: { ref: "fixture-ground", scale: 0.5 },
   seed: 3,
   palette: { ...palette, ground: GROUND },
   beach: 0,
@@ -107,13 +106,34 @@ describe("buildPlan", () => {
     expect(trees.every((p) => pointInPolygon(p, wood))).toBe(true);
   });
 
-  it("draws a bridge deck, the field and the hill in the ground picture, and is the same every time", () => {
-    const svg = planGroundSvg(built);
-    expect(svg).toContain(`fill="${GROUND.pier}"`);
-    expect(svg).toContain(`fill="${GROUND.fieldA}"`);
-    expect(svg).toContain(`fill="${GROUND.snow}"`);
-    expect(svg).not.toContain(`fill="${GROUND.sea}"`);
-    expect(planFiles(PLAN)).toEqual(planFiles(PLAN));
-    expect(planFiles(PLAN).groundSvg).toBe(svg);
+  it("makes ground areas for the bridge deck, the field, the hill and the river, and is the same every time", () => {
+    const areas = layout.groundAreas ?? [];
+    const colourOf = (id: string): string | undefined => areas.find((g) => g.id === id)?.color;
+    expect(colourOf("bridge-0-0")).toBe(GROUND.pier);
+    expect(colourOf("field-0")).toBe(GROUND.fieldA);
+    expect(colourOf("hill-0-top")).toBe(GROUND.snow);
+    expect(colourOf("river-0")).toBe(GROUND.water);
+    expect(colourOf("lake-0")).toBe(GROUND.water);
+    expect(areas.some((g) => g.color === GROUND.sea)).toBe(false);
+    expect(layout.backgroundPicture).toBeUndefined();
+    // The river's bank lies under its water, and the bridge deck on both.
+    const order = (id: string): number => areas.findIndex((g) => g.id === id);
+    expect(order("river-0-bank")).toBeLessThan(order("river-0"));
+    expect(order("river-0")).toBeLessThan(order("bridge-0-0"));
+    expect(planMapText(PLAN)).toBe(planMapText(PLAN));
+  });
+
+  it("moves an outline outward or inward by the same distance everywhere", () => {
+    const square = [
+      { x: 0, y: 0 },
+      { x: 100, y: 0 },
+      { x: 100, y: 100 },
+      { x: 0, y: 100 },
+    ];
+    const out = grown(square, 10);
+    const inward = grown(square, -10);
+    for (const p of out) expect(p.x < 0 || p.x > 100).toBe(true);
+    for (const p of inward) expect(p.x > 0 && p.x < 100 && p.y > 0 && p.y < 100).toBe(true);
+    expect(grown([...square].reverse(), 10).every((p) => p.x < 0 || p.x > 100)).toBe(true);
   });
 });

@@ -63,7 +63,6 @@ export const countryPlan: MapPlan = {
   id: "country",
   name: "Highmoor valley",
   world: { width: 2200, height: 1600 },
-  picture: { ref: "country-ground", scale: 0.625 },
   seed: 23,
   palette: countryPalette,
   beach: 0,

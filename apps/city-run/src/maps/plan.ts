@@ -33,8 +33,6 @@ export interface MapPlan {
   /** The name shown in the map chooser. */
   name: string;
   world: { width: number; height: number };
-  /** Reference and scale (world units per pixel) of the ground picture. */
-  picture: { ref: string; scale: number };
   seed: number;
   palette: Palette;
   /** Shore outlines; the first is the mainland the car drives on. None: the land fills the world. */
@@ -58,7 +56,7 @@ export interface MapPlan {
   /** Wide beaches: sand blobs on the land, besides the sand along every shore. */
   beaches?: readonly Blob[];
   /** Which details the tilted views draw on this map's buildings. Default: all of them. */
-  blockDetail?: { windows?: boolean; roofRim?: boolean; shadow?: boolean };
+  blockDetail?: { windows?: boolean; roofRim?: boolean; shadow?: boolean; outline?: boolean };
   /** Jetties from the shore into the water, with boats along them. */
   jetties: readonly { from: XY; to: XY; width: number; boats: number }[];
 }

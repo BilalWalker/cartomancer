@@ -1,10 +1,9 @@
 // Draws a built map plan as one flat picture, for checking a plan by eye:
-// the ground picture with the roads, building footprints and places on top.
+// the ground areas with the roads, building footprints and places on top.
 // Run with: npx vite-node scripts/preview-plan.ts <plan id> <output.svg>
 import { writeFileSync } from "node:fs";
 
 import { PLANS } from "../src/maps/index.js";
-import { planGroundSvg } from "../src/maps/plan-art.js";
 import { buildPlan } from "../src/maps/build-plan.js";
 
 const [id, target] = process.argv.slice(2);
@@ -18,7 +17,10 @@ const built = buildPlan(plan);
 const { layout } = built;
 const colors = plan.palette.colors;
 const nodes = new Map(layout.nodes.map((n) => [n.id, n]));
-const ground = planGroundSvg(built).replace(/^<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
+const ground = [
+  `<rect width="${plan.world.width}" height="${plan.world.height}" fill="${colors.ground}"/>`,
+  ...(layout.groundAreas ?? []).map((g) => `<path d="M${g.polygon.map((p) => `${p.x} ${p.y}`).join("L")}Z" fill="${g.color}"/>`),
+].join("\n");
 const out: string[] = [
   `<svg xmlns="http://www.w3.org/2000/svg" width="${plan.world.width}" height="${plan.world.height}" viewBox="0 0 ${plan.world.width} ${plan.world.height}">`,
   ground,
@@ -55,5 +57,5 @@ out.push(`</svg>`);
 writeFileSync(target, out.join("\n"), "utf8");
 const buildings = new Set(layout.props.filter((p) => p.kind !== "tree").map((p) => p.id.replace(/-\d+$/, "")));
 console.log(
-  `${plan.id}: ${layout.nodes.length} nodes, ${layout.roads.length} roads, ${buildings.size} buildings (${layout.props.filter((p) => p.kind !== "tree").length} parts), ${layout.props.filter((p) => p.kind === "tree").length} trees, ${layout.blockedAreas.length} blocked areas, built in ${Date.now() - started} ms`,
+  `${plan.id}: ${layout.nodes.length} nodes, ${layout.roads.length} roads, ${buildings.size} buildings (${layout.props.filter((p) => p.kind !== "tree").length} parts), ${layout.props.filter((p) => p.kind === "tree").length} trees, ${layout.blockedAreas.length} blocked areas, ${(layout.groundAreas ?? []).length} ground areas, built in ${Date.now() - started} ms`,
 );

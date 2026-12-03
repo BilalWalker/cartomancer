@@ -35,7 +35,7 @@ async function start(): Promise<void> {
   const mapId = mapFromQuery(window.location.search);
   bindMapChooser(mapId);
   const source = await loadMapSource(mapId);
-  const images = await loadGroundPicture(source.groundSvg, source.picture);
+  const images = source.ground === undefined ? {} : await loadGroundPicture(source.ground.svg, source.ground.picture);
   const page = createPage({
     engine: new Engine({ distanceUnitLabel: DISTANCE_UNIT_LABEL }),
     cityText: source.mapText,

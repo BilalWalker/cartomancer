@@ -74,6 +74,8 @@ export interface BlockDetail {
   windows?: boolean;
   roofRim?: boolean;
   shadow?: boolean;
+  /** The thin line around walls and roofs; on unless false. */
+  outline?: boolean;
 }
 
 export const HERO_VIEW_OPTIONS = {

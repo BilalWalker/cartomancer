@@ -116,11 +116,10 @@ export const harbourPlan: MapPlan = {
   id: "harbour",
   name: "Harbour city",
   world: { width: 2200, height: 1600 },
-  picture: { ref: "harbour-ground", scale: 0.625 },
   seed: 11,
   palette: harbourPalette,
   beach: 14,
-  blockDetail: { windows: false, roofRim: true, shadow: true },
+  blockDetail: { windows: false, roofRim: false, shadow: true, outline: false },
   beaches: [
     { id: "bay-beach", x: 1330, y: 1185, r: 150 },
     { id: "west-beach", x: 250, y: 1150, r: 80 },

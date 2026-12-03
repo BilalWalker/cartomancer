@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { planFiles } from "../src/maps/plan-files.js";
+import { buildPlan } from "../src/maps/build-plan.js";
 import { harbourPlan } from "../src/maps/harbour-plan.js";
 import { BLOCK_DETAIL, Views, type BlockDetail } from "../src/views.js";
 
@@ -45,16 +45,19 @@ describe("a map's own building detail", () => {
 });
 
 describe("Harbour city's look", () => {
-  it("leaves the window marks off its many buildings and keeps rim and shadow", () => {
-    expect(harbourPlan.blockDetail).toEqual({ windows: false, roofRim: true, shadow: true });
+  it("draws its many buildings flat: no window marks, rim or outline, with shadows", () => {
+    expect(harbourPlan.blockDetail).toEqual({ windows: false, roofRim: false, shadow: true, outline: false });
+    // A flat look needs a roof and walls that differ.
+    expect(harbourPlan.palette.colors.raisedBlockTop).not.toBe(harbourPlan.palette.colors.raisedBlockSide);
   });
 
-  it("draws a shore line, an outer shelf, wide beaches and a highway casing in its ground picture", () => {
+  it("has a shore line, an outer shelf, wide beaches and a highway casing among its ground areas", () => {
     const ground = harbourPlan.palette.ground;
-    const svg = planFiles(harbourPlan).groundSvg;
-    for (const key of ["shoreLine", "shelf", "casing", "sand"]) {
-      expect(svg, key).toContain(`"${ground[key]}"`);
+    const areas = buildPlan(harbourPlan).layout.groundAreas ?? [];
+    for (const key of ["shoreLine", "shelf", "shallows", "casing", "sand"]) {
+      expect(areas.some((g) => g.color === ground[key]), key).toBe(true);
     }
+    expect(areas.filter((g) => g.id.startsWith("beach-"))).toHaveLength(harbourPlan.beaches?.length ?? 0);
     expect(harbourPlan.beaches?.length).toBeGreaterThanOrEqual(3);
     expect(harbourPlan.palette.colors.ground).toBe(ground.sea);
   });

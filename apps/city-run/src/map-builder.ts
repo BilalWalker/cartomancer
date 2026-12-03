@@ -30,6 +30,9 @@ export function buildMap(layout: CityLayout, palette: Palette): MapFile {
     props: layout.props.map((p) => ({ ...p })),
     style: buildStyle(palette),
   };
+  if (layout.groundAreas !== undefined) {
+    map.groundAreas = layout.groundAreas.map((g) => ({ ...g, polygon: g.polygon.map((pt) => ({ ...pt })) }));
+  }
   if (layout.backgroundPicture !== undefined) map.backgroundPicture = { ...layout.backgroundPicture };
   return map;
 }
