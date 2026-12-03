@@ -4,6 +4,7 @@ import clinicText from "../maps/clinic.map.json?raw";
 import floorPlanUrl from "../assets/clinic-floor-plan.svg?url";
 import type { ChooserDocument, ChooserNode } from "./chooser/chooser-view.js";
 import { wireChoosing } from "./choosing-page.js";
+import { renderExampleRoutes } from "./example-routes.js";
 import { createFrameLoop } from "./frame-loop.js";
 import { mountFloorView } from "./floor-view.js";
 import type { ControlDocument, ControlNode } from "./control-dom.js";
@@ -89,6 +90,10 @@ if (typeof document !== "undefined") {
       clipboard: navigator.clipboard,
     });
     linkPage.refresh();
+    const examples = document.getElementById("example-routes");
+    if (examples) {
+      renderExampleRoutes(document as unknown as ControlDocument, examples as unknown as ControlNode, game.getRooms());
+    }
     follower.applyOnLoad(window.location.hash);
     window.addEventListener("hashchange", () => follower.onHashChange(window.location.hash));
     if (engine !== undefined) {

@@ -42,6 +42,18 @@ export function aboutSummary(): string {
   return "About this guide";
 }
 
+// Example routes.
+
+/** The name of the short list of ready routes under the heading. */
+export function exampleRoutesLabel(): string {
+  return "Try a route:";
+}
+
+/** The text of one example link; `round` adds that it avoids the closed passage. */
+export function exampleRouteText(from: string, to: string, round: boolean): string {
+  return round ? `${from} to ${to}, round the closed passage` : `${from} to ${to}`;
+}
+
 // Choosing.
 
 export function chooserLabel(which: ChooserKind): string {
@@ -358,5 +370,7 @@ export const VOICE_PHRASES: readonly string[] = [
   "Staff office",
   "Room kinds",
   "Closed passage",
+  "Try a route:",
+  ", round the closed passage",
   "The dark red bar on the plan is a closed passage.",
 ];
