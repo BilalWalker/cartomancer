@@ -104,6 +104,18 @@ export interface MapPlan {
    * palette's fieldA and fieldB with no rows.
    */
   crops?: readonly { color: string; rows?: string }[];
+  /**
+   * Farmyards: every `every`-th field (from the first) gets a yard on the
+   * side nearest a road, in the palette's `farmyard` colour, with a barn, a
+   * shed and a tall store in the given colours. A yard that would touch a
+   * road, water, a wood or a building is left out. None when absent.
+   */
+  farmyards?: {
+    every: number;
+    barn: { roof: string; walls: string };
+    shed: { roof: string; walls: string };
+    store: { roof: string; walls: string };
+  };
   /** Wide beaches: sand blobs on the land, besides the sand along every shore. */
   beaches?: readonly Blob[];
   /** Which details the tilted views draw on this map's buildings. Default: all of them. */

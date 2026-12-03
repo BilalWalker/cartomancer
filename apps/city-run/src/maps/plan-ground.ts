@@ -163,6 +163,8 @@ export function planGroundAreas(built: BuiltMap): GroundAreaData[] {
       add(`field-${i}-row-${k}`, rowColor, slab(at, turn, -length / 2 + CROP_EDGE, length / 2 - CROP_EDGE, CROP_ROW));
     }
   });
+  // Farmyards beside their fields.
+  built.farmyards.forEach((yard, i) => add(`farmyard-${i}`, c.farmyard, yard));
   // Wide beaches.
   for (const beach of plan.beaches ?? []) add(`beach-${beach.id}`, c.sand, kept(fineBlob(beach)));
   // Woods: a dark edge and a lighter heart.

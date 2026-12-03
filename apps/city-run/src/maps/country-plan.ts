@@ -82,6 +82,7 @@ export const countryPalette: Palette = {
     paved: "#e6e1cf",
     fieldA: "#e8dc8e",
     fieldB: "#c4dd94",
+    farmyard: "#d9cfb2",
     wheat: "#e9d68a",
     wheatRows: "#d6c071",
     greenCrop: "#b9d68a",
@@ -177,6 +178,12 @@ export const countryPlan: MapPlan = {
   trees: 1200,
   openTrees: { spacing: 13, gaps: 0.35, lone: 140 },
   // Wheat, a green crop, ploughed earth, pasture, then the same again with other tones.
+  farmyards: {
+    every: 2,
+    barn: { roof: "#7d6656", walls: "#b4553f" },
+    shed: { roof: "#8f9396", walls: "#c9c4b8" },
+    store: { roof: "#aeb3b5", walls: "#dcdad2" },
+  },
   crops: [
     { color: "wheat", rows: "wheatRows" },
     { color: "greenCrop", rows: "greenCropRows" },

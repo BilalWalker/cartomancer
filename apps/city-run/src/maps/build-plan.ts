@@ -44,7 +44,13 @@ export interface BuiltMap {
   streetTrees: Point2[];
   /** The stretches of road over the sea: the road's width, the points it runs through shore to shore, and how high its deck runs. */
   seaBridges: { id: string; width: number; span: Point2[]; height: number }[];
+  /** The outline of each farmyard, beside its field. */
+  farmyards: Point2[][];
 }
+
+/** A farmyard: its size along the field's turn and across it, and the gap between it and its field. */
+export const FARMYARD_SIZE: readonly [number, number] = [44, 30];
+export const FARMYARD_GAP = 6;
 
 /** A bridge's piers and towers stand this far outside the road's edge; a bridge this long gets two pairs of tall towers. */
 const BRIDGE_PIER_OUT = 4;
@@ -263,6 +269,79 @@ export function buildPlan(plan: MapPlan): BuiltMap {
     }
   }
 
+  // Farmyards beside the fields, for a plan that asks: a yard on the side of the field nearest
+  // a road, with a barn, a shed and a tall store, all turned with the field.
+  const farmyards: Point2[][] = [];
+  const farmProps: PropData[] = [];
+  const farm = plan.farmyards;
+  if (farm !== undefined && farm.every >= 1) {
+    const roadDistance = (p: Point2): number => {
+      let best = Infinity;
+      for (const chain of net.chains) {
+        for (let i = 1; i < chain.points.length; i += 1) {
+          best = Math.min(best, pointSegmentDistance(p, chain.points[i - 1] as Point2, chain.points[i] as Point2) - chain.width / 2);
+        }
+      }
+      return best;
+    };
+    plan.fields.forEach((field, f) => {
+      if (f % farm.every !== 0) return;
+      const r = (field.turn * Math.PI) / 180;
+      const ux = Math.cos(r);
+      const uy = Math.sin(r);
+      // A point in the field's own frame: along its w side and across its h side.
+      const local = (along: number, across: number): Point2 => ({ x: field.x + along * ux - across * uy, y: field.y + along * uy + across * ux });
+      // The four sides as their outward direction in the field's frame and the distance to them.
+      const sides = [
+        { a: 0, b: -1, reach: field.h / 2 },
+        { a: 1, b: 0, reach: field.w / 2 },
+        { a: 0, b: 1, reach: field.h / 2 },
+        { a: -1, b: 0, reach: field.w / 2 },
+      ];
+      const yardAlong = FARMYARD_SIZE[0];
+      const yardAcross = FARMYARD_SIZE[1];
+      const centreOf = (s: (typeof sides)[number]): { along: number; across: number } => {
+        const depth = s.a === 0 ? yardAcross : yardAlong;
+        const out = s.reach + FARMYARD_GAP + depth / 2;
+        return { along: s.a * out, across: s.b * out };
+      };
+      const ordered = [...sides].sort((p, q) => {
+        const cp = centreOf(p);
+        const cq = centreOf(q);
+        return roadDistance(local(cp.along, cp.across)) - roadDistance(local(cq.along, cq.across));
+      });
+      for (const side of ordered) {
+        const c = centreOf(side);
+        const corners = [
+          local(c.along - yardAlong / 2, c.across - yardAcross / 2),
+          local(c.along + yardAlong / 2, c.across - yardAcross / 2),
+          local(c.along + yardAlong / 2, c.across + yardAcross / 2),
+          local(c.along - yardAlong / 2, c.across + yardAcross / 2),
+        ];
+        const middle = local(c.along, c.across);
+        const probes = [...corners, middle];
+        if (probes.some((p) => !builtLands.some((land) => pointInPolygon(p, land)))) continue;
+        if (probes.some((p) => blockedAreas.some((a) => pointInPolygon(p, a.polygon)))) continue;
+        if (probes.some((p) => groves.some((g) => pointInPolygon(p, g.outline)))) continue;
+        if (probes.some((p) => roadDistance(p) < 3)) continue;
+        if (landmarks.some((l) => Math.hypot(middle.x - l.x, middle.y - l.y) < l.r + yardAlong / 2)) continue;
+        const reach = Math.hypot(yardAlong, yardAcross) / 2;
+        if (buildings.some((b) => Math.hypot(middle.x - b.x, middle.y - b.y) < reach + Math.max(b.width, b.height) / 2)) continue;
+        farmyards.push(corners.map((p) => ({ x: round1(p.x), y: round1(p.y) })));
+        const put = (id: string, kind: string, along: number, across: number, w: number, d: number, h: number, look: { roof: string; walls: string }): void => {
+          const at = local(c.along + along, c.across + across);
+          farmProps.push({ id, kind, x: round1(at.x), y: round1(at.y), width: w, height: d, rotationDegrees: field.turn, blockHeight: h, color: look.roof, sideColor: look.walls });
+        };
+        // Barn on one half, shed and store on the other, all inside the yard.
+        put(`farm-${f}-barn`, "house", -yardAlong * 0.2, 0, 20, 11, 6, farm.barn);
+        put(`farm-${f}-shed`, "building", yardAlong * 0.28, -yardAcross * 0.22, 9, 7, 3.5, farm.shed);
+        // Narrow enough that no pane fits on a side, so it reads as a silo.
+        put(`farm-${f}-store`, "building", yardAlong * 0.3, yardAcross * 0.24, 4.4, 4.4, 12, farm.store);
+        break;
+      }
+    });
+  }
+
   // Trees in the open country, for a plan that asks: along the edges of the fields, as a
   // hedgerow has them, and some on their own in the meadows. Each keeps clear of the roads,
   // the water, the buildings, the landmarks and the other trees.
@@ -274,9 +353,10 @@ export function buildPlan(plan: MapPlan): BuiltMap {
       if (!builtLands.some((land) => pointInPolygon(p, land))) return false;
       if (blockedAreas.some((a) => pointInPolygon(p, a.polygon))) return false;
       if (landmarks.some((l) => Math.hypot(p.x - l.x, p.y - l.y) < l.r)) return false;
-      for (const b of buildings) {
+      for (const b of [...buildings, ...farmProps]) {
         if (Math.hypot(p.x - b.x, p.y - b.y) < Math.max(b.width, b.height) / 2 + size / 2 + 2) return false;
       }
+      if (farmyards.some((yard) => pointInPolygon(p, yard))) return false;
       for (const t of standing) {
         if (Math.hypot(p.x - t.x, p.y - t.y) < size * 0.8) return false;
       }
@@ -468,9 +548,9 @@ export function buildPlan(plan: MapPlan): BuiltMap {
     roads: net.roads,
     places,
     blockedAreas,
-    props: [...buildings.map((part) => ({ ...part })), ...landmarkProps, ...bridgeProps, ...trees],
+    props: [...buildings.map((part) => ({ ...part })), ...landmarkProps, ...bridgeProps, ...farmProps, ...trees],
   };
-  const built: BuiltMap = { plan, layout, net, lands, parks, woods, rivers, lakes, hills, lots, streetTrees, seaBridges };
+  const built: BuiltMap = { plan, layout, net, lands, parks, woods, rivers, lakes, hills, lots, streetTrees, seaBridges, farmyards };
   layout.groundAreas = planGroundAreas(built);
   return built;
 }
