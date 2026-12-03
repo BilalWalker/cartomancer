@@ -21,7 +21,10 @@ import {
 import { depthOf, eyeGroundPoint, focalDistanceFor, projectTilted, sortByDepth } from "./tilted-projection.js";
 import { isViewError, notice, type Notice, type ViewError } from "./view-errors.js";
 
-/** The three detail options of the raised-block look, each a boolean, default false. */
+/**
+ * The detail options of the raised-block look. `windows`, `roofRim` and
+ * `shadow` add detail and default to false; `outline` defaults to true.
+ */
 export interface BlockDetailOptions {
   /** Rows of small marks on the side faces. */
   windows?: boolean;
@@ -29,6 +32,12 @@ export interface BlockDetailOptions {
   roofRim?: boolean;
   /** A shadow on the ground behind each block. */
   shadow?: boolean;
+  /**
+   * The thin line around every wall and roof. On by default; `false` leaves
+   * it off, which draws a town of many blocks with far fewer strokes. The
+   * walls and the roof then need colours that differ.
+   */
+  outline?: boolean;
 }
 
 /** The detail options with every field present; what `drawRaisedBlocks` takes. */
@@ -36,22 +45,29 @@ export interface ResolvedBlockDetail {
   windows: boolean;
   roofRim: boolean;
   shadow: boolean;
+  /** Present, and false, only when the caller turned the outline off. */
+  outline?: false;
 }
 
 export const DEFAULT_BLOCK_DETAIL: ResolvedBlockDetail = { windows: false, roofRim: false, shadow: false };
 
-/** Fills in absent fields with false. */
+/** Fills in absent fields with false; the outline stays on unless it is `false`. */
 export function resolveBlockDetail(options: BlockDetailOptions | undefined): ResolvedBlockDetail {
-  return {
+  const resolved: ResolvedBlockDetail = {
     windows: options?.windows === true,
     roofRim: options?.roofRim === true,
     shadow: options?.shadow === true,
   };
+  if (options?.outline === false) resolved.outline = false;
+  return resolved;
 }
 
-/** A canonical string of the detail options for a cache key, for example "w1r0s1". */
+/**
+ * A canonical string of the detail options for a cache key, for example
+ * "w1r0s1", or "w1r0s1o0" with the outline off.
+ */
 export function blockDetailKey(detail: ResolvedBlockDetail): string {
-  return `w${detail.windows ? 1 : 0}r${detail.roofRim ? 1 : 0}s${detail.shadow ? 1 : 0}`;
+  return `w${detail.windows ? 1 : 0}r${detail.roofRim ? 1 : 0}s${detail.shadow ? 1 : 0}${detail.outline === false ? "o0" : ""}`;
 }
 
 /** One block ready to draw: the prop it came from, its ground point and its height. */
@@ -108,6 +124,7 @@ export function drawRaisedBlocks(
   const notices: Notice[] = [];
   // One shadow pass for all blocks, before any wall or roof is drawn.
   if (detail.shadow) drawBlockShadows(canvas, blocks, view, style, detail);
+  const outlined = detail.outline !== false;
   canvas.save();
   canvas.setStrokeColor(style.roadOutlineColor);
   canvas.setLineWidth(style.propOutlineStyle.widthPx);
@@ -140,7 +157,7 @@ export function drawRaisedBlocks(
         if (neighbours.length > 0 && faceHiddenByNeighbour(corners, i, block.height, neighbours)) continue;
         tracePolygon(canvas, [base[i]!, base[j]!, top[j]!, top[i]!]);
         canvas.fill();
-        canvas.stroke();
+        if (outlined) canvas.stroke();
         if (detail.windows && drawWindowRows(canvas, style, corners, i, base, top, block.height)) {
           canvas.setFillColor(style.raisedBlockSideColor);
         }
@@ -149,7 +166,7 @@ export function drawRaisedBlocks(
     canvas.setFillColor(style.raisedBlockTopColor);
     tracePolygon(canvas, top);
     canvas.fill();
-    canvas.stroke();
+    if (outlined) canvas.stroke();
     if (detail.roofRim) drawRoofRim(canvas, style, block, corners, top, view);
   }
   canvas.restore();

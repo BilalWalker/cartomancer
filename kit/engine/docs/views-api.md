@@ -213,6 +213,7 @@ Every option is optional.
 | `blockDetail.windows` | `mountTiltedView`, `mountFullMap` (when `tilted`) | `true` or `false`: one row of dark marks on the side faces for each whole 4 world units of height, none on a face under 6 CSS pixels wide | `false` |
 | `blockDetail.roofRim` | `mountTiltedView`, `mountFullMap` (when `tilted`) | `true` or `false`: a thin outline inset on the roof, none when the roof is under 6 CSS pixels in its shorter extent | `false` |
 | `blockDetail.shadow` | `mountTiltedView`, `mountFullMap` (when `tilted`) | `true` or `false`: a ground shadow cast towards world (+1, +1), 0.5 times the block height long, drawn before the route line | `false` |
+| `blockDetail.outline` | `mountTiltedView`, `mountFullMap` (when `tilted`) | `true` or `false`: the thin line around every wall and roof; `false` leaves it off, which draws a town of many blocks with far fewer strokes (give the walls and the roof different colours) | `true` |
 
 `smoothingDurationMs` has no effect on the full map, which does not smooth its camera.
 
