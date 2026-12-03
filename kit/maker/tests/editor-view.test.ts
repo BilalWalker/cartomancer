@@ -7,6 +7,7 @@ import type { Document, Problem } from "../src/model/types.js";
 import { palette } from "../src/palette.js";
 import {
   CameraController,
+  EDITOR_ROAD_MIN_PX,
   EditorView,
   GRID_MIN_SPACING_PX,
   KEY_ZOOM_FACTOR,
@@ -381,6 +382,32 @@ describe("EditorView", () => {
     expect(view.draw()).toBe(true);
     expect(surface.calls.length).toBeGreaterThan(0);
     expect(notes).toEqual([]);
+  });
+
+  it("draws a road at least EDITOR_ROAD_MIN_PX wide when the view is far out, and keeps its width in the Document", () => {
+    const doc: Document = {
+      ...blankDocument(SIZE),
+      nodes: [
+        { id: "n1", x: 100, y: 300 },
+        { id: "n2", x: 700, y: 300 },
+      ],
+      roads: [{ id: "r1", fromNodeId: "n1", toNodeId: "n2", width: 6, kind: "side" }],
+    };
+    const { view, surface } = make(doc);
+    expect(view.loadDocument(doc).ok).toBe(true);
+    // The fitted view of an 800 by 600 map in 400 by 300: under half a pixel a unit, a 6 unit road under 3 pixels.
+    view.resize(400, 300);
+    expect(6 * view.camera.camera.zoom).toBeLessThan(EDITOR_ROAD_MIN_PX);
+    surface.clear();
+    view.draw();
+    // The road's fill: the width set after its colour, in map units under the camera's zoom.
+    const fill = resolveStyle(doc.style).resolved.roadColors.side;
+    const at = surface.calls.findIndex((c) => c.op === "setStrokeColor" && c.args[0] === fill);
+    expect(at).toBeGreaterThanOrEqual(0);
+    const width = surface.calls.slice(at).find((c) => c.op === "setLineWidth")!.args[0] as number;
+    expect(width * view.camera.camera.zoom).toBeCloseTo(EDITOR_ROAD_MIN_PX, 5);
+    // The Document keeps its own width.
+    expect(doc.roads[0]!.width).toBe(6);
   });
 
   it("fits the Work_Area_Size when the first size arrives", () => {

@@ -283,6 +283,9 @@ export class PanZoomGestures {
 
 /** Grid dots closer than this on screen are thinned out by doubling the step. */
 export const GRID_MIN_SPACING_PX = 8;
+
+/** In the editor a road is drawn at least this many CSS pixels wide, however far out the view is. */
+export const EDITOR_ROAD_MIN_PX = 5;
 /** Most Grid dots drawn in one frame. */
 export const GRID_MAX_DOTS = 20000;
 
@@ -799,6 +802,8 @@ export class EditorView {
   readonly camera = new CameraController();
   private scene: EditorScene;
   private map: EngineMap | undefined;
+  /** The map as drawn at one zoom: its roads at least `EDITOR_ROAD_MIN_PX` wide. */
+  private drawn: { from: EngineMap; zoom: number; map: EngineMap } | undefined;
   private style: ResolvedStyle | undefined;
   private visible: ReturnType<typeof everything> | undefined;
   private width = 0;
@@ -938,7 +943,7 @@ export class EditorView {
 
     if (this.map !== undefined && this.style !== undefined && this.visible !== undefined) {
       const input = {
-        map: this.map,
+        map: this.mapAtZoom(this.map, camera.zoom),
         style: this.style,
         camera,
         visible: this.visible,
@@ -979,6 +984,22 @@ export class EditorView {
     if (this.scene.pointer !== null) drawSnapMarker(canvas, camera, this.scene.pointer);
     if (this.scene.cursor !== null) drawKeyboardCursor(canvas, camera, this.scene.cursor);
     return true;
+  }
+
+  /**
+   * The map with every road at least `EDITOR_ROAD_MIN_PX` wide on the screen
+   * at this zoom. Only the drawing uses it: the Document, the saved file and
+   * the hit tests keep the real widths. The same map when no road is thinner.
+   */
+  private mapAtZoom(map: EngineMap, zoom: number): EngineMap {
+    const known = this.drawn;
+    if (known !== undefined && known.from === map && known.zoom === zoom) return known.map;
+    const least = EDITOR_ROAD_MIN_PX / zoom;
+    const widened = map.roads.some((r) => Number.isFinite(r.width) && r.width > 0 && r.width < least)
+      ? { ...map, roads: map.roads.map((r) => (Number.isFinite(r.width) && r.width > 0 && r.width < least ? { ...r, width: least } : r)) }
+      : map;
+    this.drawn = { from: map, zoom, map: widened };
+    return widened;
   }
 
   private drawGroundOverlays(canvas: CanvasInterface, camera: Camera): void {
