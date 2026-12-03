@@ -27,6 +27,13 @@ const SOFT_MAX = 4000;
  */
 export const MAX_MAP_REACH = 100_000;
 
+/**
+ * A map with more items than this (points, roads, places, blocks and trees,
+ * and the corners of its areas and ground shapes) opens with a note that the
+ * maker will be slow. The largest map of City Run has about 30000.
+ */
+export const LARGE_MAP_ITEMS = 50_000;
+
 export type ImportNote =
   | {
       code: "unknown-field";
@@ -34,7 +41,8 @@ export type ImportNote =
       where: string;
       field: string;
     }
-  | { code: "size-raised"; size: WorkAreaSize };
+  | { code: "size-raised"; size: WorkAreaSize }
+  | { code: "large"; items: number };
 
 export type ImportResult =
   | { doc: Document; notes: ImportNote[] }
@@ -138,6 +146,14 @@ function reachesTooFar(doc: Omit<Document, "size" | "counters">): boolean {
   );
 }
 
+/** How many points, roads, places, blocks, trees and corners the map has. */
+function itemCount(doc: Omit<Document, "size" | "counters">): number {
+  let corners = 0;
+  for (const a of doc.blockedAreas) corners += a.polygon.length;
+  for (const g of doc.groundAreas ?? []) corners += g.polygon.length;
+  return doc.nodes.length + doc.roads.length + doc.places.length + doc.props.length + corners;
+}
+
 /** True when a block or tree is wider, deeper or higher than `MAX_BLOCK_SIZE`. */
 function hasTooBigProp(props: EngineMap["props"]): boolean {
   return props.some((p) => p.width > MAX_BLOCK_SIZE || p.height > MAX_BLOCK_SIZE || (p.blockHeight ?? 0) > MAX_BLOCK_SIZE);
@@ -208,5 +224,7 @@ export function textToDocument(text: string, engine: Pick<Engine, "loadMap" | "g
     // The Engine has accepted the text, so it is valid JSON; nothing to note.
   }
   if (size.width > SOFT_MAX || size.height > SOFT_MAX) notes.push({ code: "size-raised", size });
+  const items = itemCount(parts);
+  if (items > LARGE_MAP_ITEMS) notes.push({ code: "large", items });
   return { doc, notes };
 }

@@ -533,13 +533,15 @@ export const importNotes = {
       : `The ${where} in the file have a field called "${field}" that the map format does not use. It is left out when you save.`,
   sizeRaised: (width: number, height: number): string =>
     `Your map is big, so the drawing area grew to ${width} by ${height}.`,
+  large: (items: number): string =>
+    `This map is very large (${items} points, roads, blocks and corners), so the maker will be slow with it.`,
 };
 
 /** The sentence for a note that opening a file gave. */
 export function importNoteText(note: ImportNote): string {
-  return note.code === "unknown-field"
-    ? importNotes.unknownField(note.where, note.field)
-    : importNotes.sizeRaised(note.size.width, note.size.height);
+  if (note.code === "unknown-field") return importNotes.unknownField(note.where, note.field);
+  if (note.code === "large") return importNotes.large(note.items);
+  return importNotes.sizeRaised(note.size.width, note.size.height);
 }
 
 export const openErrors = {
