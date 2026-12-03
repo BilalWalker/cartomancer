@@ -12,33 +12,33 @@ const SIDE = 7;
 const PATH = 4;
 
 const DOWNTOWN: FrontageProfile = {
-  lot: [26, 40],
-  depth: [22, 30],
+  lot: [28, 44],
+  depth: [24, 32],
   height: [18, 40],
-  gap: [2, 5],
+  gap: [3, 6],
   setback: 3,
   skip: 0.05,
-  split: 0.6,
+  split: 0.5,
 };
 
 const MIDTOWN: FrontageProfile = {
-  lot: [20, 32],
-  depth: [18, 24],
+  lot: [22, 34],
+  depth: [18, 26],
   height: [9, 20],
-  gap: [3, 8],
+  gap: [4, 9],
   setback: 3,
-  skip: 0.12,
-  split: 0.35,
+  skip: 0.14,
+  split: 0.3,
 };
 
 const SUBURB: FrontageProfile = {
-  lot: [14, 20],
+  lot: [15, 21],
   depth: [12, 16],
   height: [5, 8],
-  gap: [7, 15],
+  gap: [10, 20],
   setback: 5,
-  skip: 0.2,
-  split: 0.12,
+  skip: 0.22,
+  split: 0,
   houses: true,
 };
 
