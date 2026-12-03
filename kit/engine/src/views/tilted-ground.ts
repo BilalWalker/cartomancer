@@ -222,6 +222,17 @@ export function projectGroundPolygon(
   return { ...clippedScreenPolygon(frame, world), focalDistancePx: frame.f };
 }
 
+/**
+ * A function that clips and projects world polygons on the ground for one
+ * view, made once for many polygons; undefined for a polygon wholly out of
+ * range. A view that cannot project returns a ViewError.
+ */
+export function groundProjector(view: TiltedGroundView): ((world: readonly Point[]) => Point[] | undefined) | ViewError {
+  const frame = makeFrame(view);
+  if (isViewError(frame)) return frame;
+  return (world) => clippedScreenPolygon(frame, world).screen;
+}
+
 /** Fills the ground under the whole Viewport with the ground colour. */
 export function drawTiltedGround(
   canvas: CanvasInterface,

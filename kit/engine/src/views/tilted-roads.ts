@@ -18,13 +18,14 @@ import {
   segmentOf,
 } from "./road-batching.js";
 import { hasElevation, roadEndElevations } from "./elevation.js";
-import { drawCenterLines } from "./layers-roads.js";
+import { CENTER_LINE_SHARE, drawCenterLines } from "./layers-roads.js";
 import type { ResolvedStyle } from "./style.js";
-import { FAR_CLIP_FRACTION, type TiltedGroundView } from "./tilted-ground.js";
+import { FAR_CLIP_FRACTION, groundProjector, type TiltedGroundView } from "./tilted-ground.js";
 import {
   focalDistanceFor,
   NEAR_CLIP_FRACTION,
   PLAYER_ROW_FRACTION,
+  projectTilted,
   validateFocalDistance,
   validateTilt,
 } from "./tilted-projection.js";
@@ -306,3 +307,135 @@ export function drawTiltedBlockedRoadMarks(
   );
   return [...notices, ...batched.notices];
 }
+
+/** A road shape reaches this share of the road's width past each end, so two pieces overlap at a bend. */
+export const ROAD_SHAPE_REACH = 0.5;
+
+/** Adds a polygon to the current path, always the same way round, so overlapping shapes of one fill never cancel. */
+function traceSameWay(canvas: CanvasInterface, points: readonly { x: number; y: number }[]): void {
+  let turn = 0;
+  for (let i = 0; i < points.length; i++) {
+    const p = points[i]!;
+    const q = points[(i + 1) % points.length]!;
+    turn += p.x * q.y - q.x * p.y;
+  }
+  const n = points.length;
+  const at = (i: number): { x: number; y: number } => points[turn >= 0 ? i : n - 1 - i]!;
+  canvas.moveTo(at(0).x, at(0).y);
+  for (let i = 1; i < n; i++) canvas.lineTo(at(i).x, at(i).y);
+  canvas.closePath();
+}
+
+/**
+ * Draws the visible usable roads as exact shapes: the four corners of each
+ * road (its two edges, a little past both ends) are projected and filled, so
+ * a road narrows smoothly with depth and its edges are straight lines. One
+ * path and one fill per colour. `pass` is "outlines" (every road in the
+ * outline colour, wider by the outline width) or "fills" (each road in the
+ * colour of its kind, then the centre lines). A dashed kind is drawn in
+ * dashes of its style's lengths. A raised road is drawn at its height.
+ */
+export function drawTiltedRoadShapes(
+  canvas: CanvasInterface,
+  map: EngineMap,
+  roadIds: Iterable<string>,
+  view: TiltedGroundView,
+  style: ResolvedStyle,
+  pass: "outlines" | "fills",
+): Notice[] {
+  const project = groundProjector(view);
+  if (isViewError(project)) return [notice(`${project.message} The roads were not drawn.`)];
+  const zoom = view.camera.zoom;
+  const raised = hasElevation(map);
+  const byId = roadsById(map);
+  const notices: Notice[] = [];
+  const groups = new Map<string, { x: number; y: number }[][]>();
+  const put = (color: string, shape: { x: number; y: number }[] | undefined): void => {
+    if (shape === undefined || shape.length < 3) return;
+    const group = groups.get(color);
+    if (group === undefined) groups.set(color, [shape]);
+    else group.push(shape);
+  };
+  /** The screen shape of the stretch from `from` to `to` (distances along the road) with the given half width. */
+  const stretch = (
+    s: { x1: number; y1: number; x2: number; y2: number },
+    length: number,
+    from: number,
+    to: number,
+    half: number,
+    heights: [number, number],
+  ): { x: number; y: number }[] | undefined => {
+    const ux = (s.x2 - s.x1) / length;
+    const uy = (s.y2 - s.y1) / length;
+    const corner = (along: number, side: number): { x: number; y: number } => ({
+      x: s.x1 + ux * along - uy * side * half,
+      y: s.y1 + uy * along + ux * side * half,
+    });
+    const world = [corner(from, 1), corner(to, 1), corner(to, -1), corner(from, -1)];
+    if (heights[0] === 0 && heights[1] === 0) return project(world);
+    const heightAt = (along: number): number =>
+      heights[0] + (heights[1] - heights[0]) * Math.min(1, Math.max(0, along / length));
+    const out: { x: number; y: number }[] = [];
+    for (const [point, along] of [[world[0]!, from], [world[1]!, to], [world[2]!, to], [world[3]!, from]] as const) {
+      const placed = projectTilted(point, heightAt(along), view.tiltAngleDegrees, view.camera, view.focalDistancePx);
+      if (isViewError(placed) || !Number.isFinite(placed.x) || !Number.isFinite(placed.y)) return undefined;
+      out.push(placed);
+    }
+    return out;
+  };
+
+  const outlineWorld = style.roadOutlineStyle.widthPx / zoom;
+  const lines: { color: string; shape: { x: number; y: number }[] | undefined }[] = [];
+  for (const kind of ROAD_SHAPE_ORDER) {
+    for (const id of roadIds) {
+      const road = byId.get(id);
+      if (road === undefined || road.kind !== kind || !map.usableRoadIds.has(id)) continue;
+      const s = segmentOf(map, id);
+      if (s === undefined) continue;
+      if (!Number.isFinite(road.width) || road.width <= 0) {
+        if (pass === "fills") notices.push(notice(`The road "${id}" has a width that must be greater than 0, so it was not drawn.`));
+        continue;
+      }
+      const length = Math.hypot(s.x2 - s.x1, s.y2 - s.y1);
+      if (!(length > 0)) continue;
+      const heights: [number, number] = raised ? roadEndElevations(map, id) : [0, 0];
+      const reach = road.width * ROAD_SHAPE_REACH;
+      const dash = style.roadLineStyles[kind].dash;
+      if (pass === "outlines") {
+        if (dash !== undefined && dash.length >= 2) continue;
+        put(style.roadOutlineColor, stretch(s, length, -reach, length + reach, (road.width + outlineWorld) / 2, heights));
+        continue;
+      }
+      const color = style.roadColors[kind];
+      if (dash !== undefined && dash.length >= 2 && dash[0]! > 0) {
+        // Dashes of the style's lengths (CSS pixels at the camera's zoom), from the road's start.
+        const on = dash[0]! / zoom;
+        const off = Math.max(0, dash[1]!) / zoom;
+        for (let at = 0; at < length; at += on + off) put(color, stretch(s, length, at, Math.min(length, at + on), road.width / 2, heights));
+      } else {
+        put(color, stretch(s, length, -reach, length + reach, road.width / 2, heights));
+      }
+      if (typeof road.centerLine === "string" && road.centerLine !== "") {
+        const half = Math.max(0.5 / zoom, (road.width * CENTER_LINE_SHARE) / 2);
+        lines.push({ color: road.centerLine, shape: stretch(s, length, -half, length + half, half, heights) });
+      }
+    }
+  }
+  const fillGroups = (): void => {
+    for (const [color, shapes] of groups) {
+      canvas.beginPath();
+      for (const shape of shapes) traceSameWay(canvas, shape);
+      canvas.setFillColor(color);
+      canvas.fill();
+    }
+    groups.clear();
+  };
+  fillGroups();
+  // Centre lines lie on every road fill.
+  for (const line of lines) put(line.color, line.shape);
+  fillGroups();
+  return notices;
+}
+
+/** The order the kinds are drawn in: a wider, more important road lies on a lesser one where they meet. */
+const ROAD_SHAPE_ORDER = ["footpath", "corridor", "side", "main"] as const;

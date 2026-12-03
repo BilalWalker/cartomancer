@@ -38,6 +38,12 @@ export interface BlockDetailOptions {
    * walls and the roof then need colours that differ.
    */
   outline?: boolean;
+  /**
+   * How a tilted view draws the roads. Off by default: each road is a run of
+   * straight strokes, whose width steps with depth. `true` draws each road as
+   * one exact shape (its two edges projected), with smooth edges at any zoom.
+   */
+  roadShapes?: boolean;
 }
 
 /** The detail options with every field present; what `drawRaisedBlocks` takes. */
@@ -47,6 +53,8 @@ export interface ResolvedBlockDetail {
   shadow: boolean;
   /** Present, and false, only when the caller turned the outline off. */
   outline?: false;
+  /** Present, and true, only when the caller asked for roads as exact shapes. */
+  roadShapes?: true;
 }
 
 export const DEFAULT_BLOCK_DETAIL: ResolvedBlockDetail = { windows: false, roofRim: false, shadow: false };
@@ -59,15 +67,16 @@ export function resolveBlockDetail(options: BlockDetailOptions | undefined): Res
     shadow: options?.shadow === true,
   };
   if (options?.outline === false) resolved.outline = false;
+  if (options?.roadShapes === true) resolved.roadShapes = true;
   return resolved;
 }
 
 /**
  * A canonical string of the detail options for a cache key, for example
- * "w1r0s1", or "w1r0s1o0" with the outline off.
+ * "w1r0s1", "w1r0s1o0" with the outline off, "w1r0s1p1" with roads as shapes.
  */
 export function blockDetailKey(detail: ResolvedBlockDetail): string {
-  return `w${detail.windows ? 1 : 0}r${detail.roofRim ? 1 : 0}s${detail.shadow ? 1 : 0}${detail.outline === false ? "o0" : ""}`;
+  return `w${detail.windows ? 1 : 0}r${detail.roofRim ? 1 : 0}s${detail.shadow ? 1 : 0}${detail.outline === false ? "o0" : ""}${detail.roadShapes === true ? "p1" : ""}`;
 }
 
 /** One block ready to draw: the prop it came from, its ground point and its height. */

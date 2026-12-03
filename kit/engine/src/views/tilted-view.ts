@@ -61,6 +61,7 @@ import { drawTiltedBackgroundPicture, drawTiltedPictureProps } from "./tilted-pi
 import {
   drawTiltedBlockedRoadMarks,
   drawTiltedRoadFills,
+  drawTiltedRoadShapes,
   drawTiltedRoadOutlines,
 } from "./tilted-roads.js";
 import {
@@ -422,8 +423,13 @@ export class TiltedView {
     notices.push(...drawTiltedBlockedAreas(canvas, this.style, areas, view));
     notices.push(...drawTiltedFlatProps(canvas, this.style, flat, view));
     notices.push(...drawTiltedPictureProps(canvas, this.style, pictures, view, resolve));
-    notices.push(...drawTiltedRoadOutlines(canvas, this.map, visible.roadIds, view, this.style));
-    notices.push(...drawTiltedRoadFills(canvas, this.map, visible.roadIds, view, this.style));
+    if (this.blockDetail.roadShapes === true) {
+      notices.push(...drawTiltedRoadShapes(canvas, this.map, visible.roadIds, view, this.style, "outlines"));
+      notices.push(...drawTiltedRoadShapes(canvas, this.map, visible.roadIds, view, this.style, "fills"));
+    } else {
+      notices.push(...drawTiltedRoadOutlines(canvas, this.map, visible.roadIds, view, this.style));
+      notices.push(...drawTiltedRoadFills(canvas, this.map, visible.roadIds, view, this.style));
+    }
     notices.push(...drawTiltedBlockedRoadMarks(canvas, this.map, visible.roadIds, view, this.style));
     // Shadows go on the ground before the route line and the markers, so none is darkened by one.
     drawBlockShadows(canvas, raised, view, this.style, this.blockDetail);

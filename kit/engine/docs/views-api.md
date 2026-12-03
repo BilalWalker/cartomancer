@@ -215,6 +215,7 @@ Every option is optional.
 | `blockDetail.roofRim` | `mountTiltedView`, `mountFullMap` (when `tilted`) | `true` or `false`: a thin outline inset on the roof, none when the roof is under 6 CSS pixels in its shorter extent | `false` |
 | `blockDetail.shadow` | `mountTiltedView`, `mountFullMap` (when `tilted`) | `true` or `false`: a ground shadow cast towards world (+1, +1), 0.5 times the block height long, drawn before the route line | `false` |
 | `blockDetail.outline` | `mountTiltedView`, `mountFullMap` (when `tilted`) | `true` or `false`: the thin line around every wall and roof; `false` leaves it off, which draws a town of many blocks with far fewer strokes (give the walls and the roof different colours) | `true` |
+| `blockDetail.roadShapes` | `mountTiltedView`, `mountFullMap` (when `tilted`) | `true` or `false`: `true` draws each road as one exact shape (its two edges projected) with smooth edges at any zoom, instead of a run of strokes whose width steps with depth | `false` |
 
 `smoothingDurationMs` has no effect on the full map, which does not smooth its camera.
 

@@ -29,7 +29,12 @@ import {
   type TiltedGroundView,
 } from "./tilted-ground.js";
 import { projectTilted, validateTilt } from "./tilted-projection.js";
-import { drawTiltedBlockedRoadMarks, drawTiltedRoadFills, drawTiltedRoadOutlines } from "./tilted-roads.js";
+import {
+  drawTiltedBlockedRoadMarks,
+  drawTiltedRoadFills,
+  drawTiltedRoadOutlines,
+  drawTiltedRoadShapes,
+} from "./tilted-roads.js";
 import { notice, type Notice } from "./view-errors.js";
 
 /** What the tilted layers need: the flat input, plus the tilt and the block detail. */
@@ -102,10 +107,19 @@ function belowGroup(canvas: CanvasInterface, input: DrawTiltedMapLayersInput): N
   mark("flatProps");
   notices.push(...drawTiltedFlatProps(canvas, style, flat, view));
   notices.push(...drawTiltedPictureProps(canvas, style, pictures, view, resolve));
+  const shapes = input.blockDetail.roadShapes === true;
   mark("roadOutlines");
-  notices.push(...drawTiltedRoadOutlines(canvas, map, visible.roadIds, view, style));
+  notices.push(
+    ...(shapes
+      ? drawTiltedRoadShapes(canvas, map, visible.roadIds, view, style, "outlines")
+      : drawTiltedRoadOutlines(canvas, map, visible.roadIds, view, style)),
+  );
   mark("roadFills");
-  notices.push(...drawTiltedRoadFills(canvas, map, visible.roadIds, view, style));
+  notices.push(
+    ...(shapes
+      ? drawTiltedRoadShapes(canvas, map, visible.roadIds, view, style, "fills")
+      : drawTiltedRoadFills(canvas, map, visible.roadIds, view, style)),
+  );
   mark("blockedRoadMarks");
   notices.push(...drawTiltedBlockedRoadMarks(canvas, map, visible.roadIds, view, style));
   // Shadows, walls and roofs: after the road fills, before the route line.
