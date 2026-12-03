@@ -86,26 +86,65 @@ describe("hero vehicle simulation", () => {
     expect(line.hidden).toBe(true);
   });
 
-  it("sets a first destination before any frame and a new, different one on every arrival", () => {
-    const engine = new Engine();
-    const { handle } = hero(undefined, slot(), engine);
-    expect(engine.getRoute()).toBeDefined();
-    const ends = (): string => {
+  // One drive over three arrivals, checked in steps: the same engine and
+  // the same simulation go on from one step to the next, so the drive is
+  // the one a single test would make, and no step is a long one.
+  const drive = (() => {
+    let started:
+      | { engine: Engine; loop: ReturnType<typeof fakeLoop>; seen: string[]; arrivedOnFrames: number[]; frames: number }
+      | undefined;
+    const endOf = (engine: Engine): string => {
       const parts = engine.getRoute()?.parts ?? [];
       const end = parts[parts.length - 1]?.end;
       return end ? `${end.x},${end.y}` : "none";
     };
-    const seen = [ends()];
-    const loop = fakeLoop((dt, now) => handle.frame(now, dt));
-    for (let i = 0; i < 60000 && seen.length < 4; i++) {
-      loop.tick();
-      expect(engine.getGuidance().arrived).toBe(false);
-      const end = ends();
-      if (end !== seen[seen.length - 1]) seen.push(end);
-    }
-    expect(seen.length).toBeGreaterThanOrEqual(4);
-    for (let i = 1; i < seen.length; i++) expect(seen[i]).not.toBe(seen[i - 1]);
+    const start = () => {
+      if (started !== undefined) return started;
+      const engine = new Engine();
+      const { handle } = hero(undefined, slot(), engine);
+      // Before any frame: the first destination is set at mount.
+      expect(engine.getRoute()).toBeDefined();
+      const seen = [endOf(engine)];
+      started = { engine, loop: fakeLoop((dt, now) => handle.frame(now, dt)), seen, arrivedOnFrames: [], frames: 0 };
+      return started;
+    };
+    return {
+      start,
+      /** Runs frames until `count` destinations were seen in all (the first one included). */
+      until(count: number): string[] {
+        const d = start();
+        // Checked on every frame; the frames it failed on are kept and compared
+        // once, because an expectation per frame costs more than the frame.
+        while (d.frames < 60000 && d.seen.length < count) {
+          d.loop.tick();
+          d.frames += 1;
+          if (d.engine.getGuidance().arrived !== false) d.arrivedOnFrames.push(d.frames);
+          const end = endOf(d.engine);
+          if (end !== d.seen[d.seen.length - 1]) d.seen.push(end);
+        }
+        expect(d.arrivedOnFrames).toEqual([]);
+        expect(d.seen.length).toBeGreaterThanOrEqual(count);
+        for (let i = 1; i < d.seen.length; i++) expect(d.seen[i]).not.toBe(d.seen[i - 1]);
+        return d.seen;
+      },
+    };
+  })();
+
+  it("sets a first destination before any frame", () => {
+    const d = drive.start();
+    expect(d.seen).toHaveLength(1);
+    expect(d.seen[0]).not.toBe("none");
   });
+
+  for (const [arrival, count] of [
+    ["first", 2],
+    ["second", 3],
+    ["third", 4],
+  ] as Array<[string, number]>) {
+    it(`sets a new, different destination on the ${arrival} arrival`, () => {
+      expect(drive.until(count).length).toBeGreaterThanOrEqual(count);
+    });
+  }
 
   it("shows the no-destination line, keeps the vehicle still and keeps feeding", () => {
     const text = mapText(

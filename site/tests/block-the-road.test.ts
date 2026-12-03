@@ -126,11 +126,23 @@ function routeEnd(engine: Engine): string {
   return end ? `${end.x},${end.y}` : "none";
 }
 
-/** A rig whose first route (from the depot) goes over the closed road. */
+/**
+ * A rig whose first route (from the depot) goes over the closed road, out
+ * of forty candidates. Building a candidate loads the whole city, so the
+ * candidate that fits the City Run map as it is now is tried first. When
+ * the map changes and it fits no longer, the scan of all forty finds one
+ * that does, and that one is tried first from then on.
+ */
+let fittingCandidate = 30;
 function cityRigUsingClosedRoad(): Rig {
+  const first = rig(cityText, () => fittingCandidate / 40);
+  if (usesClosedRoad(first.engine)) return first;
   for (let k = 0; k < 40; k++) {
     const candidate = rig(cityText, () => k / 40);
-    if (usesClosedRoad(candidate.engine)) return candidate;
+    if (usesClosedRoad(candidate.engine)) {
+      fittingCandidate = k;
+      return candidate;
+    }
   }
   throw new Error("no first route of the City Run map uses the closed road");
 }

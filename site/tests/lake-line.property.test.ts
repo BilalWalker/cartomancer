@@ -6,15 +6,27 @@ import { lakeLine, pointInPolygon } from "../src/core/lake-line.js";
 import { noWay } from "../../apps/city-run/src/voice.js";
 
 const text = readFileSync(new URL("../../apps/city-run/maps/city.map.json", import.meta.url), "utf8");
-const engine = new Engine();
-engine.loadMap(text);
-const polygon = engine.getMap()!.blockedAreas.find((a) => a.id === "lake")!.polygon;
+const loaded = new Engine();
+loaded.loadMap(text);
+// The engine hands out a fresh copy of the whole city on every `getMap`,
+// which costs more than the check itself. The copy is taken once and the
+// lake line reads that same map for every point.
+const cityMap = loaded.getMap()!;
+const engine = { getMap: () => cityMap };
+const polygon = cityMap.blockedAreas.find((a) => a.id === "lake")!.polygon;
 const xs = polygon.map((p) => p.x);
 const ys = polygon.map((p) => p.y);
 const [minX, maxX] = [Math.min(...xs), Math.max(...xs)];
 const [minY, maxY] = [Math.min(...ys), Math.max(...ys)];
 
 describe("lake line property", () => {
+  it("reads the lake from the engine itself in the same way", () => {
+    const inside = polygon.reduce((sum, p) => ({ x: sum.x + p.x / polygon.length, y: sum.y + p.y / polygon.length }), { x: 0, y: 0 });
+    expect(pointInPolygon(inside, polygon)).toBe(true);
+    expect(lakeLine(loaded, inside, "m")).toBe(lakeLine(engine, inside, "m"));
+    expect(lakeLine(loaded, { x: maxX + 10, y: 0 }, "m")).toBeUndefined();
+  });
+
   // Feature: landing-page, Property 6: Lake click always gives the lake line
   // **Validates: Requirements 4.6, 12.2, 18.2**
   it("returns the lake line for every point inside the lake polygon", () => {
