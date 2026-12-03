@@ -73,7 +73,7 @@ test("a second pick replaces the Steps and the route", async ({ page }) => {
 
   // Back in the field with the keyboard: select the old text and type over it.
   await page.locator("#chooser-destination-input").focus();
-  await page.keyboard.press("Control+A");
+  await page.keyboard.press("ControlOrMeta+A");
   await page.keyboard.type("laboratory");
   await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");
