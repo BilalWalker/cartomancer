@@ -1,8 +1,20 @@
 # City Run
 
-City Run is a small driving game built on the Cartomancer kit. It is application 1 of 2. You drive a car around an invented town. The game gives you a destination, the kit's guidance shows the way, and arriving ends the run with a time, a distance and a score. If you take another street, a new route appears.
+City Run is a small driving game built on the Cartomancer kit. It is application 1 of 2. You drive a car around an invented place. The game gives you a destination, the kit's guidance shows the way, and arriving ends the run with a time, a distance and a score. If you take another street, a new route appears.
 
-The town is invented. There is no real-world map data, no server and no network request at run time.
+There are five maps, chosen in the Area list beside the Map button or with `?map=<id>` in the address:
+
+| Id | Map |
+| --- | --- |
+| `town` | Island town: a bent grid of named streets on an island. The map shown when the address names none. |
+| `harbour` | Harbour city: a dense centre, suburbs with pitched roofs, a coast highway, a marina and a causeway island. |
+| `twin` | Twin Shores: two shores joined by a long raised bridge, with an interchange where one highway passes over another. |
+| `country` | Highmoor valley: a river valley with villages, hills, woods, fields, a lake and trails. |
+| `kingsmere` | Kingsmere: a dense city of about 5,500 buildings from the kit's generators (grid quarters at their own angles, a round district, every block cut into lots). |
+
+Every map is invented. There is no real-world map data, no server and no network request at run time.
+
+On the four newer maps the raised buildings, the standing trees and the hills are drawn with WebGL where the graphics card can be used, and everything else on the 2D canvas. Without one the same views draw in 2D, with trees flat and no hills. The island town, whose buildings have window rows and roof rims, is always drawn in 2D.
 
 ## Run it
 
@@ -60,6 +72,8 @@ Detail on means window rows, roof rim and shadow. On a map with this many blocks
 
 `npm run route-time` measures route time on the city map itself.
 
+With a graphics card: Chrome on an Apple M4, a 1400 by 860 window at device pixel ratio 2, ten seconds of autopilot driving on each of the five maps. The frame interval was 16.7 ms median and at most 17.7 ms at the 95th percentile on every map, also on Kingsmere. Dragging the tilted map of the whole city: 16.7 ms median on every map; the 95th percentile was 17.7 ms or less on four maps and 50 ms on Kingsmere.
+
 ## Controls
 
 Keyboard:
@@ -67,6 +81,7 @@ Keyboard:
 - Arrow keys or W A S D: steer and drive.
 - Space: brake.
 - M: open the map. Escape: close it.
+- In the map: F shows the whole city or follows the car again, V looks from straight above (the shadows of the buildings tell their heights) and back, Q and E turn the camera, Page Up and Page Down tilt it. Drag pans, the wheel zooms, and a drag with the right button turns and tilts. Each of these also has a button under the map.
 - Enter: start the next run.
 
 Touch (phone): Left and Right buttons on the left of the screen, Gas and Brake on the right, and a Map button.
@@ -77,7 +92,7 @@ With `?test` in the address (for example `?test&seed=1`), the page sets `window.
 
 ## How the map was made
 
-The map was not made in the maker, which does not exist yet. A script writes it from the layout in `src/city-layout.ts` and the colours in `src/palette.ts`: run `npm run make-map`. The file `maps/city.map.json` is generated. Edit the layout, not the JSON, and run `make-map` again.
+The maps were not made in the maker. A script writes all five: run `npm run make-map`. The island town, `maps/city.map.json`, comes from the layout in `src/city-layout.ts`. The other four come from plans in `src/maps/` (for example `src/maps/harbour-plan.ts`): a plan holds streets as a few points each, districts as a few numbers, coasts, woods and landmarks, and the kit's generators make the roads, the junctions and the buildings from it. The colours are in `src/palette.ts`. The files in `maps/` are generated. Edit the layout or the plan, not the JSON, and run `make-map` again.
 
 ## Look and voice
 
@@ -107,4 +122,4 @@ The app was built from the kit's spec template, `kit/.kiro/templates/new-applica
 - No sound.
 - No saved scores.
 - No car picture; the car is a drawn marker.
-- The map is not made in the maker.
+- The maps are not made in the maker.
