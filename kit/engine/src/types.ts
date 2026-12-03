@@ -45,6 +45,10 @@ export interface PropData {
   width: number;
   height: number;
   rotationDegrees: number;
+  /** Optional: a CSS colour for this prop instead of the style's (the roof, when it is a raised block). */
+  color?: string;
+  /** Optional: a CSS colour for the walls of this prop when it is a raised block. */
+  sideColor?: string;
   /**
    * Optional height of a raised block in the tilted view, in world units.
    * Finite, 0 or more. Not called `height` because `width` and `height`

@@ -414,7 +414,7 @@ export function drawTiltedFlatProps(
     const { screen } = clippedScreenPolygon(frame, outline);
     if (screen === undefined) continue;
     tracePolygon(canvas, screen);
-    canvas.setFillColor(style.propColor);
+    canvas.setFillColor(prop.color ?? style.propColor);
     canvas.fill();
     canvas.setStrokeColor(style.roadOutlineColor);
     applyLine(canvas, style.propOutlineStyle);

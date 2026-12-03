@@ -143,8 +143,9 @@ export function drawRaisedBlocks(
     }
     const corners = footprints[sortedIndex]!;
     const { base, top } = shape;
+    const sideColor = block.prop.sideColor ?? style.raisedBlockSideColor;
     if (block.height > 0) {
-      canvas.setFillColor(style.raisedBlockSideColor);
+      canvas.setFillColor(sideColor);
       // Only a touching block drawn later (and in view) can cover a wall.
       const neighbours: Cover[] = [];
       for (const k of touching.get(sortedIndex) ?? []) {
@@ -159,11 +160,11 @@ export function drawRaisedBlocks(
         canvas.fill();
         if (outlined) canvas.stroke();
         if (detail.windows && drawWindowRows(canvas, style, corners, i, base, top, block.height)) {
-          canvas.setFillColor(style.raisedBlockSideColor);
+          canvas.setFillColor(sideColor);
         }
       }
     }
-    canvas.setFillColor(style.raisedBlockTopColor);
+    canvas.setFillColor(block.prop.color ?? style.raisedBlockTopColor);
     tracePolygon(canvas, top);
     canvas.fill();
     if (outlined) canvas.stroke();

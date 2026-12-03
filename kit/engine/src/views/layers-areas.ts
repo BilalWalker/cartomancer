@@ -279,7 +279,7 @@ export function drawFlatProps(
     } else {
       propRectangle(canvas, w, h);
     }
-    canvas.setFillColor(style.propColor);
+    canvas.setFillColor(prop.color ?? style.propColor);
     canvas.fill();
     canvas.setStrokeColor(style.roadOutlineColor);
     applyLine(canvas, style.propOutlineStyle, zoom);

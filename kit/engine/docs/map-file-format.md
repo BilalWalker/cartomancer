@@ -89,6 +89,8 @@ Props are decoration only.
 | `height`          | number | Finite and greater than 0. |
 | `rotationDegrees` | number | Finite.                    |
 | `blockHeight`     | number | Optional. Finite, 0 or more, in world units. |
+| `color`           | text   | Optional. A CSS colour for this prop instead of the style's; the roof of a raised block. |
+| `sideColor`       | text   | Optional. A CSS colour for the walls of a raised block. |
 
 `blockHeight` is how tall a prop stands when a view draws it as a raised
 block. It is not called `height` because `width` and `height` are the

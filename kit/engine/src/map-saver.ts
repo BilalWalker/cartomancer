@@ -40,6 +40,8 @@ function toFile(map: EngineMap): MapFile {
       width: p.width,
       height: p.height,
       rotationDegrees: p.rotationDegrees,
+      ...(p.color !== undefined ? { color: p.color } : {}),
+      ...(p.sideColor !== undefined ? { sideColor: p.sideColor } : {}),
       ...(p.blockHeight !== undefined ? { blockHeight: p.blockHeight } : {}),
     })),
     style: {

@@ -339,6 +339,12 @@ export function checkProps(raw: unknown): EngineError[] {
     ) {
       errors.push(outOfRange("blockHeight", "a finite number of 0 or more", item));
     }
+    for (const field of ["color", "sideColor"]) {
+      const value = entry[field];
+      if (value !== undefined && (typeof value !== "string" || value === "")) {
+        errors.push(wrongType(field, "a non-empty text", item));
+      }
+    }
   });
   return errors;
 }
