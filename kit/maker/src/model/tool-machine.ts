@@ -18,6 +18,7 @@ import {
   isGroundColour,
   moveGround,
   moveGroundVertex,
+  moveGroundWith,
   removeGroundVertex,
 } from "./ground.js";
 import {
@@ -84,6 +85,8 @@ export interface ToolState {
   areaGround: string | null;
   /** The kind the next block gets. */
   blockKind: BlockKind;
+  /** A ground shape that is moved takes along what lies on it. */
+  groundCarries: boolean;
   /** The landmark the Block tool drops instead of one block, or null for a block. */
   blockLandmark: LandmarkKind | null;
 }
@@ -104,6 +107,7 @@ export type Choice =
   | { areaKind: BlockedAreaKind }
   | { blockKind: BlockKind }
   | { blockLandmark: LandmarkKind | null }
+  | { groundCarries: boolean }
   | { gridStep: number | null }
   | { radiusWorld: number };
 
@@ -162,6 +166,7 @@ export function createToolState(doc: Document, options?: Partial<ToolOptions>): 
     areaGround: null,
     blockKind: DEFAULT_BLOCK_KIND,
     blockLandmark: null,
+    groundCarries: false,
   };
 }
 
@@ -385,6 +390,7 @@ function choose(state: ToolState, choice: Choice): StepResult {
     if (!isAreaKind(choice.areaKind)) return none(state);
     return none({ ...state, areaKind: choice.areaKind });
   }
+  if ("groundCarries" in choice) return none({ ...state, groundCarries: choice.groundCarries === true });
   if ("blockLandmark" in choice) {
     if (choice.blockLandmark !== null && !isLandmarkKind(choice.blockLandmark)) return none(state);
     return none({ ...state, blockLandmark: choice.blockLandmark });
@@ -515,7 +521,7 @@ function dragBlock(state: ToolState, drag: DragState, p: Pt): StepResult {
 function dragArea(state: ToolState, drag: DragState, p: Pt): StepResult {
   const item = drag.item;
   const moveCorner = item.type === "ground" ? moveGroundVertex : moveAreaVertex;
-  const moveWhole = item.type === "ground" ? moveGround : moveArea;
+  const moveWhole = item.type === "ground" ? (state.groundCarries ? moveGroundWith : moveGround) : moveArea;
   let moved;
   if (item.vertex !== undefined) {
     const target = placeSnapAt({ ...state, doc: drag.startDoc }, p);
@@ -741,7 +747,7 @@ function arrowArea(state: ToolState, sel: ItemRef, dx: number, dy: number): Step
   const area = shapeOf(state.doc, sel);
   if (!area) return none(state);
   const moveCorner = sel.type === "ground" ? moveGroundVertex : moveAreaVertex;
-  const moveWhole = sel.type === "ground" ? moveGround : moveArea;
+  const moveWhole = sel.type === "ground" ? (state.groundCarries ? moveGroundWith : moveGround) : moveArea;
   const corner = sel.vertex !== undefined ? area.polygon[sel.vertex] : undefined;
   const moved =
     sel.vertex !== undefined

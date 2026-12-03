@@ -2,7 +2,9 @@
 // container yard, a tower square and a farm. One click drops one. A landmark
 // is not a thing of its own in the map file: it is a handful of ground
 // shapes and blocks, added as one History step, and every part can then be
-// moved, recoloured or deleted like any other ground shape or block.
+// moved, recoloured or deleted like any other ground shape or block. The
+// first shape of every landmark lies under all its other parts, so the
+// landmark can be moved and deleted as a whole through that shape.
 
 import { nextId } from "./ids.js";
 import { addGround } from "./ground.js";
@@ -69,6 +71,7 @@ const BAY = "#d5d7db";
 const QUAY = "#d9d4c8";
 const FIELD = "#e6d48a";
 const SOIL = "#cdb383";
+const YARD = "#e3dcc4";
 const STAND = "#dfe2e7";
 const TIMBER = "#c98a5a";
 const GLASS = "#9fc3d8";
@@ -151,8 +154,9 @@ const DESIGNS: Readonly<Record<LandmarkKind, () => Design>> = {
     ],
   }),
   farm: () => ({
-    half: { x: 76, y: 52 },
+    half: { x: 80, y: 56 },
     flats: [
+      { color: YARD, points: box(0, 0, 160, 112) },
       { color: FIELD, points: box(-34, -22, 76, 52) },
       { color: SOIL, points: box(-34, 30, 76, 40) },
       { color: GRASS, points: box(42, 2, 62, 100) },

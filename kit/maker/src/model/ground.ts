@@ -180,6 +180,62 @@ export function orderGround(doc: Document, groundId: string, to: "front" | "back
   return { doc: { ...doc, groundAreas: to === "front" ? [...rest, ground] : [ground, ...rest] } };
 }
 
+/**
+ * What lies on a ground shape: the ground shapes drawn after it with every
+ * corner inside it, and the blocks and buildings whose middle is inside it.
+ * This is how the parts of a landmark hang together: they lie on its first
+ * shape. An unknown shape has nothing on it.
+ */
+export function ridersOf(doc: Document, groundId: string): { grounds: string[]; props: string[] } {
+  const all = doc.groundAreas ?? [];
+  const at = all.findIndex((g) => g.id === groundId);
+  if (at < 0) return { grounds: [], props: [] };
+  const base = (all[at] as GroundAreaData).polygon;
+  return {
+    grounds: all.slice(at + 1).filter((g) => g.polygon.every((p) => inside(p, base))).map((g) => g.id),
+    props: doc.props.filter((p) => inside({ x: p.x, y: p.y }, base)).map((p) => p.id),
+  };
+}
+
+/**
+ * Moves a ground shape as `moveGround` does, and what lies on it by the
+ * same distance. No travel, or an unknown shape, gives the same Document.
+ */
+export function moveGroundWith(doc: Document, groundId: string, dx: number, dy: number): GroundMoveResult {
+  const moved = moveGround(doc, groundId, dx, dy);
+  if ("error" in moved || moved.doc === doc) return moved;
+  const before = (doc.groundAreas ?? []).find((g) => g.id === groundId)?.polygon[0];
+  const after = (moved.doc.groundAreas ?? []).find((g) => g.id === groundId)?.polygon[0];
+  if (!before || !after) return moved;
+  const by = { x: after.x - before.x, y: after.y - before.y };
+  const riders = ridersOf(doc, groundId);
+  const grounds = new Set(riders.grounds);
+  const props = new Set(riders.props);
+  return {
+    doc: {
+      ...moved.doc,
+      groundAreas: (moved.doc.groundAreas ?? []).map((g) =>
+        grounds.has(g.id) ? { ...g, polygon: g.polygon.map((p) => ({ x: p.x + by.x, y: p.y + by.y })) } : g,
+      ),
+      props: moved.doc.props.map((p) => (props.has(p.id) ? { ...p, x: p.x + by.x, y: p.y + by.y } : p)),
+    },
+  };
+}
+
+/** Deletes a ground shape and what lies on it. `removed` counts the shape and its riders; 0 for an unknown shape. */
+export function deleteGroundWith(doc: Document, groundId: string): { doc: Document; removed: number } {
+  const riders = ridersOf(doc, groundId);
+  const cleared = deleteGround(doc, groundId);
+  if (cleared.doc === doc) return { doc, removed: 0 };
+  const grounds = new Set(riders.grounds);
+  const props = new Set(riders.props);
+  const kept = (cleared.doc.groundAreas ?? []).filter((g) => !grounds.has(g.id));
+  const { groundAreas: _all, ...rest } = cleared.doc;
+  const next: Document = { ...rest, props: cleared.doc.props.filter((p) => !props.has(p.id)) };
+  if (kept.length > 0) next.groundAreas = kept;
+  return { doc: next, removed: 1 + riders.grounds.length + riders.props.length };
+}
+
 function inside(p: Pt, poly: readonly Pt[]): boolean {
   let hit = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {

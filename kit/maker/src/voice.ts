@@ -39,6 +39,7 @@ export const buttons = {
   fillBuildingsWithin: "Fill streets inside the shape",
   clearBuildings: "Remove filled buildings",
   deleteGround: "Delete this ground shape",
+  deleteGroundAll: "Delete it with what lies on it",
   groundFront: "Bring to front",
   groundBack: "Send to back",
   help: "Help",
@@ -157,6 +158,7 @@ export const fieldLabels = {
   placeName: "Name of the place",
   placeCategory: "Category",
   groundColour: "Colour of the ground",
+  groundCarry: "Move what lies on it with it",
   placeIcon: "Icon on the marker",
   placeColor: "Colour of the marker",
 } as const;
@@ -206,6 +208,8 @@ export const status = {
   areaAdded: "Blocked area added.",
   areaChanged: "Blocked area changed.",
   groundChanged: "Ground shape changed.",
+  groundCarryOn: "A ground shape you move now takes along the shapes and blocks that lie on it.",
+  groundCarryOff: "A ground shape you move now moves alone.",
   groundToFront: "The ground shape now lies on top of the other ground shapes.",
   groundToBack: "The ground shape now lies under the other ground shapes.",
   groundAlreadyFront: "The ground shape already lies on top of the others.",
@@ -624,6 +628,8 @@ export const pageText = {
   groundDetails: "Ground shape",
   groundColour: fieldLabels.groundColour,
   deleteGround: buttons.deleteGround,
+  deleteGroundAll: buttons.deleteGroundAll,
+  groundCarry: fieldLabels.groundCarry,
   groundFront: buttons.groundFront,
   groundBack: buttons.groundBack,
   areaDraws: "The tool draws",
@@ -883,6 +889,11 @@ export function tryNextClickSets(mode: "destination" | "start"): string {
  */
 export function fillButtonText(selection: { type: string } | null): string {
   return selection?.type === "ground" ? buttons.fillBuildingsWithin : buttons.fillBuildings;
+}
+
+/** The status line after a ground shape was deleted with what lay on it. */
+export function groundDeletedWith(count: number): string {
+  return count === 1 ? "Deleted the ground shape. Nothing lay on it." : `Deleted the ground shape and ${count - 1} of the shapes and blocks on it.`;
 }
 
 export function buildingsAdded(count: number): string {

@@ -251,6 +251,9 @@ describe("the ground shape part of the Details panel", () => {
     const colour = new Field();
     const del = new Field();
     const front = new Field();
+    const delAll = new Field();
+    const carrying = { on: false };
+    const carry = Object.assign(new Field(), { checked: false });
     const back = new Field();
     const statusLine = { textContent: "" as string | null };
     const steps: Document[] = [];
@@ -259,6 +262,10 @@ describe("the ground shape part of the Details panel", () => {
       form: form as never,
       colourField: colour as never,
       deleteButton: del as never,
+      carryField: carry as never,
+      getCarry: () => carrying.on,
+      setCarry: (on: boolean) => void (carrying.on = on),
+      deleteAllButton: delAll as never,
       frontButton: front as never,
       backButton: back as never,
       statusLine,
@@ -268,7 +275,7 @@ describe("the ground shape part of the Details panel", () => {
         shown = doc;
       },
     });
-    return { form, colour, del, front, back, statusLine, steps, details, doc: () => shown };
+    return { form, colour, del, front, back, delAll, carry, carrying, statusLine, steps, details, doc: () => shown };
   }
 
   it("shows only for a selected ground shape, with its colour", () => {
