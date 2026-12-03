@@ -554,6 +554,9 @@ export const saveErrors = {
 export const autosaveText = {
   refused:
     "Your browser would not keep your work. Nothing is being kept between visits, so save a file to be safe.",
+  /** The browser refused a large map; `chars` is the length of what was to be kept. */
+  tooLarge: (chars: number): string =>
+    `This map is too large for your browser to keep between visits (about ${Math.round(chars / 100_000) / 10} MB). Save a file to keep your work.`,
   unreadable:
     "The work kept from your last visit could not be read, so you start with an empty map. The kept copy is left as it is.",
   unknownVersion:

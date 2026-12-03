@@ -21,15 +21,26 @@ export interface AutosaveStorage {
   removeItem(key: string): void;
 }
 
-export type SaveResult = { ok: true } | { error: "storage-refused"; message: string };
+/**
+ * A refused write of more characters than this is put down to the size of
+ * the map: browsers keep about five million characters for a page, and less
+ * when other things are kept too.
+ */
+export const LARGE_AUTOSAVE_CHARS = 1_000_000;
+
+export type SaveResult = { ok: true } | { error: "storage-refused" | "too-large"; message: string };
 
 export type LoadResult =
   | { doc: Document; savedAtMs: number }
   | { none: true }
   | { error: "unreadable" | "unknown-version"; message: string };
 
-/** Writes the Document. A refused write is returned, never thrown. */
+/**
+ * Writes the Document. A refused write is returned, never thrown; when the
+ * map is large, the message says that its size is the reason.
+ */
 export function save(storage: AutosaveStorage, doc: Document, nowMs: number): SaveResult {
+  let chars = 0;
   try {
     const value = JSON.stringify({
       kind: AUTOSAVE_KIND,
@@ -38,9 +49,11 @@ export function save(storage: AutosaveStorage, doc: Document, nowMs: number): Sa
       size: { width: doc.size.width, height: doc.size.height },
       mapText: documentToText(doc),
     });
+    chars = value.length;
     storage.setItem(AUTOSAVE_KEY, value);
     return { ok: true };
   } catch {
+    if (chars > LARGE_AUTOSAVE_CHARS) return { error: "too-large", message: autosaveText.tooLarge(chars) };
     return { error: "storage-refused", message: autosaveText.refused };
   }
 }
