@@ -60,25 +60,50 @@ interface Segment {
   half: number;
 }
 
+/** An item whose box overlaps more cells than this is kept apart, not written into every cell. */
+const MAX_CELLS_PER_ITEM = 4096;
+
+function cellsAcross(low: number, high: number): number {
+  return Math.floor(high / CELL) - Math.floor(low / CELL) + 1;
+}
+
 class Grid<T> {
-  private readonly cells = new Map<string, T[]>();
+  private readonly cells = new Map<string, { cx: number; cy: number; items: T[] }>();
+  /** Items of enormous size (a street a million units long or wide): found by every search. */
+  private readonly wide: T[] = [];
 
   add(minX: number, minY: number, maxX: number, maxY: number, item: T): void {
+    if (!(cellsAcross(minX, maxX) * cellsAcross(minY, maxY) <= MAX_CELLS_PER_ITEM)) {
+      this.wide.push(item);
+      return;
+    }
     for (let cx = Math.floor(minX / CELL); cx <= Math.floor(maxX / CELL); cx += 1) {
       for (let cy = Math.floor(minY / CELL); cy <= Math.floor(maxY / CELL); cy += 1) {
         const key = `${cx},${cy}`;
         const cell = this.cells.get(key);
-        if (cell === undefined) this.cells.set(key, [item]);
-        else cell.push(item);
+        if (cell === undefined) this.cells.set(key, { cx, cy, items: [item] });
+        else cell.items.push(item);
       }
     }
   }
 
   near(minX: number, minY: number, maxX: number, maxY: number): Set<T> {
-    const found = new Set<T>();
-    for (let cx = Math.floor(minX / CELL); cx <= Math.floor(maxX / CELL); cx += 1) {
-      for (let cy = Math.floor(minY / CELL); cy <= Math.floor(maxY / CELL); cy += 1) {
-        for (const item of this.cells.get(`${cx},${cy}`) ?? []) found.add(item);
+    const found = new Set<T>(this.wide);
+    const x0 = Math.floor(minX / CELL);
+    const x1 = Math.floor(maxX / CELL);
+    const y0 = Math.floor(minY / CELL);
+    const y1 = Math.floor(maxY / CELL);
+    if (!((x1 - x0 + 1) * (y1 - y0 + 1) <= this.cells.size)) {
+      // A box over more cells than are filled: walk the filled cells instead.
+      for (const cell of this.cells.values()) {
+        if (cell.cx < x0 || cell.cx > x1 || cell.cy < y0 || cell.cy > y1) continue;
+        for (const item of cell.items) found.add(item);
+      }
+      return found;
+    }
+    for (let cx = x0; cx <= x1; cx += 1) {
+      for (let cy = y0; cy <= y1; cy += 1) {
+        for (const item of this.cells.get(`${cx},${cy}`)?.items ?? []) found.add(item);
       }
     }
     return found;

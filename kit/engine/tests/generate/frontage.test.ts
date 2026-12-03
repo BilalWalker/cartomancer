@@ -136,3 +136,37 @@ describe("buildFrontage", () => {
     expect(parts.every((p) => p.kind === "building" || p.kind === "tower")).toBe(true);
   });
 });
+
+describe("frontage with a street or an area of enormous size", () => {
+  // A road made 1e9 wide in an editor once filled the generator's grid with
+  // one cell for every 64 units of its box, and failed after seconds with
+  // "Map maximum size exceeded".
+  it("returns at once, with no building, for a street 1e9 wide", () => {
+    const net = buildRoadNet([{ id: "a", kind: "main", width: 1e9, points: [[60, 200], [540, 210]] }]);
+    expect(buildFrontage(input({ chains: net.chains }))).toEqual([]);
+  });
+
+  it("builds along the other streets beside a keep-out area 1e9 across", () => {
+    const sea = [
+      { x: 700, y: -5e8 },
+      { x: 1e9, y: -5e8 },
+      { x: 1e9, y: 5e8 },
+      { x: 700, y: 5e8 },
+    ];
+    const plain = buildFrontage(input());
+    const beside = buildFrontage(input({ keepOut: [sea] }));
+    expect(plain.length).toBeGreaterThan(10);
+    expect(beside).toEqual(plain);
+  });
+
+  it("builds nothing inside a keep-out area that covers everything", () => {
+    const all = [
+      { x: -1e9, y: -1e9 },
+      { x: 1e9, y: -1e9 },
+      { x: 1e9, y: 1e9 },
+      { x: -1e9, y: 1e9 },
+    ];
+    expect(buildFrontage(input({ keepOut: [all] }))).toEqual([]);
+  });
+});
+

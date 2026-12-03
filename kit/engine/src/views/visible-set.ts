@@ -26,7 +26,16 @@ export interface SpatialIndex {
   items: IndexedItem[];
   /** Cell key "cx,cy" to indices into `items`. */
   cells: Map<string, number[]>;
+  /**
+   * Indices of the items of enormous size, whose box overlaps more than
+   * `MAX_CELLS_PER_ITEM` cells. They are in no cell and are tested against
+   * every region. Left out when there are none.
+   */
+  wide?: number[];
 }
+
+/** An item whose box overlaps more cells than this is kept in `wide`, not written into every cell. */
+export const MAX_CELLS_PER_ITEM = 4096;
 
 export const MIN_CELL_SIZE = 10;
 
@@ -119,12 +128,17 @@ export function buildSpatialIndex(map: EngineMap): SpatialIndex {
   const { items, roadLengths } = collectItems(map);
   const cellSize = Math.max(MIN_CELL_SIZE, median(roadLengths));
   const cells = new Map<string, number[]>();
+  const wide: number[] = [];
   items.forEach((item, index) => {
     const { minX, minY, maxX, maxY } = item.bounds;
     const x0 = Math.floor(minX / cellSize);
     const x1 = Math.floor(maxX / cellSize);
     const y0 = Math.floor(minY / cellSize);
     const y1 = Math.floor(maxY / cellSize);
+    if (!((x1 - x0 + 1) * (y1 - y0 + 1) <= MAX_CELLS_PER_ITEM)) {
+      wide.push(index);
+      return;
+    }
     for (let cx = x0; cx <= x1; cx++) {
       for (let cy = y0; cy <= y1; cy++) {
         const key = cellKey(cx, cy);
@@ -134,7 +148,7 @@ export function buildSpatialIndex(map: EngineMap): SpatialIndex {
       }
     }
   });
-  return { cellSize, items, cells };
+  return wide.length === 0 ? { cellSize, items, cells } : { cellSize, items, cells, wide };
 }
 
 /** The items that overlap a region, by kind. */
@@ -227,7 +241,9 @@ export function computeVisibleSet(index: SpatialIndex, region: Bounds): VisibleS
     else result.placeIds.add(item.id);
   };
 
-  if (cellCount > index.cells.size) {
+  for (const itemIndex of index.wide ?? []) test(itemIndex);
+
+  if (!(cellCount <= index.cells.size)) {
     // A region over more cells than exist: walk the filled cells instead.
     for (const [key, list] of index.cells) {
       const [cx, cy] = key.split(",").map(Number) as [number, number];
