@@ -227,8 +227,21 @@ label {
   color: var(--page-text-muted);
 }
 
-#pick-another {
+/* The actions under the guidance line: walk the route and, on arrival, pick
+   another Room. The help line takes a row of its own under the buttons. */
+#arrival-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
   margin: 0 0 8px;
+}
+
+#walk-route-help {
+  flex: 1 1 100%;
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--page-text-muted);
 }
 
 #pick-another[hidden] {
@@ -312,6 +325,21 @@ label {
 
 #step-list .step-done {
   font-weight: bold;
+}
+
+/* The Step in use and the Steps walked. The words of the mark come from the
+   page (an attribute), so the state is told in text and not by weight or
+   colour alone. */
+#step-list li[data-step="now"] {
+  font-weight: bold;
+}
+
+#step-list li[data-step="walked"] {
+  color: var(--page-text-muted);
+}
+
+#step-list li[data-step-mark]:not([data-step-mark=""])::after {
+  content: " " attr(data-step-mark);
 }
 
 /* The box has the shape of the floor (60 by 45 m, the same 4 to 3), so fitting the plan

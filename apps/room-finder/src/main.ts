@@ -14,6 +14,8 @@ import { createAddressFollower } from "./link/address-follower.js";
 import { wireLinkControls } from "./link-page.js";
 import type { LinkPage } from "./link-page.js";
 import { wireMoving } from "./moving-page.js";
+import { createRouteWalker } from "./route-walker.js";
+import { wireWalk } from "./walk-page.js";
 import { PICTURE_HEIGHT_PX, PICTURE_WIDTH_PX } from "./map/clinic-layout.js";
 import { renderKindLegend } from "./kind-legend.js";
 import type { LegendDocument, LegendNode } from "./kind-legend.js";
@@ -77,6 +79,21 @@ if (typeof document !== "undefined") {
       arrivalActions: document.getElementById("arrival-actions") as unknown as ChooserNode,
       liveRegion,
       nowMs: () => performance.now(),
+    });
+    // The walker stops by itself when the visitor chooses something else: a
+    // new destination, a cleared route, or a new place to stand.
+    const walker = createRouteWalker(game);
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const walkPage = wireWalk({
+      doc: document as unknown as ControlDocument,
+      // Right under the guidance line, where the walk can be watched.
+      container: document.getElementById("arrival-actions") as unknown as ControlNode,
+      walker,
+      liveRegion,
+      destinationName: () => game.getDestinationName(),
+      reducedMotion: () => reducedMotion.matches,
+      nowMs: () => performance.now(),
+      show: choosing.show,
     });
     wireMoving({
       doc: document as unknown as ControlDocument,
@@ -145,7 +162,10 @@ if (typeof document !== "undefined") {
       requestFrame: (callback) => window.requestAnimationFrame(() => callback()),
       cancelFrame: (handle) => window.cancelAnimationFrame(handle),
       now: () => performance.now(),
-      onFrame: (_dtMs, nowMs) => {
+      onFrame: (dtMs, nowMs) => {
+        const walked = walker.tick(dtMs, nowMs);
+        if (walked !== undefined) choosing.show(walked);
+        walkPage.refresh();
         const outcome = game.frame(nowMs);
         if (outcome.changed) choosing.show(outcome);
         guidance.refresh();

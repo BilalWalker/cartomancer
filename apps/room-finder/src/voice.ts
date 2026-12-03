@@ -164,6 +164,42 @@ export function stepDoneMark(): string {
   return "(done)";
 }
 
+/** Written after the Step the visitor is walking now (text, not colour). */
+export function stepNowMark(): string {
+  return "(now)";
+}
+
+/** Written after a Step the visitor has walked (text, not colour). */
+export function stepWalkedMark(): string {
+  return "(walked)";
+}
+
+// Walking the route by itself.
+
+/** The button that walks the visitor along the route; `reduced` is for reduced motion. */
+export function walkRouteLabel(walking: boolean, reduced: boolean): string {
+  if (reduced) return "Walk to the next turn";
+  return walking ? "Stop walking" : "Walk the route";
+}
+
+export function walkRouteHelp(reduced: boolean): string {
+  return reduced
+    ? "Each press takes you along the route to the next turn, without gliding."
+    : "Takes you along the route at walking pace. Press again to stop.";
+}
+
+export function walkStarted(name: string): string {
+  return `Walking the route to ${name}.`;
+}
+
+export function walkStopped(): string {
+  return "Walking stopped. You stand where you are.";
+}
+
+export function walkNoRoute(): string {
+  return "There is no route to walk. Pick a room to go to first.";
+}
+
 // Steps.
 
 export function stepTurn(turn: Turn, distanceText: string): string {
@@ -390,6 +426,14 @@ export const VOICE_PHRASES: readonly string[] = [
   "You have arrived.",
   "The walk is done.",
   "Pick another room to go on from here.",
+  "Walk the route",
+  "Stop walking",
+  "Walk to the next turn",
+  "Takes you along the route at walking pace.",
+  "to the next turn, without gliding.",
+  "Walking the route to ",
+  "Walking stopped.",
+  "There is no route to walk.",
   "keep straight on",
   "turn around",
   "is on your left. You are there.",

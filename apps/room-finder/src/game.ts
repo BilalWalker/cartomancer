@@ -176,6 +176,11 @@ export class Game {
     return this.destinationName();
   }
 
+  /** The name of the Room (or tapped spot) the visitor goes to, or undefined with no destination. */
+  getDestinationName(): string | undefined {
+    return this.destinationName();
+  }
+
   /** The Chooser used last, or undefined before either was used. */
   getLastUsedChooser(): ChooserKind | undefined {
     return this.lastUsedChooser;
@@ -300,6 +305,42 @@ export class Game {
     const leftRoom = moved && this.startRoomId !== undefined;
     if (moved) this.startRoomId = undefined;
     return this.feed({ x, y, headingDegrees: heading }, nowMs, leftRoom);
+  }
+
+  /**
+   * Put the visitor at a point of the route, facing along it, and feed it
+   * to the engine. Used by the route walker; `nowMs` comes from the caller.
+   */
+  walkTo(x: number, y: number, headingDegrees: number, nowMs: number): MoveOutcome {
+    const before = this.engine.getPosition();
+    if (!this.started || before === undefined) return this.quiet();
+    if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(headingDegrees)) return this.quiet();
+    const moved = before.x !== x || before.y !== y;
+    const leftRoom = moved && this.startRoomId !== undefined;
+    if (moved) this.startRoomId = undefined;
+    return this.feed({ x, y, headingDegrees }, nowMs, leftRoom);
+  }
+
+  /**
+   * Which Step the visitor is on now, from the distance left: 0 for the
+   * first, and the number of Steps once all are walked (on arrival).
+   * Undefined when there are no Steps.
+   */
+  getCurrentStepIndex(): number | undefined {
+    if (this.steps.length === 0) return undefined;
+    const guidance = this.engine.getGuidance();
+    if (!guidance.active) return undefined;
+    if (guidance.arrived === true) return this.steps.length;
+    const total = this.steps.reduce((sum, step) => sum + step.distanceWorldUnits, 0);
+    const left = guidance.distanceLeftWorldUnits;
+    if (left === undefined) return undefined;
+    const walked = total - left;
+    let end = 0;
+    for (let index = 0; index < this.steps.length; index += 1) {
+      end += this.steps[index]!.distanceWorldUnits;
+      if (walked < end - 0.01) return index;
+    }
+    return this.steps.length - 1;
   }
 
   /**
