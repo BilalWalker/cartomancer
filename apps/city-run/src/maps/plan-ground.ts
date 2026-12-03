@@ -198,34 +198,12 @@ export function planGroundAreas(built: BuiltMap): GroundAreaData[] {
       add(`${landmark.id}-area-${k}`, c[area.color], area.points.map(([x, y]) => ({ x, y })));
     });
   }
-  // Bridges over the sea: where a road leaves every land it gets a deck, with its shadow on the water.
-  if (hasSea) {
-    const dry = (p: Point2): boolean => built.lands.some((land) => pointInPolygon(p, land));
-    built.net.chains.forEach((chain, i) => {
-      let span: Point2[] = [];
-      let spans = 0;
-      const flush = (): void => {
-        if (span.length >= 2) {
-          add(`sea-bridge-${i}-${spans}-shadow`, c.bridgeShadow, ribbon(span.map((p) => ({ x: p.x + 5, y: p.y + 8 })), chain.width + 6));
-          add(`sea-bridge-${i}-${spans}-edge`, c.bridgeEdge ?? c.casing, ribbon(span, chain.width + 9));
-          add(`sea-bridge-${i}-${spans}`, c.bridge ?? c.sidewalk, ribbon(span, chain.width + 6));
-        }
-        span = [];
-        spans += 1;
-      };
-      for (let k = 1; k < chain.points.length; k += 1) {
-        const a = chain.points[k - 1] as Point2;
-        const b = chain.points[k] as Point2;
-        if (dry(a) && dry(b)) {
-          flush();
-          continue;
-        }
-        if (span.length === 0) span.push(a);
-        span.push(b);
-      }
-      flush();
-    });
-  }
+  // Bridges over the sea: a deck under each stretch of road off the land, with its shadow on the water.
+  built.seaBridges.forEach((bridge) => {
+    add(`sea-bridge-${bridge.id}-shadow`, c.bridgeShadow, ribbon(bridge.span.map((p) => ({ x: p.x + 5, y: p.y + 8 })), bridge.width + 9));
+    add(`sea-bridge-${bridge.id}-edge`, c.bridgeEdge ?? c.casing, ribbon(bridge.span, bridge.width + 12));
+    add(`sea-bridge-${bridge.id}`, c.bridge ?? c.sidewalk, ribbon(bridge.span, bridge.width + 9));
+  });
   // Pavements in built-up areas, a verge under every other road; then the highway casing.
   const inTown = (p: Point2): boolean => plan.districts.some((d) => Math.hypot(p.x - d.x, p.y - d.y) <= d.r);
   built.net.chains.forEach((chain, i) => {

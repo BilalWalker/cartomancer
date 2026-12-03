@@ -27,7 +27,14 @@ export interface BuiltMap {
   lots: Lot[];
   /** Where the street trees stand: at the kerb of the main streets. They are drawn as ground shapes. */
   streetTrees: Point2[];
+  /** The stretches of road over the sea: the road's width and the points it runs through, shore to shore. */
+  seaBridges: { id: string; width: number; span: Point2[] }[];
 }
+
+/** A bridge's rails and towers stand this far outside the road's edge; a bridge this long gets two pairs of tall towers. */
+const BRIDGE_RAIL_OUT = 3.2;
+const BRIDGE_TOWER_OUT = 7;
+const LONG_BRIDGE = 200;
 
 /** The distance between two street trees along a kerb. */
 const STREET_TREE_GAP = 64;
@@ -257,14 +264,83 @@ export function buildPlan(plan: MapPlan): BuiltMap {
     });
   }
 
+  // Bridges over the sea: each stretch of road off every land, with a rail of low blocks along
+  // both sides and, on a long one, pairs of tall towers, so it stands up in the tilted views.
+  const seaBridges: BuiltMap["seaBridges"] = [];
+  const bridgeProps: PropData[] = [];
+  if (plan.lands.length > 0) {
+    const dry = (p: Point2): boolean => lands.some((land) => pointInPolygon(p, land));
+    for (const chain of net.chains) {
+      let span: Point2[] = [];
+      const close = (): void => {
+        if (span.length >= 2) seaBridges.push({ id: `${chain.id}-${seaBridges.length}`, width: chain.width, span });
+        span = [];
+      };
+      for (let k = 1; k < chain.points.length; k += 1) {
+        const a = chain.points[k - 1] as Point2;
+        const b = chain.points[k] as Point2;
+        if (dry(a) && dry(b)) {
+          close();
+          continue;
+        }
+        if (span.length === 0) span.push(a);
+        span.push(b);
+      }
+      close();
+    }
+    for (const bridge of seaBridges) {
+      const colours = { color: plan.palette.ground.bridgeRail ?? "#f4f1ea", sideColor: plan.palette.ground.bridgeRailSide ?? "#b9b4a8" };
+      const length = lengthOf(bridge.span);
+      for (let k = 1; k < bridge.span.length; k += 1) {
+        const a = bridge.span[k - 1] as Point2;
+        const b = bridge.span[k] as Point2;
+        const piece = distance(a, b);
+        if (piece < 2) continue;
+        const angle = Math.atan2(b.y - a.y, b.x - a.x);
+        for (const side of [1, -1]) {
+          const out = bridge.width / 2 + BRIDGE_RAIL_OUT;
+          bridgeProps.push({
+            id: `bridge-rail-${bridge.id}-${k}-${side === 1 ? "a" : "b"}`,
+            kind: "building",
+            x: round1((a.x + b.x) / 2 - Math.sin(angle) * side * out),
+            y: round1((a.y + b.y) / 2 + Math.cos(angle) * side * out),
+            width: round1(piece),
+            height: 1.2,
+            rotationDegrees: round1((angle * 180) / Math.PI),
+            blockHeight: 2.4,
+            ...colours,
+          });
+        }
+      }
+      const long = length >= LONG_BRIDGE;
+      for (const share of long ? [0.28, 0.72] : [0.5]) {
+        const at = pointAlong(bridge.span, length * share);
+        for (const side of [1, -1]) {
+          const out = bridge.width / 2 + BRIDGE_TOWER_OUT;
+          bridgeProps.push({
+            id: `bridge-tower-${bridge.id}-${Math.round(share * 100)}-${side === 1 ? "a" : "b"}`,
+            kind: "building",
+            x: round1(at.x - Math.sin(at.angle) * side * out),
+            y: round1(at.y + Math.cos(at.angle) * side * out),
+            width: 5,
+            height: 5,
+            rotationDegrees: round1((at.angle * 180) / Math.PI),
+            blockHeight: long ? 38 : 16,
+            ...colours,
+          });
+        }
+      }
+    }
+  }
+
   const layout: CityLayout = {
     nodes: net.nodes,
     roads: net.roads,
     places,
     blockedAreas,
-    props: [...buildings.map((part) => ({ ...part })), ...landmarkProps, ...trees],
+    props: [...buildings.map((part) => ({ ...part })), ...landmarkProps, ...bridgeProps, ...trees],
   };
-  const built: BuiltMap = { plan, layout, net, lands, parks, woods, rivers, lakes, hills, lots, streetTrees };
+  const built: BuiltMap = { plan, layout, net, lands, parks, woods, rivers, lakes, hills, lots, streetTrees, seaBridges };
   layout.groundAreas = planGroundAreas(built);
   return built;
 }

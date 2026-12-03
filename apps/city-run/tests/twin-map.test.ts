@@ -35,7 +35,7 @@ describe("twin: two shores and their bridges", () => {
     expect(wet.length).toBeGreaterThan(8);
     expect(wet.every((n) => n.id.startsWith("hwa~") || n.id.startsWith("hop~"))).toBe(true);
     const areas = layout.groundAreas ?? [];
-    const decks = areas.filter((g) => /^sea-bridge-\d+-\d+$/.test(g.id));
+    const decks = areas.filter((g) => /^sea-bridge-[a-z]+-\d+$/.test(g.id));
     expect(decks).toHaveLength(3);
     for (const deck of decks) {
       const at = areas.indexOf(deck);
