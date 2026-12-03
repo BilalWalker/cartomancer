@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  LAST_CONTROL_ID,
   MapOverlay,
   mapOverlayElementsFrom,
   type MapOverlayElements,
@@ -28,7 +29,7 @@ class Btn {
   }
 }
 
-function setup(mounts = true) {
+function setup(mounts = true, withLast = false) {
   const log: string[] = [];
   const doc: { activeElement: unknown } = { activeElement: null };
   const body = new Btn("body", doc, log);
@@ -36,10 +37,12 @@ function setup(mounts = true) {
   const closeButton = new Btn("close", doc, log);
   const openButton = new Btn("open", doc, log);
   const wholeButton = Object.assign(new Btn("whole", doc, log), { textContent: "" as string | null });
+  // A camera button after Close on the page, as "From above" is.
+  const lastButton = new Btn("last", doc, log);
   const overlay = {
     hidden: true,
     contains(n: unknown) {
-      return n === canvas || n === closeButton || n === wholeButton;
+      return n === canvas || n === closeButton || n === wholeButton || (withLast && n === lastButton);
     },
   };
   let opens = 0;
@@ -49,6 +52,7 @@ function setup(mounts = true) {
     closeButton,
     openButton,
     wholeButton,
+    ...(withLast ? { lastControl: lastButton } : {}),
     doc,
     onMode: (mode) => log.push(`onMode:${mode}`),
     onOpen: () => {
@@ -64,7 +68,7 @@ function setup(mounts = true) {
     const e = { prevented: false, shiftKey: false, preventDefault() { e.prevented = true; } };
     return e;
   };
-  return { o, log, doc, body, canvas, closeButton, openButton, wholeButton, overlay, ev, opens: () => opens };
+  return { o, log, doc, body, canvas, closeButton, openButton, wholeButton, lastButton, overlay, ev, opens: () => opens };
 }
 
 describe("MapOverlay", () => {
@@ -187,6 +191,37 @@ describe("MapOverlay", () => {
     const wrap = s.ev();
     expect(s.o.handleKey("Tab", wrap)).toBe(true);
     expect(s.doc.activeElement).toBe(s.canvas);
+  });
+
+  it("with controls after Close, Tab leaves Close to the browser and wraps at the last control", () => {
+    const s = setup(true, true);
+    s.o.open();
+    s.closeButton.focus();
+    const onward = s.ev();
+    expect(s.o.handleKey("Tab", onward)).toBe(false);
+    expect(onward.prevented).toBe(false);
+    s.lastButton.focus();
+    const wrap = s.ev();
+    expect(s.o.handleKey("Tab", wrap)).toBe(true);
+    expect(wrap.prevented).toBe(true);
+    expect(s.doc.activeElement).toBe(s.canvas);
+    const back = s.ev();
+    back.shiftKey = true;
+    expect(s.o.handleKey("Tab", back)).toBe(true);
+    expect(s.doc.activeElement).toBe(s.lastButton);
+  });
+
+  it("the page's last control is the From above button, when the page has one", () => {
+    const made = new Map<string, object>();
+    const page = (ids: readonly string[]) => ({
+      activeElement: null,
+      getElementById: (id: string) => (ids.includes(id) ? (made.get(id) ?? made.set(id, { id }).get(id)) : null),
+    });
+    const handlers = { onOpen: () => true, onClose: () => {}, onMode: () => {} };
+    const own = ["map-overlay", "full-map", "map-close", "map-button", "map-whole"];
+    expect(mapOverlayElementsFrom(page(own), handlers).lastControl).toBeUndefined();
+    const withCamera = mapOverlayElementsFrom(page([...own, LAST_CONTROL_ID]), handlers);
+    expect(withCamera.lastControl).toBe(made.get("map-flat"));
   });
 
   it("opening twice calls onOpen once", () => {

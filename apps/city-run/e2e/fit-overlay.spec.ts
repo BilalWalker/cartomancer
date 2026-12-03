@@ -136,9 +136,14 @@ test("the Show whole city button does what F does, and Tab reaches it inside the
   await frames(page);
   await expect(page.locator("#map-whole")).toHaveText("Follow me");
   expectWholeInsideMargin(await measure(page));
-  // Tab from the button goes to Close, Tab again wraps to the map, so focus never leaves the overlay.
-  await page.keyboard.press("Tab");
-  await expect(page.locator("#map-close")).toBeFocused();
+  // Tab from the button goes to Close, then through the camera buttons, then wraps to the map, so focus never leaves the overlay.
+  for (const id of ["map-close", "map-turn-left", "map-turn-right", "map-tilt-more", "map-tilt-less", "map-flat", "full-map"]) {
+    await page.keyboard.press("Tab");
+    await expect(page.locator(`#${id}`)).toBeFocused();
+  }
+  // Shift+Tab from the map goes back to the last button.
+  await page.keyboard.press("Shift+Tab");
+  await expect(page.locator("#map-flat")).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.locator("#full-map")).toBeFocused();
   // Escape closes the overlay and opening it again starts on the player.

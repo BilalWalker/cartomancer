@@ -21,6 +21,11 @@ export interface MapOverlayElements {
   overlay: { hidden: boolean; contains(node: unknown): boolean };
   canvas: Focusable;
   closeButton: ClickTarget;
+  /**
+   * The last control of the overlay in Tab order, where Tab wraps back to
+   * the map. Without one the Close button is the last.
+   */
+  lastControl?: Focusable;
   openButton: ClickTarget;
   /** Switches between the whole city and the view that follows the player; its text names the next switch. */
   wholeButton: ClickTarget & { textContent: string | null };
@@ -35,6 +40,9 @@ export interface MapOverlayElements {
   /** The page shows the whole city ("whole") or zooms in on the player and follows ("follow"). */
   onMode: (mode: OverlayMode) => void;
 }
+
+/** The id of the overlay's last control in Tab order: the "From above" button. */
+export const LAST_CONTROL_ID = "map-flat";
 
 /** What the open full map shows. It opens on "follow". */
 export type OverlayMode = "follow" | "whole";
@@ -53,6 +61,8 @@ export function mapOverlayElementsFrom(
     overlay: need(ELEMENT_IDS.mapOverlay),
     canvas: need(ELEMENT_IDS.fullMap),
     closeButton: need(ELEMENT_IDS.mapClose),
+    // The camera buttons come after Close on the page; the last of them ends the Tab order.
+    ...(doc.getElementById(LAST_CONTROL_ID) ? { lastControl: doc.getElementById(LAST_CONTROL_ID) as Focusable } : {}),
     openButton: need(ELEMENT_IDS.mapButton),
     wholeButton: need(ELEMENT_IDS.mapWhole),
     doc,
@@ -166,15 +176,16 @@ export class MapOverlay {
   }): boolean {
     const active = this.els.doc.activeElement;
     const inside = this.els.overlay.contains(active);
+    const last = this.els.lastControl ?? this.els.closeButton;
     if (event.shiftKey) {
       if (!inside || active === this.els.canvas) {
         event.preventDefault();
-        this.els.closeButton.focus();
+        last.focus();
         return true;
       }
       return false;
     }
-    if (!inside || active === this.els.closeButton) {
+    if (!inside || active === last) {
       event.preventDefault();
       this.els.canvas.focus();
       return true;

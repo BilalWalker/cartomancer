@@ -147,17 +147,25 @@ test("Tab stays inside the open map and the Close button closes it", async ({ pa
 
   await openWithM(page);
   // More presses than there are focusable elements in the overlay.
-  for (let i = 0; i < 5; i++) {
+  const reached = new Set<string>();
+  for (let i = 0; i < 12; i++) {
     await page.keyboard.press("Tab");
     expect(await focusIsInsideOverlay(page), `Tab ${i + 1}`).toBe(true);
+    reached.add(await focused(page));
   }
-  for (let i = 0; i < 5; i++) {
+  // Every control of the open map takes the focus.
+  const controls = await page.evaluate(() =>
+    Array.from(document.querySelectorAll("#map-overlay canvas, #map-overlay button"), (el) => `${el.tagName.toLowerCase()}#${el.id}`),
+  );
+  expect(controls.length).toBe(8);
+  expect([...reached].sort()).toEqual([...controls].sort());
+  for (let i = 0; i < 12; i++) {
     await page.keyboard.press("Shift+Tab");
     expect(await focusIsInsideOverlay(page), `Shift+Tab ${i + 1}`).toBe(true);
   }
 
   // Tab to the Close button (bounded), then press Enter.
-  for (let i = 0; i < 5 && (await focused(page)) !== "button#map-close"; i++) {
+  for (let i = 0; i < 9 && (await focused(page)) !== "button#map-close"; i++) {
     await page.keyboard.press("Tab");
   }
   expect(await focused(page)).toBe("button#map-close");
