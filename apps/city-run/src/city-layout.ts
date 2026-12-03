@@ -23,6 +23,7 @@ import {
   round1,
 } from "./city-plan.js";
 import { shoreTrees } from "./land.js";
+import { STREET_WORDS } from "./maps/street-names.js";
 
 export * from "./city-plan.js";
 
@@ -80,6 +81,10 @@ function makeRoad(
   if (FOOTPATHS.has(`${from}|${to}`)) kind = "footpath";
   const width = kind === "main" ? MAIN_WIDTH : kind === "side" ? SIDE_WIDTH : FOOTPATH_WIDTH;
   const road: RoadData = { id: `r-${from}-${to}`, fromNodeId: from, toNodeId: to, width, kind };
+  // A street across the town is one row of the grid, a street down it one column: each has one name.
+  road.name = horizontal
+    ? `${STREET_WORDS[(fromRow * 2 + 1) % STREET_WORDS.length] as string} Street`
+    : `${STREET_WORDS[(fromCol * 2) % STREET_WORDS.length] as string} Avenue`;
   if (kind === "side" && horizontal) {
     const interior = fromCol >= 1 && toCol <= GRID_COLUMNS - 2;
     if (interior && fromRow === EAST_ROW) road.oneWay = true;

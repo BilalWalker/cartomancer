@@ -2,6 +2,7 @@
 // to the roadside, water and hills as blocked areas (a river is left open
 // under every bridge), buildings along the streets and trees in the woods.
 // Deterministic: the plan's seed drives every random choice.
+import { withStreetNames } from "./street-names.js";
 import type { BlockedAreaData, PlaceData, PropData } from "@kit/index.js";
 
 import type { CityLayout } from "../city-layout.js";
@@ -138,7 +139,8 @@ function riverBands(line: readonly Point2[], width: number, bridges: readonly { 
 
 /** Builds the layout of a plan. Deterministic: the plan's seed drives every random choice. */
 export function buildPlan(plan: MapPlan): BuiltMap {
-  const net = buildRoadNet(plan.streets);
+  // Every street has a name: its own from the plan, or the next of the list.
+  const net = buildRoadNet(withStreetNames(plan.streets, plan.seed));
   const lands: Point2[][] = landOutlines(plan);
   /** The lands that carry buildings and trees. */
   const builtLands = lands.slice(0, plan.builtLands ?? 1);

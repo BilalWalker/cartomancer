@@ -185,7 +185,7 @@ export const harbourPlan: MapPlan = {
   ],
   streets: [
     // The highway: in from the west shore, round the north of the centre, down to the marina.
-    { id: "hw", kind: "main", width: HIGHWAY, frontage: false, centerLine: "#f2b84b", points: [[300, 900], [370, 640], [620, 440], [1000, 370], [1380, 410], [1680, 530], [1830, 720], [1770, 900]] },
+    { id: "hw", name: "Coast Highway", kind: "main", width: HIGHWAY, frontage: false, centerLine: "#f2b84b", points: [[300, 900], [370, 640], [620, 440], [1000, 370], [1380, 410], [1680, 530], [1830, 720], [1770, 900]] },
     // Main streets.
     { id: "spine", kind: "main", width: MAIN, points: [[300, 900], [520, 870], [800, 810], [1110, 770], [1400, 790], [1640, 850], [1770, 900]] },
     { id: "bay", kind: "main", width: MAIN, points: [[440, 1230], [640, 1330], [900, 1320], [1050, 1220], [1210, 1120], [1420, 1070], [1600, 1100], [1740, 1190], [1850, 1310], [1940, 1390]] },
@@ -242,10 +242,10 @@ export const harbourPlan: MapPlan = {
     { id: "l2", kind: "side", width: SIDE, points: [[660, 1070], [690, 1200], [640, 1330]] },
     { id: "l3", kind: "side", width: SIDE, points: [[770, 1330], [755, 1385], [800, 1412], [870, 1410], [905, 1380], [900, 1320]] },
     // The causeway to Tern Island and the loop round the island.
-    { id: "causeway", kind: "side", width: SIDE, frontage: false, points: [[1462, 1070], [1465, 1160], [1465, 1250], [1470, 1335], [1452, 1392]] },
+    { id: "causeway", name: "Tern Causeway", kind: "side", width: SIDE, frontage: false, points: [[1462, 1070], [1465, 1160], [1465, 1250], [1470, 1335], [1452, 1392]] },
     { id: "isle", kind: "side", width: SIDE, closed: true, points: [[1452, 1392], [1392, 1418], [1402, 1462], [1482, 1466], [1512, 1414]] },
     // Footpaths: the bay promenade, the pier walk, the lighthouse walk.
-    { id: "prom", kind: "footpath", width: PATH, points: [[1050, 1220], [1130, 1215], [1230, 1165], [1400, 1115], [1560, 1130], [1600, 1100]] },
+    { id: "prom", name: "Harbour Promenade", kind: "footpath", width: PATH, points: [[1050, 1220], [1130, 1215], [1230, 1165], [1400, 1115], [1560, 1130], [1600, 1100]] },
     { id: "light", kind: "footpath", width: PATH, points: [[1940, 1390], [2000, 1440], [2060, 1470]] },
   ],
   places: [

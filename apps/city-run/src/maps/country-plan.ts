@@ -109,7 +109,7 @@ export const countryPlan: MapPlan = {
   lands: [],
   streets: [
     // The valley road, west to east through Millbrook and Highmoor.
-    { id: "valley", kind: "main", width: MAIN, centerLine: "#f2b84b", points: [[60, 950], [300, 930], [560, 860], [800, 760], [1000, 700], [1200, 690], [1450, 640], [1700, 620], [1950, 560], [2140, 500]] },
+    { id: "valley", name: "Valley Road", kind: "main", width: MAIN, centerLine: "#f2b84b", points: [[60, 950], [300, 930], [560, 860], [800, 760], [1000, 700], [1200, 690], [1450, 640], [1700, 620], [1950, 560], [2140, 500]] },
     // South from Millbrook to Lakeside.
     { id: "south", kind: "main", width: MAIN, points: [[1000, 700], [960, 900], [1000, 1100], [1100, 1260], [1180, 1380]] },
     // Lanes.
