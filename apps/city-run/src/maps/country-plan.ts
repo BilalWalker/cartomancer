@@ -50,7 +50,7 @@ export const countryPalette: Palette = {
     ...basePalette.colors,
     // The ground is meadow, so the land runs on past the ground picture.
     ground: GRASS,
-    "road.main": "#ffffff",
+    "road.main": "#fbe6b0",
     "road.side": "#f6efdc",
     "road.footpath": "#e2cf9f",
     roadOutline: "#b9b199",

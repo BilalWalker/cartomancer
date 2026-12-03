@@ -94,7 +94,7 @@ export const harbourPalette: Palette = {
   ...basePalette,
   colors: {
     ...basePalette.colors,
-    "road.main": "#ffffff",
+    "road.main": "#fbe6b0",
     "road.side": "#f8f6f1",
     "road.footpath": "#efe6cf",
     roadOutline: "#c8c2b6",
