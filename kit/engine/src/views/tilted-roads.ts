@@ -323,7 +323,8 @@ function traceSameWay(canvas: CanvasInterface, points: readonly { x: number; y: 
   const at = (i: number): { x: number; y: number } => points[turn >= 0 ? i : n - 1 - i]!;
   canvas.moveTo(at(0).x, at(0).y);
   for (let i = 1; i < n; i++) canvas.lineTo(at(i).x, at(i).y);
-  canvas.closePath();
+  // No closePath: these shapes are only filled, and a fill closes every part of its path itself.
+  // In a path of a thousand road pieces each closePath was slow (a fifth of a dragged frame).
 }
 
 /**

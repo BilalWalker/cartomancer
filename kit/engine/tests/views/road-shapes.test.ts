@@ -50,16 +50,23 @@ function at(x: number, y: number, height = 0) {
   return s;
 }
 
-/** The shapes of a recording: each run of moveTo and lineTo up to a closePath, with the fill colour that drew it. */
+/**
+ * The shapes of a recording: each run of a moveTo and its lineTos, with the
+ * fill colour that drew it. A shape ends at the next moveTo or at the fill
+ * (a fill closes every part of its path itself, so no closePath is made).
+ */
 function shapesOf(rec: RecordingCanvas): { color: unknown; points: { x: number; y: number }[] }[] {
   const out: { color: unknown; points: { x: number; y: number }[] }[] = [];
   let open: { x: number; y: number }[][] = [];
   let current: { x: number; y: number }[] = [];
   for (const call of rec.getCalls()) {
-    if (call.op === "moveTo") current = [{ x: call.args[0] as number, y: call.args[1] as number }];
-    else if (call.op === "lineTo") current.push({ x: call.args[0] as number, y: call.args[1] as number });
-    else if (call.op === "closePath") open.push(current);
+    if (call.op === "moveTo") {
+      if (current.length > 0) open.push(current);
+      current = [{ x: call.args[0] as number, y: call.args[1] as number }];
+    } else if (call.op === "lineTo") current.push({ x: call.args[0] as number, y: call.args[1] as number });
     else if (call.op === "fill") {
+      if (current.length > 0) open.push(current);
+      current = [];
       for (const points of open) out.push({ color: call.state.fillColor, points });
       open = [];
     }
