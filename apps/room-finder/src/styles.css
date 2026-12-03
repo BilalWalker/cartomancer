@@ -296,6 +296,13 @@ label {
   font-size: 0.875rem;
 }
 
+#view-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 4px;
+}
+
 #position-group {
   display: flex;
   flex-wrap: wrap;

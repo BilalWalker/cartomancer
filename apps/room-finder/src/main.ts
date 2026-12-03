@@ -16,6 +16,8 @@ import type { LinkPage } from "./link-page.js";
 import { wireMoving } from "./moving-page.js";
 import { createRouteWalker } from "./route-walker.js";
 import { wireWalk } from "./walk-page.js";
+import { wireViewControls } from "./view-controls.js";
+import type { FloorView } from "./floor-view.js";
 import { PICTURE_HEIGHT_PX, PICTURE_WIDTH_PX } from "./map/clinic-layout.js";
 import { renderKindLegend } from "./kind-legend.js";
 import type { LegendDocument, LegendNode } from "./kind-legend.js";
@@ -102,6 +104,15 @@ if (typeof document !== "undefined") {
       nowMs: () => performance.now(),
       show: choosing.show,
     });
+    // The view of the plan is mounted further down; until then the buttons do nothing.
+    let floorView: FloorView | undefined;
+    wireViewControls({
+      doc: document as unknown as ControlDocument,
+      container: document.getElementById("position-controls") as unknown as ControlNode,
+      handle: () => floorView?.handle,
+      canvasSize: () => ({ width: canvas.clientWidth, height: canvas.clientHeight }),
+      liveRegion,
+    });
     linkPage = wireLinkControls({
       doc: document as unknown as ControlDocument,
       game,
@@ -134,7 +145,8 @@ if (typeof document !== "undefined") {
         clear: () => clearPageError(document),
         watchResize: (callback) => new ResizeObserver(() => callback()).observe(container),
         nextFrame: (callback) => void window.requestAnimationFrame(() => callback()),
-      }).then((floorView) => {
+      }).then((mounted) => {
+        floorView = mounted;
         describeMapCanvas(document);
         const hover = document.getElementById("plan-hover");
         if (hover) {
@@ -142,7 +154,7 @@ if (typeof document !== "undefined") {
             canvas: canvas as unknown as HoverCanvas,
             line: hover,
             rooms: game.getRooms(),
-            placeAt: floorView.placeAt,
+            placeAt: mounted.placeAt,
           });
         }
       });

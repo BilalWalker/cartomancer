@@ -284,6 +284,24 @@ export function moveProblem(message: string): string {
   return `You could not be moved. ${message}`;
 }
 
+// The view of the plan.
+
+export function followLabel(): string {
+  return "Stay with me";
+}
+
+export function wholeFloorLabel(): string {
+  return "Whole floor";
+}
+
+export function followStarted(): string {
+  return "The plan is zoomed in and stays with you. Drag the plan to stop that.";
+}
+
+export function wholeFloorShown(): string {
+  return "The whole floor is in view.";
+}
+
 // Route link.
 
 export function linkFieldLabel(): string {
@@ -453,6 +471,10 @@ export const VOICE_PHRASES: readonly string[] = [
   "You turned on the spot and did not move.",
   "The corridor ends here.",
   "No corridor behind you here.",
+  "Stay with me",
+  "Whole floor",
+  "The plan is zoomed in and stays with you.",
+  "The whole floor is in view.",
   "Link to this route",
   "Copy link",
   "Link copied.",
