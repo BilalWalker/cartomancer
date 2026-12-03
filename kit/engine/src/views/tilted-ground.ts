@@ -11,7 +11,7 @@
 
 import type { BlockedAreaData, EngineMap, GroundAreaData, Position, PropData, PlaceData, Route } from "../types.js";
 import { elevationAt, hasElevation, roadElevationAt } from "./elevation.js";
-import { validateCamera, worldToScreen, type Camera, type Point } from "./camera.js";
+import { validateCamera, type Camera, type Point } from "./camera.js";
 import type { CanvasInterface } from "./canvas-interface.js";
 import { pictureRefOfKind } from "./image-lookup.js";
 import { fillPlaceIcon, ICON_BADGE_RADIUS_PX, isPlaceIcon } from "./place-icons.js";
@@ -30,8 +30,10 @@ import {
   depthOf,
   eyeGroundPoint,
   focalDistanceFor,
+  groundLens,
   NEAR_CLIP_FRACTION,
   projectTilted,
+  type GroundLens,
   tiltedFootprint,
   validateFocalDistance,
   validateTilt,
@@ -60,6 +62,8 @@ export interface TiltedGroundView {
 interface Frame {
   view: TiltedGroundView;
   f: number;
+  /** The projection with its checks made once; every point of the frame goes through it. */
+  lens: GroundLens;
   /** Forward offset (CSS pixels, up the screen) of the near and far clip. */
   gNear: number;
   gFar: number;
@@ -85,27 +89,22 @@ function makeFrame(view: TiltedGroundView): Frame | ViewError {
     if (focalError) return focalError;
   }
   const cos = Math.cos((view.tiltAngleDegrees * Math.PI) / 180);
+  const lens = groundLens(view.camera, view.tiltAngleDegrees, f);
+  if (isViewError(lens)) return lens;
   return {
     view,
     f,
+    lens,
     gNear: (f * NEAR_CLIP_FRACTION * (1 + NEAR_CLIP_MARGIN) - f) / cos,
     gFar: (f * FAR_CLIP_FRACTION - f) / cos,
   };
-}
-
-function depthPoint(frame: Frame, p: Point): DepthPoint | ViewError {
-  const flat = worldToScreen(frame.view.camera, p);
-  if (isViewError(flat)) return flat;
-  return { x: p.x, y: p.y, g: frame.view.camera.viewportHeight / 2 - flat.y };
 }
 
 function depthPoints(frame: Frame, points: readonly Point[]): DepthPoint[] | undefined {
   const result: DepthPoint[] = [];
   for (const p of points) {
     if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) return undefined;
-    const d = depthPoint(frame, p);
-    if (isViewError(d)) return undefined;
-    result.push(d);
+    result.push({ x: p.x, y: p.y, g: frame.lens.depth(p.x, p.y) });
   }
   return result;
 }
@@ -157,9 +156,8 @@ function clipSegment(
 
 /** Projects a clipped world point; undefined when the result is not a finite point. */
 function project(frame: Frame, p: Point, height = 0): Point | undefined {
-  const s = projectTilted(p, height, frame.view.tiltAngleDegrees, frame.view.camera, frame.f);
-  if (isViewError(s) || !Number.isFinite(s.x) || !Number.isFinite(s.y)) return undefined;
-  return s;
+  if (!Number.isFinite(p.x) || !Number.isFinite(p.y) || !Number.isFinite(height)) return undefined;
+  return frame.lens.project(p.x, p.y, height);
 }
 
 function projectAll(frame: Frame, points: readonly Point[]): Point[] | undefined {
@@ -199,6 +197,26 @@ function clippedScreenPolygon(
   frame: Frame,
   world: readonly Point[],
 ): { screen: Point[] | undefined; tooNear: boolean } {
+  // Most polygons lie wholly between the near and the far clip. Those need no clipping: their
+  // points are projected as they are, which is what the two clip passes would hand on.
+  let inRange = world.length >= 3;
+  for (const p of world) {
+    if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) return { screen: undefined, tooNear: false };
+    const g = frame.lens.depth(p.x, p.y);
+    if (!(g >= frame.gNear && g <= frame.gFar)) {
+      inRange = false;
+      break;
+    }
+  }
+  if (inRange) {
+    const screen: Point[] = [];
+    for (const p of world) {
+      const s = frame.lens.project(p.x, p.y, 0);
+      if (s === undefined) return { screen: undefined, tooNear: false };
+      screen.push(s);
+    }
+    return { screen, tooNear: false };
+  }
   const withDepth = depthPoints(frame, world);
   if (withDepth === undefined) return { screen: undefined, tooNear: false };
   const tooNear = withDepth.some((p) => p.g < frame.gNear);

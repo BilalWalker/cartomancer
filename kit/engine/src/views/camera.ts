@@ -120,7 +120,7 @@ export function createCamera(init: Partial<Camera> = {}): Camera | ViewError {
 let lastRotation = NaN;
 let lastParts = { cos: 1, sin: 0 };
 
-function rotationParts(rotationDegrees: number): { cos: number; sin: number } {
+export function rotationParts(rotationDegrees: number): { cos: number; sin: number } {
   if (rotationDegrees === lastRotation) return lastParts;
   const radians = ((rotationDegrees % 360) * Math.PI) / 180;
   lastParts = { cos: Math.cos(radians), sin: Math.sin(radians) };

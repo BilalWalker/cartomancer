@@ -8,6 +8,7 @@
 //   z = f + g cos t,  x = W/2 + f X / z,  y = A - f (g sin t + h cos t) / z
 
 import {
+  rotationParts,
   screenToWorld,
   validateCamera,
   worldToScreen,
@@ -394,6 +395,52 @@ export function tiltedVisibleRegion(
     minY: minY - marginWorldUnits - allowY,
     maxX: maxX + marginWorldUnits + allowX,
     maxY: maxY + marginWorldUnits + allowY,
+  };
+}
+
+/** `projectTilted` for many points of one frame: the checks of the camera and the tilt are made once. */
+export interface GroundLens {
+  /** The forward offset of a map point in CSS pixels (up the screen from the middle row). */
+  depth(x: number, y: number): number;
+  /**
+   * The screen point of a map point at a height, as `projectTilted` gives
+   * it, or undefined where `projectTilted` gives a ViewError or the result
+   * is not finite. The numbers are worked out in the same order, so they
+   * are the same to the last bit.
+   */
+  project(x: number, y: number, heightWorldUnits: number): Point | undefined;
+}
+
+/** Makes a `GroundLens`, or returns the ViewError `projectTilted` would give for this camera and tilt. */
+export function groundLens(camera: Camera, tiltAngleDegrees: number, focalDistancePx?: number): GroundLens | ViewError {
+  const lens = makeLens(camera, tiltAngleDegrees, focalDistancePx);
+  if (isViewError(lens)) return lens;
+  const { cos, sin } = rotationParts(camera.rotationDegrees);
+  const { centerX, centerY, zoom } = camera;
+  const halfW = camera.viewportWidth / 2;
+  const halfH = camera.viewportHeight / 2;
+  const near = NEAR_CLIP_FRACTION * lens.f;
+  return {
+    depth(x, y) {
+      const dx = (x - centerX) * zoom;
+      const dy = (y - centerY) * zoom;
+      return lens.halfH - (halfH + sin * dx + cos * dy);
+    },
+    project(x, y, heightWorldUnits) {
+      const dx = (x - centerX) * zoom;
+      const dy = (y - centerY) * zoom;
+      const flatX = halfW + cos * dx - sin * dy;
+      const flatY = halfH + sin * dx + cos * dy;
+      const X = flatX - lens.halfW;
+      const g = lens.halfH - flatY;
+      const z = lens.f + g * lens.cos;
+      if (!(z >= near)) return undefined;
+      const h = heightWorldUnits * lens.zoom;
+      const sx = lens.halfW + (lens.f * X) / z;
+      const sy = lens.row - (lens.f * (g * lens.sin + h * lens.cos)) / z;
+      if (!Number.isFinite(sx) || !Number.isFinite(sy)) return undefined;
+      return { x: sx, y: sy };
+    },
   };
 }
 
