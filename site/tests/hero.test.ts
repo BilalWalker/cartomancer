@@ -78,6 +78,8 @@ describe("mountHero", () => {
     expect(options).toMatchObject({ tilted: true, ...HERO_VIEW_OPTIONS });
     expect(options.blockDetail).toEqual(HERO_VIEW_OPTIONS.blockDetail);
     expect(options.blockDetail).not.toBe(HERO_VIEW_OPTIONS.blockDetail);
+    // The buildings go to the graphics card; the kit falls back to 2D where it cannot.
+    expect(options.renderer).toBe("webgl");
     // follow() would centre the Vehicle; the Hero frames it low with pan calls instead.
     expect(calls.follow).toBe(0);
     expect(engine.getPlaces().length).toBeGreaterThan(1);

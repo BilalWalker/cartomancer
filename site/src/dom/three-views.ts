@@ -135,6 +135,7 @@ export function createThreeViews(deps: ThreeViewsDeps): ThreeViews {
         tiltAngleDegrees: HERO_VIEW_OPTIONS.tiltAngleDegrees,
         blockDetail: { ...HERO_VIEW_OPTIONS.blockDetail },
         playerMarker: HERO_VIEW_OPTIONS.playerMarker,
+        renderer: "webgl",
         ...pictures,
       }),
     );

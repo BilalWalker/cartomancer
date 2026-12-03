@@ -164,6 +164,10 @@ describe("three views mounts", () => {
     expect(r.calls.map((c) => c.view)).toEqual(["minimap", "flat", "tilted"]);
     for (const call of r.calls) expect(call.engine).toBe(r.engine);
     expect(r.calls[1]?.options.tilted).toBe(false);
+    // Only the tilted view has raised blocks to give to the graphics card.
+    expect(r.calls[2]?.options.renderer).toBe("webgl");
+    expect(r.calls[0]?.options.renderer).toBeUndefined();
+    expect(r.calls[1]?.options.renderer).toBeUndefined();
     expect(r.views.isMounted()).toBe(true);
   });
 

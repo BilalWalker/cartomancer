@@ -195,6 +195,9 @@ export function mountHero(deps: HeroDeps): HeroHandle {
       smoothPictures: HERO_VIEW_OPTIONS.smoothPictures,
       // The hero must keep every frame short; turned text costs too much there.
       roadLabels: false,
+      // The buildings on the graphics card: in 2D they took about 15 ms of a frame on a laptop
+      // chip. Where WebGL cannot be had the kit draws them in 2D by itself.
+      renderer: "webgl",
       onSelect: (selection) => heroInteraction.onSelect(selection),
       onGuidance: (sentence) => heroInteraction.onGuidance(sentence),
       liveRegion: heroInteraction.liveRegion,
