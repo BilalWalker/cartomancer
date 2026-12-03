@@ -163,6 +163,11 @@ export interface FullMapMountOptions extends BaseMountOptions {
   maxZoom?: number;
   /** When given, called with each selection instead of setting the destination on the engine. */
   onSelect?(selection: FullMapSelection): void;
+  /**
+   * When `true`, a selected spot far from every road is moved to the nearest
+   * point on a usable road instead of being refused. Default `false`.
+   */
+  selectAnywhere?: boolean;
   /** Draw the map tilted, north up, with raised blocks. Default `false`. */
   tilted?: boolean;
   /** Tilt angle in degrees, 20 to 70. Default 35. Read only when `tilted` is `true`. */
@@ -975,6 +980,7 @@ export function mountFullMap(
         const view = FullMap.create(map, {
           engine,
           onSelect: options?.onSelect,
+          selectAnywhere: options?.selectAnywhere === true,
           width,
           height,
           images: options?.images,

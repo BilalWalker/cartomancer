@@ -104,6 +104,11 @@ export interface FullMapOptions {
   engine?: DestinationTarget;
   /** When given, called with the selection instead of setting the destination. */
   onSelect?: (selection: FullMapSelection) => void;
+  /**
+   * When true, a spot far from every road is not refused: the selection is
+   * the nearest point on a usable road, so a marker can be put anywhere.
+   */
+  selectAnywhere?: boolean;
   /** Viewport width in CSS pixels. Default 400. */
   width?: number;
   /** Viewport height in CSS pixels. Default 300. */
@@ -217,6 +222,7 @@ export class FullMap {
   private playerMarker: PlayerMarker = DEFAULT_PLAYER_MARKER;
   private engine: DestinationTarget | undefined;
   private onSelect: ((selection: FullMapSelection) => void) | undefined;
+  private selectAnywhere = false;
   private camera: Camera;
   private zoomMin = ZOOM_RANGE_MIN;
   private zoomMax = DEFAULT_FULL_MAP_ZOOM_MAX;
@@ -304,6 +310,7 @@ export class FullMap {
     view.playerMarker = options.playerMarker ?? DEFAULT_PLAYER_MARKER;
     view.engine = options.engine;
     view.onSelect = options.onSelect;
+    view.selectAnywhere = options.selectAnywhere === true;
     return view;
   }
 
@@ -365,6 +372,11 @@ export class FullMap {
     }
     const limit = Math.min(SELECT_MAX_ROAD_DISTANCE_UNITS, SELECT_MAX_ROAD_DISTANCE_PX / this.camera.zoom);
     if (Math.hypot(snapped.x - world.x, snapped.y - world.y) > limit) {
+      if (this.selectAnywhere) {
+        // The marker goes to the nearest road: the way there ends as near the spot as a road comes.
+        const point = { x: snapped.x, y: snapped.y };
+        return this.deliver({ kind: "point", point }, { point });
+      }
       return {
         message: "The selected spot is too far from any road, so no destination was set.",
         field: "selection",

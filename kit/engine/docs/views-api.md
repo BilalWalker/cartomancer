@@ -202,6 +202,7 @@ Every option is optional.
 | `minZoom` | `mountFullMap` | number from 0.001 to 1000 | the zoom that fits the whole map |
 | `maxZoom` | `mountFullMap` | number from 0.001 to 1000, above `minZoom` | 8 |
 | `onSelect` | `mountFullMap` | a function called with each selection instead of setting the engine destination | none |
+| `selectAnywhere` | `mountFullMap` | `true` or `false`: when `true`, a selected spot far from every road is moved to the nearest point on a usable road instead of being refused, so a marker can be put anywhere | `false` |
 | `tilted` | `mountMinimap` | `true` or `false`: draw the round map tilted, heading up, with raised blocks, the route line, the player and the place markers; the 40 by 40 CSS pixel minimum and its notice stay | `false` |
 | `tiltAngleDegrees` | `mountMinimap` | finite number from 20 to 70 (degrees); read only when `tilted` is `true` | 35 |
 | `blockDetail` | `mountMinimap` | `{ shadow }`, used when `tilted` is `true`; `windows` and `roofRim` are never drawn on the minimap | all `false` |
