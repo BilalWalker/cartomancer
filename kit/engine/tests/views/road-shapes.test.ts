@@ -6,7 +6,7 @@ import { createCamera } from "../../src/views/camera.js";
 import { RecordingCanvas } from "../../src/views/recording-canvas.js";
 import { DEFAULT_STYLE, type ResolvedStyle } from "../../src/views/style.js";
 import { projectTilted } from "../../src/views/tilted-projection.js";
-import { ROAD_SHAPE_REACH, drawTiltedRoadFills, drawTiltedRoadShapes } from "../../src/views/tilted-roads.js";
+import { ROAD_SHAPE_REACH, drawTiltedRoadFills, drawTiltedRoadOutlines, drawTiltedRoadShapes } from "../../src/views/tilted-roads.js";
 import { isViewError } from "../../src/views/view-errors.js";
 
 const TILT = 50;
@@ -175,5 +175,54 @@ describe("roads as exact shapes", () => {
     drawTiltedRoadFills(rec, loaded(), ["main", "side"], view(), DEFAULT_STYLE);
     expect(rec.findCalls("stroke").length).toBeGreaterThan(0);
     expect(rec.findCalls("fill")).toHaveLength(0);
+  });
+});
+
+describe("raised roads in the stroke drawing", () => {
+  const strokeColours = (rec: RecordingCanvas): unknown[] => {
+    const colours: unknown[] = [];
+    let current: unknown;
+    for (const call of rec.getCalls()) {
+      if (call.op === "setStrokeColor") current = call.args[0];
+      if (call.op === "stroke") colours.push(current);
+    }
+    return colours;
+  };
+
+  it("leaves a raised road out of the outline pass, and draws it there when the map is flat", () => {
+    const flat = new RecordingCanvas();
+    drawTiltedRoadOutlines(flat, loaded(), ["main", "side"], view(), DEFAULT_STYLE);
+    expect(flat.findCalls("stroke").length).toBeGreaterThan(0);
+    const raised = new RecordingCanvas();
+    drawTiltedRoadOutlines(raised, loaded(9), ["main", "side"], view(), DEFAULT_STYLE);
+    expect(raised.findCalls("stroke")).toHaveLength(0);
+  });
+
+  it("draws a raised road, outline then fill, after every fill on the ground", () => {
+    const rec = new RecordingCanvas();
+    drawTiltedRoadFills(rec, loaded(9), ["main", "side", "walk"], view(), DEFAULT_STYLE);
+    const colours = strokeColours(rec);
+    const outline = colours.indexOf(DEFAULT_STYLE.roadOutlineColor);
+    expect(outline).toBeGreaterThanOrEqual(0);
+    // The road on the ground comes before the outline of the raised roads, their fills after it.
+    expect(colours.indexOf(DEFAULT_STYLE.roadColors.footpath)).toBeLessThan(outline);
+    expect(colours.indexOf(DEFAULT_STYLE.roadColors.main)).toBeGreaterThan(outline);
+    expect(colours.indexOf(DEFAULT_STYLE.roadColors.side)).toBeGreaterThan(outline);
+    // The outline of the raised roads has square ends (a round one shows as an arc on the road
+    // at the foot of a ramp); every fill keeps its round ends.
+    const caps: unknown[] = [];
+    let cap: unknown;
+    for (const call of rec.getCalls()) {
+      if (call.op === "setLineCap") cap = call.args[0];
+      if (call.op === "stroke") caps.push(cap);
+    }
+    expect(caps[outline]).toBe("butt");
+    expect(caps.filter((c) => c === "butt")).toHaveLength(colours.filter((c) => c === DEFAULT_STYLE.roadOutlineColor).length);
+  });
+
+  it("draws no outline in the fill pass of a flat map", () => {
+    const rec = new RecordingCanvas();
+    drawTiltedRoadFills(rec, loaded(), ["main", "side", "walk"], view(), DEFAULT_STYLE);
+    expect(strokeColours(rec)).not.toContain(DEFAULT_STYLE.roadOutlineColor);
   });
 });

@@ -10,7 +10,7 @@
 
 import type { EngineMap, NodeData, RoadData } from "../types.js";
 import { validateCamera, type Camera } from "./camera.js";
-import type { CanvasInterface } from "./canvas-interface.js";
+import type { CanvasInterface, LineCap } from "./canvas-interface.js";
 import {
   batchBlockedRoads,
   batchUsableRoads,
@@ -238,13 +238,42 @@ export function tiltedRoadPieces(
   return result([]);
 }
 
-/** Draws the outline of every visible usable road, one path per kind and pixel width. */
+/** The road ids in two lists: those on the ground, and those with an end above it. */
+function splitByHeight(map: EngineMap, roadIds: Iterable<string>): { ground: string[]; up: string[] } {
+  const ground: string[] = [];
+  const up: string[] = [];
+  for (const id of roadIds) {
+    const [from, to] = roadEndElevations(map, id);
+    if (from > 0 || to > 0) up.push(id);
+    else ground.push(id);
+  }
+  return { ground, up };
+}
+
+/**
+ * Draws the outline of every visible usable road, one path per kind and pixel
+ * width. On a map with raised roads only the roads on the ground are drawn
+ * here: the raised ones follow in `drawTiltedRoadFills`, after every fill on
+ * the ground, so a deck covers the road it crosses.
+ */
 export function drawTiltedRoadOutlines(
   canvas: CanvasInterface,
   map: EngineMap,
   roadIds: Iterable<string>,
   view: TiltedGroundView,
   style: ResolvedStyle,
+): Notice[] {
+  if (!hasElevation(map)) return strokeRoadOutlines(canvas, map, roadIds, view, style);
+  return strokeRoadOutlines(canvas, map, splitByHeight(map, roadIds).ground, view, style);
+}
+
+function strokeRoadOutlines(
+  canvas: CanvasInterface,
+  map: EngineMap,
+  roadIds: Iterable<string>,
+  view: TiltedGroundView,
+  style: ResolvedStyle,
+  cap: LineCap = "round",
 ): Notice[] {
   const { pieceMap, pieceIds, notices } = tiltedRoadPieces(map, roadIds, view, true);
   const batched = batchUsableRoads(pieceIds, pieceMap, PIXEL_CAMERA, style);
@@ -257,12 +286,36 @@ export function drawTiltedRoadOutlines(
       canvas.setLineWidth(batch.widthPx);
       canvas.setLineDash([]);
     },
+    cap,
   );
   return [...notices, ...batched.notices];
 }
 
-/** Draws the fill of every visible usable road, one path per kind and pixel width. */
+/**
+ * Draws the fill of every visible usable road, one path per kind and pixel
+ * width. On a map with raised roads the roads on the ground come first, then
+ * the raised roads, outline and fill (see `drawTiltedRoadOutlines`).
+ */
 export function drawTiltedRoadFills(
+  canvas: CanvasInterface,
+  map: EngineMap,
+  roadIds: Iterable<string>,
+  view: TiltedGroundView,
+  style: ResolvedStyle,
+): Notice[] {
+  if (!hasElevation(map)) return strokeRoadFills(canvas, map, roadIds, view, style);
+  const { ground, up } = splitByHeight(map, roadIds);
+  const notices = strokeRoadFills(canvas, map, ground, view, style);
+  if (up.length > 0) {
+    // The outline of the raised roads with square ends: a round end would reach past the foot
+    // of a ramp and show as a dark arc on the ground road it runs into.
+    notices.push(...strokeRoadOutlines(canvas, map, up, view, style, "butt"));
+    notices.push(...strokeRoadFills(canvas, map, up, view, style));
+  }
+  return notices;
+}
+
+function strokeRoadFills(
   canvas: CanvasInterface,
   map: EngineMap,
   roadIds: Iterable<string>,
@@ -351,13 +404,7 @@ export function drawTiltedRoadShapes(
   // lower road's fill. So the roads on the ground are drawn in the two
   // passes as always, and the raised roads follow, outline then fill, at the
   // end of the "fills" pass.
-  const ground: string[] = [];
-  const up: string[] = [];
-  for (const id of roadIds) {
-    const [from, to] = roadEndElevations(map, id);
-    if (from > 0 || to > 0) up.push(id);
-    else ground.push(id);
-  }
+  const { ground, up } = splitByHeight(map, roadIds);
   const notices = drawRoadShapeSet(canvas, map, ground, view, style, pass);
   if (pass === "fills" && up.length > 0) {
     // The slab of the deck: the outline once more, a little lower, so the near edge of a raised

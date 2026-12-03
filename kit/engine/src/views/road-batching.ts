@@ -5,7 +5,7 @@
 
 import type { EngineMap, NodeData, RoadData, RoadKind } from "../types.js";
 import type { Camera } from "./camera.js";
-import type { CanvasInterface } from "./canvas-interface.js";
+import type { CanvasInterface, LineCap } from "./canvas-interface.js";
 import type { ResolvedStyle } from "./style.js";
 import { notice, type Notice } from "./view-errors.js";
 
@@ -194,6 +194,7 @@ export function drawRoadPass<B extends { roadIds: string[] }>(
   batches: readonly B[],
   segmentsOf: (id: string) => Segment | undefined,
   setup: (batch: B) => void,
+  cap: LineCap = "round",
 ): void {
   for (const batch of batches) {
     const segments: Segment[] = [];
@@ -204,7 +205,7 @@ export function drawRoadPass<B extends { roadIds: string[] }>(
     if (segments.length === 0) continue;
     setup(batch);
     canvas.setLineJoin("round");
-    canvas.setLineCap("round");
+    canvas.setLineCap(cap);
     canvas.beginPath();
     for (const s of segments) {
       canvas.moveTo(s.x1, s.y1);
