@@ -679,6 +679,8 @@ function mountView<V extends CoreView, P>(
   let pendingHandle = 0;
   let observer: { observe(element: unknown): void; disconnect(): void } | undefined;
   let motion: ReturnType<MountServices["matchReducedMotion"]> | undefined;
+  /** The same question for the motion that follows an input (glide, eased zoom); read, never listened to. */
+  let inputMotion: ReturnType<MountServices["matchReducedMotion"]> | undefined;
   let undescribe: (() => void) | undefined;
   let unbind: (() => void) | undefined;
   let live: LiveRegion | undefined;
@@ -694,7 +696,12 @@ function mountView<V extends CoreView, P>(
       request: (callback: (timestampMs: number) => void): number => services.requestFrame(callback),
       cancel: (handle: number): void => services.cancelFrame(handle),
     },
-    reducedMotion: (): boolean => motion?.matches === true,
+    // A view with no motion of its own (the full map) has no query yet: it is asked for on first use.
+    reducedMotion: (): boolean => {
+      if (isDestroyed) return true;
+      inputMotion ??= motion ?? services.matchReducedMotion();
+      return inputMotion.matches === true;
+    },
   };
 
   const applyMotion = (): void => {

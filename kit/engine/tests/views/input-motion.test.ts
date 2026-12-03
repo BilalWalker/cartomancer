@@ -275,3 +275,25 @@ describe("a zoom step of the wheel", () => {
     expect(s.waiting()).toBe(0);
   });
 });
+
+describe("the speed of a release on a page that draws slowly", () => {
+  // Pointer moves 90 ms apart, as a slow page gets them.
+  const far = (gapMs: number, restMs: number) => ({
+    samples: [0, 1, 2, 3].map((i) => ({ x: 400 - i * 30, y: 100, timestampMs: i * gapMs })),
+    release: 3 * gapMs + restMs,
+  });
+
+  it("is taken from the last two moves when only one lies in the last stretch", () => {
+    const { samples, release } = far(90, 60);
+    const v = releaseVelocity(samples, release)!;
+    expect(v.vx).toBeCloseTo(-30 / 90, 9);
+    expect(v.vy).toBe(0);
+  });
+
+  it("is nothing when the last move is old, or the two are too far apart to tell a speed", () => {
+    const rested = far(90, 150);
+    expect(releaseVelocity(rested.samples, rested.release)).toBeUndefined();
+    const sparse = far(260, 20);
+    expect(releaseVelocity(sparse.samples, sparse.release)).toBeUndefined();
+  });
+});

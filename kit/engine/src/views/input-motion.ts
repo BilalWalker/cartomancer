@@ -43,13 +43,24 @@ export const MOTION_MAX_STEP_MS = 50;
 
 /**
  * The speed of the pointer when it was released at `releaseMs`, from the
- * samples of the last `GLIDE_SAMPLE_MS`. Undefined when the samples are too
+ * samples of the last `GLIDE_SAMPLE_MS` (or, on a page that draws slowly,
+ * from the last two samples when the last is that fresh and they are at
+ * most twice that far apart). Undefined when the samples are too
  * few or too close in time, when the pointer rested before the release, or
  * when it was slower than `GLIDE_MIN_SPEED`. Never faster than `GLIDE_MAX_SPEED`.
  */
 export function releaseVelocity(samples: readonly MotionSample[], releaseMs: number): Velocity | undefined {
-  const recent = samples.filter((s) => releaseMs - s.timestampMs <= GLIDE_SAMPLE_MS && s.timestampMs <= releaseMs);
-  if (recent.length < 2) return undefined;
+  let recent = samples.filter((s) => releaseMs - s.timestampMs <= GLIDE_SAMPLE_MS && s.timestampMs <= releaseMs);
+  if (recent.length < 2) {
+    // A page that draws slowly gets its pointer moves far apart. The last two
+    // still tell the speed, when the last one is fresh and the two are not too far apart.
+    const last = samples[samples.length - 1];
+    const before = samples[samples.length - 2];
+    if (last === undefined || before === undefined) return undefined;
+    if (last.timestampMs > releaseMs || releaseMs - last.timestampMs > GLIDE_SAMPLE_MS) return undefined;
+    if (last.timestampMs - before.timestampMs > 2 * GLIDE_SAMPLE_MS) return undefined;
+    recent = [before, last];
+  }
   const first = recent[0] as MotionSample;
   const last = recent[recent.length - 1] as MotionSample;
   const span = last.timestampMs - first.timestampMs;
