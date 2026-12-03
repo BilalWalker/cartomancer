@@ -338,7 +338,8 @@ export class Game {
       rerouted,
     };
     if (this.result) summary.result = this.result;
-    const noWay = this.destination ? this.engine.getLastNoWayResult() : undefined;
+    // A named place or the player's own marker: either can lose its way mid-run.
+    const noWay = this.activeDestination ? this.engine.getLastNoWayResult() : undefined;
     if (noWay) {
       summary.message = noWay.message;
       summary.messageReason = noWay.reason;
