@@ -42,6 +42,7 @@ import { TiltedView } from "./tilted-view.js";
 import { validateTilt } from "./tilted-projection.js";
 import {
   badSize,
+  viewNotBuilt,
   viewNotReady,
   badImagesEntry,
   badImagesOption,
@@ -1092,12 +1093,24 @@ export function mountFullMap(
   );
   if (isViewError(core)) return core;
   const { getView, isDestroyed } = core;
-  /** Runs a control on the View; a destroyed handle or a missing first map is a ViewError. */
+  /** True when the engine holds a map: then a missing View only waits for its frame. */
+  const hasMap = (): boolean => {
+    try {
+      return engine.getMapVersion() > 0;
+    } catch {
+      return false;
+    }
+  };
+  /**
+   * Runs a control on the View. A destroyed handle, a canvas without a size,
+   * a View not built yet and a missing first map each give their own ViewError.
+   */
   const withView = <R>(control: string, run: (view: FullMap) => R): R | ViewError => {
     if (isDestroyed()) return destroyed();
     const view = getView();
     if (view !== undefined) return run(view);
-    return core.isWaiting() ? viewNotReady(control) : noMapYet(control);
+    if (core.isWaiting()) return viewNotReady(control);
+    return hasMap() ? viewNotBuilt(control) : noMapYet(control);
   };
 
   const change = (result: FullMapChange | ViewError): ViewError | undefined => {

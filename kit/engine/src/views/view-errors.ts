@@ -115,6 +115,14 @@ export function viewNotReady(control: string): ViewError {
   );
 }
 
+/** A control was used after a map was loaded and before the frame that builds the View. The control is named. */
+export function viewNotBuilt(control: string): ViewError {
+  return error(
+    `The view is not ready: it is built on the next frame, so ${control} has nothing to act on yet. Use it after the next frame.`,
+    "canvas",
+  );
+}
+
 /** The options argument is not an object. */
 export function badOptions(): ViewError {
   return error(
