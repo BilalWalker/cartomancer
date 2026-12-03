@@ -226,6 +226,7 @@ export function mountTryPanel(deps: TryPanelDeps): TryPanel {
   function mountNow(): void {
     const options: FullMapMountOptions = {
       tilted,
+      flatShadows: true,
       liveRegion: deps.liveRegion,
       onSelect: (selection) => choose(selection),
       onNotice: (notice) => {
