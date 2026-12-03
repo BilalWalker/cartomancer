@@ -16,7 +16,11 @@ Say: "City Run is a driving game built on the kit. The engine finds the way, fol
 
 Screen: open the map, choose "Twin Shores" in the Area list, turn and tilt the camera over the long bridge.
 
-Say: "Four maps, all drawn for this project. Every street has a name. Roads can rise, so bridges are real bridges, and here one highway passes over another."
+Say: "Five maps, all made for this project. Every street has a name. Roads can rise, so bridges are real bridges, and here one highway passes over another."
+
+Screen: choose "Kingsmere" in the Area list. Drive a few seconds. Open the map, press "From above", then "Show whole city".
+
+Say: "This one is not drawn street by street. A few numbers for each district, and the kit's generators lay out the grids, the round district and every lot: five and a half thousand buildings. The buildings are drawn on the graphics card, the rest on a plain canvas."
 
 ## 3. Second application: Room Finder (1:00 to 1:30)
 
