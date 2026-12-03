@@ -9,6 +9,7 @@ import type { CityLayout } from "../city-layout.js";
 import { createRng } from "../run/rng.js";
 import { distance, lengthOf, pointAlong, pointInPolygon, pointSegmentDistance, ribbon, round1, smooth, type Point2 } from "./curve.js";
 import { buildFrontageLots, type Lot } from "./frontage.js";
+import { buildBlockLots } from "./lots.js";
 import { blobOutline, closedSmooth, landOutlines, toPoints, type Blob, type District, type MapPlan } from "./plan.js";
 import { planGroundAreas } from "./plan-ground.js";
 import { buildRoadNet, type RoadNet } from "./road-net.js";
@@ -186,15 +187,20 @@ export function buildPlan(plan: MapPlan): BuiltMap {
   const districtAt = (x: number, y: number): District | undefined =>
     plan.districts.find((d) => Math.hypot(x - d.x, y - d.y) <= d.r);
   const landmarks = plan.landmarks ?? [];
-  const { parts: buildings, lots } = buildFrontageLots({
-    chains: net.chains,
+  const site = {
     land: builtLands,
     shoreMargin: plan.lands.length === 0 ? 20 : plan.beach + 8,
     keepOut: [...blockedAreas.map((a) => a.polygon), ...parks.map((p) => p.outline), ...woods.map((w) => w.outline)],
     keepClear: [...places.map((p) => ({ x: p.x, y: p.y, r: 10 })), ...landmarks.map((l) => ({ x: l.x, y: l.y, r: l.r }))],
-    profileAt: (x, y) => districtAt(x, y)?.profile,
+    profileAt: (x: number, y: number) => districtAt(x, y)?.profile,
     seed: plan.seed,
-  });
+  };
+  // A plan fills either the sides of its streets with a row of buildings, or every block the
+  // streets enclose with lots from edge to edge.
+  const { parts: buildings, lots } =
+    plan.fill === "blocks"
+      ? { parts: buildBlockLots({ ...site, nodes: net.nodes, roads: net.roads }).parts, lots: [] as Lot[] }
+      : buildFrontageLots({ ...site, chains: net.chains });
 
   // Trees: scattered in the woods and parks, clear of every road.
   const rng = createRng(plan.seed + 7);

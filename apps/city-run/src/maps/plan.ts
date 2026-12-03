@@ -59,6 +59,13 @@ export interface MapPlan {
   name: string;
   world: { width: number; height: number };
   seed: number;
+  /**
+   * How the buildings are set down. "frontage" (the default): a row along
+   * each side of every street. "blocks": every block the streets enclose is
+   * cut into lots and each lot gets a building, so a block is full from edge
+   * to edge; ground no street encloses stays open.
+   */
+  fill?: "frontage" | "blocks";
   palette: Palette;
   /**
    * Shore outlines; the first is the mainland. None: the land fills the world.
