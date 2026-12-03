@@ -10,12 +10,35 @@ export interface Car {
   readonly speed: number;
 }
 
-/** Where the car is. Off the road, speed is capped at OFF_ROAD_CAP. */
+/**
+ * Where the car is. Off the road, speed is capped at OFF_ROAD_CAP. On a road
+ * the map marks as fast (`speed` above 1, as the route finder counts it) the
+ * car's top speed is higher; see `topSpeedOn`.
+ */
 export interface Surface {
   readonly onRoad: boolean;
+  /** The speed of the road under the car, from the map; absent for an ordinary road and off the road. */
+  readonly speed?: number;
 }
 
 export const TOP_SPEED = 60;
+/** How much of a road's extra speed the car gets: a road twice as fast lets the car go half as fast again. */
+export const FAST_ROAD_SHARE = 0.5;
+/** The most a fast road raises the top speed: half as fast again. */
+export const FAST_ROAD_MAX = 1.5;
+/** How quickly a car above its top speed (it left a fast road) slows down to it, in units per second squared. */
+export const OVER_SPEED_DECEL = 60;
+
+/**
+ * The top speed on a surface: TOP_SPEED on an ordinary road, more on a fast
+ * one (a highway of speed 2 gives 90, a main street of 1.4 gives 72), never
+ * more than FAST_ROAD_MAX times TOP_SPEED. A slow road does not lower it.
+ */
+export function topSpeedOn(surface: Surface): number {
+  const speed = surface.onRoad ? surface.speed : undefined;
+  if (speed === undefined || !Number.isFinite(speed) || speed <= 1) return TOP_SPEED;
+  return TOP_SPEED * Math.min(FAST_ROAD_MAX, 1 + (speed - 1) * FAST_ROAD_SHARE);
+}
 export const REVERSE_SPEED = 20;
 export const ACCELERATION = 40;
 export const BRAKE_DECEL = 120;
@@ -36,15 +59,16 @@ function coast(speed: number, dt: number): number {
   return 0;
 }
 
-function accelerate(speed: number, dt: number): number {
+function accelerate(speed: number, dt: number, top: number): number {
   if (speed < 0) {
     // Moving backwards: brake first, then use the left-over time to accelerate.
     const braked = speed + BRAKE_DECEL * dt;
     if (braked <= 0) return braked;
     const leftover = braked / BRAKE_DECEL;
-    return Math.min(TOP_SPEED, ACCELERATION * leftover);
+    return Math.min(top, ACCELERATION * leftover);
   }
-  return Math.min(TOP_SPEED, speed + ACCELERATION * dt);
+  // A car already above the top speed (it came off a faster road) is not pulled down here.
+  return speed >= top ? speed : Math.min(top, speed + ACCELERATION * dt);
 }
 
 function brake(speed: number, dt: number): number {
@@ -89,10 +113,13 @@ export function stepCar(
   surface: Surface,
 ): Car {
   const dt = safeDtSeconds(dtMs);
+  const top = topSpeedOn(surface);
   let speed: number;
   if (controls.brake) speed = brake(car.speed, dt);
-  else if (controls.throttle) speed = accelerate(car.speed, dt);
+  else if (controls.throttle) speed = accelerate(car.speed, dt, top);
   else speed = coast(car.speed, dt);
+  // Faster than this road allows: the car came off a faster road, and slows down to the top speed here.
+  if (speed > top) speed = Math.max(top, speed - OVER_SPEED_DECEL * dt);
   // Off the road, forward speed is clamped to the cap in the same step, so a
   // fast car drops to the cap at once and throttle cannot exceed it. Reverse
   // is already limited to REVERSE_SPEED (20), below the cap.

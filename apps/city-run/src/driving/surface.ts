@@ -13,7 +13,9 @@ export function roadSurface(map: EngineMap, point: { x: number; y: number }): Su
   const road = map.roads.find((r) => r.id === snapped.roadId);
   if (road === undefined) return { onRoad: false };
   const distance = Math.hypot(point.x - snapped.x, point.y - snapped.y);
-  return { onRoad: distance <= road.width / 2 };
+  if (distance > road.width / 2) return { onRoad: false };
+  // A road the map marks as fast lets the car go faster; an ordinary road carries no speed.
+  return typeof road.speed === "number" && road.speed > 1 ? { onRoad: true, speed: road.speed } : { onRoad: true };
 }
 
 /** Side of one index cell in world units. */
