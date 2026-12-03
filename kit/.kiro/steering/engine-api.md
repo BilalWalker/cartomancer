@@ -24,6 +24,16 @@ Create with `new Engine(options?)`. Methods:
 - `saveMap(map)`: an `EngineMap` (from `engine.getMap()`) becomes map file text. The maker and applications write map text with `saveMap`, not their own serializer.
 - `classifyTurn(delta)`: a signed heading change in degrees becomes a `Turn` (`"left"`, `"right"`, `"straight-on"` or `"turn-back"`).
 
+## Generators
+
+Full reference: `engine/docs/generate-api.md`. Pure and seeded: the same input gives the same result. They make the `nodes`, `roads` and `props` of a map file, so a large map need not be drawn point by point.
+
+- `gridStreets(pattern)` and `ringStreets(pattern)`: whole districts of streets (a grid in a shape, rings and spokes) as `StreetPlan`s.
+- `buildRoadNet(streets)`: `StreetPlan`s drawn as a few points each become smooth roads with shared nodes where they meet.
+- `buildFrontage(input)`: buildings along both sides of the streets, facing them.
+- `buildBlockLots(input)`: every block the streets enclose cut into lots, one building each.
+- `smooth(points, step, closed?)`: a smooth line through given points.
+
 ## Views
 
 Each mount function takes a canvas element, an `Engine` and optional options, and returns a handle or a `ViewError`. Mount once; load maps into the engine later. The view reads the engine every animation frame, so an application only feeds positions. A canvas with a CSS width or height of 0 at mount is not an error: the view waits, draws nothing and starts when the size is 1 to 16384 each way. Any other size outside that range is a `ViewError`.
