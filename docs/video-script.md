@@ -8,7 +8,7 @@ Screen: the landing page. The car drives through the tilted town.
 
 Say: "This is Cartomancer. It is a skeleton for anything that needs a map you can find your way on, in the browser: an engine, a map maker, and a folder that teaches Kiro how to build on them. No server, no map data from the real world, no dependency."
 
-## 2. First application: City Run (0:20 to 1:00)
+## 2. First application: City Run (0:20 to 1:15)
 
 Screen: press "Play". Drive a few seconds. Turn off the shown way on purpose.
 
@@ -22,19 +22,19 @@ Screen: choose "Kingsmere" in the Area list. Drive a few seconds. Open the map, 
 
 Say: "This one is not drawn street by street. A few numbers for each district, and the kit's generators lay out the grids, the round district and every lot: five and a half thousand buildings. The buildings are drawn on the graphics card, the rest on a plain canvas."
 
-## 3. Second application: Room Finder (1:00 to 1:30)
+## 3. Second application: Room Finder (1:15 to 1:40)
 
 Screen: open Room Finder. Choose a start and a room. Show the steps list. Narrow the window to phone width.
 
 Say: "Room Finder is the opposite kind of thing: an indoor guide for a clinic. Same engine, nothing else shared. The engine has no word for car or room, and a test checks that."
 
-## 4. The map maker (1:30 to 2:10)
+## 4. The map maker (1:40 to 2:15)
 
 Screen: open the maker. Draw one curved road and one straight road that cross. Press "Fill streets with buildings". Choose "Landmark: park with a pond" in the Block tool and drop it. Press "Tilted" in Try it and click a destination.
 
 Say: "The maker draws the map file the engine reads. Curved roads, buildings along the streets, ground, landmarks, street names. Try it routes on what I just drew. Save gives one JSON file."
 
-## 5. How Kiro built it (2:10 to 2:50)
+## 5. How Kiro built it (2:15 to 2:50)
 
 Screen: the repository in the editor. Open `.kiro/specs/engine-core/requirements.md`, then `design.md` at the correctness properties, then one property test.
 
