@@ -131,7 +131,9 @@ test.describe("Try it at 1280", () => {
 
     await page.click("#try-tilted");
     await expect(page.locator("#try-tilted")).toHaveAttribute("aria-pressed", "true");
-    await expect.poll(() => countPixels(page, BLOCK_SIDE, 3, "try-canvas")).toBeGreaterThan(200);
+    // Walls are lit by the sun (shading), so they are shades of the side colour, up to about a
+    // fifth lighter or darker; within 30 of it, still well short of the roof colour.
+    await expect.poll(() => countPixels(page, BLOCK_SIDE, 30, "try-canvas")).toBeGreaterThan(200);
     expect(await countPixels(page, BLOCK_TOP, 3, "try-canvas")).toBeGreaterThan(200);
     expect((await tryData(page)).view).toBe("tilted");
     await expect.poll(() => routePixels(page)).toBeGreaterThan(50);

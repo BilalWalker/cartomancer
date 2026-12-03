@@ -29,6 +29,17 @@ import * as voice from "../voice.js";
 import type { NoteLike } from "./dom-like.js";
 
 export type TryView = "flat" | "tilted";
+
+/** The detail of the tilted Try it view: the look of the example maps. */
+export const TRY_BLOCK_DETAIL = {
+  shadow: true,
+  outline: false,
+  shading: true,
+  roofs: true,
+  facades: true,
+  trees: true,
+  hills: true,
+} as const;
 export type ClickMode = "destination" | "start";
 
 /** What the panel needs from an Engine: the session's part and the view's part. */
@@ -227,6 +238,11 @@ export function mountTryPanel(deps: TryPanelDeps): TryPanel {
     const options: FullMapMountOptions = {
       tilted,
       flatShadows: true,
+      // Tilted, the buildings, trees and hills are drawn on the graphics card with the look of
+      // the example maps: lit walls, glass panes, roofs, standing trees and hills. Where WebGL
+      // cannot be had the kit draws them in 2D.
+      renderer: "webgl",
+      blockDetail: TRY_BLOCK_DETAIL,
       liveRegion: deps.liveRegion,
       onSelect: (selection) => choose(selection),
       onNotice: (notice) => {
