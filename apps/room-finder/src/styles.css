@@ -41,6 +41,28 @@ p {
   margin-bottom: 4px;
 }
 
+/* The example routes: one wrapping row of links under the intro line. */
+#example-routes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+  margin: 0 0 4px;
+}
+
+#example-routes ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#example-routes a {
+  color: var(--page-text);
+}
+
 /* The two facts about the guide are tucked away, closed until asked for. */
 #about-details {
   margin: 0 0 8px;
@@ -290,7 +312,7 @@ label {
   gap: 6px;
 }
 
-#closed-passage-key {
+#kind-legend #closed-passage-key {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -337,8 +359,13 @@ label {
     min-height: 48px;
   }
 
-  #about-details summary {
+  #about-details summary,
+  #example-routes a {
     display: inline-flex;
     align-items: center;
+  }
+
+  #example-routes a {
+    min-height: 48px;
   }
 }
