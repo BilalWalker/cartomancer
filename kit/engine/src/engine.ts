@@ -6,6 +6,7 @@ import { toSentence } from "./guidance-text.js";
 import { parseMap } from "./map-loader.js";
 import { Rerouter } from "./rerouter.js";
 import { findRoute } from "./route-finder.js";
+import { isNoUsableRoad, snapToRoad } from "./snapping.js";
 import { advance, DEFAULT_SEARCH_WINDOW, offRouteDistance } from "./route-follower.js";
 import type {
   Destination,
@@ -46,6 +47,8 @@ export class Engine {
   private mapVersion = 0;
   /** Routes replaced after the player left the route; reset with each destination. */
   private rerouteCount = 0;
+  /** The road point the last new route was found from; forgotten with the rerouter. */
+  private reroutedFrom: { x: number; y: number } | undefined;
 
   /**
    * Optional tuning options, checked like `configure`. Options that are
@@ -178,13 +181,19 @@ export class Engine {
   private rerouteIfLeft(map: EngineMap, position: Position, timestampMs: number): void {
     if (!this.remainingRoute || !this.destination) return;
     const widths = this.roadWidths(map);
-    const decision = this.getRerouter().update(
+    const rerouter = this.getRerouter();
+    const decision = rerouter.update(
       this.remainingRoute,
       position,
       timestampMs,
       (roadId) => widths.get(roadId) ?? 0,
     );
-    if (!decision.requestReroute) return;
+    if (!decision.requestReroute) {
+      this.rearmWhenMovedOn(map, rerouter, position);
+      return;
+    }
+    const snapped = snapToRoad(map, position);
+    this.reroutedFrom = isNoUsableRoad(snapped) ? undefined : { x: snapped.x, y: snapped.y };
     const found = findRoute(map, position, this.destination, { turnCost: this.options.turnCost });
     this.progress = 0;
     this.rerouteCount += 1;
@@ -197,6 +206,24 @@ export class Engine {
       this.remainingRoute = undefined;
       this.lastNoWay = found;
     }
+  }
+
+  /**
+   * After a new route the rerouter waits for the player to come back within
+   * the margin of it. A player who was rerouted off the road (among the
+   * buildings, say) and then reaches another road never does, and would keep
+   * the new route for good. So once the road point nearest the player has
+   * moved more than the margin from the one the new route was found from,
+   * the stay is timed afresh: the player beyond the margin of this route for
+   * the delay gets a route from where they are now. A player who stays put
+   * off the road keeps the same nearest road point and gets no more routes.
+   */
+  private rearmWhenMovedOn(map: EngineMap, rerouter: Rerouter, position: Position): void {
+    if (!rerouter.waitingForReturn || this.reroutedFrom === undefined) return;
+    const snapped = snapToRoad(map, position);
+    if (isNoUsableRoad(snapped)) return;
+    const moved = Math.hypot(snapped.x - this.reroutedFrom.x, snapped.y - this.reroutedFrom.y);
+    if (moved > this.options.rerouteMargin) rerouter.reset();
   }
 
   /** The width of every road of the map, by id; made once per map, not once per fed position. */
@@ -212,6 +239,7 @@ export class Engine {
       this.rerouter.margin !== this.options.rerouteMargin ||
       this.rerouter.delayMs !== this.options.rerouteDelayMs
     ) {
+      this.reroutedFrom = undefined;
       this.rerouter = new Rerouter({
         margin: this.options.rerouteMargin,
         delayMs: this.options.rerouteDelayMs,

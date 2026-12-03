@@ -64,4 +64,15 @@ export class Rerouter {
     }
     return { requestReroute: false };
   }
+
+  /** True after a request, while the player has not yet come back within the margin. */
+  get waitingForReturn(): boolean {
+    return this.fired;
+  }
+
+  /** Forget the stay and the request: the next stay beyond the margin is timed afresh. */
+  reset(): void {
+    this.offSince = undefined;
+    this.fired = false;
+  }
 }
