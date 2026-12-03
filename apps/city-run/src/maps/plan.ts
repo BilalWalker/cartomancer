@@ -87,7 +87,7 @@ export interface MapPlan {
   /** Wide beaches: sand blobs on the land, besides the sand along every shore. */
   beaches?: readonly Blob[];
   /** Which details the tilted views draw on this map's buildings. Default: all of them. */
-  blockDetail?: { windows?: boolean; roofRim?: boolean; shadow?: boolean; outline?: boolean; roadShapes?: boolean; shading?: boolean };
+  blockDetail?: { windows?: boolean; roofRim?: boolean; shadow?: boolean; outline?: boolean; roadShapes?: boolean; shading?: boolean; roofs?: boolean };
   /**
    * Hand-placed things: blocks with their own colours and heights, and flat
    * shapes of the ground. No generated building touches a landmark's circle.

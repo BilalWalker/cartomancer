@@ -13,7 +13,7 @@ export interface MapSource {
   /** The shores of further lands the car may also drive on. */
   otherLands?: readonly (readonly { x: number; y: number }[])[];
   /** The building detail of the map's look, when it differs from City Run's usual one. */
-  blockDetail?: { windows?: boolean; roofRim?: boolean; shadow?: boolean; outline?: boolean; roadShapes?: boolean; shading?: boolean };
+  blockDetail?: { windows?: boolean; roofRim?: boolean; shadow?: boolean; outline?: boolean; roadShapes?: boolean; shading?: boolean; roofs?: boolean };
 }
 
 /** One loader per map file, so the bundler can split each map into its own piece. */
