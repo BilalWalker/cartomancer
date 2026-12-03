@@ -9,7 +9,8 @@
 //
 // The projection is `projectTilted`.
 
-import type { BlockedAreaData, GroundAreaData, Position, PropData, PlaceData, Route } from "../types.js";
+import type { BlockedAreaData, EngineMap, GroundAreaData, Position, PropData, PlaceData, Route } from "../types.js";
+import { hasElevation, roadElevationAt } from "./elevation.js";
 import { validateCamera, worldToScreen, type Camera, type Point } from "./camera.js";
 import type { CanvasInterface } from "./canvas-interface.js";
 import { pictureRefOfKind } from "./image-lookup.js";
@@ -463,16 +464,29 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-/** The clipped, projected pieces of the route, each a run of connected screen points. */
-function routeRuns(frame: Frame, route: Route): Point[][] {
+/** A clipped point of a route part projected at the road's height there. */
+function projectOnRoad(frame: Frame, map: EngineMap, roadId: string, p: Point): Point | undefined {
+  const s = projectTilted(p, roadElevationAt(map, roadId, p), frame.view.tiltAngleDegrees, frame.view.camera, frame.f);
+  if (isViewError(s) || !Number.isFinite(s.x) || !Number.isFinite(s.y)) return undefined;
+  return s;
+}
+
+/**
+ * The clipped, projected pieces of the route, each a run of connected screen
+ * points. With a map that has raised roads the route lies on them.
+ */
+function routeRuns(frame: Frame, route: Route, map?: EngineMap): Point[][] {
+  const raised = map !== undefined && hasElevation(map);
   const runs: Point[][] = [];
   let current: Point[] | undefined;
   let lastEnd: Point | undefined;
   for (const part of route.parts) {
     const pair = depthPoints(frame, [part.start, part.end]);
     const clipped = pair === undefined ? undefined : clipSegment(frame, pair[0]!, pair[1]!);
-    const a = clipped === undefined ? undefined : project(frame, clipped[0]);
-    const b = clipped === undefined ? undefined : project(frame, clipped[1]);
+    const place = (p: Point): Point | undefined =>
+      raised ? projectOnRoad(frame, map, part.roadId, p) : project(frame, p);
+    const a = clipped === undefined ? undefined : place(clipped[0]);
+    const b = clipped === undefined ? undefined : place(clipped[1]);
     if (a === undefined || b === undefined) {
       current = undefined;
       lastEnd = undefined;
@@ -510,13 +524,14 @@ export function drawTiltedRouteLine(
   remaining: Route | undefined,
   style: ResolvedStyle,
   view: TiltedGroundView,
+  map?: EngineMap,
 ): Notice[] {
   if (remaining === undefined || remaining.parts.length === 0) return [];
   const frame = makeFrame(view);
   if (isViewError(frame)) return [frameNotice(frame, "The route")];
   const bad = validateRoute(remaining);
   if (bad !== undefined) return [bad];
-  const runs = routeRuns(frame, remaining);
+  const runs = routeRuns(frame, remaining, map);
   if (runs.length === 0) return [];
   const fillPx = clamp(style.routeLineStyle.widthPx, ROUTE_LINE_MIN_WIDTH_PX, ROUTE_LINE_MAX_WIDTH_PX);
   const outlinePx = fillPx + 2 * style.routeLineOutlineStyle.widthPx;
@@ -580,6 +595,7 @@ export function drawTiltedPlayerMarker(
   view: TiltedGroundView,
   sizePx: number = PLAYER_MARKER_DEFAULT_PX,
   marker: PlayerMarker = "arrow",
+  liftWorldUnits = 0,
 ): Notice[] {
   const frame = makeFrame(view);
   if (isViewError(frame)) return [frameNotice(frame, "The player marker")];
@@ -591,7 +607,7 @@ export function drawTiltedPlayerMarker(
       PLAYER_MARKER_MIN_PX,
       PLAYER_MARKER_MAX_PX,
     ) / view.camera.zoom;
-  if (marker === "vehicle") return drawTiltedVehicle(canvas, position, style, view, size);
+  if (marker === "vehicle") return drawTiltedVehicle(canvas, position, style, view, size, liftWorldUnits);
   const heading = (position.headingDegrees * Math.PI) / 180;
   const ux = Math.cos(heading);
   const uy = Math.sin(heading);
@@ -635,6 +651,7 @@ function drawTiltedVehicle(
   style: ResolvedStyle,
   view: TiltedGroundView,
   size: number,
+  ground = 0,
 ): Notice[] {
   const tooNear = [notice("The player marker is too near the viewer to be placed on the screen, so it was not drawn.")];
   const g = vehicleGeometry(position.x, position.y, position.headingDegrees, size);
@@ -657,13 +674,13 @@ function drawTiltedVehicle(
   const base: Point[] = [];
   const top: Point[] = [];
   for (const p of body) {
-    const b = lens(p, 0);
-    const t = lens(p, lift);
+    const b = lens(p, ground);
+    const t = lens(p, ground + lift);
     if (b === undefined || t === undefined) return tooNear;
     base.push(b);
     top.push(t);
   }
-  const wedge = g.wedge.map((p) => lens(p, lift));
+  const wedge = g.wedge.map((p) => lens(p, ground + lift));
   if (wedge.some((p) => p === undefined)) return tooNear;
   const eye = eyeGroundPoint(camera, tiltAngleDegrees, focalDistancePx);
   if (isViewError(eye)) return [frameNotice(eye, "The player marker")];

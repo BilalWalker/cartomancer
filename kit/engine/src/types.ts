@@ -6,6 +6,11 @@ export interface NodeData {
   id: string;
   x: number;
   y: number;
+  /**
+   * Optional height above the ground in world units, 0 or more. A road rises
+   * evenly between its two nodes; the tilted views draw it at that height.
+   */
+  elevation?: number;
 }
 
 export type RoadKind = "main" | "side" | "footpath" | "corridor";

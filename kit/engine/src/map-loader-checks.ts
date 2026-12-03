@@ -58,6 +58,14 @@ export function checkNodes(raw: unknown): EngineError[] {
         errors.push(outOfRange(axis, "a finite number", item));
       }
     }
+    const elevation = entry["elevation"];
+    if (elevation !== undefined) {
+      if (typeof elevation !== "number") {
+        errors.push(wrongType("elevation", "a number", item));
+      } else if (!isFiniteNumber(elevation) || elevation < 0) {
+        errors.push(outOfRange("elevation", "a finite number of 0 or more", item));
+      }
+    }
   });
   return errors;
 }

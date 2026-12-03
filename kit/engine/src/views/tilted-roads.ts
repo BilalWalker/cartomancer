@@ -17,6 +17,7 @@ import {
   drawRoadPass,
   segmentOf,
 } from "./road-batching.js";
+import { hasElevation, roadEndElevations } from "./elevation.js";
 import { drawCenterLines } from "./layers-roads.js";
 import type { ResolvedStyle } from "./style.js";
 import { FAR_CLIP_FRACTION, type TiltedGroundView } from "./tilted-ground.js";
@@ -155,6 +156,7 @@ export function tiltedRoadPieces(
   if (isNotice(lens)) return result([lens]);
   const byId = roadsById(map);
   const zoom = view.camera.zoom;
+  const raised = hasElevation(map);
   const add = (id: string, road: RoadData, width: number, a: [number, number], b: [number, number]) => {
     nodes.push({ id: `${id}:a`, x: a[0], y: a[1] }, { id: `${id}:b`, x: b[0], y: b[1] });
     const piece: RoadData = { id, fromNodeId: `${id}:a`, toNodeId: `${id}:b`, width, kind: road.kind };
@@ -181,18 +183,23 @@ export function tiltedRoadPieces(
     };
     let [xa, ga] = toLens(s.x1, s.y1);
     let [xb, gb] = toLens(s.x2, s.y2);
+    // The height of both ends above the ground, in CSS pixels at the camera's zoom.
+    let [ha, hb] = raised ? roadEndElevations(map, id).map((e) => e * zoom) as [number, number] : [0, 0];
     if (ga < lens.gNear && gb < lens.gNear) continue;
     if (ga > lens.gFar && gb > lens.gFar) continue;
     // Moves the end that lies outside `bound` onto it (both ends are not outside on the same side).
     const cut = (bound: number, outsideA: boolean): void => {
       const t = (bound - ga) / (gb - ga);
       const x = xa + (xb - xa) * t;
+      const h = ha + (hb - ha) * t;
       if (outsideA) {
         xa = x;
         ga = bound;
+        ha = h;
       } else {
         xb = x;
         gb = bound;
+        hb = h;
       }
     };
     if (ga < lens.gNear) cut(lens.gNear, true);
@@ -216,8 +223,13 @@ export function tiltedRoadPieces(
       const z0 = lens.f + g0 * lens.cos;
       const z1 = lens.f + g1 * lens.cos;
       const widthPx = pieceWidthPx(road.width, zoom, lens.f, (z0 + z1) / 2);
-      const p0: [number, number] = [lens.halfW + (lens.f * x0) / z0, lens.row - (lens.f * g0 * lens.sin) / z0];
-      const p1: [number, number] = [lens.halfW + (lens.f * x1) / z1, lens.row - (lens.f * g1 * lens.sin) / z1];
+      const h0 = ha + (hb - ha) * previousT;
+      const h1 = ha + (hb - ha) * t;
+      // A road on the ground keeps the plain formula, so its pixels are what they always were.
+      const y0 = h0 === 0 ? lens.row - (lens.f * g0 * lens.sin) / z0 : lens.row - (lens.f * (g0 * lens.sin + h0 * lens.cos)) / z0;
+      const y1 = h1 === 0 ? lens.row - (lens.f * g1 * lens.sin) / z1 : lens.row - (lens.f * (g1 * lens.sin + h1 * lens.cos)) / z1;
+      const p0: [number, number] = [lens.halfW + (lens.f * x0) / z0, y0];
+      const p1: [number, number] = [lens.halfW + (lens.f * x1) / z1, y1];
       add(k === 1 ? id : `${id}#${k}`, road, widthPx, p0, p1);
       previousT = t;
     }

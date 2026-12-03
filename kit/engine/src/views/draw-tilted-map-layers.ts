@@ -13,6 +13,7 @@ import { drawRaisedBlocks, type RaisedBlock, type ResolvedBlockDetail } from "./
 import { blockHeightOf, RAISED_KINDS } from "./block-height.js";
 import type { CanvasInterface } from "./canvas-interface.js";
 import type { DrawMapLayersInput } from "./draw-map-layers.js";
+import { elevationAt } from "./elevation.js";
 import { createPictureResolver, pictureRefOfKind } from "./image-lookup.js";
 import { drawPlaceLabels } from "./layers-places.js";
 import { drawTiltedBackgroundPicture, drawTiltedPictureProps } from "./tilted-pictures.js";
@@ -120,7 +121,7 @@ function routeOverlay(canvas: CanvasInterface, input: DrawTiltedMapLayersInput):
   const notices: Notice[] = [];
   canvas.save();
   mark("routeLine");
-  notices.push(...drawTiltedRouteLine(canvas, remainingRoute, style, view));
+  notices.push(...drawTiltedRouteLine(canvas, remainingRoute, style, view, input.map));
   mark("destinationMarker");
   notices.push(...drawTiltedDestinationMarker(canvas, remainingRoute, style, view));
   canvas.restore();
@@ -151,7 +152,15 @@ function playerLayer(canvas: CanvasInterface, input: DrawTiltedMapLayersInput): 
   canvas.save();
   mark("playerMarker");
   notices.push(
-    ...drawTiltedPlayerMarker(canvas, input.position, input.style, viewOf(input), undefined, input.playerMarker),
+    ...drawTiltedPlayerMarker(
+      canvas,
+      input.position,
+      input.style,
+      viewOf(input),
+      undefined,
+      input.playerMarker,
+      elevationAt(input.map, input.position),
+    ),
   );
   canvas.restore();
   return notices;

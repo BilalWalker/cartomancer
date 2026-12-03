@@ -8,6 +8,7 @@
 // through `advanceCamera` and draws only when its FrameGate says a frame is
 // due. No browser code.
 
+import { elevationAt } from "./elevation.js";
 import type { EngineMap, Position, PropData, Route } from "../types.js";
 import type { Camera } from "./camera.js";
 import { validateCamera } from "./camera.js";
@@ -426,7 +427,7 @@ export class TiltedView {
     notices.push(...drawTiltedBlockedRoadMarks(canvas, this.map, visible.roadIds, view, this.style));
     // Shadows go on the ground before the route line and the markers, so none is darkened by one.
     drawBlockShadows(canvas, raised, view, this.style, this.blockDetail);
-    notices.push(...drawTiltedRouteLine(canvas, state.remainingRoute, this.style, view));
+    notices.push(...drawTiltedRouteLine(canvas, state.remainingRoute, this.style, view, this.map));
     notices.push(...drawTiltedDestinationMarker(canvas, state.remainingRoute, this.style, view));
     notices.push(...drawTiltedPlaceMarkers(canvas, this.style, places, view));
     canvas.restore();
@@ -434,7 +435,17 @@ export class TiltedView {
     notices.push(...drawRaisedBlocks(canvas, raised, view, this.style, { ...this.blockDetail, shadow: false }));
 
     canvas.save();
-    notices.push(...drawTiltedPlayerMarker(canvas, state.position, this.style, view, undefined, this.playerMarker));
+    notices.push(
+      ...drawTiltedPlayerMarker(
+        canvas,
+        state.position,
+        this.style,
+        view,
+        undefined,
+        this.playerMarker,
+        elevationAt(this.map, state.position),
+      ),
+    );
     canvas.restore();
 
     notices.push(

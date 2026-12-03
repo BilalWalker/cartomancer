@@ -1,0 +1,165 @@
+import { describe, expect, it } from "vitest";
+
+import { Engine, saveMap, type EngineMap, type MapFile, type Route } from "../../src/index.js";
+import { createCamera } from "../../src/views/camera.js";
+import { elevationAt, hasElevation, roadElevationAt, roadEndElevations } from "../../src/views/elevation.js";
+import { RecordingCanvas } from "../../src/views/recording-canvas.js";
+import { DEFAULT_STYLE } from "../../src/views/style.js";
+import { drawTiltedPlayerMarker, drawTiltedRouteLine } from "../../src/views/tilted-ground.js";
+import { projectTilted } from "../../src/views/tilted-projection.js";
+import { tiltedRoadPieces } from "../../src/views/tilted-roads.js";
+import { isViewError } from "../../src/views/view-errors.js";
+
+const TILT = 50;
+
+/** A road from the ground at (0,0) up to 10 units at (100,0), level to (200,0), and a side road on the ground. */
+function file(elevations: [unknown, unknown, unknown] = [undefined, 10, 10]): string {
+  const node = (id: string, x: number, y: number, elevation: unknown) =>
+    elevation === undefined ? { id, x, y } : { id, x, y, elevation };
+  return JSON.stringify({
+    formatVersion: 1,
+    nodes: [node("a", 0, 0, elevations[0]), node("b", 100, 0, elevations[1]), node("c", 200, 0, elevations[2]), node("d", 0, 80, undefined)],
+    roads: [
+      { id: "ramp", fromNodeId: "a", toNodeId: "b", width: 10, kind: "main" },
+      { id: "deck", fromNodeId: "b", toNodeId: "c", width: 10, kind: "main" },
+      { id: "side", fromNodeId: "a", toNodeId: "d", width: 8, kind: "side" },
+    ],
+    places: [],
+    blockedAreas: [],
+    props: [],
+    style: { colors: {}, lineStyles: {} },
+  });
+}
+
+function loaded(elevations?: [unknown, unknown, unknown]): EngineMap {
+  const engine = new Engine();
+  const result = engine.loadMap(file(elevations));
+  if ("errors" in result) throw new Error(JSON.stringify(result.errors));
+  return engine.getMap()!;
+}
+
+function view() {
+  const camera = createCamera({ centerX: 100, centerY: 30, zoom: 2, rotationDegrees: 0, viewportWidth: 600, viewportHeight: 400 });
+  if (isViewError(camera)) throw new Error(camera.message);
+  return { camera, tiltAngleDegrees: TILT };
+}
+
+function at(x: number, y: number, height: number) {
+  const s = projectTilted({ x, y }, height, TILT, view().camera);
+  if (isViewError(s)) throw new Error(s.message);
+  return s;
+}
+
+describe("node elevation in a map file", () => {
+  it("is optional, kept by the loader and written back by saveMap", () => {
+    const map = loaded();
+    expect(map.nodes.map((n) => n.elevation)).toEqual([undefined, 10, 10, undefined]);
+    const saved = JSON.parse(saveMap(map)) as MapFile;
+    expect(saved.nodes[0]).not.toHaveProperty("elevation");
+    expect(saved.nodes[1]).toMatchObject({ elevation: 10 });
+  });
+
+  it("is refused when it is not a finite number of 0 or more", () => {
+    for (const bad of ["high", -1, null]) {
+      const result = new Engine().loadMap(file([undefined, bad, 10]));
+      expect(result, String(bad)).toHaveProperty("errors");
+    }
+    expect(new Engine().loadMap(file([0, 10, 10]))).not.toHaveProperty("errors");
+  });
+});
+
+describe("heights of roads", () => {
+  it("knows whether a map has any, and the ends of each road", () => {
+    expect(hasElevation(loaded())).toBe(true);
+    expect(hasElevation(loaded([undefined, undefined, undefined]))).toBe(false);
+    expect(hasElevation(loaded([0, 0, 0]))).toBe(false);
+    const map = loaded();
+    expect(roadEndElevations(map, "ramp")).toEqual([0, 10]);
+    expect(roadEndElevations(map, "deck")).toEqual([10, 10]);
+    expect(roadEndElevations(map, "side")).toEqual([0, 0]);
+    expect(roadEndElevations(map, "nowhere")).toEqual([0, 0]);
+  });
+
+  it("rises evenly along a road", () => {
+    const map = loaded();
+    expect(roadElevationAt(map, "ramp", { x: 0, y: 0 })).toBe(0);
+    expect(roadElevationAt(map, "ramp", { x: 25, y: 3 })).toBeCloseTo(2.5, 9);
+    expect(roadElevationAt(map, "ramp", { x: 100, y: 0 })).toBe(10);
+    expect(roadElevationAt(map, "deck", { x: 150, y: 0 })).toBe(10);
+    expect(roadElevationAt(map, "ramp", { x: -50, y: 0 })).toBe(0);
+  });
+
+  it("gives the height under a point on a road, and 0 beside it", () => {
+    const map = loaded();
+    expect(elevationAt(map, { x: 150, y: 0 })).toBe(10);
+    expect(elevationAt(map, { x: 50, y: 4 })).toBeCloseTo(5, 9);
+    expect(elevationAt(map, { x: 150, y: 5.5 })).toBe(0);
+    expect(elevationAt(map, { x: 0, y: 40 })).toBe(0);
+    expect(elevationAt(loaded([undefined, undefined, undefined]), { x: 150, y: 0 })).toBe(0);
+  });
+});
+
+describe("raised roads in a tilted view", () => {
+  it("draws a road's ends at their heights, and a ground road where it always was", () => {
+    const { pieceMap } = tiltedRoadPieces(loaded(), ["ramp", "deck", "side"], view(), true);
+    const nodes = new Map(pieceMap.nodes.map((n) => [n.id, n]));
+    const end = (id: string): { x: number; y: number } => nodes.get(id)!;
+    // The whole of each road is in view, so its first piece starts and its last piece ends on its nodes.
+    const last = (road: string): string => {
+      const ids = pieceMap.roads.filter((r) => r.id === road || r.id.startsWith(`${road}#`)).map((r) => r.id);
+      return `${ids[ids.length - 1]}:b`;
+    };
+    for (const [id, x, y, h] of [["ramp:a", 0, 0, 0], [last("ramp"), 100, 0, 10], ["deck:a", 100, 0, 10], [last("deck"), 200, 0, 10]] as const) {
+      const exact = at(x, y, h);
+      expect(end(id).x, id).toBeCloseTo(exact.x, 6);
+      expect(end(id).y, id).toBeCloseTo(exact.y, 6);
+    }
+    // Raised means higher on the screen than the same point on the ground.
+    expect(end("deck:a").y).toBeLessThan(at(100, 0, 0).y - 5);
+    const flat = tiltedRoadPieces(loaded([undefined, undefined, undefined]), ["side"], view(), true).pieceMap;
+    const raisedSide = pieceMap.roads.filter((r) => r.id.startsWith("side"));
+    expect(raisedSide.map((r) => r.id)).toEqual(flat.roads.map((r) => r.id));
+    for (const node of flat.nodes) expect(nodes.get(node.id)).toEqual(node);
+  });
+
+  it("lays the route line on the raised road when it is given the map", () => {
+    const route: Route = {
+      parts: [
+        { roadId: "ramp", direction: "forward", start: { x: 50, y: 0 }, end: { x: 100, y: 0 } },
+        { roadId: "deck", direction: "forward", start: { x: 100, y: 0 }, end: { x: 180, y: 0 } },
+      ],
+      lengthWorldUnits: 130,
+      destination: { point: { x: 180, y: 0 } },
+    };
+    const points = (map?: EngineMap): { x: number; y: number }[] => {
+      const rec = new RecordingCanvas();
+      expect(drawTiltedRouteLine(rec, route, DEFAULT_STYLE, view(), map)).toEqual([]);
+      const calls = rec.getCalls().filter((c) => c.op === "moveTo" || c.op === "lineTo");
+      return calls.slice(0, 3).map((c) => ({ x: c.args[0] as number, y: c.args[1] as number }));
+    };
+    const raised = points(loaded());
+    for (const [i, x, h] of [[0, 50, 5], [1, 100, 10], [2, 180, 10]] as const) {
+      expect(raised[i]!.x).toBeCloseTo(at(x, 0, h).x, 6);
+      expect(raised[i]!.y).toBeCloseTo(at(x, 0, h).y, 6);
+    }
+    // Without the map, and on a map with no raised road, the line lies on the ground as before.
+    const ground = points();
+    expect(points(loaded([undefined, undefined, undefined]))).toEqual(ground);
+    expect(ground[1]!.y).toBeCloseTo(at(100, 0, 0).y, 6);
+  });
+
+  it("lifts the vehicle marker by the height it is given", () => {
+    const ys = (lift: number): number[] => {
+      const rec = new RecordingCanvas();
+      drawTiltedPlayerMarker(rec, { x: 150, y: 0, headingDegrees: 0 }, DEFAULT_STYLE, view(), undefined, "vehicle", lift);
+      return rec.getCalls().filter((c) => c.op === "moveTo" || c.op === "lineTo").map((c) => c.args[1] as number);
+    };
+    const ground = ys(0);
+    const raised = ys(10);
+    expect(raised).toHaveLength(ground.length);
+    const shift = at(150, 0, 0).y - at(150, 0, 10).y;
+    expect(shift).toBeGreaterThan(5);
+    expect(Math.min(...ground) - Math.min(...raised)).toBeGreaterThan(shift * 0.8);
+    expect(Math.max(...ground) - Math.max(...raised)).toBeGreaterThan(shift * 0.8);
+  });
+});

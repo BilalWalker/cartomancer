@@ -11,7 +11,12 @@ const CURRENT_FORMAT_VERSION: FormatVersion =
 function toFile(map: EngineMap): MapFile {
   const file: MapFile = {
     formatVersion: CURRENT_FORMAT_VERSION,
-    nodes: map.nodes.map((n) => ({ id: n.id, x: n.x, y: n.y })),
+    nodes: map.nodes.map((n) => ({
+      id: n.id,
+      x: n.x,
+      y: n.y,
+      ...(n.elevation !== undefined ? { elevation: n.elevation } : {}),
+    })),
     roads: map.roads.map((r) => ({
       id: r.id,
       fromNodeId: r.fromNodeId,

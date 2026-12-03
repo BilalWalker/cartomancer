@@ -43,6 +43,12 @@ here are ignored.
 | `x`   | number | Finite.              |
 | `y`   | number | Finite.              |
 
+A node may also carry `elevation`: an optional number, finite and 0 or more,
+its height above the ground in world units. A road rises evenly between its
+two nodes. Only the tilted views use it: they draw the road, the route line
+on it and the player marker at that height, so a bridge stands above the
+water. Routing, distances and the flat views do not change.
+
 ## Roads
 
 | Field        | Type    | Rule                                                        |
