@@ -21,6 +21,12 @@ export const DEFAULT_PICTURE_OPACITY = 0.5;
 /** The kinds of picture file the browser can show and the maker offers. */
 export const PICTURE_FILE_TYPES: readonly string[] = ["image/png", "image/jpeg", "image/webp", "image/gif"];
 
+/** The smallest width on the map a picture can be given: the smallest the width field shows. */
+export const MIN_PICTURE_WIDTH = 0.1;
+
+/** The largest width on the map a picture can be given: as far as a map reaches. */
+export const MAX_PICTURE_WIDTH = 100_000;
+
 export type PictureErrorCode = "picture-name" | "picture-scale" | "picture-opacity";
 
 /**
@@ -56,9 +62,14 @@ export function pictureWidthOnMap(widthPx: number, scale: number): number {
   return Math.round(widthPx * scale * 10) / 10;
 }
 
-/** The scale that gives a picture of `widthPx` pixels the width `worldWidth` on the map; undefined when either is not above 0. */
+/**
+ * The scale that gives a picture of `widthPx` pixels the width `worldWidth`
+ * on the map. Undefined when the picture has no width, or when the width on
+ * the map is not a number from `MIN_PICTURE_WIDTH` to `MAX_PICTURE_WIDTH`.
+ */
 export function scaleForWidth(widthPx: number, worldWidth: number): number | undefined {
-  if (!(widthPx > 0) || !(worldWidth > 0) || !Number.isFinite(widthPx) || !Number.isFinite(worldWidth)) return undefined;
+  if (!(widthPx > 0) || !Number.isFinite(widthPx)) return undefined;
+  if (!(worldWidth >= MIN_PICTURE_WIDTH) || !(worldWidth <= MAX_PICTURE_WIDTH)) return undefined;
   return worldWidth / widthPx;
 }
 

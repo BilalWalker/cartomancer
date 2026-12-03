@@ -121,7 +121,7 @@ describe("Picture tool row", () => {
     t.parts.strengthField.fire("change");
     expect(t.now().backgroundPicture?.opacity).toBe(0.8);
     expect(t.history).toHaveLength(4);
-    for (const bad of ["0", "-5", "abc", ""]) {
+    for (const bad of ["0", "-5", "abc", "", "0.0001", "1e-300", "1e300", "100001"]) {
       t.parts.widthField.value = bad;
       t.parts.widthField.fire("change");
       expect(t.parts.message.textContent).toBe(say.badWidth);

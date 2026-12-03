@@ -814,7 +814,7 @@ export const picture = {
     `This map traces over ${ref}, which is not saved inside the map file. Choose that picture to see it.`,
   notAPicture: "That file is not a picture this page can show. Choose a PNG, JPEG, WebP or GIF file.",
   notRead: "This browser could not read that picture. Try another file.",
-  badWidth: "The width on the map must be a number above 0. The picture keeps its old width.",
+  badWidth: "The width on the map must be a number from 0.1 to 100000. The picture keeps its old width.",
   removed: "The picture is gone from under the map.",
 } as const;
 
