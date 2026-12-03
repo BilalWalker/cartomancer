@@ -15,6 +15,7 @@ import { createPictureResolver, type ImageLookup } from "./image-lookup.js";
 import {
   drawBackgroundPicture,
   drawBlockedAreas,
+  drawFlatBlocks,
   drawFlatProps,
   drawGround,
   drawGroundAreas,
@@ -152,14 +153,11 @@ function belowGroup(canvas: CanvasInterface, input: DrawMapLayersInput, region: 
   notices.push(...drawBlockedRoadMarks(canvas, map, visible.roadIds, camera, style));
   if (split !== undefined && split.raised.length > 0) {
     drawFlatBlockShadows(canvas, style, split.raised);
-    notices.push(
-      ...drawFlatProps(
-        canvas,
-        style,
-        split.raised.map((block) => block.prop),
-        camera.zoom,
-        resolve,
-      ),
+    drawFlatBlocks(
+      canvas,
+      style,
+      split.raised.map((block) => block.prop),
+      camera.zoom,
     );
   }
   canvas.restore();

@@ -457,7 +457,8 @@ export function drawFlatBlockShadows(
     // Every outline runs the same way round (convexHull's), so the one fill is the union of them all.
     canvas.moveTo(swept[0]!.x, swept[0]!.y);
     for (let i = 1; i < swept.length; i++) canvas.lineTo(swept[i]!.x, swept[i]!.y);
-    canvas.closePath();
+    // No closePath: the shadows are only filled, and a fill closes every part of its path itself.
+    // In one path of thousands of shadows closePath took nearly all of a frame.
   }
   if (begun) canvas.fill();
 }

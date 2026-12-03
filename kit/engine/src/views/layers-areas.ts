@@ -226,6 +226,54 @@ export function drawBlockedAreas(
   return notices;
 }
 
+/**
+ * Draws raised blocks as flat rectangles, all of one colour in one path with
+ * one fill and one stroke. The same picture as `drawFlatProps` gives for
+ * them, for a town of thousands: there each block is a path, a fill and a
+ * stroke of its own under a transform of its own. The blocks must have a
+ * usable footprint (finite, with a width and height above 0).
+ */
+export function drawFlatBlocks(
+  canvas: CanvasInterface,
+  style: ResolvedStyle,
+  props: readonly PropData[],
+  zoom: number,
+): void {
+  if (!Number.isFinite(zoom) || zoom <= 0 || props.length === 0) return;
+  const byColour = new Map<string, PropData[]>();
+  for (const prop of props) {
+    const colour = prop.color ?? style.propColor;
+    const list = byColour.get(colour);
+    if (list === undefined) byColour.set(colour, [prop]);
+    else list.push(prop);
+  }
+  canvas.save();
+  canvas.setStrokeColor(style.roadOutlineColor);
+  applyLine(canvas, style.propOutlineStyle, zoom);
+  for (const [colour, list] of byColour) {
+    canvas.beginPath();
+    for (const prop of list) {
+      const r = (prop.rotationDegrees * Math.PI) / 180;
+      const cos = Math.cos(r);
+      const sin = Math.sin(r);
+      const hw = prop.width / 2;
+      const hh = prop.height / 2;
+      // The four corners, turned about the middle; the same way round for every block.
+      canvas.moveTo(prop.x - hw * cos + hh * sin, prop.y - hw * sin - hh * cos);
+      canvas.lineTo(prop.x + hw * cos + hh * sin, prop.y + hw * sin - hh * cos);
+      canvas.lineTo(prop.x + hw * cos - hh * sin, prop.y + hw * sin + hh * cos);
+      canvas.lineTo(prop.x - hw * cos - hh * sin, prop.y - hw * sin + hh * cos);
+      // Back to the first corner by a line, not by closePath, which is slow in a path of
+      // thousands of blocks; the outline is whole either way.
+      canvas.lineTo(prop.x - hw * cos + hh * sin, prop.y - hw * sin - hh * cos);
+    }
+    canvas.setFillColor(colour);
+    canvas.fill();
+    canvas.stroke();
+  }
+  canvas.restore();
+}
+
 function propRectangle(canvas: CanvasInterface, w: number, h: number): void {
   canvas.moveTo(-w / 2, -h / 2);
   canvas.lineTo(w / 2, -h / 2);

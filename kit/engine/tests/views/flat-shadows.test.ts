@@ -52,9 +52,21 @@ describe("the flatShadows option of the full map", () => {
     // Every road stroke of the still layer comes before the shadow fill.
     const lastRoadStroke = list.map((c, i) => (c.op === "stroke" && i < shadowAt ? i : -1)).filter((i) => i >= 0);
     expect(lastRoadStroke.length).toBeGreaterThan(0);
-    // The two blocks are filled after it, in the prop colour.
-    const blockFills = list.filter((c, i) => i > shadowAt && c.op === "fill" && c.state.fillColor === DEFAULT_STYLE.propColor);
-    expect(blockFills.length).toBeGreaterThanOrEqual(2);
+    // The two blocks are filled after it, in the prop colour: both in one path with one fill and
+    // one stroke, four corners each.
+    const after = list.slice(shadowAt + 1);
+    const blockFills = after.filter((c) => c.op === "fill" && c.state.fillColor === DEFAULT_STYLE.propColor);
+    expect(blockFills).toHaveLength(1);
+    const fillAt = after.indexOf(blockFills[0]!);
+    const path = after.slice(0, fillAt);
+    expect(path.filter((c) => c.op === "moveTo")).toHaveLength(2);
+    // Three sides and the line back to the first corner, for each; no closePath in a long path.
+    expect(path.filter((c) => c.op === "lineTo")).toHaveLength(8);
+    expect(path.filter((c) => c.op === "closePath")).toHaveLength(0);
+    expect(after[fillAt + 1]!.op).toBe("stroke");
+    // The first block (14 by 10 about 20, 60) has its corners where its footprint is.
+    const corners = path.filter((c) => c.op === "moveTo" || c.op === "lineTo").slice(0, 4).map((c) => [c.args[0], c.args[1]]);
+    expect(corners).toEqual([[13, 55], [27, 55], [27, 65], [13, 65]]);
     // And no block is filled before the shadows: with shadows, they wait for the roads.
     const plainBlocks = calls().filter((c) => c.op === "fill" && c.state.fillColor === DEFAULT_STYLE.propColor).length;
     const before = list.filter((c, i) => i < shadowAt && c.op === "fill" && c.state.fillColor === DEFAULT_STYLE.propColor).length;
@@ -86,6 +98,7 @@ describe("drawFlatBlockShadows", () => {
     expect(Math.max(...ys)).toBeCloseTo(5 + SHADOW_DIRECTION.y * reach, 9);
     // A rectangle swept along a diagonal: six corners.
     expect(points).toHaveLength(6);
+    expect(canvas.findCalls("fill")).toHaveLength(1);
   });
 
   it("throws a longer shadow for a taller block, one fill for any number, and none for no height", () => {
@@ -102,7 +115,8 @@ describe("drawFlatBlockShadows", () => {
       { prop: { ...prop, id: "d", x: 200 }, height: 0 },
     ]);
     expect(many.findCalls("fill")).toHaveLength(1);
-    expect(many.findCalls("closePath")).toHaveLength(2);
+    expect(many.findCalls("moveTo")).toHaveLength(2);
+    expect(many.findCalls("closePath")).toHaveLength(0);
     const none = new RecordingCanvas();
     drawFlatBlockShadows(none, DEFAULT_STYLE, [{ prop, height: 0 }]);
     expect(none.getCalls()).toHaveLength(0);
