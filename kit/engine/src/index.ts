@@ -3,6 +3,8 @@
 // The Views are re-exported with `export *` (documented in docs/views-api.md,
 // not in api.md, which lists only the explicit exports below).
 export * from "./views/index.js";
+// The generators (documented in docs/generate-api.md).
+export * from "./generate/index.js";
 export { Engine } from "./engine.js";
 export { saveMap } from "./map-saver.js";
 export { mirrorHeading, mirrorMap } from "./mirror.js";
