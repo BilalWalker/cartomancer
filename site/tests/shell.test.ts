@@ -288,3 +288,12 @@ describe("page styles", () => {
     expect(/\b(animation|transition)\b/.test(css)).toBe(false);
   });
 });
+
+describe("page icon", () => {
+  it("links the icon from the public folder, so the build keeps it beside the page", () => {
+    expect(source).toContain('<link rel="icon" type="image/svg+xml" href="./favicon.svg" />');
+    const icon = read("../public/favicon.svg");
+    expect(icon.startsWith("<svg")).toBe(true);
+    expect(icon).toContain('viewBox="0 0 32 32"');
+  });
+});
