@@ -7,6 +7,8 @@
 // holds is kept as it is: no command here edits, moves or deletes it.
 // A block's width and depth are the Prop's `width` and `height` (its
 // footprint); `blockHeight` is how tall it stands in the tilted view.
+// A block may have a colour of its own: `color` is its roof (and the block
+// itself seen from above), `sideColor` its walls, a darker shade of it.
 
 import { nextId } from "./ids.js";
 import { clampToSize } from "./snap.js";
@@ -28,7 +30,24 @@ export const BLOCK_DEFAULTS: Readonly<Record<BlockKind, { width: number; depth: 
   "wall-block": { width: 20, depth: 4, blockHeight: 3 },
 };
 
-export type PropErrorCode = "bad-kind" | "bad-size" | "bad-block-height" | "bad-rotation" | "bad-number";
+export type PropErrorCode = "bad-kind" | "bad-size" | "bad-block-height" | "bad-rotation" | "bad-number" | "bad-colour";
+
+/** The colour the Details panel shows for a block that has none of its own. */
+export const BLOCK_PLAIN_COLOUR = "#c9c2ae";
+
+/** How dark the walls are next to the roof: each colour part times this. */
+export const WALL_SHADE = 0.8;
+
+const COLOUR = /^#[0-9a-f]{6}$/i;
+
+/** The wall colour that goes with a roof colour. */
+export function wallColour(roof: string): string {
+  const part = (at: number): string =>
+    Math.round(parseInt(roof.slice(at, at + 2), 16) * WALL_SHADE)
+      .toString(16)
+      .padStart(2, "0");
+  return ["#", part(1), part(3), part(5)].join("");
+}
 
 export type PropResult = { doc: Document; prop?: PropData } | { doc: Document; error: PropErrorCode };
 
@@ -110,6 +129,31 @@ export function setBlockHeight(doc: Document, id: string, blockHeight: number): 
   const prop = findBlock(doc, id);
   if (!prop || prop.blockHeight === blockHeight) return { doc };
   return { doc: replaceProp(doc, id, (p) => ({ ...p, blockHeight })) };
+}
+
+/**
+ * Gives a block a colour of its own (`#rrggbb`): its roof gets the colour,
+ * its walls a darker shade. `null` takes the block's own colour away, so it
+ * is drawn in the colours of the map again. The colour it already has, an
+ * unknown id or another kind of Prop gives the same Document.
+ */
+export function setBlockColour(doc: Document, id: string, colour: string | null): PropResult {
+  if (colour !== null && (typeof colour !== "string" || !COLOUR.test(colour))) return refuse(doc, "bad-colour");
+  const prop = findBlock(doc, id);
+  if (!prop) return { doc };
+  if (colour === null) {
+    if (prop.color === undefined && prop.sideColor === undefined) return { doc };
+    return {
+      doc: replaceProp(doc, id, (p) => {
+        const { color: _roof, sideColor: _walls, ...plain } = p;
+        return plain;
+      }),
+    };
+  }
+  const color = colour.toLowerCase();
+  const sideColor = wallColour(color);
+  if (prop.color === color && prop.sideColor === sideColor) return { doc };
+  return { doc: replaceProp(doc, id, (p) => ({ ...p, color, sideColor })) };
 }
 
 /** Sets the rotation in degrees. Not a number keeps the old value and gives `bad-rotation`. */

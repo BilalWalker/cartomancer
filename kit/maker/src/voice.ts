@@ -54,6 +54,7 @@ export const buttons = {
   deletePlace: "Delete place",
   deleteArea: "Delete area",
   deleteBlock: "Delete block",
+  blockPlainColour: "Use the map's colour",
   gridOn: "Grid on",
   gridOff: "Grid off",
   copySnippet: "Copy snippet",
@@ -129,6 +130,7 @@ export const fieldLabels = {
   blockDepth: "Depth",
   blockHeight: "Height of the block",
   blockRotation: "Rotation in degrees",
+  blockColour: "Colour of the block",
   areaKind: "Kind of area",
   roadKind: "Kind of road",
   width: "Width",
@@ -187,6 +189,9 @@ export const status = {
   groundAlreadyBack: "The ground shape already lies under the others.",
   blockAdded: "Block added.",
   blockChanged: "Block changed.",
+  blockColourChanged: "Block colour changed. The walls are a darker shade of it.",
+  blockColourPlain: "The block has the colour of the map again.",
+  blockColourAlreadyPlain: "The block already has the colour of the map.",
   nothingToJoin: "No roads cross without a shared point, so nothing was joined.",
   zoomLimitIn: "You can't zoom in any closer.",
   zoomLimitOut: "You can't zoom out any further.",
@@ -413,11 +418,12 @@ export function placeError(code: PlaceErrorCode, when: "add" | "change"): string
   return `${placeErrors[code]} ${when === "add" ? status.placeAddCancelled : "The place is unchanged."}`;
 }
 
-/** What is wrong with a block's size, height or rotation, in plain words. The old value is kept. */
+/** What is wrong with a block's size, height, rotation or colour, in plain words. The old value is kept. */
 export const propErrors = {
   "bad-size": "The width and depth must be a number above 0. The old value is kept.",
   "bad-block-height": "The height must be a number, 0 or more. The old value is kept.",
   "bad-rotation": "The rotation must be a number of degrees. The old value is kept.",
+  "bad-colour": "That is not a colour. The old colour is kept.",
 } as const satisfies Partial<Record<PropErrorCode, string>>;
 
 /** Hints the tool machine gives while you draw. */
@@ -592,11 +598,13 @@ export const pageText = {
   blockDepth: fieldLabels.blockDepth,
   blockHeight: fieldLabels.blockHeight,
   blockRotation: fieldLabels.blockRotation,
+  blockColour: fieldLabels.blockColour,
   kindBuilding: blockKindNames.building,
   kindHouse: blockKindNames.house,
   kindTower: blockKindNames.tower,
   kindWallBlock: blockKindNames["wall-block"],
   deleteBlock: buttons.deleteBlock,
+  blockPlainColour: buttons.blockPlainColour,
   newMapTitle: titles.newMap,
   newMapConfirm: "You have changes that are not saved. A new map replaces them. You can still undo this.",
   mapWidth: fieldLabels.mapWidth,

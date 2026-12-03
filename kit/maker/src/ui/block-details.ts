@@ -1,12 +1,14 @@
 // The block part of the Details panel: kind, width, depth, height of the
-// block, rotation, delete. Every change is one History step. A wrong number
+// block, rotation, colour, delete. Every change is one History step. A wrong number
 // is said in plain words, the old value is put back and the Document is kept.
 // A Prop that is not a block shows no fields: it is kept as the file has it.
 
 import {
+  BLOCK_PLAIN_COLOUR,
   deleteBlock,
   isBlockKind,
   isBlockProp,
+  setBlockColour,
   setBlockDepth,
   setBlockHeight,
   setBlockKind,
@@ -26,6 +28,10 @@ export interface BlockDetailsDeps {
   depthField: FieldLike;
   heightField: FieldLike;
   rotationField: FieldLike;
+  /** The block's own colour; a block without one shows the plain colour. */
+  colourField: FieldLike;
+  /** Takes the block's own colour away. */
+  plainColourButton: ButtonLike;
   deleteButton: ButtonLike;
   /** The error under the fields; role alert on the page. */
   errorLine: NoteLike;
@@ -62,6 +68,7 @@ export function mountBlockDetails(deps: BlockDetailsDeps): BlockDetails {
     deps.depthField.value = String(prop.height);
     deps.heightField.value = String(prop.blockHeight ?? 0);
     deps.rotationField.value = String(prop.rotationDegrees);
+    deps.colourField.value = prop.color ?? BLOCK_PLAIN_COLOUR;
   };
 
   const current = (doc: Document): PropData | undefined => {
@@ -122,6 +129,22 @@ export function mountBlockDetails(deps: BlockDetailsDeps): BlockDetails {
     deps.commit(result.doc);
     deps.statusLine.textContent = status.blockChanged;
   });
+
+  const colour = (to: string | null): void => {
+    if (blockId === null) return;
+    const before = deps.getDocument();
+    const result = setBlockColour(before, blockId, to);
+    if ("error" in result) return;
+    if (result.doc === before) {
+      if (to === null) deps.statusLine.textContent = status.blockColourAlreadyPlain;
+      return;
+    }
+    clearError();
+    deps.commit(result.doc);
+    deps.statusLine.textContent = to === null ? status.blockColourPlain : status.blockColourChanged;
+  };
+  deps.colourField.addEventListener("change", () => colour(deps.colourField.value));
+  deps.plainColourButton.addEventListener("click", () => colour(null));
 
   deps.deleteButton.addEventListener("click", () => {
     if (blockId === null) return;

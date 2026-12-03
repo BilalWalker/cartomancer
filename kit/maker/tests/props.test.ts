@@ -8,6 +8,8 @@ import {
   deleteBlock,
   isBlockProp,
   moveBlock,
+  setBlockColour,
+  wallColour,
   setBlockDepth,
   setBlockHeight,
   setBlockKind,
@@ -207,7 +209,74 @@ describe("voice for blocks", () => {
   });
 });
 
+describe("the colour of a block", () => {
+  it("gives the roof the colour and the walls a darker shade, and keeps the rest", () => {
+    const doc = withBlock();
+    const before = doc.props.find((p) => p.id === "x1") as PropData;
+    const result = setBlockColour(doc, "x1", "#C86450");
+    const after = result.doc.props.find((p) => p.id === "x1") as PropData;
+    expect(after).toEqual({ ...before, color: "#c86450", sideColor: "#a05040" });
+    expect(wallColour("#ffffff")).toBe("#cccccc");
+    expect(wallColour("#000000")).toBe("#000000");
+    expect(doc.props.find((p) => p.id === "x1")).toBe(before);
+  });
+
+  it("takes the colour away again, and the block is as it was", () => {
+    const doc = withBlock();
+    const coloured = setBlockColour(doc, "x1", "#c86450").doc;
+    const plain = setBlockColour(coloured, "x1", null).doc;
+    expect(plain.props).toEqual(doc.props);
+    expect("color" in (plain.props.find((p) => p.id === "x1") as PropData)).toBe(false);
+  });
+
+  it("gives the same Document for the colour it has, no colour to take, an unknown block and another Prop", () => {
+    const doc = withBlock();
+    const coloured = setBlockColour(doc, "x1", "#c86450").doc;
+    expect(setBlockColour(coloured, "x1", "#C86450").doc).toBe(coloured);
+    expect(setBlockColour(doc, "x1", null).doc).toBe(doc);
+    expect(setBlockColour(doc, "nope", "#c86450").doc).toBe(doc);
+    expect(setBlockColour(doc, "t1", "#c86450").doc).toBe(doc);
+    expect(setBlockColour(doc, "bld-1-1", "#c86450").doc).toBe(doc);
+  });
+
+  it("refuses what is not a colour", () => {
+    const doc = withBlock();
+    for (const bad of ["red", "#fff", "#12345g", "", "c86450"]) {
+      expect(setBlockColour(doc, "x1", bad)).toEqual({ doc, error: "bad-colour" });
+    }
+  });
+
+  it("is kept in the map file and read by the kit", () => {
+    const doc = setBlockColour(withBlock(), "x1", "#c86450").doc;
+    const text = documentToText(doc);
+    const saved = JSON.parse(text).props.find((p: PropData) => p.id === "x1");
+    expect([saved.color, saved.sideColor]).toEqual(["#c86450", "#a05040"]);
+    expect("errors" in new Engine().loadMap(text)).toBe(false);
+  });
+});
+
 describe("Details panel for a block", () => {
+  it("shows the block's colour, changes it as one History step and takes it away again", () => {
+    const m = mount(withBlock());
+    m.details.show(m.doc(), { type: "prop", id: "x1" });
+    expect(m.f.colour.value).toBe("#c9c2ae");
+    m.edit(m.f.colour, "#c86450");
+    expect(m.commits).toHaveLength(1);
+    expect(m.doc().props.find((p) => p.id === "x1")?.sideColor).toBe("#a05040");
+    expect(m.f.statusLine.textContent).toBe(status.blockColourChanged);
+    m.edit(m.f.colour, "#c86450");
+    expect(m.commits).toHaveLength(1);
+    m.details.show(m.doc(), { type: "prop", id: "x1" });
+    expect(m.f.colour.value).toBe("#c86450");
+    m.f.plain.fire("click");
+    expect(m.commits).toHaveLength(2);
+    expect(m.doc().props.find((p) => p.id === "x1")?.color).toBeUndefined();
+    expect(m.f.statusLine.textContent).toBe(status.blockColourPlain);
+    m.f.plain.fire("click");
+    expect(m.commits).toHaveLength(2);
+    expect(m.f.statusLine.textContent).toBe(status.blockColourAlreadyPlain);
+  });
+
   function mount(doc: Document) {
     let current = doc;
     const commits: Document[] = [];
@@ -218,6 +287,8 @@ describe("Details panel for a block", () => {
       depth: new FakeField(),
       height: new FakeField(),
       rotation: new FakeField(),
+      colour: new FakeField(),
+      plain: new FakeButton(),
       del: new FakeButton(),
       error: new FakeNote(),
       statusLine: new FakeNote(),
@@ -229,6 +300,8 @@ describe("Details panel for a block", () => {
       depthField: f.depth,
       heightField: f.height,
       rotationField: f.rotation,
+      colourField: f.colour,
+      plainColourButton: f.plain,
       deleteButton: f.del,
       errorLine: f.error,
       statusLine: f.statusLine,

@@ -299,6 +299,8 @@ function start(): void {
     depthField: byId("block-depth") as unknown as FieldLike,
     heightField: byId("block-height") as unknown as FieldLike,
     rotationField: byId("block-rotation") as unknown as FieldLike,
+    colourField: byId("block-colour") as unknown as FieldLike,
+    plainColourButton: button("block-plain-colour"),
     deleteButton: button("block-delete"),
     errorLine: byId("block-error") as unknown as NoteLike,
     statusLine,
