@@ -1,8 +1,9 @@
 name: Pages
 
-# Builds the maker, both applications and the engine demo, and publishes
-# them as one static GitHub Pages site. Each app is built with base "./",
-# so it works under its own sub-folder.
+# Publishes the same site that `npm run build:site` makes locally: the
+# landing page at the root, with City Run, Room Finder and the maker in
+# their own sub-folders. Each is built with base "./", so the whole site
+# works under the repository's sub-path.
 
 on:
   push:
@@ -29,57 +30,19 @@ jobs:
           node-version: 24
 
       - name: Install
+        # The engine is installed too: the apps and the landing page import it.
         run: |
-          for dir in kit/engine kit/maker kit/demo apps/city-run apps/room-finder; do
+          for dir in kit/engine kit/maker apps/city-run apps/room-finder site; do
             npm ci --prefix "$dir" --no-audit --no-fund
           done
 
       - name: Build
-        # Vite looks for index.html in the folder it runs in, so each app
-        # is built from inside its own folder.
-        run: |
-          for dir in kit/maker kit/demo apps/city-run apps/room-finder; do
-            (cd "$dir" && npx vite build)
-          done
-
-      - name: Assemble site
-        run: |
-          mkdir -p _site
-          cp -r kit/maker/dist _site/maker
-          cp -r kit/demo/dist _site/demo
-          cp -r apps/city-run/dist _site/city-run
-          cp -r apps/room-finder/dist _site/room-finder
-          cat > _site/index.html <<'HTML'
-          <!doctype html>
-          <html lang="en">
-          <head>
-            <meta charset="utf-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1">
-            <title>Cartomancer</title>
-            <style>
-              body { font: 16px/1.5 system-ui, sans-serif; max-width: 40rem; margin: 3rem auto; padding: 0 1rem; color: #1a1a1a; background: #fafafa; }
-              h1 { margin-bottom: 0.25rem; }
-              ul { padding: 0; list-style: none; }
-              li { margin: 0.75rem 0; }
-              a { color: #0b57d0; font-weight: 600; }
-            </style>
-          </head>
-          <body>
-            <h1>Cartomancer</h1>
-            <p>A starter kit for maps with built-in navigation. Everything runs in your browser.</p>
-            <ul>
-              <li><a href="maker/">Map maker</a>: draw a map and try routes on it.</li>
-              <li><a href="city-run/">City Run</a>: the first example application.</li>
-              <li><a href="room-finder/">Room Finder</a>: an indoor guide for one floor.</li>
-              <li><a href="demo/">Engine demo</a>: click a place to get a route.</li>
-            </ul>
-          </body>
-          </html>
-          HTML
+        # The same one-command build that the site tests check locally.
+        run: npm run build:site
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: dist-site
 
   deploy:
     needs: build
