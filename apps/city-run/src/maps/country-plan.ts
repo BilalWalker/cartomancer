@@ -28,6 +28,24 @@ const VILLAGE: FrontageProfile = {
   ],
 };
 
+// A few cottages along the road, far apart, in stone, white and the village tones.
+const HAMLET: FrontageProfile = {
+  lot: [13, 19],
+  depth: [10, 14],
+  height: [4, 7],
+  gap: [12, 26],
+  setback: 5,
+  skip: 0.25,
+  split: 0.05,
+  houses: true,
+  colors: [
+    ["#e8e2d4", "#bdb4a2"],
+    ["#f7f3ea", "#cfc6b4"],
+    ["#f2b79a", "#cc8d70"],
+    ["#d9a48a", "#b27a60"],
+  ],
+};
+
 const MARKET: FrontageProfile = {
   lot: [18, 28],
   depth: [15, 20],
@@ -163,6 +181,14 @@ export const countryPlan: MapPlan = {
     { x: 1150, y: 1420, r: 120, profile: VILLAGE },
     { x: 1450, y: 1180, r: 60, profile: VILLAGE },
     { x: 160, y: 950, r: 60, profile: VILLAGE },
+    // Hamlets on the long empty stretches: the valley road west of Millbrook and on to
+    // Highmoor, the south road, the west and east lanes, and the pass.
+    { x: 600, y: 845, r: 60, profile: HAMLET },
+    { x: 1320, y: 668, r: 60, profile: HAMLET },
+    { x: 985, y: 1090, r: 60, profile: HAMLET },
+    { x: 760, y: 1378, r: 60, profile: HAMLET },
+    { x: 1815, y: 830, r: 70, profile: HAMLET },
+    { x: 1492, y: 410, r: 50, profile: HAMLET },
   ],
   parks: [{ id: "green", x: 950, y: 690, r: 20 }],
   woods: [
