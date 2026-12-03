@@ -133,9 +133,9 @@ export const kingsmerePlan: MapPlan = {
       width: SIDE,
       outerWidth: MAIN,
     }),
-    // The shore road and two streets out to the rim.
-    { id: "quay", name: "Long Quay", kind: "side", width: SIDE, points: [[330, 1410], [600, 1425], [860, 1405], [1040, 1400]] },
-    { id: "head", name: "Fishers Row", kind: "side", width: SIDE, points: [[1760, 1340], [1930, 1385], [2100, 1400], [2200, 1340]] },
+    // Two streets along the shore, south of Shore Avenue. Each leaves the avenue at one corner and comes back to it at the next.
+    { id: "quay", name: "Long Quay", kind: "side", width: SIDE, points: [SW, [330, 1410], [600, 1425], [860, 1405], [1040, 1400], S1] },
+    { id: "head", name: "Fishers Row", kind: "side", width: SIDE, points: [S3, [1760, 1340], [1930, 1385], [2100, 1400], [2200, 1340], SE] },
   ],
   places: [
     { id: "depot", name: "Depot Yard", category: "depot", x: 1180, y: 830 },
