@@ -50,6 +50,8 @@ export class Engine {
   private rerouteCount = 0;
   /** The road point the last new route was found from; forgotten with the rerouter. */
   private reroutedFrom: { x: number; y: number } | undefined;
+  /** Set when a route was lost to a no-way answer after the player left it: the road point that search started from. */
+  private routeLostFrom: { x: number; y: number } | undefined;
 
   /**
    * Optional tuning options, checked like `configure`. Options that are
@@ -80,7 +82,8 @@ export class Engine {
       this.rerouter = undefined;
       this.destination = undefined;
       this.rerouteCount = 0;
-      }
+      this.routeLostFrom = undefined;
+    }
     return result;
   }
 
@@ -139,6 +142,7 @@ export class Engine {
     this.progress = 0;
     this.rerouter = undefined;
     this.rerouteCount = 0;
+    this.routeLostFrom = undefined;
     this.destination = destination;
     if ("parts" in found) {
       this.route = found;
@@ -174,6 +178,8 @@ export class Engine {
       if (result.progress !== this.progress || this.remainingRoute === undefined) this.remainingRoute = result.remaining;
       this.progress = result.progress;
       this.rerouteIfLeft(this.map, this.lastPosition, timestampMs);
+    } else if (this.routeLostFrom !== undefined) {
+      this.lookAgainWhenMovedOn(this.map, this.lastPosition);
     }
     return undefined;
   }
@@ -198,6 +204,34 @@ export class Engine {
     if (!beyondMargin(near)) return near;
     const whole = advance(route, this.progress, position, Infinity);
     return beyondMargin(whole) ? near : whole;
+  }
+
+  /**
+   * A route lost because no way was found from where the player had strayed
+   * to (a road cut off from the destination, say) would stay lost for good:
+   * nothing is followed, so nothing asks again. Once the road point nearest
+   * the player has moved more than the margin from the one the last search
+   * started from, the way is looked for again. Found, it is the route, as
+   * after any other new route. Not found, the next search waits for the
+   * player to move on again, and the no-way answer is left as it was.
+   */
+  private lookAgainWhenMovedOn(map: EngineMap, position: Position): void {
+    if (this.routeLostFrom === undefined || this.destination === undefined) return;
+    const snapped = snapToRoad(map, position);
+    if (isNoUsableRoad(snapped)) return;
+    const moved = Math.hypot(snapped.x - this.routeLostFrom.x, snapped.y - this.routeLostFrom.y);
+    if (!(moved > this.options.rerouteMargin)) return;
+    this.routeLostFrom = { x: snapped.x, y: snapped.y };
+    const found = findRoute(map, position, this.destination, { turnCost: this.options.turnCost });
+    if (!("parts" in found)) return;
+    this.route = found;
+    this.remainingRoute = found;
+    this.lastNoWay = undefined;
+    this.progress = 0;
+    // The count rose when the route was lost; the route that comes back is the end of that same change.
+    this.routeLostFrom = undefined;
+    this.reroutedFrom = undefined;
+    this.rerouter?.reset();
   }
 
   /** Ask the rerouter whether the player has left the route; if so, find a new route. */
@@ -228,6 +262,8 @@ export class Engine {
       this.route = undefined;
       this.remainingRoute = undefined;
       this.lastNoWay = found;
+      // Where the search started: the way is looked for again once the player has moved on from here.
+      this.routeLostFrom = isNoUsableRoad(snapped) ? { x: position.x, y: position.y } : { x: snapped.x, y: snapped.y };
     }
   }
 
@@ -306,6 +342,7 @@ export class Engine {
     this.rerouter = undefined;
     this.destination = undefined;
     this.rerouteCount = 0;
+    this.routeLostFrom = undefined;
   }
 
   /**
