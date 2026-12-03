@@ -3,6 +3,7 @@
 import {
   aboutSummary,
   cannotLocateLine,
+  closedPassageLine,
   helpText,
   mapAlternative,
   mapName,
@@ -28,6 +29,7 @@ export const SHELL_IDS = {
   aboutSummary: "about-summary",
   oneFloor: "one-floor-line",
   cannotLocate: "cannot-locate-line",
+  closedPassage: "closed-passage-line",
   helpText: "help-text",
   mapAlternative: "map-alternative",
   error: "page-error",
@@ -53,6 +55,7 @@ export function fillShell(doc: ShellDocument): void {
   set(SHELL_IDS.aboutSummary, aboutSummary());
   set(SHELL_IDS.oneFloor, oneFloorLine());
   set(SHELL_IDS.cannotLocate, cannotLocateLine());
+  set(SHELL_IDS.closedPassage, closedPassageLine());
   set(SHELL_IDS.helpText, helpText());
   set(SHELL_IDS.mapAlternative, mapAlternative());
   for (const region of Object.keys(REGION_IDS) as (keyof typeof REGION_IDS)[]) {

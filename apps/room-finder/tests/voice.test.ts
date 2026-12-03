@@ -84,6 +84,8 @@ const everyLine: string[] = [
   voice.clearRouteLabel(),
   voice.routeCleared(),
   voice.kindLegendTitle(),
+  voice.closedPassageLabel(),
+  voice.closedPassageLine(),
   ...["exam", "service", "waiting", "office", "facilities"].map((kind) => voice.kindLabel(kind)),
 ];
 

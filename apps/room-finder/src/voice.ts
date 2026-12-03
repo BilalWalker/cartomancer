@@ -32,7 +32,12 @@ export function cannotLocateLine(): string {
   return "A browser cannot tell where you are indoors, so you say where you are.";
 }
 
-/** The title of the closed details element that holds the two facts above. */
+/** What the dark red bar on the plan is; said with the two facts above. */
+export function closedPassageLine(): string {
+  return "The dark red bar on the plan is a closed passage. Routes go round it.";
+}
+
+/** The title of the closed details element that holds the facts above. */
 export function aboutSummary(): string {
   return "About this guide";
 }
@@ -254,6 +259,11 @@ export function kindLegendTitle(): string {
   return "Room kinds";
 }
 
+/** The name of the closed passage in the legend, next to its colour. */
+export function closedPassageLabel(): string {
+  return "Closed passage";
+}
+
 // Map, regions and clearing.
 
 /** The accessible name of the floor plan canvas. */
@@ -347,4 +357,6 @@ export const VOICE_PHRASES: readonly string[] = [
   "Waiting area",
   "Staff office",
   "Room kinds",
+  "Closed passage",
+  "The dark red bar on the plan is a closed passage.",
 ];

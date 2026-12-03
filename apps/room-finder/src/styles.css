@@ -290,6 +290,21 @@ label {
   gap: 6px;
 }
 
+#closed-passage-key {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 0;
+  font-weight: normal;
+}
+
+.closed-passage-swatch {
+  display: inline-block;
+  width: 16px;
+  height: 8px;
+  border-radius: 4px;
+}
+
 .kind-swatch {
   display: inline-block;
   width: 16px;

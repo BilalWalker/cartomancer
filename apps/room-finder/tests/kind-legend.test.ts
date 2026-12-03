@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { createChooserView, type ChooserDocument, type ChooserNode } from "../src/chooser/chooser-view.js";
 import { renderKindLegend, kindVariableName, type LegendDocument, type LegendNode } from "../src/kind-legend.js";
-import { ROOM_KINDS, kindFills } from "../src/palette.js";
+import { ROOM_KINDS, kindFills, palette } from "../src/palette.js";
 import { applyKindFills, kindVariables } from "../src/theme.js";
 import { clinicLayout } from "../src/map/clinic-layout.js";
 import * as voice from "../src/voice.js";
@@ -80,6 +80,26 @@ describe("Kind_Legend", () => {
       expect(swatch.attributes.get("style")).toContain(`var(${kindVariableName(kind)})`);
       expect(vars[kindVariableName(kind)]).toBe(kindFills[kind]);
     });
+  });
+});
+
+describe("closed passage in the legend", () => {
+  it("names the dark red bar of the plan in text, with its colour beside it", () => {
+    const container = new FakeNode("div");
+    renderKindLegend(doc, container);
+    const key = container.children.find((c) => c.id === "closed-passage-key")!;
+    expect(key).toBeDefined();
+    expect(key.find("span").some((s) => s.textContent === voice.closedPassageLabel())).toBe(true);
+    const bar = key.find("span").find((s) => s.className === "closed-passage-swatch")!;
+    expect(bar.attributes.get("aria-hidden")).toBe("true");
+    expect(bar.attributes.get("style")).toContain(palette.colors.blockedRoad!);
+    // It is not a Room kind: the list of kinds still has five rows.
+    expect(container.find("li")).toHaveLength(ROOM_KINDS.length);
+  });
+
+  it("is explained with the facts about the guide", () => {
+    expect(voice.closedPassageLine()).toContain("closed passage");
+    expect(voice.closedPassageLine()).toContain("go round it");
   });
 });
 

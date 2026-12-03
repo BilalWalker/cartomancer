@@ -2,8 +2,8 @@
 // kind. Each row is a colour swatch and the kind name as text, so colour is
 // never the only sign. The swatch is decoration (aria-hidden); its colour
 // comes from the CSS custom property `--kind-<kind>` set from the palette.
-import { ROOM_KINDS } from "./palette.js";
-import { kindLabel, kindLegendTitle } from "./voice.js";
+import { palette, ROOM_KINDS } from "./palette.js";
+import { closedPassageLabel, kindLabel, kindLegendTitle } from "./voice.js";
 
 export interface LegendNode {
   textContent: string | null;
@@ -42,5 +42,16 @@ export function renderKindLegend(doc: LegendDocument, container: LegendNode): vo
     item.append(swatch, name);
     list.append(item);
   }
-  container.replaceChildren(title, list);
+  // The closed passage is not a Room kind, so it is a line of its own under
+  // the list: the colour of the bar on the plan and its name as text.
+  const closed = doc.createElement("p");
+  closed.id = "closed-passage-key";
+  const bar = doc.createElement("span");
+  bar.className = "closed-passage-swatch";
+  bar.setAttribute("aria-hidden", "true");
+  bar.setAttribute("style", `background: ${palette.colors.blockedRoad ?? ""}`);
+  const closedName = doc.createElement("span");
+  closedName.textContent = closedPassageLabel();
+  closed.append(bar, closedName);
+  container.replaceChildren(title, list, closed);
 }
