@@ -1,4 +1,4 @@
-import type { PageVoice } from "./page-voice.js";
+import type { BoxKey, CardKey, MapKey, PageVoice } from "./page-voice.js";
 
 /** The id of the section the skip link moves focus to. */
 export const SKIP_TARGET_ID = "block-the-road";
@@ -35,6 +35,38 @@ export interface ShellButton {
   label: string;
 }
 
+/** Ids of the Sections below the three views. */
+export const MAPS_ID = "four-maps";
+export const CARDS_ID = "built-on-the-kit";
+export const BOX_ID = "in-the-box";
+
+/** The four maps of City Run, in the order the page shows them: the key, and the map's id in the address. */
+export const MAP_CARDS: readonly { key: MapKey; mapId: string }[] = [
+  { key: "town", mapId: "town" },
+  { key: "harbour", mapId: "harbour" },
+  { key: "twin", mapId: "twin" },
+  { key: "country", mapId: "country" },
+];
+
+/** The three things built on the kit: the key, where its card leads and its picture. */
+export const TOOL_CARDS: readonly { key: CardKey; target: keyof typeof BUTTON_TARGETS; picture: string }[] = [
+  { key: "cityRun", target: "play", picture: "tool-city-run" },
+  { key: "roomFinder", target: "room", picture: "tool-room-finder" },
+  { key: "maker", target: "draw", picture: "tool-maker" },
+];
+
+/** What is in the box, in the order the page lists it. */
+export const BOX_ITEMS: readonly BoxKey[] = ["engine", "views", "maker", "generators", "agent"];
+
+/** Where the pictures of the page are, and the size in pixels of a map picture and of a tool picture. */
+export const PICTURE_FOLDER = "./pictures/";
+export const MAP_PICTURE_SIZE = { width: 696, height: 360 } as const;
+export const TOOL_PICTURE_SIZE = { width: 768, height: 397 } as const;
+
+function picture(name: string, alt: string, size: { width: number; height: number }): string {
+  return `<img class="card-picture" src="${PICTURE_FOLDER}${name}.jpg" alt="${escapeHtml(alt)}" width="${size.width}" height="${size.height}" loading="lazy" decoding="async" />`;
+}
+
 /** The three buttons, in the order the page shows them. */
 export function shellButtons(voice: PageVoice): ShellButton[] {
   return [
@@ -61,6 +93,23 @@ export function renderShell(voice: PageVoice): string {
   const buttons = shellButtons(voice)
     .map((b) => `<a class="button" data-button="${b.key}" href="${b.href}">${escapeHtml(b.label)}</a>`)
     .join("");
+  const maps = MAP_CARDS.map(
+    (card) =>
+      `<li class="card"><a class="card-link" data-map="${card.mapId}" href="${BUTTON_TARGETS.play}?map=${card.mapId}">` +
+      picture(`map-${card.mapId}`, voice.mapAlt(card.key), MAP_PICTURE_SIZE) +
+      `<span class="card-name">${escapeHtml(voice.mapName(card.key))}</span></a>` +
+      `<p class="card-text">${escapeHtml(voice.mapSentence(card.key))}</p></li>`,
+  ).join("");
+  const tools = TOOL_CARDS.map(
+    (card) =>
+      `<li class="card"><a class="card-link" data-card="${card.key}" href="${BUTTON_TARGETS[card.target]}">` +
+      picture(card.picture, voice.cardAlt(card.key), TOOL_PICTURE_SIZE) +
+      `<span class="card-name">${escapeHtml(voice.cardName(card.key))}</span></a>` +
+      `<p class="card-text">${escapeHtml(voice.cardSentence(card.key))}</p></li>`,
+  ).join("");
+  const box = BOX_ITEMS.map(
+    (item) => `<div class="box-item"><dt>${escapeHtml(voice.boxName(item))}</dt><dd>${escapeHtml(voice.boxSentence(item))}</dd></div>`,
+  ).join("");
   return [
     `<a class="skip-link" href="#${SKIP_TARGET_ID}">${escapeHtml(voice.skipLinkLabel())}</a>`,
     `<header class="site-header">${escapeHtml(voice.siteName())}</header>`,
@@ -84,6 +133,19 @@ export function renderShell(voice: PageVoice): string {
     `</section>`,
     `<section id="${SKIP_TARGET_ID}" tabindex="-1"></section>`,
     `<section id="${THREE_VIEWS_ID}"></section>`,
+    `<section id="${MAPS_ID}">`,
+    `<h2>${escapeHtml(voice.mapsHeading())}</h2>`,
+    `<ul class="card-grid">${maps}</ul>`,
+    `</section>`,
+    `<section id="${CARDS_ID}">`,
+    `<h2>${escapeHtml(voice.cardsHeading())}</h2>`,
+    `<ul class="card-grid card-grid-three">${tools}</ul>`,
+    `</section>`,
+    `<section id="${BOX_ID}">`,
+    `<h2>${escapeHtml(voice.boxHeading())}</h2>`,
+    `<dl class="box-list">${box}</dl>`,
+    `</section>`,
     `</main>`,
+    `<footer class="site-footer"><p>${escapeHtml(voice.footerCredits())}</p></footer>`,
   ].join("");
 }

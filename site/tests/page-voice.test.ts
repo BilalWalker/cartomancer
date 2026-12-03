@@ -2,13 +2,15 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { pageVoice, type CardKey, type ViewKey } from "../src/core/page-voice.js";
+import { pageVoice, type BoxKey, type CardKey, type MapKey, type ViewKey } from "../src/core/page-voice.js";
 
 const siteRoot = fileURLToPath(new URL("..", import.meta.url));
 const SKIP = new Set(["node_modules", "dist", "test-results", "playwright-report", "generated"]);
 const VOICE_FILE = "src/core/page-voice.ts";
 const VIEWS: ViewKey[] = ["minimap", "flat", "tilted"];
-const CARDS: CardKey[] = ["cityRun", "roomFinder"];
+const CARDS: CardKey[] = ["cityRun", "roomFinder", "maker"];
+const MAPS: MapKey[] = ["town", "harbour", "twin", "country"];
+const BOX: BoxKey[] = ["engine", "views", "maker", "generators", "agent"];
 const SAMPLE_PLACE = "x";
 
 function walk(dir: string): string[] {
@@ -42,6 +44,9 @@ function entries(): Array<{ name: string; text: string }> {
     { name: "openButtonLabel", text: pageVoice.openButtonLabel(SAMPLE_PLACE) },
     { name: "threeViewsHeading", text: pageVoice.threeViewsHeading() },
     { name: "threeViewNoWay", text: pageVoice.threeViewNoWay() },
+    { name: "mapsHeading", text: pageVoice.mapsHeading() },
+    { name: "cardsHeading", text: pageVoice.cardsHeading() },
+    { name: "boxHeading", text: pageVoice.boxHeading() },
     { name: "footerCredits", text: pageVoice.footerCredits() },
     { name: "skipLinkLabel", text: pageVoice.skipLinkLabel() },
     { name: "heroPlayLabel", text: pageVoice.heroPlayLabel() },
@@ -61,6 +66,15 @@ function entries(): Array<{ name: string; text: string }> {
     list.push({ name: `cardName(${card})`, text: pageVoice.cardName(card) });
     list.push({ name: `cardSentence(${card})`, text: pageVoice.cardSentence(card) });
     list.push({ name: `cardAlt(${card})`, text: pageVoice.cardAlt(card) });
+  }
+  for (const map of MAPS) {
+    list.push({ name: `mapName(${map})`, text: pageVoice.mapName(map) });
+    list.push({ name: `mapSentence(${map})`, text: pageVoice.mapSentence(map) });
+    list.push({ name: `mapAlt(${map})`, text: pageVoice.mapAlt(map) });
+  }
+  for (const item of BOX) {
+    list.push({ name: `boxName(${item})`, text: pageVoice.boxName(item) });
+    list.push({ name: `boxSentence(${item})`, text: pageVoice.boxSentence(item) });
   }
   return list;
 }
@@ -122,6 +136,35 @@ describe("Page_Voice limits", () => {
       const alt = pageVoice.cardAlt(card);
       expect(alt.length).toBeGreaterThanOrEqual(1);
       expect(alt.length).toBeLessThanOrEqual(150);
+    }
+  });
+
+  it("keeps each map card to a name, one sentence of at most 140 characters and a picture text of at most 150", () => {
+    for (const map of MAPS) {
+      expect(pageVoice.mapName(map).length).toBeGreaterThan(0);
+      const sentence = pageVoice.mapSentence(map);
+      expect(sentence.length, map).toBeLessThanOrEqual(140);
+      expect(sentence.match(/[.!?](\s|$)/g)?.length, `map ${map} is not one sentence`).toBe(1);
+      const alt = pageVoice.mapAlt(map);
+      expect(alt.length, map).toBeGreaterThanOrEqual(1);
+      expect(alt.length, map).toBeLessThanOrEqual(150);
+    }
+    expect(new Set(MAPS.map((map) => pageVoice.mapName(map))).size).toBe(MAPS.length);
+  });
+
+  it("keeps each thing in the box to a name and one sentence of at most 160 characters", () => {
+    for (const item of BOX) {
+      expect(pageVoice.boxName(item).length).toBeGreaterThan(0);
+      const sentence = pageVoice.boxSentence(item);
+      expect(sentence.length, item).toBeLessThanOrEqual(160);
+      expect(sentence.match(/[.!?](\s|$)/g)?.length, `box item ${item} is not one sentence`).toBe(1);
+    }
+  });
+
+  it("keeps the three section headings to 2 to 6 words", () => {
+    for (const heading of [pageVoice.mapsHeading(), pageVoice.cardsHeading(), pageVoice.boxHeading()]) {
+      expect(words(heading)).toBeGreaterThanOrEqual(2);
+      expect(words(heading)).toBeLessThanOrEqual(6);
     }
   });
 

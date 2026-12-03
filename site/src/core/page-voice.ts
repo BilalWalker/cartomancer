@@ -13,20 +13,62 @@ const VIEW_SENTENCES = {
 const CARD_NAMES = {
   cityRun: "City Run",
   roomFinder: "Room Finder",
+  maker: "Map maker",
 } as const;
 
 const CARD_SENTENCES = {
   cityRun: "A small town to drive around with the keyboard, with missions, a timer and a minimap.",
   roomFinder: "An indoor guide for one floor of a clinic: search a room and read the way in plain words.",
+  maker: "Draw streets, places, ground and buildings, try a route on them and save one map file.",
 } as const;
 
 const CARD_ALTS = {
   cityRun: "A tilted view of a small town with roads, raised buildings and a vehicle.",
   roomFinder: "A clinic floor plan with a route line from the entrance to a named room.",
+  maker: "The map maker with three streets lined with buildings and a park, and the same map tilted beside it.",
+} as const;
+
+const MAP_NAMES = {
+  town: "Island town",
+  harbour: "Harbour city",
+  twin: "Twin Shores",
+  country: "Highmoor valley",
+} as const;
+
+const MAP_SENTENCES = {
+  town: "A bent grid of named streets on an island, with a pier, parks and two small isles.",
+  harbour: "A dense centre, suburbs with pitched roofs, a coast highway, a marina and a causeway island.",
+  twin: "Two shores joined by a long raised bridge, with a four-leaf interchange where one highway passes over another.",
+  country: "A river valley with villages, hills, woods, a lake and trails between them.",
+} as const;
+
+const MAP_ALTS = {
+  town: "The island town seen from above at a tilt: a grid of streets with coloured buildings, a beach round it and the sea.",
+  harbour: "Harbour city seen from above at a tilt: a large island with a crowded centre, a ring highway and small islands.",
+  twin: "Twin Shores seen from above at a tilt: two islands with a bridge between them and a round interchange.",
+  country: "Highmoor valley seen from above at a tilt: green land with a winding river, a lake, hills and small villages.",
+} as const;
+
+const BOX_NAMES = {
+  engine: "The engine",
+  views: "Three views",
+  maker: "The map maker",
+  generators: "Generators",
+  agent: "A folder for your agent",
+} as const;
+
+const BOX_SENTENCES = {
+  engine: "Loads a map file, finds the quickest way, follows the player, finds a new way when they leave it and says what to do next in plain words.",
+  views: "A minimap, a full map and a tilted view with lit buildings, raised bridges and street names, all on a plain canvas.",
+  maker: "Curved roads, buildings along the streets in five styles, ground shapes, landmarks, names and speeds, with undo for every step.",
+  generators: "Smooth streets from a few points, junctions found for you, flyovers, and rows of buildings along any street.",
+  agent: "Steering files, hooks and a spec template, so an agent that opens the kit already knows the map file and the engine.",
 } as const;
 
 export type ViewKey = keyof typeof VIEW_NAMES;
 export type CardKey = keyof typeof CARD_NAMES;
+export type MapKey = keyof typeof MAP_NAMES;
+export type BoxKey = keyof typeof BOX_NAMES;
 
 export interface PageVoice {
   heroHeadline(): string;
@@ -49,6 +91,14 @@ export interface PageVoice {
   cardName(card: CardKey): string;
   cardSentence(card: CardKey): string;
   cardAlt(card: CardKey): string;
+  mapsHeading(): string;
+  mapName(map: MapKey): string;
+  mapSentence(map: MapKey): string;
+  mapAlt(map: MapKey): string;
+  cardsHeading(): string;
+  boxHeading(): string;
+  boxName(item: BoxKey): string;
+  boxSentence(item: BoxKey): string;
   footerCredits(): string;
   skipLinkLabel(): string;
   heroPlayLabel(): string;
@@ -84,6 +134,14 @@ export const pageVoice: PageVoice = {
   cardName: (card) => CARD_NAMES[card],
   cardSentence: (card) => CARD_SENTENCES[card],
   cardAlt: (card) => CARD_ALTS[card],
+  mapsHeading: () => "Four maps, one engine",
+  mapName: (map) => MAP_NAMES[map],
+  mapSentence: (map) => MAP_SENTENCES[map],
+  mapAlt: (map) => MAP_ALTS[map],
+  cardsHeading: () => "Three things built on the kit",
+  boxHeading: () => "What is in the box",
+  boxName: (item) => BOX_NAMES[item],
+  boxSentence: (item) => BOX_SENTENCES[item],
   footerCredits: () =>
     "Original maps and art, no real-world map data, no server and no account. Free to copy and change.",
   skipLinkLabel: () => "Skip to the street closure",

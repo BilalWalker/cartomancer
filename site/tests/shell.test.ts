@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { injectShell, SHELL_MARKER } from "../scripts/shell-plugin.js";
@@ -11,6 +11,22 @@ const read = (path: string): string => readFileSync(fileURLToPath(new URL(path, 
 const source = read("../index.html");
 const page = injectShell(source);
 const css = read("../src/styles.css");
+
+/** The width and height of a JPEG file, read from its frame header. */
+function jpegSize(path: string): [number, number] {
+  const bytes = readFileSync(path);
+  let i = 2;
+  while (i < bytes.length) {
+    if (bytes[i] !== 0xff) {
+      i += 1;
+      continue;
+    }
+    const marker = bytes[i + 1]!;
+    if (marker === 0xc0 || marker === 0xc2) return [bytes.readUInt16BE(i + 7), bytes.readUInt16BE(i + 5)];
+    i += 2 + bytes.readUInt16BE(i + 2);
+  }
+  return [0, 0];
+}
 
 /** Start tags and visible text of the page, in document order. */
 function sequence(html: string): string[] {
@@ -69,13 +85,77 @@ describe("page shell", () => {
   it("holds a list of Sections in main, each with its own id, the Hero holding canvas and band", () => {
     const main = page.slice(page.indexOf("<main>"), page.indexOf("</main>"));
     const ids = [...main.matchAll(/<section id="([^"]+)"/g)].map((m) => m[1]);
-    expect(ids).toEqual(["hero", "block-the-road", "three-views"]);
+    expect(ids).toEqual(["hero", "block-the-road", "three-views", "four-maps", "built-on-the-kit", "in-the-box"]);
     const hero = main.slice(main.indexOf('<section id="hero"'), main.indexOf('<section id="block-the-road"'));
     expect(hero).toContain('id="hero-canvas"');
     expect(hero).toContain('class="hero-band"');
     expect(hero.indexOf('id="hero-canvas"')).toBeLessThan(hero.indexOf('class="hero-band"'));
     for (const id of ["guidance-line", "actions"]) expect(hero).toContain(id);
     expect(hero.match(/class="button"/g)?.length).toBe(3);
+  });
+
+  it("shows the four maps as cards that open City Run on that map, each with a picture and its text", () => {
+    const section = page.slice(page.indexOf('<section id="four-maps"'), page.indexOf('<section id="built-on-the-kit"'));
+    expect(section).toContain(`<h2>${pageVoice.mapsHeading()}</h2>`);
+    const links = [...section.matchAll(/<a class="card-link" data-map="([^"]+)" href="([^"]+)">/g)].map((m) => [m[1], m[2]]);
+    expect(links).toEqual([
+      ["town", "./city-run/?map=town"],
+      ["harbour", "./city-run/?map=harbour"],
+      ["twin", "./city-run/?map=twin"],
+      ["country", "./city-run/?map=country"],
+    ]);
+    for (const key of ["town", "harbour", "twin", "country"] as const) {
+      expect(section).toContain(pageVoice.mapName(key));
+      expect(section).toContain(pageVoice.mapSentence(key));
+      expect(section).toContain(`src="./pictures/map-${key}.jpg" alt="${pageVoice.mapAlt(key)}"`);
+    }
+  });
+
+  it("shows the three things built on the kit as cards that lead where the three buttons lead", () => {
+    const section = page.slice(page.indexOf('<section id="built-on-the-kit"'), page.indexOf('<section id="in-the-box"'));
+    expect(section).toContain(`<h2>${pageVoice.cardsHeading()}</h2>`);
+    const links = [...section.matchAll(/<a class="card-link" data-card="([^"]+)" href="([^"]+)">/g)].map((m) => [m[1], m[2]]);
+    expect(links).toEqual([
+      ["cityRun", "./city-run/"],
+      ["roomFinder", "./room-finder/"],
+      ["maker", "./maker/"],
+    ]);
+    for (const key of ["cityRun", "roomFinder", "maker"] as const) {
+      expect(section).toContain(pageVoice.cardName(key));
+      expect(section).toContain(pageVoice.cardSentence(key));
+      expect(section).toContain(`alt="${pageVoice.cardAlt(key)}"`);
+    }
+  });
+
+  it("lists what is in the box as names with one sentence each, and ends with the footer", () => {
+    const section = page.slice(page.indexOf('<section id="in-the-box"'), page.indexOf("</main>"));
+    expect(section).toContain(`<h2>${pageVoice.boxHeading()}</h2>`);
+    expect(section.match(/<dt>/g)?.length).toBe(5);
+    for (const key of ["engine", "views", "maker", "generators", "agent"] as const) {
+      expect(section).toContain(`<dt>${pageVoice.boxName(key)}</dt><dd>${pageVoice.boxSentence(key)}</dd>`);
+    }
+    const footer = page.slice(page.indexOf("</main>"));
+    expect(footer).toContain(`<footer class="site-footer"><p>${pageVoice.footerCredits()}</p></footer>`);
+  });
+
+  it("gives every picture a text, its size and lazy loading, and ships a file for each", () => {
+    const pictures = [...page.matchAll(/<img class="card-picture" src="\.\/pictures\/([^"]+)" alt="([^"]+)" width="(\d+)" height="(\d+)" loading="lazy"/g)];
+    expect(pictures).toHaveLength(7);
+    for (const match of pictures) {
+      expect(match[2]!.length).toBeGreaterThan(10);
+      // The size written on the page is the size of the file.
+      expect([match[3], match[4]]).toEqual(match[1]!.startsWith("map-") ? ["696", "360"] : ["768", "397"]);
+      expect(jpegSize(fileURLToPath(new URL(`../public/pictures/${match[1]}`, import.meta.url)))).toEqual([Number(match[3]), Number(match[4])]);
+      expect(existsSync(fileURLToPath(new URL(`../public/pictures/${match[1]}`, import.meta.url))), match[1]).toBe(true);
+    }
+  });
+
+  it("lays the cards out one under the other on a phone and side by side on wider screens, without sideways scroll", () => {
+    expect(rule(".card-grid")).toMatch(/grid-template-columns:\s*minmax\(0, 1fr\)/);
+    expect(rule(".card")).toMatch(/min-width:\s*0/);
+    expect(rule(".card-picture")).toMatch(/width:\s*100%/);
+    expect(rule(".card-link")).toMatch(/min-height:\s*44px/);
+    expect(css).toMatch(/@media \(min-width: 600px\) \{\s*\.card-grid \{\s*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
   });
 
   it("has the landmarks, with the skip link first", () => {
