@@ -8,6 +8,9 @@
 import type { PropData } from "../types.js";
 import {
   PITCHED_ROOF_KIND,
+  SHADOW_DIRECTION,
+  SHADOW_LENGTH_FRACTION,
+  SUN_DIRECTION,
   roofRise,
   shadeColor,
   shadowOutline,
@@ -84,6 +87,24 @@ export const SETBACK_SHARE = 0.6;
 export const SETBACK_INSET_SHARE = 0.16;
 export const SETBACK_INSET_MIN = 1.2;
 
+/** The kinds of prop that stand up as trees when `trees` is on. */
+export const TREE_KINDS: readonly string[] = ["tree", "bush"];
+/** A standing tree is this many times its width high (a bush half of that). */
+export const TREE_HEIGHT_SHARE = 1.35;
+/** The crown starts this share of the height above the ground; the trunk is this share of the width thick. */
+export const CROWN_START_SHARE = 0.28;
+export const TRUNK_SHARE = 0.14;
+/** The greens a tree without a hex colour of its own is drawn in, chosen by its id. */
+export const TREE_GREENS: readonly (readonly [number, number, number])[] = [
+  [86, 138, 74],
+  [70, 120, 66],
+  [104, 148, 80],
+  [78, 128, 88],
+];
+export const TRUNK_COLOR: readonly [number, number, number] = [112, 88, 66];
+/** The sides of a crown's rings; few, so a wood of hundreds costs little. */
+const CROWN_SIDES = 7;
+
 /** The colour used when a colour is not written as `#rgb`, `#rrggbb` or `#rrggbbaa`. */
 export const MESH_FALLBACK_COLOR: readonly [number, number, number, number] = [184, 176, 156, 255];
 
@@ -128,6 +149,114 @@ export function setbackOf(corners: readonly Point[], height: number): { at: numb
   return { at, corners: insetRectangle(corners, Math.max(SETBACK_INSET_MIN, shorter * SETBACK_INSET_SHARE)) };
 }
 
+/** A small hash of a text, the same every time. */
+function hashOf(text: string): number {
+  let hash = 2166136261;
+  for (let k = 0; k < text.length; k++) hash = Math.imul(hash ^ text.charCodeAt(k), 16777619) >>> 0;
+  return hash;
+}
+
+/**
+ * A tree standing on its prop's middle: a four-sided trunk, then a crown of
+ * rings (wide low down, narrower up, to a point), each face lit by how much
+ * it faces the sun and the upper ones lighter. Returns its height; a prop
+ * with a size that is not finite and above 0 is left out (height 0).
+ */
+function standingTree(
+  prop: PropData,
+  vertex: (p: Point, h: number, c: readonly [number, number, number, number]) => void,
+): number {
+  const size = Math.min(prop.width, prop.height);
+  if (!TREE_KINDS.includes(prop.kind) || !(size > 0) || !Number.isFinite(size)) return 0;
+  if (!Number.isFinite(prop.x) || !Number.isFinite(prop.y)) return 0;
+  const hash = hashOf(prop.id);
+  const own = prop.color === undefined ? undefined : hexColorBytes(prop.color);
+  const pick = TREE_GREENS[hash % TREE_GREENS.length]!;
+  const green: readonly [number, number, number, number] = own ?? [pick[0], pick[1], pick[2], 255];
+  const bush = prop.kind === "bush";
+  const total = size * TREE_HEIGHT_SHARE * (bush ? 0.5 : 1) * (0.9 + (((hash >>> 8) & 255) / 255) * 0.2);
+  const crownLow = total * (bush ? 0.05 : CROWN_START_SHARE);
+  const radius = size / 2;
+  const at = (r: number, a: number): Point => ({ x: prop.x + r * Math.cos(a), y: prop.y + r * Math.sin(a) });
+  if (!bush) {
+    const t = (size * TRUNK_SHARE) / 2;
+    const trunk = [0, 1, 2, 3].map((i) => at(t, 0.4 + (i * Math.PI) / 2));
+    const top = crownLow + 0.5;
+    for (let i = 0; i < 4; i++) {
+      const a = trunk[i]!;
+      const b = trunk[(i + 1) % 4]!;
+      const c = scaled([TRUNK_COLOR[0], TRUNK_COLOR[1], TRUNK_COLOR[2], 255], 0.85 + 0.15 * (i % 2));
+      vertex(a, 0, c);
+      vertex(b, 0, c);
+      vertex(b, top, c);
+      vertex(a, 0, c);
+      vertex(b, top, c);
+      vertex(a, top, c);
+    }
+  }
+  // Rings from the bottom of the crown up: share of the radius, share of the crown's height.
+  const rings: readonly (readonly [number, number])[] = [
+    [0.55, 0],
+    [1, 0.32],
+    [0.85, 0.62],
+    [0.45, 0.88],
+  ];
+  const crown = total - crownLow;
+  const turn = ((hash >>> 16) & 255) / 255;
+  const made = rings.map(([r, h]) => ({
+    points: Array.from({ length: CROWN_SIDES }, (_, i) => at(radius * r, ((i + turn) / CROWN_SIDES) * 2 * Math.PI)),
+    h: crownLow + crown * h,
+  }));
+  const triangle = (a: Point, ah: number, b: Point, bh: number, c: Point, ch: number): void => {
+    const mx = (a.x + b.x + c.x) / 3 - prop.x;
+    const my = (a.y + b.y + c.y) / 3 - prop.y;
+    const l = Math.hypot(mx, my) || 1;
+    const up = ((ah + bh + ch) / 3 - crownLow) / (crown || 1);
+    const facing = (mx / l) * SUN_DIRECTION.x + (my / l) * SUN_DIRECTION.y;
+    const color = scaled(green, 0.78 + 0.2 * facing + 0.18 * up);
+    vertex(a, ah, color);
+    vertex(b, bh, color);
+    vertex(c, ch, color);
+  };
+  const centre = { x: prop.x, y: prop.y };
+  // The underside, then the bands between the rings, then the top to a point.
+  const first = made[0]!;
+  for (let i = 0; i < CROWN_SIDES; i++) {
+    triangle(centre, crownLow, first.points[i]!, first.h, first.points[(i + 1) % CROWN_SIDES]!, first.h);
+  }
+  for (let k = 0; k + 1 < made.length; k++) {
+    const lo = made[k]!;
+    const hi = made[k + 1]!;
+    for (let i = 0; i < CROWN_SIDES; i++) {
+      const j = (i + 1) % CROWN_SIDES;
+      triangle(lo.points[i]!, lo.h, lo.points[j]!, lo.h, hi.points[j]!, hi.h);
+      triangle(lo.points[i]!, lo.h, hi.points[j]!, hi.h, hi.points[i]!, hi.h);
+    }
+  }
+  const last = made[made.length - 1]!;
+  for (let i = 0; i < CROWN_SIDES; i++) {
+    triangle(last.points[i]!, last.h, last.points[(i + 1) % CROWN_SIDES]!, last.h, centre, total);
+  }
+  return total;
+}
+
+/**
+ * The shadow of a standing tree: its crown's round outline on the ground,
+ * moved towards `SHADOW_DIRECTION` as the shadows of the blocks are, by
+ * `SHADOW_LENGTH_FRACTION` of the height of the crown's middle.
+ */
+function treeShadow(prop: PropData, total: number, shadows: number[]): void {
+  const radius = Math.min(prop.width, prop.height) / 2;
+  const reach = SHADOW_LENGTH_FRACTION * total * 0.6;
+  const cx = prop.x + SHADOW_DIRECTION.x * reach;
+  const cy = prop.y + SHADOW_DIRECTION.y * reach;
+  for (let i = 0; i < CROWN_SIDES; i++) {
+    const a = (i / CROWN_SIDES) * 2 * Math.PI;
+    const b = ((i + 1) / CROWN_SIDES) * 2 * Math.PI;
+    shadows.push(cx, cy, 0, cx + radius * Math.cos(a), cy + radius * Math.sin(a), 0, cx + radius * Math.cos(b), cy + radius * Math.sin(b), 0);
+  }
+}
+
 /** A colour with its red, green and blue times `share`, at most 255 each; alpha kept. */
 function scaled(c: readonly [number, number, number, number], share: number): readonly [number, number, number, number] {
   const part = (v: number): number => Math.min(255, Math.round(v * share));
@@ -143,6 +272,7 @@ export function buildBlockMesh(
   blocks: readonly { prop: PropData; height: number }[],
   style: ResolvedStyle,
   detail: ResolvedBlockDetail,
+  trees: readonly PropData[] = [],
 ): BlockMesh {
   const positions: number[] = [];
   const colors: number[] = [];
@@ -423,6 +553,12 @@ export function buildBlockMesh(
     );
     if (detail.facades === true && height >= FACADE_FLOOR && corners.length === 4) {
       roofDetail(block.prop, corners, height, roofBytes, wallBytes, true);
+    }
+  }
+  if (detail.trees === true) {
+    for (const tree of trees) {
+      const total = standingTree(tree, vertex);
+      if (detail.shadow && total > 0) treeShadow(tree, total, shadows);
     }
   }
   return {

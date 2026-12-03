@@ -75,7 +75,7 @@ import {
   tiltedClipMatrix,
 } from "./tilted-projection.js";
 import type { BlockLayer, BlockLayerPart } from "./block-layer.js";
-import { buildBlockMesh } from "./block-mesh.js";
+import { buildBlockMesh, TREE_KINDS } from "./block-mesh.js";
 import { badSize, isViewError, notice, type Notice, type ViewError } from "./view-errors.js";
 import { buildSpatialIndex, computeVisibleSet, type SpatialIndex } from "./visible-set.js";
 
@@ -436,7 +436,7 @@ export class TiltedView {
           const h = blockHeightOf(prop, this.heightFactors);
           if (typeof h === "number") blocks.push({ prop, height: h });
         }
-        return buildBlockMesh(blocks, this.style, this.blockDetail);
+        return buildBlockMesh(blocks, this.style, this.blockDetail, this.map.props.filter((prop) => TREE_KINDS.includes(prop.kind)));
       },
       meshOwner: this.map,
       meshKey: `${this.mapVersion}|${this.styleVersion}`,
@@ -499,7 +499,9 @@ export class TiltedView {
     drawTiltedGroundAreas(canvas, this.map.groundAreas, view);
     notices.push(...drawTiltedBackgroundPicture(canvas, this.map.backgroundPicture, resolve, view));
     notices.push(...drawTiltedBlockedAreas(canvas, this.style, areas, view));
-    notices.push(...drawTiltedFlatProps(canvas, this.style, flat, view));
+    // A tree that the block layer stands up is not drawn flat as well.
+    const standing = this.blockLayer !== undefined && this.blockDetail.trees === true;
+    notices.push(...drawTiltedFlatProps(canvas, this.style, standing ? flat.filter((p) => !TREE_KINDS.includes(p.kind)) : flat, view));
     notices.push(...drawTiltedPictureProps(canvas, this.style, pictures, view, resolve));
     if (this.blockDetail.roadShapes === true) {
       notices.push(...drawTiltedRoadShapes(canvas, this.map, visible.roadIds, view, this.style, "outlines"));

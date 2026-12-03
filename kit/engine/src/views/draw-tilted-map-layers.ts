@@ -11,7 +11,7 @@ import type { PropData } from "../types.js";
 import { validateCamera } from "./camera.js";
 import { blockCover, blockDetailKey, drawRaisedBlocks, type RaisedBlock, type ResolvedBlockDetail } from "./block-drawing.js";
 import type { BlockLayer } from "./block-layer.js";
-import { buildBlockMesh } from "./block-mesh.js";
+import { buildBlockMesh, TREE_KINDS } from "./block-mesh.js";
 import { blockHeightOf, RAISED_KINDS } from "./block-height.js";
 import type { CanvasInterface } from "./canvas-interface.js";
 import type { DrawMapLayersInput } from "./draw-map-layers.js";
@@ -70,7 +70,7 @@ function blockPicture(canvas: CanvasInterface, input: DrawTiltedMapLayersInput):
         const height = blockHeightOf(prop, {});
         if (typeof height === "number") blocks.push({ prop, height });
       }
-      return buildBlockMesh(blocks, input.style, input.blockDetail);
+      return buildBlockMesh(blocks, input.style, input.blockDetail, input.map.props.filter((prop) => TREE_KINDS.includes(prop.kind)));
     },
     meshOwner: input.map,
     meshKey: `${input.blockMeshKey ?? ""}|${blockDetailKey(input.blockDetail)}`,
@@ -141,7 +141,9 @@ function belowGroup(canvas: CanvasInterface, input: DrawTiltedMapLayersInput): N
   mark("blockedAreas");
   notices.push(...drawTiltedBlockedAreas(canvas, style, areas, view));
   mark("flatProps");
-  notices.push(...drawTiltedFlatProps(canvas, style, flat, view));
+  // A tree that the block layer stands up is not drawn flat as well.
+  const standing = input.blockLayer !== undefined && input.blockDetail.trees === true;
+  notices.push(...drawTiltedFlatProps(canvas, style, standing ? flat.filter((p) => !TREE_KINDS.includes(p.kind)) : flat, view));
   notices.push(...drawTiltedPictureProps(canvas, style, pictures, view, resolve));
   const shapes = input.blockDetail.roadShapes === true;
   mark("roadOutlines");

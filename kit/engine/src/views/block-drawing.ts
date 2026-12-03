@@ -71,6 +71,14 @@ export interface BlockDetailOptions {
    * without a graphics card draws no more than before.
    */
   facades?: boolean;
+  /**
+   * Standing trees for the graphics card drawing (option `renderer`
+   * "webgl"). Off by default. `true` makes every prop of the kind "tree" or
+   * "bush" a trunk and a rounded crown lit by the sun, as high as about one
+   * and a third times its width. Canvas 2D drawing does not use it: there
+   * the prop stays a flat circle.
+   */
+  trees?: boolean;
 }
 
 /** The detail options with every field present; what `drawRaisedBlocks` takes. */
@@ -88,6 +96,8 @@ export interface ResolvedBlockDetail {
   roofs?: true;
   /** Present, and true, only when the caller asked for facades on the graphics card. */
   facades?: true;
+  /** Present, and true, only when the caller asked for standing trees on the graphics card. */
+  trees?: true;
 }
 
 export const DEFAULT_BLOCK_DETAIL: ResolvedBlockDetail = { windows: false, roofRim: false, shadow: false };
@@ -104,6 +114,7 @@ export function resolveBlockDetail(options: BlockDetailOptions | undefined): Res
   if (options?.shading === true) resolved.shading = true;
   if (options?.roofs === true) resolved.roofs = true;
   if (options?.facades === true) resolved.facades = true;
+  if (options?.trees === true) resolved.trees = true;
   return resolved;
 }
 
@@ -111,10 +122,10 @@ export function resolveBlockDetail(options: BlockDetailOptions | undefined): Res
  * A canonical string of the detail options for a cache key, for example
  * "w1r0s1", "w1r0s1o0" with the outline off, "w1r0s1p1" with roads as shapes,
  * "w1r0s1l1" with walls lit by the sun, "w1r0s1g1" with pitched roofs,
- * "w1r0s1f1" with facades.
+ * "w1r0s1f1" with facades, "w1r0s1t1" with standing trees.
  */
 export function blockDetailKey(detail: ResolvedBlockDetail): string {
-  return `w${detail.windows ? 1 : 0}r${detail.roofRim ? 1 : 0}s${detail.shadow ? 1 : 0}${detail.outline === false ? "o0" : ""}${detail.roadShapes === true ? "p1" : ""}${detail.shading === true ? "l1" : ""}${detail.roofs === true ? "g1" : ""}${detail.facades === true ? "f1" : ""}`;
+  return `w${detail.windows ? 1 : 0}r${detail.roofRim ? 1 : 0}s${detail.shadow ? 1 : 0}${detail.outline === false ? "o0" : ""}${detail.roadShapes === true ? "p1" : ""}${detail.shading === true ? "l1" : ""}${detail.roofs === true ? "g1" : ""}${detail.facades === true ? "f1" : ""}${detail.trees === true ? "t1" : ""}`;
 }
 
 /** One block ready to draw: the prop it came from, its ground point and its height. */
