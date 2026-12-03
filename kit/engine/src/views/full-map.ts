@@ -188,10 +188,19 @@ function checkSize(width: number, height: number): ViewError | undefined {
   return probe("viewport width", width) ?? probe("viewport height", height);
 }
 
+/**
+ * The refusal of a pan or zoom whose pointer is on or above the horizon.
+ * It is read by the person at the map, so for a pointer in the sky it says
+ * what to do and leaves out the name of the projection's input. Any other
+ * refusal keeps its own sentence, with the same advice after it.
+ */
 function anchorError(error: ViewError): ViewError {
+  if (error.field !== "screen row") {
+    return { ...error, message: `${error.message} The tilted map was not moved: point at the ground, below the horizon.` };
+  }
   return {
     ...error,
-    message: `${error.message} The tilted map was not moved: point at the ground, below the horizon.`,
+    message: "Point at the ground, below the horizon. There is no map in the sky, so the tilted map was not moved.",
   };
 }
 
