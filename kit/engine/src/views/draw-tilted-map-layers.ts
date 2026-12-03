@@ -16,6 +16,7 @@ import type { DrawMapLayersInput } from "./draw-map-layers.js";
 import { elevationAt } from "./elevation.js";
 import { createPictureResolver, pictureRefOfKind } from "./image-lookup.js";
 import { drawPlaceLabels } from "./layers-places.js";
+import { drawRoadLabels } from "./road-labels.js";
 import { drawTiltedBackgroundPicture, drawTiltedPictureProps } from "./tilted-pictures.js";
 import {
   drawTiltedBlockedAreas,
@@ -152,6 +153,13 @@ function aboveGroup(canvas: CanvasInterface, input: DrawTiltedMapLayersInput): N
   notices.push(...drawTiltedPlaceMarkers(canvas, style, places, viewOf(input), input.map));
   canvas.restore();
   mark("placeLabels");
+  if (input.roadLabels === true) {
+    notices.push(
+      ...drawRoadLabels(canvas, map, style, camera, (point) =>
+        projectTilted(point, elevationAt(input.map, point), input.tiltAngleDegrees, camera),
+      ),
+    );
+  }
   notices.push(
     ...drawPlaceLabels(canvas, style, places, camera, destinationPlaceId, undefined, (point) =>
       projectTilted(point, elevationAt(input.map, point), input.tiltAngleDegrees, camera),

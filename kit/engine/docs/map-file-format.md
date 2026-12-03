@@ -60,6 +60,7 @@ water. Routing, distances and the flat views do not change.
 | `kind`       | text    | One of `main`, `side`, `footpath`, `corridor`.              |
 | `oneWay`     | boolean | Optional. When `true`, travel is allowed only from `fromNodeId` to `toNodeId`. |
 | `centerLine` | text    | Optional. A CSS colour; a thin line in it is drawn along the middle of the road. |
+| `name`       | text    | Optional. Not empty. The name of the street; roads of one name that follow one another are one street, and the full map and the tilted view write the name along it. |
 | `speed`      | number  | Optional. Finite and greater than 0; 1 is an ordinary road. With it the route finder looks for the quickest way: a road counts as its length divided by its speed. |
 
 A road that crosses a blocked area is not used for routes. The engine reports

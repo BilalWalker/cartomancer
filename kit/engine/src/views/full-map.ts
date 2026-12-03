@@ -940,6 +940,7 @@ export class FullMap {
         destinationPlaceId: state.destinationPlaceId,
         images: this.images,
         playerMarker: this.playerMarker,
+        roadLabels: true,
         tiltAngleDegrees,
         blockDetail,
       },
@@ -979,6 +980,7 @@ export class FullMap {
         destinationPlaceId: state.destinationPlaceId,
         images: this.images,
         playerMarker: this.playerMarker,
+        roadLabels: true,
       },
       this.cache,
       {

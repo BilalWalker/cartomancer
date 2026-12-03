@@ -35,7 +35,7 @@ export type ImportResult =
 const FILE_FIELDS: Record<string, readonly string[]> = {
   file: ["formatVersion", "nodes", "roads", "places", "blockedAreas", "props", "groundAreas", "backgroundPicture", "style"],
   nodes: ["id", "x", "y", "elevation"],
-  roads: ["id", "fromNodeId", "toNodeId", "width", "kind", "oneWay", "centerLine", "speed"],
+  roads: ["id", "fromNodeId", "toNodeId", "width", "kind", "oneWay", "centerLine", "speed", "name"],
   places: ["id", "name", "category", "x", "y", "icon", "color"],
   blockedAreas: ["id", "kind", "polygon"],
   props: ["id", "kind", "x", "y", "width", "height", "rotationDegrees", "blockHeight", "color", "sideColor"],

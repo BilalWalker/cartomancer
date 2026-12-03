@@ -7,7 +7,7 @@
 // screen coordinates (CSS pixels), so they are drawn outside that transform.
 
 import type { EngineMap, Position, Route } from "../types.js";
-import { validateCamera, type Camera } from "./camera.js";
+import { validateCamera, worldToScreen, type Camera } from "./camera.js";
 import type { CanvasInterface } from "./canvas-interface.js";
 import { createPictureResolver, type ImageLookup } from "./image-lookup.js";
 import {
@@ -19,6 +19,7 @@ import {
   type WorldRegion,
 } from "./layers-areas.js";
 import { drawPlaceLabels, drawPlaceMarkers } from "./layers-places.js";
+import { drawRoadLabels } from "./road-labels.js";
 import {
   drawBlockedRoadMarks,
   drawRoadFills,
@@ -64,6 +65,8 @@ export interface DrawMapLayersInput {
   playerMarker?: PlayerMarker;
   /** Called just before each layer is drawn; tests use it to split the call log by layer. */
   onLayer?: (layer: LayerName) => void;
+  /** Write the names of named streets along them. Off by default (a minimap is too small for them). */
+  roadLabels?: boolean;
 }
 
 function applyCameraTransform(canvas: CanvasInterface, camera: Camera): void {
@@ -144,6 +147,9 @@ function aboveGroup(canvas: CanvasInterface, input: DrawMapLayersInput): Notice[
   notices.push(...drawPlaceMarkers(canvas, style, places, camera));
   canvas.restore();
   mark("placeLabels");
+  if (input.roadLabels === true) {
+    notices.push(...drawRoadLabels(canvas, map, style, camera, (point) => worldToScreen(camera, point)));
+  }
   notices.push(...drawPlaceLabels(canvas, style, places, camera, destinationPlaceId));
   return notices;
 }

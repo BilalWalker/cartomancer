@@ -31,6 +31,7 @@ import {
   type ImageLookup,
 } from "./image-lookup.js";
 import { drawPlaceLabels } from "./layers-places.js";
+import { drawRoadLabels } from "./road-labels.js";
 import {
   ROUTE_LINE_MAX_WIDTH_PX,
   ROUTE_LINE_MIN_WIDTH_PX,
@@ -454,6 +455,11 @@ export class TiltedView {
     );
     canvas.restore();
 
+    notices.push(
+      ...drawRoadLabels(canvas, this.map, this.style, camera, (point) =>
+        projectTilted(point, elevationAt(this.map, point), this.tiltDegrees, camera),
+      ),
+    );
     notices.push(
       ...drawPlaceLabels(
         canvas,

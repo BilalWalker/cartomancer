@@ -26,6 +26,7 @@ function toFile(map: EngineMap): MapFile {
       ...(r.oneWay !== undefined ? { oneWay: r.oneWay } : {}),
       ...(r.centerLine !== undefined ? { centerLine: r.centerLine } : {}),
       ...(r.speed !== undefined ? { speed: r.speed } : {}),
+      ...(r.name !== undefined ? { name: r.name } : {}),
     })),
     places: map.places.map((p) => ({
       id: p.id,

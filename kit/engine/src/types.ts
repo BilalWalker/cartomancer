@@ -26,6 +26,12 @@ export interface RoadData {
   /** Optional: a CSS colour. A thin line in this colour is drawn along the middle of the road. */
   centerLine?: string;
   /**
+   * Optional: the name of the street this road is part of. Roads of one name
+   * that follow one another are one street, and the views write the name
+   * along it.
+   */
+  name?: string;
+  /**
    * Optional: how fast the road is, as a number above 0. 1 (or no field) is
    * an ordinary road, 2 a road twice as fast. The route finder then looks
    * for the quickest way, not the shortest: a road counts as its length

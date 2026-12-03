@@ -156,7 +156,7 @@ export function checkRoads(
         errors.push(outOfRange("speed", "a finite number above 0", item));
       }
     }
-    for (const field of ["centerLine"]) {
+    for (const field of ["centerLine", "name"]) {
       const value = entry[field];
       if (value !== undefined && (typeof value !== "string" || value === "")) {
         errors.push(wrongType(field, "a non-empty text", item));
