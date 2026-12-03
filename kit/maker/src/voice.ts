@@ -778,6 +778,8 @@ export const designer = {
   styleOfList: "A building in the style of the Buildings list",
   presetGroup: "Ready-made",
   mineGroup: "My buildings",
+  insetColumn: "Step in by",
+  heightColumn: "Height",
   tierInset: (n: number): string => `Tier ${n}: step in by`,
   tierHeight: (n: number): string => `Tier ${n}: height`,
   removeTier: (n: number): string => `Remove tier ${n}`,

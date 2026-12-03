@@ -31,6 +31,7 @@ import { domRowFactory, mountProblemsPanel } from "./ui/problems-panel.js";
 import type { ListLike, RowFactoryDocument } from "./ui/problems-panel.js";
 import { mountAutosavePanel, readKept } from "./ui/autosave-panel.js";
 import { mountDesigner } from "./ui/designer.js";
+import { mountDock } from "./ui/dock.js";
 import { browserStorage } from "./ui/storage.js";
 import { mountFirstVisitHint, mountHelpPanel } from "./ui/help-panel.js";
 import type { HelpBodyLike, HelpDocument } from "./ui/help-panel.js";
@@ -59,6 +60,14 @@ function start(): void {
   const root = document.documentElement;
   applyTheme(root);
   applyPageText(document as unknown as TextRoot);
+  // The docked panels fold by their header.
+  mountDock(
+    document,
+    ["designer", "try-it", "details", "problems", "save-panel"].map((id) => {
+      const section = byId(id);
+      return { section, header: section.querySelector("h2") as HTMLElement };
+    }),
+  );
 
   const note = byId("narrow-note");
   const tabs: Record<PageView, TabTarget> = { draw: byId("tab-draw"), try: byId("tab-try") };

@@ -148,6 +148,18 @@ export function mountDesigner(deps: DesignerDeps): Designer {
   };
   const showTiers = (tiers: readonly { inset: number; height: number }[]): void => {
     deps.tiers.textContent = "";
+    if (tiers.length > 0) {
+      // The columns' names, once above the rows.
+      const head = deps.page.createElement("div");
+      head.className = "designer-tier-head";
+      head.setAttribute("aria-hidden", "true");
+      for (const text of [say.insetColumn, say.heightColumn]) {
+        const cell = deps.page.createElement("span");
+        cell.textContent = text;
+        head.appendChild(cell);
+      }
+      deps.tiers.appendChild(head);
+    }
     tiers.forEach((t, i) => deps.tiers.appendChild(tierRow(i, t.inset, t.height)));
     deps.addTier.disabled = tiers.length >= MAX_BUILDING_TIERS;
   };
