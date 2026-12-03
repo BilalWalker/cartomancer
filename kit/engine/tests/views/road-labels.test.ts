@@ -11,6 +11,7 @@ import {
   namedStreets,
   placeRoadLabels,
   ROAD_LABEL_REPEAT_PX,
+  ROAD_LABEL_SPOT_STEP,
   type NamedStreet,
 } from "../../src/views/road-labels.js";
 import { DEFAULT_STYLE } from "../../src/views/style.js";
@@ -169,11 +170,79 @@ describe("where street names go", () => {
     expect(placeRoadLabels([first, far], flat, VIEW, wide).map((l) => l.name)).toEqual(["Mill Road", "Quay Lane"]);
   });
 
-  it("skips the points of a street that cannot be put on the screen", () => {
+  it("skips the spots of a street that cannot be put on the screen, and takes one that can", () => {
     const project = (p: { x: number; y: number }) => (p.x < 0 ? { kind: "view-error" as const, message: "behind" } : p);
     const labels = placeRoadLabels([street("Mill Road", [[-500, 300], [100, 300], [500, 300]])], project as never, VIEW, wide);
     expect(labels).toHaveLength(1);
-    expect(labels[0]!.x).toBe(300);
+    // The street's middle is at x = 0, where the name's first half cannot be placed. The name
+    // stands on another of the street's spots, a whole number of steps from the middle.
+    expect(labels[0]!.x).toBeGreaterThan(27);
+    expect((labels[0]!.x / ROAD_LABEL_SPOT_STEP) % 1).toBeCloseTo(0, 9);
+  });
+
+  it("keeps a name on its spot of the street when the view moves, turns or zooms", () => {
+    // The view as a function of the map: a shift, a turn and a zoom. The street is long, so the
+    // name has many spots; where it stands on the map must not depend on the view.
+    const long = street("Mill Road", [[0, 0], [400, 60], [900, 40], [1500, 200]]);
+    const viewOf = (dx: number, dy: number, turn: number, zoom: number) => {
+      const cos = Math.cos(turn);
+      const sin = Math.sin(turn);
+      const to = (p: { x: number; y: number }) => ({
+        x: 400 + ((p.x - dx) * cos - (p.y - dy) * sin) * zoom,
+        y: 300 + ((p.x - dx) * sin + (p.y - dy) * cos) * zoom,
+      });
+      const back = (s: { x: number; y: number }) => {
+        const ux = (s.x - 400) / zoom;
+        const uy = (s.y - 300) / zoom;
+        return { x: dx + ux * cos + uy * sin, y: dy - ux * sin + uy * cos };
+      };
+      return { to, back };
+    };
+    const onMap = (dx: number, dy: number, turn: number, zoom: number): string[] => {
+      const view = viewOf(dx, dy, turn, zoom);
+      return placeRoadLabels([long], view.to, VIEW, wide).map((l) => {
+        const p = view.back(l);
+        return `${Math.round(p.x)},${Math.round(p.y)}`;
+      });
+    };
+    const first = onMap(700, 80, 0, 1);
+    expect(first.length).toBeGreaterThan(0);
+    // A small move or turn: every name still shown is on a spot it had before.
+    for (const [dx, dy, turn] of [[703, 80, 0], [712, 84, 0], [700, 80, 0.05], [690, 70, -0.1]] as const) {
+      const now = onMap(dx, dy, turn, 1);
+      expect(now.length).toBeGreaterThan(0);
+      for (const spot of now) expect(first, `${dx} ${dy} ${turn}`).toContain(spot);
+    }
+    // Any view at all: a name is on one of the street's fixed spots (a whole number of steps
+    // along the street from its middle), never between two.
+    const lengths = [0, Math.hypot(400, 60), 0, 0];
+    lengths[2] = lengths[1]! + Math.hypot(500, 20);
+    lengths[3] = lengths[2]! + Math.hypot(600, 160);
+    const total = lengths[3]!;
+    const alongOf = (p: { x: number; y: number }): number => {
+      let best = Infinity;
+      let at = 0;
+      for (let i = 1; i < long.points.length; i++) {
+        const a = long.points[i - 1]!;
+        const b = long.points[i]!;
+        const span = lengths[i]! - lengths[i - 1]!;
+        const t = Math.min(1, Math.max(0, ((p.x - a.x) * (b.x - a.x) + (p.y - a.y) * (b.y - a.y)) / (span * span)));
+        const d = Math.hypot(p.x - (a.x + (b.x - a.x) * t), p.y - (a.y + (b.y - a.y) * t));
+        if (d < best) {
+          best = d;
+          at = lengths[i - 1]! + span * t;
+        }
+      }
+      return at;
+    };
+    for (const [dx, dy, turn, zoom] of [[300, 40, 0.3, 1.6], [1100, 90, -0.7, 0.8], [760, 50, 2.1, 2.5]] as const) {
+      const view = viewOf(dx, dy, turn, zoom);
+      const labels = placeRoadLabels([long], view.to, VIEW, wide);
+      for (const label of labels) {
+        const steps = (alongOf(view.back(label)) - total / 2) / ROAD_LABEL_SPOT_STEP;
+        expect(Math.abs(steps - Math.round(steps)), `${dx} ${zoom}`).toBeLessThan(0.05);
+      }
+    }
   });
 });
 
@@ -269,7 +338,11 @@ describe("street names in a view that follows a moving player", () => {
     expect(mill.points.map((p) => p.height ?? 0).sort((a, b) => a - b)).toEqual([0, 0, 0, 12]);
     const heights: number[] = [];
     placeRoadLabels([mill], (p, h) => (heights.push(h), p), VIEW, wide);
-    expect(heights).toContain(12);
+    // The spots lie between the street's points, so each gets the height of the road there:
+    // above the ground towards the raised end, and nowhere above the highest point.
+    expect(Math.max(...heights)).toBeGreaterThan(0);
+    expect(Math.max(...heights)).toBeLessThanOrEqual(12);
+    expect(heights).toContain(0);
   });
 });
 

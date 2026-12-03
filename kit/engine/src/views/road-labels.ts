@@ -25,8 +25,16 @@ export const ROAD_LABEL_ROOM = 1.4;
 /** The least distance along a street between two copies of its name, in CSS pixels. */
 export const ROAD_LABEL_REPEAT_PX = 420;
 
-/** Candidate spots are tried this far apart along a street, in CSS pixels. */
-export const ROAD_LABEL_STEP_PX = 40;
+/**
+ * A street's name can stand at its middle and at every multiple of this
+ * distance from the middle, in map units. The spots are places on the map,
+ * not on the screen: a name stays on its spot of the street while the view
+ * moves, turns or zooms, and only appears or goes.
+ */
+export const ROAD_LABEL_SPOT_STEP = 48;
+
+/** The slope of the street is measured this far to each side of a spot, in map units. */
+const SPOT_PROBE = 6;
 
 /** The stretch under a name may be at most this much longer than the straight line between its ends. */
 export const ROAD_LABEL_BEND = 1.06;
@@ -191,11 +199,63 @@ function along(line: readonly Point[], sums: readonly number[], at: number): Poi
   return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
 }
 
+/** How far along a street each of its points lies, in map units; worked out once for a street. */
+const lengthsOf = new WeakMap<NamedStreet, number[]>();
+
+function lengthsAlong(street: NamedStreet): number[] {
+  let sums = lengthsOf.get(street);
+  if (sums === undefined) {
+    sums = [0];
+    for (let i = 1; i < street.points.length; i += 1) {
+      const a = street.points[i - 1] as Point;
+      const b = street.points[i] as Point;
+      sums.push((sums[i - 1] as number) + Math.hypot(b.x - a.x, b.y - a.y));
+    }
+    lengthsOf.set(street, sums);
+  }
+  return sums;
+}
+
+/** The point of a street at a distance along it, with the height of the road there. */
+function spotAt(street: NamedStreet, sums: readonly number[], at: number): { point: Point; height: number } {
+  let i = 1;
+  while (i < sums.length - 1 && (sums[i] as number) < at) i += 1;
+  const a = street.points[i - 1] as StreetPoint;
+  const b = street.points[i] as StreetPoint;
+  const span = (sums[i] as number) - (sums[i - 1] as number);
+  const t = span > 0 ? Math.min(1, Math.max(0, (at - (sums[i - 1] as number)) / span)) : 0;
+  const ha = a.height ?? 0;
+  const hb = b.height ?? 0;
+  return { point: { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }, height: ha + (hb - ha) * t };
+}
+
+/**
+ * The spots of a street in the order they are tried: the middle first, then
+ * the spots at even multiples of ever smaller steps (so the spots a far view
+ * shows are among those a near view shows), nearer to the middle first.
+ */
+function spotOrder(count: number): number[] {
+  const order: { k: number; rank: number }[] = [];
+  for (let k = -count; k <= count; k += 1) {
+    let rank = 0;
+    if (k === 0) rank = 64;
+    else for (let m = Math.abs(k); m % 2 === 0; m /= 2) rank += 1;
+    order.push({ k, rank });
+  }
+  order.sort((p, q) => q.rank - p.rank || Math.abs(p.k) - Math.abs(q.k) || p.k - q.k);
+  return order.map((o) => o.k);
+}
+
 /**
  * Where the street names go on the screen. `project` takes a map point (and
  * the height of the road there) to the screen, or says why not; `measure`
  * gives the width of a name in CSS pixels; at most `most` names are placed.
- * Pure: the same inputs give the same labels.
+ *
+ * A name stands only on fixed spots of its street (see
+ * `ROAD_LABEL_SPOT_STEP`), so it does not slide along the street when the
+ * view moves: it is where it is on the map, as the street is. Two copies of
+ * a name keep `ROAD_LABEL_REPEAT_PX` apart on the screen. Pure: the same
+ * inputs give the same labels.
  */
 export function placeRoadLabels(
   streets: readonly NamedStreet[],
@@ -208,7 +268,7 @@ export function placeRoadLabels(
     rects?: readonly { x: number; y: number; width: number; height: number }[];
     discs?: readonly { x: number; y: number; r: number }[];
     covered?: (x: number, y: number) => boolean;
-    /** The most spots tried on one stretch of a street; every spot when left out. */
+    /** The most spots of one street that may be found hidden before the street is left; every spot when left out. */
     tries?: number;
   } = {},
 ): RoadLabel[] {
@@ -256,103 +316,74 @@ export function placeRoadLabels(
     });
   const radius = fontPx * 0.75;
   const covered = avoid.covered;
+  const place = (point: Point, height: number): Point | undefined => {
+    const s = project(point, height);
+    if (isViewError(s) || !Number.isFinite(s.x) || !Number.isFinite(s.y)) return undefined;
+    return s;
+  };
   for (const street of streets) {
     if (labels.length >= most) break;
-    // The stretches of the street that are on the screen, or just off it.
-    const runs: Point[][] = [[]];
-    let before: Point | undefined;
-    for (const point of street.points) {
-      const s = project(point, point.height ?? 0);
-      if (isViewError(s) || !Number.isFinite(s.x) || !Number.isFinite(s.y)) {
-        before = undefined;
-        if ((runs[runs.length - 1] as Point[]).length > 0) runs.push([]);
-        continue;
-      }
-      if (before !== undefined) {
-        const kept = clipToBox(
-          before,
-          s,
-          -ROAD_LABEL_MARGIN_PX,
-          -ROAD_LABEL_MARGIN_PX,
-          viewport.width + ROAD_LABEL_MARGIN_PX,
-          viewport.height + ROAD_LABEL_MARGIN_PX,
-        );
-        let run = runs[runs.length - 1] as Point[];
-        if (kept === undefined) {
-          if (run.length > 0) runs.push([]);
-        } else {
-          const last = run[run.length - 1];
-          // The street left the box and came back: a new stretch.
-          if (last !== undefined && (last.x !== kept[0].x || last.y !== kept[0].y)) {
-            run = [];
-            runs.push(run);
-          }
-          if (run.length === 0) run.push(kept[0]);
-          run.push(kept[1]);
-          if (kept[1] !== s) runs.push([]);
-        }
-      }
-      before = s;
-    }
     const width = measure(street.name);
     if (!(width > 0)) continue;
-    for (const line of runs) {
-      if (line.length < 2) continue;
-      const sums = [0];
-      for (let i = 1; i < line.length; i += 1) {
-        const a = line[i - 1] as Point;
-        const b = line[i] as Point;
-        sums.push((sums[i - 1] as number) + Math.hypot(b.x - a.x, b.y - a.y));
+    const sums = lengthsAlong(street);
+    const total = sums[sums.length - 1] as number;
+    if (!(total > 0)) continue;
+    const mine: Point[] = [];
+    let tried = 0;
+    for (const k of spotOrder(Math.floor(total / 2 / ROAD_LABEL_SPOT_STEP))) {
+      if (labels.length >= most) break;
+      const at = total / 2 + k * ROAD_LABEL_SPOT_STEP;
+      // Where the spot is on the screen, and how many pixels a map unit of the street takes there.
+      const centre = spotAt(street, sums, at);
+      const middle = place(centre.point, centre.height);
+      if (middle === undefined) continue;
+      if (middle.x < width / 2 || middle.y < fontPx || middle.x > viewport.width - width / 2 || middle.y > viewport.height - fontPx) continue;
+      if (mine.some((m) => Math.hypot(m.x - middle.x, m.y - middle.y) < ROAD_LABEL_REPEAT_PX)) continue;
+      const probe = Math.min(SPOT_PROBE, total / 2);
+      const before = spotAt(street, sums, at - probe);
+      const after = spotAt(street, sums, at + probe);
+      const p0 = place(before.point, before.height);
+      const p1 = place(after.point, after.height);
+      if (p0 === undefined || p1 === undefined) continue;
+      const scale = Math.hypot(p1.x - p0.x, p1.y - p0.y) / (2 * probe);
+      if (!(scale > 0)) continue;
+      // The name needs its width of street to each side of the spot, and a little more.
+      const half = (width * ROAD_LABEL_ROOM) / 2 / scale;
+      if (at - half < 0 || at + half > total) continue;
+      const start = spotAt(street, sums, at - width / 2 / scale);
+      const end = spotAt(street, sums, at + width / 2 / scale);
+      const from = place(start.point, start.height);
+      const to = place(end.point, end.height);
+      if (from === undefined || to === undefined) continue;
+      const chord = Math.hypot(to.x - from.x, to.y - from.y);
+      // The stretch under the text, measured through the spot: too bent, or folded by the projection.
+      const through = Math.hypot(middle.x - from.x, middle.y - from.y) + Math.hypot(to.x - middle.x, to.y - middle.y);
+      if (chord <= 0 || through > chord * ROAD_LABEL_BEND || chord < width / ROAD_LABEL_ROOM) continue;
+      // The name as a row of discs, for a cheap test against the names already placed.
+      const count = Math.max(2, Math.ceil(chord / radius));
+      const discs = Array.from({ length: count + 1 }, (_, n) => ({
+        x: from.x + ((to.x - from.x) * n) / count,
+        y: from.y + ((to.y - from.y) * n) / count,
+        r: radius,
+      }));
+      if (discs.some(onRect) || touchesPlaced(discs)) continue;
+      if (covered !== undefined) {
+        // Each try costs a look at the blocks about the spot: a view drawn every frame leaves a
+        // street after a few, where a town's walls hide it all along.
+        tried += 1;
+        if (avoid.tries !== undefined && tried > avoid.tries) break;
+        // Both ends, the middle and the quarter points: a block narrower than the gaps between
+        // them cannot hide much of the name.
+        const sample = [0, 0.25, 0.5, 0.75, 1].map((share) => discs[Math.round(share * (discs.length - 1))] as { x: number; y: number });
+        if (sample.some((m) => covered(m.x, m.y))) continue;
       }
-      const total = sums[sums.length - 1] as number;
-      if (total < width * ROAD_LABEL_ROOM) continue;
-      let lastAt = -Infinity;
-      // Try the middle of the street first, then outwards, so a short street is named in its middle.
-      const spots: number[] = [];
-      for (let offset = 0; total / 2 + offset <= total - width / 2 || total / 2 - offset >= width / 2; offset += ROAD_LABEL_STEP_PX) {
-        if (total / 2 + offset <= total - width / 2) spots.push(total / 2 + offset);
-        if (offset > 0 && total / 2 - offset >= width / 2) spots.push(total / 2 - offset);
-      }
-      const placedAt: number[] = [];
-      let tried = 0;
-      for (const at of spots) {
-        if (labels.length >= most) break;
-        if (placedAt.some((p) => Math.abs(p - at) < ROAD_LABEL_REPEAT_PX)) continue;
-        const from = along(line, sums, at - width / 2);
-        const to = along(line, sums, at + width / 2);
-        const chord = Math.hypot(to.x - from.x, to.y - from.y);
-        // Too bent under the text, or folded by the projection.
-        if (chord <= 0 || width > chord * ROAD_LABEL_BEND) continue;
-        const mid = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
-        if (mid.x < width / 2 || mid.y < fontPx || mid.x > viewport.width - width / 2 || mid.y > viewport.height - fontPx) continue;
-        // The name as a row of discs, for a cheap test against the names already placed.
-        const count = Math.max(2, Math.ceil(chord / radius));
-        const mine = Array.from({ length: count + 1 }, (_, k) => ({
-          x: from.x + ((to.x - from.x) * k) / count,
-          y: from.y + ((to.y - from.y) * k) / count,
-          r: radius,
-        }));
-        if (mine.some(onRect) || touchesPlaced(mine)) continue;
-        // Something stands in front of the street here (a building): the name would be written across it.
-        if (covered !== undefined) {
-          // Each try costs a look at the blocks about the spot: a view drawn every frame gives up
-          // on a stretch after a few, where a town's walls hide the street all along it.
-          tried += 1;
-          if (avoid.tries !== undefined && tried > avoid.tries) break;
-          // Both ends, the middle and the quarter points: a block narrower than the gaps between
-          // them cannot hide much of the name.
-          const sample = [0, 0.25, 0.5, 0.75, 1].map((share) => mine[Math.round(share * (mine.length - 1))] as { x: number; y: number });
-          if (sample.some((m) => covered(m.x, m.y))) continue;
-        }
-        let angle = Math.atan2(to.y - from.y, to.x - from.x);
-        if (angle > Math.PI / 2) angle -= Math.PI;
-        else if (angle <= -Math.PI / 2) angle += Math.PI;
-        labels.push({ name: street.name, x: mid.x, y: mid.y, angle, width, height: fontPx });
-        groups.push(groupOf(mine));
-        placedAt.push(at);
-        lastAt = at;
-      }
-      void lastAt;
+      let angle = Math.atan2(to.y - from.y, to.x - from.x);
+      if (angle > Math.PI / 2) angle -= Math.PI;
+      else if (angle <= -Math.PI / 2) angle += Math.PI;
+      const mid = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
+      labels.push({ name: street.name, x: mid.x, y: mid.y, angle, width, height: fontPx });
+      groups.push(groupOf(discs));
+      mine.push(middle);
     }
   }
   return labels;
