@@ -1,8 +1,9 @@
 /**
  * The one file that holds every colour of the landing page.
  *
- * Same colour family as City Run and Room Finder: dark teal band, warm
- * paper page, blue route. No other file in `site/src` may hold a colour
+ * The same neutral greys as the map maker: a near-black band over the live
+ * map, a dark grey page with panels a step lighter, light text, and one
+ * blue for the buttons. No other file in `site/src` may hold a colour
  * literal. Swap the values here to change the look.
  */
 
@@ -20,28 +21,28 @@ export interface LinePair {
 export const palette = {
   /** The dark header band above the live map, and the colours drawn on it. */
   band: {
-    background: "#10262c",
-    text: "#f6f3ea",
-    button: "#e3b98f",
-    buttonText: "#10262c",
-    focusRing: "#e3b98f",
+    background: "#1f1f1f",
+    text: "#f0f0f0",
+    button: "#4772b3",
+    buttonText: "#ffffff",
+    focusRing: "#80a8e2",
     /** The colour the Hero_Band gradient ends in, at the bottom of the first screen. */
-    heroBand: "#10262c",
+    heroBand: "#1f1f1f",
     /** The lightest colour of the map the Hero_Band can lie over (City Run's label ground). */
     lightestGround: "#fffaf0",
   },
   /** The page below the band. */
   page: {
-    background: "#f6f3ea",
-    panel: "#ffffff",
-    text: "#1f2a2e",
-    textMuted: "#44514f",
-    button: "#1d5a6c",
+    background: "#232323",
+    panel: "#2e2e2e",
+    text: "#e6e6e6",
+    textMuted: "#ababab",
+    button: "#4772b3",
     buttonText: "#ffffff",
-    errorText: "#7a1d14",
-    errorBackground: "#fbe9e5",
-    focusRing: "#0b4fb3",
-    rule: "#3b4a4f",
+    errorText: "#f2877c",
+    errorBackground: "#3a2624",
+    focusRing: "#80a8e2",
+    rule: "#8c8c8c",
   },
 } as const;
 
