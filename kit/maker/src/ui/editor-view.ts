@@ -786,6 +786,11 @@ export class EditorView {
     return this.width >= 1 && this.height >= 1;
   }
 
+  /** True when the view already works with this size. */
+  isSize(cssWidth: number, cssHeight: number): boolean {
+    return this.width === cssWidth && this.height === cssHeight;
+  }
+
   /** The note the view is showing, or null. */
   get currentNote(): string | null {
     return this.note === null ? null : this.note.text;
@@ -985,6 +990,8 @@ export interface MountedEditor {
   setPrimaryDragPans(value: boolean): void;
   /** Reads the container size again and draws. */
   syncSize(): void;
+  /** Reads the container size again only when it is not the size the view works with. */
+  ensureSize(): void;
   destroy(): void;
 }
 
@@ -1041,7 +1048,15 @@ export function mountEditorView(canvas: EditorCanvasElement, options: MountOptio
     if (!view.hasSize) gestures.cancel();
   };
 
+  // The size watcher reports a frame late. A press straight after the canvas
+  // changed size (a tool with a row of choices was picked or left) must not
+  // be read with the old size, or it lands some pixels off.
+  const ensureSize = (): void => {
+    if (canvas.clientWidth >= 1 && canvas.clientHeight >= 1 && !view.isSize(canvas.clientWidth, canvas.clientHeight)) syncSize();
+  };
+
   const onPointerDown = (event: PointerLike): void => {
+    ensureSize();
     const took = gestures.down(event.pointerId, local(event), { button: event.button, spaceHeld, primaryPans });
     if (!took) return;
     event.preventDefault();
@@ -1113,6 +1128,7 @@ export function mountEditorView(canvas: EditorCanvasElement, options: MountOptio
       primaryPans = value;
     },
     syncSize,
+    ensureSize,
     destroy(): void {
       stopObserving();
       for (const [type, fn] of listeners) canvas.removeEventListener(type, fn);

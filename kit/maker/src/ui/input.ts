@@ -80,6 +80,8 @@ export interface InputEditor {
     loadDocument(doc: Document): LoadOutcome;
   };
   setPrimaryDragPans(value: boolean): void;
+  /** Makes the view work with the size the canvas has now, before a press is read. */
+  ensureSize?(): void;
 }
 
 export interface InputDeps {
@@ -310,6 +312,7 @@ export function mountInput(canvas: InputCanvas, deps: InputDeps): InputControlle
   // --- pointer
 
   const onPointerDown = (event: PointerLike): void => {
+    deps.editor().ensureSize?.();
     cursorVisible = false;
     const screen = local(event);
     const alone = pointers.size === 0;

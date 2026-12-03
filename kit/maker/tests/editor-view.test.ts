@@ -517,6 +517,28 @@ describe("mountEditorView", () => {
     expect(canvas.ctxCalls).toEqual([]);
   });
 
+  it("learns a new canvas size on a press, before the size watcher reports it", () => {
+    const { canvas, frames, mounted } = mount();
+    canvas.clientWidth = 400;
+    canvas.clientHeight = 300;
+    mounted.syncSize();
+    frames.run();
+    const cam = mounted.view.camera;
+    const centre = cam.toWorld({ x: 200, y: 150 });
+    // The canvas lost 40 px of height; the watcher has not said so yet.
+    canvas.clientHeight = 260;
+    expect(mounted.view.isSize(400, 260)).toBe(false);
+    canvas.fire("pointerdown", { pointerId: 1, button: 0, clientX: 200, clientY: 130 });
+    canvas.fire("pointerup", { pointerId: 1, button: 0, clientX: 200, clientY: 130 });
+    expect(mounted.view.isSize(400, 260)).toBe(true);
+    // The camera now reads the press as the watcher's report would have it read.
+    const after = cam.toWorld({ x: 200, y: 130 });
+    mounted.syncSize();
+    expect(cam.toWorld({ x: 200, y: 130 })).toEqual(after);
+    expect(after).not.toEqual(cam.toWorld({ x: 200, y: 150 }));
+    expect(centre.x).toBeCloseTo(after.x, 6);
+  });
+
   it("zooms on the wheel around the pointer and on + - 0", () => {
     const { canvas, mounted } = mount();
     canvas.clientWidth = 400;
