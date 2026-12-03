@@ -1,0 +1,104 @@
+// A map plan: everything a map author writes by hand (shore, streets,
+// places, districts, parks, water, hills, woods). The build that turns a
+// plan into the layout of a map file is in build-plan.ts; this module and
+// the plan modules stay light, so the page can read a plan's size and shore
+// without loading the build.
+import type { PlaceData } from "@kit/index.js";
+
+import type { Palette } from "../palette.js";
+import { round1, smooth, type Point2 } from "./curve.js";
+import type { FrontageProfile } from "./frontage.js";
+import type { StreetPlan } from "./road-net.js";
+
+export type XY = readonly [number, number];
+
+export interface District {
+  x: number;
+  y: number;
+  r: number;
+  profile: FrontageProfile;
+  /** Paved ground instead of grass, fading out towards the rim. */
+  paved?: boolean;
+}
+
+export interface Blob {
+  id: string;
+  x: number;
+  y: number;
+  r: number;
+}
+
+export interface MapPlan {
+  id: string;
+  /** The name shown in the map chooser. */
+  name: string;
+  world: { width: number; height: number };
+  /** Reference and scale (world units per pixel) of the ground picture. */
+  picture: { ref: string; scale: number };
+  seed: number;
+  palette: Palette;
+  /** Shore outlines; the first is the mainland the car drives on. None: the land fills the world. */
+  lands: readonly (readonly XY[])[];
+  /** Width of the sand inside the shore. */
+  beach: number;
+  streets: readonly StreetPlan[];
+  /** Places, written near a street; the build moves each to the roadside. */
+  places: readonly PlaceData[];
+  /** Built-up areas. The first district that covers a spot gives its profile. */
+  districts: readonly District[];
+  parks: readonly Blob[];
+  woods: readonly Blob[];
+  /** Number of tree props scattered in the woods and parks. */
+  trees: number;
+  rivers: readonly { id: string; width: number; points: readonly XY[] }[];
+  lakes: readonly { id: string; points: readonly XY[] }[];
+  hills: readonly { id: string; points: readonly XY[] }[];
+  /** Field patches: centre, size and turn in degrees. */
+  fields: readonly { x: number; y: number; w: number; h: number; turn: number }[];
+  /** Jetties from the shore into the water, with boats along them. */
+  jetties: readonly { from: XY; to: XY; width: number; boats: number }[];
+}
+
+export const SHORE_STEP = 14;
+
+export function toPoints(points: readonly XY[]): Point2[] {
+  return points.map(([x, y]) => ({ x, y }));
+}
+
+export function rounded(points: readonly Point2[]): Point2[] {
+  return points.map((p) => ({ x: round1(p.x), y: round1(p.y) }));
+}
+
+/** The smoothed shore of the plan's mainland; a rectangle around the world when it has no shore. */
+export function mainland(plan: MapPlan): Point2[] {
+  const first = plan.lands[0];
+  if (first === undefined) {
+    const { width, height } = plan.world;
+    return [
+      { x: 0, y: 0 },
+      { x: width, y: 0 },
+      { x: width, y: height },
+      { x: 0, y: height },
+    ];
+  }
+  const line = rounded(smooth(toPoints(first), SHORE_STEP, true));
+  line.pop();
+  return line;
+}
+
+/** A wobbly closed outline around a blob, the same every time. */
+export function blobOutline(blob: Blob, points = 14): Point2[] {
+  const out: Point2[] = [];
+  for (let k = 0; k < points; k += 1) {
+    const angle = (k / points) * 2 * Math.PI;
+    const r = blob.r * (1 + 0.14 * Math.sin(3 * angle + blob.x) + 0.09 * Math.sin(5 * angle + blob.y));
+    out.push({ x: round1(blob.x + r * Math.cos(angle)), y: round1(blob.y + r * Math.sin(angle)) });
+  }
+  return out;
+}
+
+export function closedSmooth(points: readonly XY[], step: number): Point2[] {
+  const line = rounded(smooth(toPoints(points), step, true));
+  line.pop();
+  return line;
+}
