@@ -14,6 +14,7 @@ import {
   type NamedStreet,
 } from "../../src/views/road-labels.js";
 import { DEFAULT_STYLE } from "../../src/views/style.js";
+import { TiltedView } from "../../src/views/tilted-view.js";
 import { isViewError } from "../../src/views/view-errors.js";
 
 // Mill Road runs a - b - c - d (three pieces, 300 long); Quay Lane leaves b
@@ -215,12 +216,25 @@ describe("street names in a view that follows a moving player", () => {
     return made;
   }
 
-  it("draws a lighter edge: three texts a name instead of five", () => {
+  it("writes each name once onto a layer of its own and then only draws that picture", () => {
     const rec = new RecordingCanvas();
     const cam = camera();
-    drawRoadLabels(rec, loaded(), DEFAULT_STYLE, cam, (p) => worldToScreen(cam, p), { moving: true });
-    const names = rec.findCalls("drawText").map((c) => c.args[0]);
-    expect(names.filter((n) => n === "Mill Road")).toHaveLength(3);
+    const draw = () => drawRoadLabels(rec, loaded(), DEFAULT_STYLE, cam, (p) => worldToScreen(cam, p), { moving: true });
+    expect(draw()).toEqual([]);
+    // No text on the view itself: two pictures, one per name.
+    expect(rec.findCalls("drawText")).toHaveLength(0);
+    expect(rec.findCalls("drawImage")).toHaveLength(2);
+    const layers = rec.getLayers();
+    expect(layers).toHaveLength(2);
+    const written = layers.map((l) => l.canvas.findCalls("drawText").map((c) => c.args[0]));
+    expect(written.map((w) => w.length)).toEqual([5, 5]);
+    expect(written.map((w) => w[0]).sort()).toEqual(["Mill Road", "Quay Lane"]);
+    // The next frames make no new layer and write no text again.
+    draw();
+    draw();
+    expect(rec.getLayers()).toHaveLength(2);
+    expect(rec.findCalls("drawImage")).toHaveLength(6);
+    expect(layers.map((l) => l.canvas.findCalls("drawText").length)).toEqual([5, 5]);
   });
 
   it("looks only at the streets with a road in sight", () => {
@@ -255,5 +269,22 @@ describe("street names in a view that follows a moving player", () => {
     const heights: number[] = [];
     placeRoadLabels([mill], (p, h) => (heights.push(h), p), VIEW, wide);
     expect(heights).toContain(12);
+  });
+});
+
+describe("the roadLabels option of the tilted view", () => {
+  const position = { x: 150, y: 0, headingDegrees: 0 };
+  const texts = (roadLabels?: boolean) => {
+    const view = TiltedView.create(loaded(), { width: 800, height: 600, ...(roadLabels === undefined ? {} : { roadLabels }) });
+    if (isViewError(view)) throw new Error(view.message);
+    const rec = new RecordingCanvas();
+    view.draw(rec, { position }, 0);
+    return rec.getLayers().flatMap((l) => l.canvas.findCalls("drawText").map((c) => c.args[0]));
+  };
+
+  it("writes the street names by default and leaves them out for `false`", () => {
+    expect(texts()).toContain("Mill Road");
+    expect(texts(true)).toContain("Mill Road");
+    expect(texts(false)).toEqual([]);
   });
 });

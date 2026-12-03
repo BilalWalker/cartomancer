@@ -102,6 +102,11 @@ export interface TiltedViewOptions {
   playerMarker?: PlayerMarker;
   /** Detail of the raised blocks: `windows`, `roofRim` and `shadow`, each false by default. */
   blockDetail?: BlockDetailOptions;
+  /**
+   * Write the names of named streets along them. Default `true`. `false`
+   * leaves them out, for a page that must keep every frame as short as it can.
+   */
+  roadLabels?: boolean;
 }
 
 /** What one frame shows. */
@@ -127,6 +132,7 @@ export class TiltedView {
   private images: ImageLookup | undefined;
   private readonly playerMarker: PlayerMarker;
   private readonly blockDetail: ResolvedBlockDetail;
+  private readonly roadLabels: boolean;
   private width: number;
   private height: number;
   private zoom: number;
@@ -156,8 +162,9 @@ export class TiltedView {
     resolved: ReturnType<typeof resolveStyle>,
     notices: Notice[],
     options: Required<Pick<TiltedViewOptions, "width" | "height" | "zoom" | "smoothingDurationMs" | "reducedMotion">> &
-      Pick<TiltedViewOptions, "images"> & { playerMarker: PlayerMarker; blockDetail: ResolvedBlockDetail },
+      Pick<TiltedViewOptions, "images"> & { playerMarker: PlayerMarker; blockDetail: ResolvedBlockDetail; roadLabels: boolean },
   ) {
+    this.roadLabels = options.roadLabels;
     this.playerMarker = options.playerMarker;
     this.blockDetail = options.blockDetail;
     this.map = map;
@@ -208,6 +215,7 @@ export class TiltedView {
       images: options.images,
       playerMarker: options.playerMarker ?? DEFAULT_PLAYER_MARKER,
       blockDetail: resolveBlockDetail(options.blockDetail),
+      roadLabels: options.roadLabels !== false,
     });
   }
 
@@ -455,16 +463,18 @@ export class TiltedView {
     );
     canvas.restore();
 
-    notices.push(
-      ...drawRoadLabels(
-        canvas,
-        this.map,
-        this.style,
-        camera,
-        (point, height) => projectTilted(point, height, this.tiltDegrees, camera),
-        { roadIds: visible.roadIds, moving: true },
-      ),
-    );
+    if (this.roadLabels) {
+      notices.push(
+        ...drawRoadLabels(
+          canvas,
+          this.map,
+          this.style,
+          camera,
+          (point, height) => projectTilted(point, height, this.tiltDegrees, camera),
+          { roadIds: visible.roadIds, moving: true },
+        ),
+      );
+    }
     notices.push(
       ...drawPlaceLabels(
         canvas,

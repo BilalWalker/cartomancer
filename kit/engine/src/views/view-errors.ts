@@ -147,6 +147,11 @@ export function badImagesEntry(ref: string): ViewError {
   );
 }
 
+/** The `roadLabels` option is not `true` or `false`. */
+export function badRoadLabelsOption(): ViewError {
+  return error('The option "roadLabels" must be true or false, so no view was mounted.', "roadLabels");
+}
+
 /** The `smoothPictures` option is not `true` or `false`. */
 export function badSmoothPicturesOption(): ViewError {
   return error('The option "smoothPictures" must be true or false, so no view was mounted.', "smoothPictures");

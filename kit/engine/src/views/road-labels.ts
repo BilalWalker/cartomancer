@@ -7,7 +7,7 @@
 
 import type { EngineMap, Notice } from "../types.js";
 import type { Camera } from "./camera.js";
-import type { CanvasInterface } from "./canvas-interface.js";
+import type { CanvasInterface, CanvasLayer } from "./canvas-interface.js";
 import type { ResolvedStyle } from "./style.js";
 import { isViewError, type ViewError } from "./view-errors.js";
 
@@ -138,6 +138,45 @@ export function namedStreets(map: EngineMap): NamedStreet[] {
   return streets;
 }
 
+/** A street is looked at only within this many CSS pixels of the view's edges. */
+export const ROAD_LABEL_MARGIN_PX = 60;
+
+/**
+ * The part of the segment a-b inside the box, or undefined when none of it
+ * is. A street that runs far off the screen (in a tilted view a far point
+ * may land a million pixels away) is cut to what can carry a name.
+ */
+function clipToBox(a: Point, b: Point, left: number, top: number, right: number, bottom: number): [Point, Point] | undefined {
+  let t0 = 0;
+  let t1 = 1;
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const edges: Array<[number, number]> = [
+    [-dx, a.x - left],
+    [dx, right - a.x],
+    [-dy, a.y - top],
+    [dy, bottom - a.y],
+  ];
+  for (const [p, q] of edges) {
+    if (p === 0) {
+      if (q < 0) return undefined;
+      continue;
+    }
+    const t = q / p;
+    if (p < 0) {
+      if (t > t1) return undefined;
+      if (t > t0) t0 = t;
+    } else {
+      if (t < t0) return undefined;
+      if (t < t1) t1 = t;
+    }
+  }
+  return [
+    t0 === 0 ? a : { x: a.x + dx * t0, y: a.y + dy * t0 },
+    t1 === 1 ? b : { x: a.x + dx * t1, y: a.y + dy * t1 },
+  ];
+}
+
 /** The point at distance `at` along a screen line with the running lengths `sums`. */
 function along(line: readonly Point[], sums: readonly number[], at: number): Point {
   let i = 1;
@@ -168,15 +207,41 @@ export function placeRoadLabels(
   const radius = fontPx * 0.75;
   for (const street of streets) {
     if (labels.length >= most) break;
-    // The stretches of the street that can be put on the screen.
+    // The stretches of the street that are on the screen, or just off it.
     const runs: Point[][] = [[]];
+    let before: Point | undefined;
     for (const point of street.points) {
       const s = project(point, point.height ?? 0);
       if (isViewError(s) || !Number.isFinite(s.x) || !Number.isFinite(s.y)) {
+        before = undefined;
         if ((runs[runs.length - 1] as Point[]).length > 0) runs.push([]);
         continue;
       }
-      (runs[runs.length - 1] as Point[]).push(s);
+      if (before !== undefined) {
+        const kept = clipToBox(
+          before,
+          s,
+          -ROAD_LABEL_MARGIN_PX,
+          -ROAD_LABEL_MARGIN_PX,
+          viewport.width + ROAD_LABEL_MARGIN_PX,
+          viewport.height + ROAD_LABEL_MARGIN_PX,
+        );
+        let run = runs[runs.length - 1] as Point[];
+        if (kept === undefined) {
+          if (run.length > 0) runs.push([]);
+        } else {
+          const last = run[run.length - 1];
+          // The street left the box and came back: a new stretch.
+          if (last !== undefined && (last.x !== kept[0].x || last.y !== kept[0].y)) {
+            run = [];
+            runs.push(run);
+          }
+          if (run.length === 0) run.push(kept[0]);
+          run.push(kept[1]);
+          if (kept[1] !== s) runs.push([]);
+        }
+      }
+      before = s;
     }
     const width = measure(street.name);
     if (!(width > 0)) continue;
@@ -235,9 +300,66 @@ export interface RoadLabelOptions {
   roadIds?: ReadonlySet<string>;
   /**
    * The view follows a moving player and draws every frame anew: fewer names
-   * (`ROAD_LABEL_MAX_MOVING`) and a lighter edge, to keep the frame short.
+   * (`ROAD_LABEL_MAX_MOVING`), and each name is written once onto a small
+   * layer of its own and that picture is drawn each frame, because writing
+   * turned text is slow and drawing a small picture is not.
    */
   moving?: boolean;
+}
+
+/** A name written once: its layer and its size in CSS pixels. */
+interface NamePicture {
+  layer: CanvasLayer;
+  width: number;
+  height: number;
+}
+
+/** Space round the text on its layer, for the soft edge, in CSS pixels. */
+const PICTURE_PAD_PX = 2;
+
+/** The most name pictures one canvas keeps; past it names are written as text. */
+const PICTURE_MAX = 240;
+
+/** The pictures of the names, per canvas, by name and colours. `null`: the layer could not be made. */
+const pictures = new WeakMap<object, Map<string, NamePicture | null>>();
+
+const EDGE: ReadonlyArray<readonly [number, number]> = [
+  [-1, 0],
+  [1, 0],
+  [0, -1],
+  [0, 1],
+];
+
+/** Writes a name with its soft edge, its middle at (0, 0) of the current transform. */
+function writeName(canvas: CanvasInterface, name: string, font: string, style: ResolvedStyle, x = 0, y = 0): void {
+  canvas.setFillColor(style.placeLabelBackgroundColor);
+  for (const [dx, dy] of EDGE) canvas.drawText(name, x + dx, y + dy, font, "center");
+  canvas.setFillColor(style.placeLabelTextColor);
+  canvas.drawText(name, x, y, font, "center");
+}
+
+function pictureOf(canvas: CanvasInterface, name: string, width: number, font: string, style: ResolvedStyle): NamePicture | null {
+  let known = pictures.get(canvas);
+  if (known === undefined) {
+    known = new Map();
+    pictures.set(canvas, known);
+  }
+  const key = `${name}|${style.placeLabelTextColor}|${style.placeLabelBackgroundColor}`;
+  const had = known.get(key);
+  if (had !== undefined) return had;
+  if (known.size >= PICTURE_MAX) return null;
+  const w = Math.ceil(width) + 2 * PICTURE_PAD_PX;
+  const h = ROAD_LABEL_FONT_PX + 2 * PICTURE_PAD_PX + 2;
+  const layer = canvas.createLayer(w, h);
+  if (isViewError(layer)) {
+    known.set(key, null);
+    return null;
+  }
+  layer.clear();
+  writeName(layer.canvas, name, font, style, w / 2, h / 2);
+  const made = { layer, width: w, height: h };
+  known.set(key, made);
+  return made;
 }
 
 /** The width of each name in the label font, measured once per canvas and name. */
@@ -283,18 +405,7 @@ export function drawRoadLabels(
     ROAD_LABEL_FONT_PX,
     options.moving === true ? ROAD_LABEL_MAX_MOVING : ROAD_LABEL_MAX,
   );
-  const edge: ReadonlyArray<readonly [number, number]> =
-    options.moving === true
-      ? [
-          [-1, -1],
-          [1, 1],
-        ]
-      : [
-          [-1, 0],
-          [1, 0],
-          [0, -1],
-          [0, 1],
-        ];
+
   if (labels.length === 0) return [];
   canvas.save();
   canvas.setLineDash([]);
@@ -303,10 +414,12 @@ export function drawRoadLabels(
     canvas.translate(label.x, label.y);
     canvas.rotate(label.angle);
     canvas.setGlobalAlpha(ROAD_LABEL_ALPHA);
-    canvas.setFillColor(style.placeLabelBackgroundColor);
-    for (const [dx, dy] of edge) canvas.drawText(label.name, dx, dy, font, "center");
-    canvas.setFillColor(style.placeLabelTextColor);
-    canvas.drawText(label.name, 0, 0, font, "center");
+    const picture = options.moving === true ? pictureOf(canvas, label.name, label.width, font, style) : null;
+    if (picture !== null) {
+      canvas.drawImage(picture.layer.image, -picture.width / 2, -picture.height / 2, picture.width, picture.height);
+    } else {
+      writeName(canvas, label.name, font, style);
+    }
     canvas.restore();
   }
   canvas.restore();

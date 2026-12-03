@@ -46,6 +46,7 @@ import {
   badImagesOption,
   badOptions,
   badServiceOption,
+  badRoadLabelsOption,
   badSmoothPicturesOption,
   canvasAlreadyMounted,
   destroyed,
@@ -130,6 +131,11 @@ export interface BaseMountOptions {
    * player) and looks a little rougher where the picture is drawn small.
    */
   smoothPictures?: boolean;
+  /**
+   * Write the names of named streets along them in the tilted view. Default
+   * `true`. The full map always writes them; the minimap never does.
+   */
+  roadLabels?: boolean;
   /**
    * An element that becomes an `aria-live="polite"` region and receives the
    * guidance sentence (and, for the Full_Map, the focus announcements).
@@ -466,6 +472,9 @@ function checkBaseOptions(options: BaseMountOptions): ViewError | undefined {
   }
   if (options.smoothPictures !== undefined && typeof options.smoothPictures !== "boolean") {
     return badSmoothPicturesOption();
+  }
+  if (options.roadLabels !== undefined && typeof options.roadLabels !== "boolean") {
+    return badRoadLabelsOption();
   }
   return checkImages(options.images);
 }
@@ -1096,6 +1105,7 @@ export function mountTiltedView(
           images: options?.images,
           playerMarker: options?.playerMarker,
           blockDetail: options?.blockDetail,
+          roadLabels: options?.roadLabels,
         });
         if (isViewError(view)) return view;
         if (plan.tilt !== undefined) {
