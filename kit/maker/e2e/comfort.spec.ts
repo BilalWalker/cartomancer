@@ -28,6 +28,21 @@ test("a road survives a reload and the plain note says the map was found", async
   await expect(page.locator("#autosave-open-note")).toHaveText("We found your last map and opened it.");
   await expect(page.locator("#autosave-ignore")).toBeVisible();
   expect(await counts(page)).toMatchObject({ roads: 1, nodes: 2 });
+
+  // The first change takes the button away, but the line keeps its height:
+  // the editor below does not move up under the pointer.
+  const toolsTop = () => page.locator("#tool-select").evaluate((el) => el.getBoundingClientRect().top);
+  const before = await toolsTop();
+  await page.click("#tool-road");
+  for (const x of [100, 500]) {
+    const at = await worldToPage(page, x, 450);
+    await page.mouse.click(at.x, at.y);
+  }
+  await page.keyboard.press("Enter");
+  await expect.poll(() => counts(page).then((c) => c.roads)).toBe(2);
+  await expect(page.locator("#autosave-ignore")).toBeHidden();
+  await expect(page.locator("#autosave-open-note")).toBeVisible();
+  expect(await toolsTop()).toBe(before);
 });
 
 test("Start over asks first, empties the map, and undo brings the road back", async ({ page }) => {
