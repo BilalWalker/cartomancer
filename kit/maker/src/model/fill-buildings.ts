@@ -7,7 +7,7 @@
 import { buildFrontage } from "@kit/index.js";
 import type { FrontageProfile, StreetChain } from "@kit/index.js";
 import type { Document, PropData, Pt, RoadData } from "./types.js";
-import { nextId } from "./ids.js";
+import { buildingNumberOf, nextBuildingNumber, nextId } from "./ids.js";
 
 /** Roof and wall colours a style chooses from, one pair for each building. */
 type Colours = readonly (readonly [string, string])[];
@@ -152,6 +152,16 @@ export function clearBuildings(doc: Document): { doc: Document; removed: number 
   return { doc: { ...doc, props: kept }, removed };
 }
 
+/** One above the largest building number in the map, and at least the counter. */
+function nextBuildingNumberAbove(doc: Document): number {
+  let base = nextBuildingNumber(doc).k;
+  for (const p of doc.props) {
+    const k = buildingNumberOf(p.id);
+    if (k !== undefined && k + 1 > base) base = k + 1;
+  }
+  return base;
+}
+
 /**
  * Adds buildings of a style along the streets. With `within`, a closed
  * outline, only along the stretches of street inside it, so a map can have a
@@ -167,8 +177,8 @@ export function fillBuildings(
   const chains = streetChains(doc);
   if (!chains.some((c) => c.frontage)) return { doc, buildings: 0 };
   const { width, height } = doc.size;
-  const numbers = doc.props.map((p) => GENERATED.exec(p.id)).filter((m) => m !== null).map((m) => Number(m[1]));
-  const base = Math.max(Math.floor(doc.counters.building), ...numbers.map((n) => n + 1), 1);
+  // The first number no building has: counted in a loop, as a map may hold more buildings than a call takes arguments.
+  const base = nextBuildingNumberAbove(doc);
   const parts = buildFrontage({
     chains,
     land: [
