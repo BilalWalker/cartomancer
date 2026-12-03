@@ -6,6 +6,8 @@ import {
   batchBlockedRoads,
   batchUsableRoads,
   drawRoadPass,
+  MAIN_MIN_WIDTH_PX,
+  SIDE_OUTLINE_MIN_WIDTH_PX,
   segmentOf,
 } from "../../src/views/road-batching.js";
 import { RecordingCanvas } from "../../src/views/recording-canvas.js";
@@ -115,12 +117,33 @@ describe("road batching path count", () => {
   });
 
   it("raises a thin road to 1 px and shares the batch with float noise", () => {
-    const map = buildMap(2, 0, "main", 0.1);
+    const map = buildMap(2, 0, "side", 0.1);
     map.roads[1]!.width = 0.1 + 1e-12;
     const b = batchUsableRoads(["r0", "r1"], map, camera(1), DEFAULT_STYLE);
     expect(b.fills).toHaveLength(1);
     expect(b.fills[0]!.widthPx).toBe(1);
     expect(b.fills[0]!.roadIds).toEqual(["r0", "r1"]);
+  });
+
+  it("keeps a main road at its least width when zoomed far out, and leaves a wider one alone", () => {
+    const thin = batchUsableRoads(["r0"], buildMap(1, 0, "main", 0.1), camera(1), DEFAULT_STYLE);
+    expect(thin.fills[0]!.widthPx).toBe(MAIN_MIN_WIDTH_PX);
+    // The outline is still wider than the fill by the outline width.
+    expect(thin.outlines[0]!.widthPx).toBeGreaterThan(MAIN_MIN_WIDTH_PX);
+    const wide = batchUsableRoads(["r0"], buildMap(1, 0, "main", 8), camera(1), DEFAULT_STYLE);
+    expect(wide.fills[0]!.widthPx).toBe(8);
+    // Zoomed out, a main road is drawn wider than a side road of the same map width.
+    const side = batchUsableRoads(["r0"], buildMap(1, 0, "side", 8), camera(0.1), DEFAULT_STYLE);
+    const main = batchUsableRoads(["r0"], buildMap(1, 0, "main", 8), camera(0.1), DEFAULT_STYLE);
+    expect(main.fills[0]!.widthPx).toBeGreaterThan(side.fills[0]!.widthPx);
+  });
+
+  it("gives no outline to a side road that has become a fine line, and keeps it for a wider one", () => {
+    const fine = batchUsableRoads(["r0"], buildMap(1, 0, "side", SIDE_OUTLINE_MIN_WIDTH_PX - 0.1), camera(1), DEFAULT_STYLE);
+    expect(fine.outlines).toHaveLength(0);
+    expect(fine.fills).toHaveLength(1);
+    const wider = batchUsableRoads(["r0"], buildMap(1, 0, "side", SIDE_OUTLINE_MIN_WIDTH_PX), camera(1), DEFAULT_STYLE);
+    expect(wider.outlines).toHaveLength(1);
   });
 
   it("gives no outline to a footpath or corridor under 2 px but keeps its fill", () => {

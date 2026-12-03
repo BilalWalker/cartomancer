@@ -226,3 +226,37 @@ describe("raised roads in the stroke drawing", () => {
     expect(strokeColours(rec)).not.toContain(DEFAULT_STYLE.roadOutlineColor);
   });
 });
+
+describe("road shapes zoomed far out", () => {
+  const far = () => {
+    const camera = createCamera({ centerX: 50, centerY: 30, zoom: 0.1, rotationDegrees: 0, viewportWidth: 800, viewportHeight: 600 });
+    if (isViewError(camera)) throw new Error(camera.message);
+    return { camera, tiltAngleDegrees: TILT };
+  };
+  /** The shorter of the two sides that leave a quad's first corner: the road's width on the screen. */
+  const widthOf = (points: { x: number; y: number }[]): number =>
+    Math.min(
+      Math.hypot(points[1]!.x - points[0]!.x, points[1]!.y - points[0]!.y),
+      Math.hypot(points[3]!.x - points[0]!.x, points[3]!.y - points[0]!.y),
+    );
+
+  it("keeps a main road wider than the side road, which is drawn at its true width", () => {
+    const rec = new RecordingCanvas();
+    drawTiltedRoadShapes(rec, loaded(), ["main", "side"], far(), DEFAULT_STYLE, "fills");
+    const shapes = shapesOf(rec);
+    const main = shapes.find((s) => s.color === DEFAULT_STYLE.roadColors.main)!;
+    const side = shapes.find((s) => s.color === DEFAULT_STYLE.roadColors.side)!;
+    // 12 wide at zoom 0.1 would be 1.2 pixels; the least width is more than that.
+    expect(widthOf(main.points)).toBeGreaterThan(1.5);
+    expect(widthOf(side.points)).toBeLessThan(1.2);
+  });
+
+  it("gives the fine side road no outline there, and both roads an outline up close", () => {
+    const near = new RecordingCanvas();
+    drawTiltedRoadShapes(near, loaded(), ["main", "side"], view(), DEFAULT_STYLE, "outlines");
+    expect(shapesOf(near)).toHaveLength(2);
+    const rec = new RecordingCanvas();
+    drawTiltedRoadShapes(rec, loaded(), ["main", "side"], far(), DEFAULT_STYLE, "outlines");
+    expect(shapesOf(rec)).toHaveLength(1);
+  });
+});

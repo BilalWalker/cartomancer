@@ -38,6 +38,16 @@ const MIN_WIDTH_PX = 1;
 /** Footpath and corridor roads thinner than this get no outline. */
 const OUTLINE_MIN_WIDTH_PX = 2;
 
+/**
+ * A main road is never drawn thinner than this. Zoomed far out, where every
+ * road would be a line of one pixel, the main roads stay the strong lines of
+ * the map and the side streets the fine ones.
+ */
+export const MAIN_MIN_WIDTH_PX = 2.5;
+
+/** A side road thinner than this gets no outline: zoomed far out, a town of outlined hairlines is a grey smear. */
+export const SIDE_OUTLINE_MIN_WIDTH_PX = 1.5;
+
 const KIND_ORDER: RoadKind[] = ["main", "side", "footpath", "corridor"];
 
 function roundWidth(px: number): number {
@@ -139,9 +149,11 @@ export function batchUsableRoads(
       continue;
     }
     const rawPx = road.width * camera.zoom;
-    const fillPx = floorWidth(rawPx);
+    const fillPx = road.kind === "main" ? Math.max(MAIN_MIN_WIDTH_PX, floorWidth(rawPx)) : floorWidth(rawPx);
     addTo(fills, road.kind, fillPx, id);
-    const thin = (road.kind === "footpath" || road.kind === "corridor") && rawPx < OUTLINE_MIN_WIDTH_PX;
+    const thin =
+      ((road.kind === "footpath" || road.kind === "corridor") && rawPx < OUTLINE_MIN_WIDTH_PX) ||
+      (road.kind === "side" && rawPx < SIDE_OUTLINE_MIN_WIDTH_PX);
     if (!thin) {
       addTo(outlines, road.kind, roundWidth(fillPx + style.roadOutlineStyle.widthPx), id);
     }

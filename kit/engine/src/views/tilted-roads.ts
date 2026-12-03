@@ -16,6 +16,8 @@ import {
   batchUsableRoads,
   drawRoadPass,
   segmentOf,
+  MAIN_MIN_WIDTH_PX,
+  SIDE_OUTLINE_MIN_WIDTH_PX,
 } from "./road-batching.js";
 import { hasElevation, roadEndElevations } from "./elevation.js";
 import { CENTER_LINE_SHARE, drawCenterLines } from "./layers-roads.js";
@@ -491,9 +493,13 @@ function drawRoadShapeSet(
       const heights: [number, number] = drop === 0 ? ends : [Math.max(0, ends[0] - drop), Math.max(0, ends[1] - drop)];
       const reach = road.width * ROAD_SHAPE_REACH;
       const dash = style.roadLineStyles[kind].dash;
+      // Zoomed far out a main road keeps a least width on the screen, and a side road that has
+      // become a fine line loses its outline (see MAIN_MIN_WIDTH_PX in road-batching.ts).
+      const wide = kind === "main" ? Math.max(road.width, MAIN_MIN_WIDTH_PX / zoom) : road.width;
       if (pass === "outlines") {
         if (dash !== undefined && dash.length >= 2) continue;
-        put(style.roadOutlineColor, stretch(s, length, -reach, length + reach, (road.width + outlineWorld) / 2, heights));
+        if (kind === "side" && road.width * zoom < SIDE_OUTLINE_MIN_WIDTH_PX) continue;
+        put(style.roadOutlineColor, stretch(s, length, -reach, length + reach, (wide + outlineWorld) / 2, heights));
         continue;
       }
       const color = style.roadColors[kind];
@@ -503,7 +509,7 @@ function drawRoadShapeSet(
         const off = Math.max(0, dash[1]!) / zoom;
         for (let at = 0; at < length; at += on + off) put(color, stretch(s, length, at, Math.min(length, at + on), road.width / 2, heights));
       } else {
-        put(color, stretch(s, length, -reach, length + reach, road.width / 2, heights));
+        put(color, stretch(s, length, -reach, length + reach, wide / 2, heights));
       }
       if (typeof road.centerLine === "string" && road.centerLine !== "") {
         const half = Math.max(0.5 / zoom, (road.width * CENTER_LINE_SHARE) / 2);

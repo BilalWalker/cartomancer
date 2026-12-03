@@ -11,6 +11,7 @@ import {
   drawTiltedRoadFills,
   drawTiltedRoadOutlines,
 } from "../../src/views/tilted-roads.js";
+import { MAIN_MIN_WIDTH_PX } from "../../src/views/road-batching.js";
 import { isViewError, type ViewError } from "../../src/views/view-errors.js";
 
 function ok<T extends object>(value: T | ViewError): T {
@@ -197,12 +198,17 @@ describe("tilted roads", () => {
     expect(w.every((x) => Number.isInteger(x * 2))).toBe(true);
   });
 
-  it("never draws a road thinner than 1 px", () => {
-    const map = buildMap([{ from: worldAt(0, 100), to: worldAt(100, 300), width: 0.01 }]);
+  it("never draws a road thinner than 1 px, nor a main road thinner than its least width", () => {
+    const side = buildMap([{ from: worldAt(0, 100), to: worldAt(100, 300), width: 0.01, kind: "side" }]);
     const rec = new RecordingCanvas();
-    drawTiltedRoadFills(rec, map, ids(map), view, DEFAULT_STYLE);
+    drawTiltedRoadFills(rec, side, ids(side), view, DEFAULT_STYLE);
     expect(widths(rec).length).toBeGreaterThan(0);
     expect(widths(rec).every((x) => x === 1)).toBe(true);
+    const main = buildMap([{ from: worldAt(0, 100), to: worldAt(100, 300), width: 0.01 }]);
+    const mainRec = new RecordingCanvas();
+    drawTiltedRoadFills(mainRec, main, ids(main), view, DEFAULT_STYLE);
+    expect(widths(mainRec).length).toBeGreaterThan(0);
+    expect(widths(mainRec).every((x) => x === MAIN_MIN_WIDTH_PX)).toBe(true);
   });
 
   it("draws blocked roads dashed in their own paths and usable roads not at all there", () => {
