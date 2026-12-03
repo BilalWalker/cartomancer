@@ -9,7 +9,7 @@ const SKIP = new Set(["node_modules", "dist", "test-results", "playwright-report
 const VOICE_FILE = "src/core/page-voice.ts";
 const VIEWS: ViewKey[] = ["minimap", "flat", "tilted"];
 const CARDS: CardKey[] = ["cityRun", "roomFinder", "maker"];
-const MAPS: MapKey[] = ["town", "harbour", "twin", "country"];
+const MAPS: MapKey[] = ["town", "harbour", "twin", "country", "kingsmere"];
 const BOX: BoxKey[] = ["engine", "views", "maker", "generators", "agent"];
 const SAMPLE_PLACE = "x";
 

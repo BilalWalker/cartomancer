@@ -85,7 +85,7 @@ describe("page shell", () => {
   it("holds a list of Sections in main, each with its own id, the Hero holding canvas and band", () => {
     const main = page.slice(page.indexOf("<main>"), page.indexOf("</main>"));
     const ids = [...main.matchAll(/<section id="([^"]+)"/g)].map((m) => m[1]);
-    expect(ids).toEqual(["hero", "block-the-road", "three-views", "four-maps", "built-on-the-kit", "in-the-box"]);
+    expect(ids).toEqual(["hero", "block-the-road", "three-views", "five-maps", "built-on-the-kit", "in-the-box"]);
     const hero = main.slice(main.indexOf('<section id="hero"'), main.indexOf('<section id="block-the-road"'));
     expect(hero).toContain('id="hero-canvas"');
     expect(hero).toContain('class="hero-band"');
@@ -94,8 +94,8 @@ describe("page shell", () => {
     expect(hero.match(/class="button"/g)?.length).toBe(3);
   });
 
-  it("shows the four maps as cards that open City Run on that map, each with a picture and its text", () => {
-    const section = page.slice(page.indexOf('<section id="four-maps"'), page.indexOf('<section id="built-on-the-kit"'));
+  it("shows the five maps as cards that open City Run on that map, each with a picture and its text", () => {
+    const section = page.slice(page.indexOf('<section id="five-maps"'), page.indexOf('<section id="built-on-the-kit"'));
     expect(section).toContain(`<h2>${pageVoice.mapsHeading()}</h2>`);
     const links = [...section.matchAll(/<a class="card-link" data-map="([^"]+)" href="([^"]+)">/g)].map((m) => [m[1], m[2]]);
     expect(links).toEqual([
@@ -103,8 +103,9 @@ describe("page shell", () => {
       ["harbour", "./city-run/?map=harbour"],
       ["twin", "./city-run/?map=twin"],
       ["country", "./city-run/?map=country"],
+      ["kingsmere", "./city-run/?map=kingsmere"],
     ]);
-    for (const key of ["town", "harbour", "twin", "country"] as const) {
+    for (const key of ["town", "harbour", "twin", "country", "kingsmere"] as const) {
       expect(section).toContain(pageVoice.mapName(key));
       expect(section).toContain(pageVoice.mapSentence(key));
       expect(section).toContain(`src="./pictures/map-${key}.jpg" alt="${pageVoice.mapAlt(key)}"`);
@@ -140,7 +141,7 @@ describe("page shell", () => {
 
   it("gives every picture a text, its size and lazy loading, and ships a file for each", () => {
     const pictures = [...page.matchAll(/<img class="card-picture" src="\.\/pictures\/([^"]+)" alt="([^"]+)" width="(\d+)" height="(\d+)" loading="lazy"/g)];
-    expect(pictures).toHaveLength(7);
+    expect(pictures).toHaveLength(8);
     for (const match of pictures) {
       expect(match[2]!.length).toBeGreaterThan(10);
       // The size written on the page is the size of the file.

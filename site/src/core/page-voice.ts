@@ -33,6 +33,7 @@ const MAP_NAMES = {
   harbour: "Harbour city",
   twin: "Twin Shores",
   country: "Highmoor valley",
+  kingsmere: "Kingsmere",
 } as const;
 
 const MAP_SENTENCES = {
@@ -40,6 +41,7 @@ const MAP_SENTENCES = {
   harbour: "A dense centre, suburbs with pitched roofs, a coast highway, a marina and a causeway island.",
   twin: "Two shores joined by a long raised bridge, with a four-leaf interchange where one highway passes over another.",
   country: "A river valley with villages, hills, woods, a lake and trails between them.",
+  kingsmere: "A full city of 5,500 buildings from the generators: grid quarters at their own angles, a round district, every block cut into lots.",
 } as const;
 
 const MAP_ALTS = {
@@ -47,6 +49,7 @@ const MAP_ALTS = {
   harbour: "Harbour city seen from above at a tilt: a large island with a crowded centre, a ring highway and small islands.",
   twin: "Twin Shores seen from above at a tilt: two islands with a bridge between them and a round interchange.",
   country: "Highmoor valley seen from above at a tilt: green land with a winding river, a lake, hills and small villages.",
+  kingsmere: "Kingsmere seen from straight above: a close web of streets, a round district, a park, and thousands of small buildings with their shadows.",
 } as const;
 
 const BOX_NAMES = {
@@ -59,9 +62,9 @@ const BOX_NAMES = {
 
 const BOX_SENTENCES = {
   engine: "Loads a map file, finds the quickest way, follows the player, finds a new way when they leave it and says what to do next in plain words.",
-  views: "A minimap, a full map and a tilted view with lit buildings, raised bridges and street names, all on a plain canvas.",
+  views: "A minimap, a full map and a tilted view with lit buildings, raised bridges and street names, on a plain canvas; buildings on the graphics card.",
   maker: "Curved roads, buildings along the streets in five styles, ground shapes, landmarks, names and speeds, with undo for every step.",
-  generators: "Smooth streets from a few points, junctions found for you, flyovers, and rows of buildings along any street.",
+  generators: "Smooth streets from a few points, junctions found for you, flyovers, whole districts as grids or rings, and buildings on every lot of every block.",
   agent: "Steering files, hooks and a spec template, so an agent that opens the kit already knows the map file and the engine.",
 } as const;
 
@@ -134,7 +137,7 @@ export const pageVoice: PageVoice = {
   cardName: (card) => CARD_NAMES[card],
   cardSentence: (card) => CARD_SENTENCES[card],
   cardAlt: (card) => CARD_ALTS[card],
-  mapsHeading: () => "Four maps, one engine",
+  mapsHeading: () => "Five maps, one engine",
   mapName: (map) => MAP_NAMES[map],
   mapSentence: (map) => MAP_SENTENCES[map],
   mapAlt: (map) => MAP_ALTS[map],

@@ -36,16 +36,17 @@ export interface ShellButton {
 }
 
 /** Ids of the Sections below the three views. */
-export const MAPS_ID = "four-maps";
+export const MAPS_ID = "five-maps";
 export const CARDS_ID = "built-on-the-kit";
 export const BOX_ID = "in-the-box";
 
-/** The four maps of City Run, in the order the page shows them: the key, and the map's id in the address. */
+/** The five maps of City Run, in the order the page shows them: the key, and the map's id in the address. */
 export const MAP_CARDS: readonly { key: MapKey; mapId: string }[] = [
   { key: "town", mapId: "town" },
   { key: "harbour", mapId: "harbour" },
   { key: "twin", mapId: "twin" },
   { key: "country", mapId: "country" },
+  { key: "kingsmere", mapId: "kingsmere" },
 ];
 
 /** The three things built on the kit: the key, where its card leads and its picture. */
