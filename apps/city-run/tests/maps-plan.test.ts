@@ -97,7 +97,16 @@ describe("buildPlan", () => {
 
   it("builds houses only in the district and trees only in the wood", () => {
     const houses = layout.props.filter((p) => p.kind === "house");
-    const trees = layout.props.filter((p) => p.kind === "tree");
+    const trees = layout.props.filter((p) => /^tree-\d+$/.test(p.id));
+    // The main road is lined with trees inside the district, at its kerb.
+    // They are ground shapes, not props.
+    const kerb = built.streetTrees;
+    expect(kerb.length).toBeGreaterThan(2);
+    for (const tree of kerb) {
+      expect(Math.hypot(tree.x - 200, tree.y - 280)).toBeLessThan(160);
+      expect(Math.abs(tree.y - 290)).toBeLessThan(16);
+    }
+    expect((layout.groundAreas ?? []).filter((g) => g.id.startsWith("street-tree-"))).toHaveLength(kerb.length);
     expect(houses.length).toBeGreaterThan(8);
     expect(layout.props.length).toBe(houses.length + trees.length);
     expect(houses.every((p) => Math.hypot(p.x - 200, p.y - 280) < 190)).toBe(true);

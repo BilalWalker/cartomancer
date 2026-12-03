@@ -7,7 +7,7 @@ import type { BlockedAreaData, PlaceData, PropData } from "@kit/index.js";
 import type { CityLayout } from "../city-layout.js";
 import { createRng } from "../run/rng.js";
 import { distance, lengthOf, pointAlong, pointInPolygon, pointSegmentDistance, ribbon, round1, smooth, type Point2 } from "./curve.js";
-import { buildFrontage } from "./frontage.js";
+import { buildFrontageLots, type Lot } from "./frontage.js";
 import { SHORE_STEP, blobOutline, closedSmooth, mainland, toPoints, type Blob, type District, type MapPlan, type XY } from "./plan.js";
 import { planGroundAreas } from "./plan-ground.js";
 import { buildRoadNet, type RoadNet } from "./road-net.js";
@@ -23,7 +23,14 @@ export interface BuiltMap {
   rivers: { id: string; width: number; line: Point2[]; bridges: { x: number; y: number; angle: number; width: number }[] }[];
   lakes: Point2[][];
   hills: Point2[][];
+  /** Every lot along the streets, built on or empty. */
+  lots: Lot[];
+  /** Where the street trees stand: at the kerb of the main streets. They are drawn as ground shapes. */
+  streetTrees: Point2[];
 }
+
+/** The distance between two street trees along a kerb. */
+const STREET_TREE_GAP = 64;
 
 /** The marker colour of each place category; the category is also the name of its kit icon. */
 export const PLACE_COLORS: Readonly<Record<string, string>> = {
@@ -144,12 +151,13 @@ export function buildPlan(plan: MapPlan): BuiltMap {
 
   const districtAt = (x: number, y: number): District | undefined =>
     plan.districts.find((d) => Math.hypot(x - d.x, y - d.y) <= d.r);
-  const buildings = buildFrontage({
+  const landmarks = plan.landmarks ?? [];
+  const { parts: buildings, lots } = buildFrontageLots({
     chains: net.chains,
     land: [lands[0] as Point2[]],
     shoreMargin: plan.lands.length === 0 ? 20 : plan.beach + 8,
     keepOut: [...blockedAreas.map((a) => a.polygon), ...parks.map((p) => p.outline), ...woods.map((w) => w.outline)],
-    keepClear: places.map((p) => ({ x: p.x, y: p.y, r: 10 })),
+    keepClear: [...places.map((p) => ({ x: p.x, y: p.y, r: 10 })), ...landmarks.map((l) => ({ x: l.x, y: l.y, r: l.r }))],
     profileAt: (x, y) => districtAt(x, y)?.profile,
     seed: plan.seed,
   });
@@ -187,14 +195,75 @@ export function buildPlan(plan: MapPlan): BuiltMap {
     trees.push({ id: `tree-${trees.length}`, kind: "tree", x: p.x, y: p.y, width: size, height: size, rotationDegrees: 0 });
   }
 
+  // Street trees: a row along both sides of every main street, at the kerb, in built-up areas.
+  // They are small ground shapes, not props: several hundred props would slow every frame.
+  const streetTrees: Point2[] = [];
+  for (const chain of net.chains) {
+    if (chain.kind !== "main" || !chain.frontage || chain.points.length < 2) continue;
+    const length = lengthOf(chain.points);
+    for (let s = 24; s < length - 20; s += STREET_TREE_GAP) {
+      const at = pointAlong(chain.points, s);
+      if (districtAt(at.x, at.y) === undefined) continue;
+      for (const side of [1, -1]) {
+        const out = chain.width / 2 + 1.6;
+        const p = { x: round1(at.x - Math.sin(at.angle) * side * out), y: round1(at.y + Math.cos(at.angle) * side * out) };
+        if (!pointInPolygon(p, lands[0] as Point2[])) continue;
+        if (landmarks.some((l) => Math.hypot(p.x - l.x, p.y - l.y) < l.r)) continue;
+        // Not on another road: a crossing has no kerb.
+        let clear = true;
+        for (const other of net.chains) {
+          if (other === chain) continue;
+          for (let i = 1; i < other.points.length && clear; i += 1) {
+            if (pointSegmentDistance(p, other.points[i - 1] as Point2, other.points[i] as Point2) < other.width / 2 + 3) clear = false;
+          }
+          if (!clear) break;
+        }
+        if (clear) streetTrees.push(p);
+      }
+    }
+  }
+
+  // Landmarks: their blocks and their rows of trees.
+  const landmarkProps: PropData[] = [];
+  for (const landmark of landmarks) {
+    (landmark.blocks ?? []).forEach((block, k) => {
+      landmarkProps.push({
+        id: `${landmark.id}-${k}`,
+        kind: "building",
+        x: block.x,
+        y: block.y,
+        width: block.w,
+        height: block.d,
+        rotationDegrees: block.turn ?? 0,
+        blockHeight: block.h,
+        color: block.color,
+        sideColor: block.sideColor,
+      });
+    });
+    (landmark.trees ?? []).forEach((row, k) => {
+      for (let i = 0; i < row.count; i += 1) {
+        const t = row.count === 1 ? 0 : i / (row.count - 1);
+        landmarkProps.push({
+          id: `${landmark.id}-tree-${k}-${i}`,
+          kind: "tree",
+          x: round1(row.from[0] + (row.to[0] - row.from[0]) * t),
+          y: round1(row.from[1] + (row.to[1] - row.from[1]) * t),
+          width: row.size ?? 7,
+          height: row.size ?? 7,
+          rotationDegrees: 0,
+        });
+      }
+    });
+  }
+
   const layout: CityLayout = {
     nodes: net.nodes,
     roads: net.roads,
     places,
     blockedAreas,
-    props: [...buildings.map((part) => ({ ...part })), ...trees],
+    props: [...buildings.map((part) => ({ ...part })), ...landmarkProps, ...trees],
   };
-  const built: BuiltMap = { plan, layout, net, lands, parks, woods, rivers, lakes, hills };
+  const built: BuiltMap = { plan, layout, net, lands, parks, woods, rivers, lakes, hills, lots, streetTrees };
   layout.groundAreas = planGroundAreas(built);
   return built;
 }

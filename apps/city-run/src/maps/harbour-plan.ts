@@ -5,6 +5,7 @@
 import { palette as basePalette, type Palette } from "../palette.js";
 import type { FrontageProfile } from "./frontage.js";
 import type { MapPlan } from "./plan.js";
+import { box, oval } from "./shapes.js";
 
 const HIGHWAY = 16;
 const MAIN = 10;
@@ -121,6 +122,17 @@ export const harbourPalette: Palette = {
     grass: "#e3e0d8",
     paved: "#eeebe4",
     sidewalk: "#d3cfc5",
+    yard: "#cfe3b8",
+    yardAlt: "#d8e8c5",
+    treeDot: "#7fb96b",
+    pad: "#efece6",
+    lot: "#8e969c",
+    lotLine: "#eef0f0",
+    stand: "#c9ccd2",
+    pitch: "#8fca7a",
+    pitchLine: "#e9f6e2",
+    quay: "#cdd0d3",
+    plaza: "#f4efe2",
     verge: "#d3cfc5",
     casing: "#5d6b7c",
     park: "#a9d391",
@@ -274,12 +286,111 @@ export const harbourPlan: MapPlan = {
   woods: [
     { id: "west-wood", x: 250, y: 720, r: 62 },
     { id: "north-wood", x: 1130, y: 250, r: 46 },
-    { id: "head-wood", x: 1990, y: 620, r: 44 },
+    { id: "head-wood", x: 2000, y: 470, r: 32 },
     { id: "south-wood", x: 1975, y: 1475, r: 30 },
     { id: "lobe-wood", x: 420, y: 1330, r: 40 },
     { id: "isle-wood", x: 1448, y: 1432, r: 20 },
   ],
-  trees: 150,
+  trees: 170,
+  shoals: [
+    { id: "east-bank", x: 2120, y: 1060, r: 24 },
+    { id: "north-bank", x: 930, y: 62, r: 26 },
+    { id: "south-bank", x: 700, y: 1555, r: 22 },
+    { id: "west-bank", x: 70, y: 1180, r: 20 },
+  ],
+  landmarks: [
+    {
+      // The stadium: an oval of stands round a pitch.
+      id: "stadium",
+      x: 880,
+      y: 1185,
+      r: 78,
+      areas: [
+        { color: "plaza", points: oval(880, 1185, 76, 62, 8) },
+        { color: "stand", points: oval(880, 1185, 64, 50, 8) },
+        { color: "pitch", points: box(880, 1185, 78, 50, 8) },
+        { color: "pitchLine", points: box(880, 1185, 1.2, 50, 8) },
+        { color: "pitchLine", points: oval(880, 1185, 9, 9, 8, 16) },
+        { color: "pitch", points: oval(880, 1185, 7.8, 7.8, 8, 16) },
+      ],
+      blocks: [
+        { x: 873.5, y: 1140, w: 92, d: 10, h: 12, turn: 8, color: "#dfe2e7", sideColor: "#aeb4bd" },
+        { x: 886.5, y: 1230, w: 92, d: 10, h: 12, turn: 8, color: "#dfe2e7", sideColor: "#aeb4bd" },
+        { x: 829, y: 1178, w: 10, d: 56, h: 9, turn: 8, color: "#dfe2e7", sideColor: "#aeb4bd" },
+        { x: 931, y: 1192, w: 10, d: 56, h: 9, turn: 8, color: "#dfe2e7", sideColor: "#aeb4bd" },
+      ],
+    },
+    {
+      // The port: a quay with warehouses and stacks of containers.
+      id: "port",
+      x: 1955,
+      y: 700,
+      r: 80,
+      areas: [
+        { color: "quay", points: box(1958, 698, 124, 128, 0) },
+        { color: "lot", points: box(1936, 739, 100, 30, 0) },
+      ],
+      blocks: [
+        { x: 1976, y: 650, w: 56, d: 20, h: 10, color: "#9fb4c8", sideColor: "#7892aa" },
+        { x: 1976, y: 676, w: 56, d: 20, h: 10, color: "#b9c7d4", sideColor: "#8ea1b3" },
+        { x: 1976, y: 702, w: 56, d: 20, h: 10, color: "#9fb4c8", sideColor: "#7892aa" },
+        { x: 1918, y: 690, w: 22, d: 30, h: 16, color: "#e7d7b7", sideColor: "#c2b08c" },
+        { x: 1896, y: 730, w: 13, d: 5.5, h: 3, color: "#d9603f", sideColor: "#b3492d" },
+        { x: 1912, y: 730, w: 13, d: 5.5, h: 3, color: "#3f7fb8", sideColor: "#2f6394" },
+        { x: 1928, y: 730, w: 13, d: 5.5, h: 6, color: "#e9b54a", sideColor: "#c39233" },
+        { x: 1944, y: 730, w: 13, d: 5.5, h: 3, color: "#5a9e6b", sideColor: "#447c52" },
+        { x: 1960, y: 730, w: 13, d: 5.5, h: 3, color: "#d9603f", sideColor: "#b3492d" },
+        { x: 1976, y: 730, w: 13, d: 5.5, h: 6, color: "#3f7fb8", sideColor: "#2f6394" },
+        { x: 1896, y: 739, w: 13, d: 5.5, h: 6, color: "#e9b54a", sideColor: "#c39233" },
+        { x: 1912, y: 739, w: 13, d: 5.5, h: 9, color: "#5a9e6b", sideColor: "#447c52" },
+        { x: 1928, y: 739, w: 13, d: 5.5, h: 3, color: "#d9603f", sideColor: "#b3492d" },
+        { x: 1944, y: 739, w: 13, d: 5.5, h: 6, color: "#3f7fb8", sideColor: "#2f6394" },
+        { x: 1960, y: 739, w: 13, d: 5.5, h: 9, color: "#e9b54a", sideColor: "#c39233" },
+        { x: 1976, y: 739, w: 13, d: 5.5, h: 3, color: "#5a9e6b", sideColor: "#447c52" },
+        { x: 1896, y: 748, w: 13, d: 5.5, h: 3, color: "#d9603f", sideColor: "#b3492d" },
+        { x: 1912, y: 748, w: 13, d: 5.5, h: 6, color: "#3f7fb8", sideColor: "#2f6394" },
+        { x: 1928, y: 748, w: 13, d: 5.5, h: 3, color: "#e9b54a", sideColor: "#c39233" },
+        { x: 1944, y: 748, w: 13, d: 5.5, h: 3, color: "#5a9e6b", sideColor: "#447c52" },
+        { x: 1960, y: 748, w: 13, d: 5.5, h: 6, color: "#d9603f", sideColor: "#b3492d" },
+        { x: 1976, y: 748, w: 13, d: 5.5, h: 3, color: "#3f7fb8", sideColor: "#2f6394" },
+      ],
+    },
+    {
+      // The lighthouse on the point.
+      id: "lighthouse",
+      x: 2072,
+      y: 1476,
+      r: 18,
+      areas: [{ color: "plaza", points: oval(2072, 1476, 17, 17) }],
+      blocks: [
+        { x: 2072, y: 1484, w: 13, d: 10, h: 5, color: "#f6f2ea", sideColor: "#d3ccbe" },
+        { x: 2072, y: 1471, w: 7, d: 7, h: 38, color: "#e0533d", sideColor: "#f6f2ea" },
+      ],
+    },
+    {
+      // The harbour tower on its plaza, the tallest thing in town.
+      id: "tower",
+      x: 1148,
+      y: 722,
+      r: 22,
+      areas: [
+        { color: "plaza", points: box(1148, 722, 42, 42, 4) },
+        { color: "pitch", points: oval(1148, 738, 4, 4, 0, 14) },
+      ],
+      blocks: [
+        { x: 1148, y: 716, w: 18, d: 18, h: 40, turn: 4, color: "#f0c868", sideColor: "#c9a244" },
+        { x: 1129, y: 716, w: 14, d: 18, h: 14, turn: 4, color: "#fbf3df", sideColor: "#d8ccb0" },
+      ],
+    },
+    {
+      // The pavilion at the end of the pier.
+      id: "pavilion",
+      x: 1331,
+      y: 1254,
+      r: 0,
+      blocks: [{ x: 1331, y: 1254, w: 15, d: 15, h: 6, turn: 11, color: "#f6f2ea", sideColor: "#d9703a" }],
+    },
+  ],
   rivers: [],
   lakes: [],
   hills: [],

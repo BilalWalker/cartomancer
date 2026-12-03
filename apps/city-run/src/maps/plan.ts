@@ -28,6 +28,31 @@ export interface Blob {
   r: number;
 }
 
+export interface LandmarkBlock {
+  x: number;
+  y: number;
+  w: number;
+  d: number;
+  /** Height in the tilted view; 0 or absent for a flat mark. */
+  h: number;
+  turn?: number;
+  color: string;
+  sideColor: string;
+}
+
+export interface Landmark {
+  id: string;
+  /** The circle kept free of generated buildings. */
+  x: number;
+  y: number;
+  r: number;
+  blocks?: readonly LandmarkBlock[];
+  /** Flat shapes: a colour key of the plan's ground palette and a closed outline. */
+  areas?: readonly { color: string; points: readonly XY[] }[];
+  /** Rows of trees: from, to, and how many. */
+  trees?: readonly { from: XY; to: XY; count: number; size?: number }[];
+}
+
 export interface MapPlan {
   id: string;
   /** The name shown in the map chooser. */
@@ -57,6 +82,13 @@ export interface MapPlan {
   beaches?: readonly Blob[];
   /** Which details the tilted views draw on this map's buildings. Default: all of them. */
   blockDetail?: { windows?: boolean; roofRim?: boolean; shadow?: boolean; outline?: boolean };
+  /**
+   * Hand-placed things: blocks with their own colours and heights, and flat
+   * shapes of the ground. No generated building touches a landmark's circle.
+   */
+  landmarks?: readonly Landmark[];
+  /** Light patches in the sea: sandbanks and reefs. */
+  shoals?: readonly Blob[];
   /** Jetties from the shore into the water, with boats along them. */
   jetties: readonly { from: XY; to: XY; width: number; boats: number }[];
 }

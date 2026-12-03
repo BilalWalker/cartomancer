@@ -37,10 +37,14 @@ describe("country: the valley", () => {
     const kinds = new Set(layout.roads.map((r) => r.kind));
     expect([...kinds].sort()).toEqual(["footpath", "main", "side"]);
     expect(layout.roads.filter((r) => r.kind === "footpath").length).toBeGreaterThan(60);
-    const parts = layout.props.filter((p) => p.kind !== "tree");
+    // The generated buildings; the barn, the tents and the lookout are hand-placed.
+    const parts = layout.props.filter((p) => /^b\d+-\d+$/.test(p.id));
     expect(parts.length).toBeGreaterThan(100);
     expect(parts.every((p) => (p.blockHeight ?? 0) <= 14)).toBe(true);
-    expect(layout.props.filter((p) => p.kind === "tree")).toHaveLength(countryPlan.trees);
+    expect(layout.props.filter((p) => /^tree-\d+$/.test(p.id))).toHaveLength(countryPlan.trees);
+    expect(layout.props.filter((p) => p.id.startsWith("orchard-tree-"))).toHaveLength(36);
+    expect(layout.props.filter((p) => p.id.startsWith("camp-")).length).toBe(5);
+    expect(layout.blockedAreas.some((a) => a.id === "tarn" && a.kind === "water")).toBe(true);
   });
 
   it("has a place at the end of the pass and places on the trails", () => {

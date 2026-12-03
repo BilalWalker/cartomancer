@@ -118,6 +118,11 @@ export function planGroundAreas(built: BuiltMap): GroundAreaData[] {
   }
   const kept = (shape: readonly Point2[]): Point2[] => (hasSea ? onLand(shape, mainland) : shape.map((p) => ({ x: round1(p.x), y: round1(p.y) })));
 
+  // Shoals: light patches in the open sea.
+  for (const shoal of plan.shoals ?? []) {
+    add(`shoal-${shoal.id}`, c.shelf ?? c.shallows, fineBlob({ ...shoal, r: shoal.r * 1.5 }));
+    add(`shoal-${shoal.id}-top`, c.shallows, fineBlob(shoal));
+  }
   // Paved centres.
   for (const [i, district] of plan.districts.entries()) {
     if (district.paved !== true) continue;
@@ -160,6 +165,34 @@ export function planGroundAreas(built: BuiltMap): GroundAreaData[] {
     add(`park-${i}`, c.park, kept(fineBlob(park.blob)));
     add(`park-${i}-bed`, c.parkPath, fineBlob({ ...park.blob, r: park.blob.r * 0.42 }));
   });
+  // The lots along the streets: a garden under every house, a pad under every other
+  // building, and on an empty lot a car park or a small green.
+  built.lots.forEach((lot, i) => {
+    const centre = { x: lot.x, y: lot.y };
+    const patch = (grow: number): Point2[] => {
+      const half = lot.depth / 2 + grow;
+      const local = slab({ x: 0, y: 0 }, lot.rotationDegrees, -lot.width / 2 - grow, lot.width / 2 + grow, half * 2);
+      return local.map((p) => ({ x: round1(centre.x + p.x), y: round1(centre.y + p.y) }));
+    };
+    if (lot.houses) add(`yard-${i}`, i % 2 === 0 ? c.yard : c.yardAlt ?? c.yard, patch(3.5));
+    else if (lot.built) add(`pad-${i}`, c.pad, patch(2));
+    else if (i % 2 === 0) {
+      add(`carpark-${i}`, c.lot, patch(0));
+      // Painted bays: thin light strips across the car park.
+      const bays = Math.max(2, Math.floor(lot.width / 6));
+      for (let k = 1; k < bays; k += 1) {
+        const along = -lot.width / 2 + (lot.width * k) / bays;
+        const strip = slab({ x: 0, y: 0 }, lot.rotationDegrees, along - 0.35, along + 0.35, lot.depth * 0.7);
+        add(`carpark-${i}-bay-${k}`, c.lotLine, strip.map((p) => ({ x: round1(centre.x + p.x), y: round1(centre.y + p.y) })));
+      }
+    } else add(`green-${i}`, c.park, patch(0));
+  });
+  // Landmarks' flat shapes.
+  for (const landmark of plan.landmarks ?? []) {
+    (landmark.areas ?? []).forEach((area, k) => {
+      add(`${landmark.id}-area-${k}`, c[area.color], area.points.map(([x, y]) => ({ x, y })));
+    });
+  }
   // Pavements in built-up areas, a verge under every other road; then the highway casing.
   const inTown = (p: Point2): boolean => plan.districts.some((d) => Math.hypot(p.x - d.x, p.y - d.y) <= d.r);
   built.net.chains.forEach((chain, i) => {
@@ -187,6 +220,15 @@ export function planGroundAreas(built: BuiltMap): GroundAreaData[] {
   });
   built.net.chains.forEach((chain, i) => {
     if (chain.width >= HIGHWAY_WIDTH && chain.points.length >= 2) add(`casing-${i}`, c.casing, ribbon(chain.points, chain.width + 7));
+  });
+  // Street trees: a small round crown at the kerb.
+  built.streetTrees.forEach((tree, i) => {
+    const crown: Point2[] = [];
+    for (let k = 0; k < 8; k += 1) {
+      const a = (k / 8) * 2 * Math.PI;
+      crown.push({ x: round1(tree.x + 2.3 * Math.cos(a)), y: round1(tree.y + 2.3 * Math.sin(a)) });
+    }
+    add(`street-tree-${i}`, c.treeDot ?? c.wood, crown);
   });
   // Bridges: a deck across the river under each road that crosses it.
   built.rivers.forEach((river, i) => {

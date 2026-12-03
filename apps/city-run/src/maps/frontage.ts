@@ -148,8 +148,25 @@ function boundsOf(points: readonly Point2[]): [number, number, number, number] {
   return [minX, minY, maxX, maxY];
 }
 
+/** One lot the walk found room for: its footprint, and whether a building stands on it. */
+export interface Lot {
+  x: number;
+  y: number;
+  width: number;
+  depth: number;
+  rotationDegrees: number;
+  built: boolean;
+  houses: boolean;
+}
+
 /** Builds the building parts along every street that allows frontage. */
 export function buildFrontage(input: FrontageInput): BuildingPart[] {
+  return buildFrontageLots(input).parts;
+}
+
+/** The building parts, and every lot the walk found room for (built on or left empty). */
+export function buildFrontageLots(input: FrontageInput): { parts: BuildingPart[]; lots: Lot[] } {
+  const lots: Lot[] = [];
   const rng = createRng(input.seed);
   const between = (range: readonly [number, number]): number => range[0] + rng() * (range[1] - range[0]);
 
@@ -232,7 +249,13 @@ export function buildFrontage(input: FrontageInput): BuildingPart[] {
           continue;
         }
         s += width + between(profile.gap);
-        if (skip) continue;
+        lots.push({ x: lot.x, y: lot.y, width, depth, rotationDegrees: degrees, built: !skip, houses: profile.houses === true });
+        if (skip) {
+          // An empty lot still keeps its ground: nothing else is built on it.
+          const [minX, minY, maxX, maxY] = boundsOf(partCorners(lot));
+          placed.add(minX, minY, maxX, maxY, lot);
+          continue;
+        }
         const kindOf = (h: number): BuildingPart["kind"] =>
           profile.houses === true ? "house" : h >= 28 ? "tower" : "building";
         const made: BuildingPart[] = [];
@@ -275,5 +298,5 @@ export function buildFrontage(input: FrontageInput): BuildingPart[] {
       }
     }
   }
-  return parts;
+  return { parts, lots };
 }

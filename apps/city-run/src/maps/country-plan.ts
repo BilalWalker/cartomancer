@@ -6,6 +6,7 @@ import { palette as basePalette, type Palette } from "../palette.js";
 import type { FrontageProfile } from "./frontage.js";
 import { PLAN_GROUND } from "./harbour-plan.js";
 import type { MapPlan } from "./plan.js";
+import { box } from "./shapes.js";
 
 const MAIN = 9;
 const LANE = 6;
@@ -71,6 +72,13 @@ export const countryPalette: Palette = {
     woodDark: "#6fa860",
     verge: "#bcd3a0",
     sidewalk: "#d9d3bf",
+    yard: "#bfdc9c",
+    yardAlt: "#c7e0a6",
+    pad: "#e6e1cf",
+    lot: "#b9b199",
+    lotLine: "#e6e1cf",
+    orchard: "#b6d98f",
+    campGround: "#d8cf9c",
     paved: "#e6e1cf",
     fieldA: "#e8dc8e",
     fieldB: "#c4dd94",
@@ -159,7 +167,62 @@ export const countryPlan: MapPlan = {
   rivers: [
     { id: "river", width: 20, points: [[1440, 40], [1420, 300], [1300, 520], [1120, 640], [1060, 820], [1180, 1000], [1320, 1120], [1380, 1290], [1420, 1380]] },
   ],
-  lakes: [{ id: "lake", points: [[1310, 1350], [1450, 1310], [1610, 1350], [1650, 1460], [1500, 1540], [1340, 1490]] }],
+  lakes: [
+    { id: "lake", points: [[1310, 1350], [1450, 1310], [1610, 1350], [1650, 1460], [1500, 1540], [1340, 1490]] },
+    { id: "tarn", points: [[735, 235], [795, 212], [832, 258], [796, 312], [738, 292]] },
+  ],
+  landmarks: [
+    {
+      // An orchard east of Millbrook: rows of trees on their own ground.
+      id: "orchard",
+      x: 1320,
+      y: 760,
+      r: 0,
+      areas: [{ color: "orchard", points: box(1320, 760, 178, 108, -10) }],
+      trees: [
+        { from: [1244, 738], to: [1386, 713], count: 9, size: 9 },
+        { from: [1248, 760], to: [1390, 735], count: 9, size: 9 },
+        { from: [1252, 782], to: [1394, 757], count: 9, size: 9 },
+        { from: [1256, 804], to: [1398, 779], count: 9, size: 9 },
+      ],
+    },
+    {
+      // Bridge Farm: a red barn, a silo and a shed.
+      id: "barn",
+      x: 1530,
+      y: 1128,
+      r: 30,
+      areas: [{ color: "campGround", points: box(1530, 1128, 62, 44, -12) }],
+      blocks: [
+        { x: 1524, y: 1126, w: 30, d: 17, h: 11, turn: -12, color: "#d2573f", sideColor: "#a8402c" },
+        { x: 1549, y: 1116, w: 8, d: 8, h: 18, turn: -12, color: "#d6dbe0", sideColor: "#a9b1ba" },
+        { x: 1545, y: 1139, w: 14, d: 10, h: 5, turn: -12, color: "#e6d3a8", sideColor: "#c0aa7c" },
+      ],
+    },
+    {
+      // East Wood Camp: a clearing with tents.
+      id: "camp",
+      x: 2010,
+      y: 1050,
+      r: 0,
+      areas: [{ color: "campGround", points: box(2010, 1050, 64, 48, 20) }],
+      blocks: [
+        { x: 1992, y: 1040, w: 8, d: 7, h: 4, turn: 20, color: "#e9b54a", sideColor: "#c39233" },
+        { x: 2006, y: 1046, w: 8, d: 7, h: 4, turn: 20, color: "#d9603f", sideColor: "#b3492d" },
+        { x: 2020, y: 1052, w: 8, d: 7, h: 4, turn: 20, color: "#3f7fb8", sideColor: "#2f6394" },
+        { x: 2002, y: 1062, w: 8, d: 7, h: 4, turn: 20, color: "#5a9e6b", sideColor: "#447c52" },
+        { x: 2018, y: 1066, w: 8, d: 7, h: 4, turn: 20, color: "#e9b54a", sideColor: "#c39233" },
+      ],
+    },
+    {
+      // The lookout at the top of the pass.
+      id: "lookout",
+      x: 1545,
+      y: 150,
+      r: 0,
+      blocks: [{ x: 1545, y: 150, w: 8, d: 8, h: 20, color: "#d6dbe0", sideColor: "#a9b1ba" }],
+    },
+  ],
   hills: [
     { id: "west-fell", points: [[150, 140], [420, 80], [640, 160], [690, 320], [520, 410], [260, 400], [120, 280]] },
     { id: "mid-fell", points: [[900, 130], [1100, 60], [1270, 140], [1290, 290], [1160, 390], [960, 370], [860, 250]] },
