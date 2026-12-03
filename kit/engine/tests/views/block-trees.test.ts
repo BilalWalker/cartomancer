@@ -30,7 +30,7 @@ describe("the trees option", () => {
   });
 
   it("stands a tree up: a trunk from the ground and a crown about one and a third times its width high", () => {
-    const mesh = buildBlockMesh([], DEFAULT_STYLE, resolveBlockDetail({ trees: true }), [tree]);
+    const mesh = buildBlockMesh([], DEFAULT_STYLE, resolveBlockDetail({ trees: true }), { trees: [tree] });
     expect(mesh.vertexCount).toBeGreaterThan(100);
     expect(mesh.vertexCount % 3).toBe(0);
     const h = heights(mesh);
@@ -50,18 +50,18 @@ describe("the trees option", () => {
   });
 
   it("gives a bush no trunk and half the height, and leaves out other kinds and the trees when off", () => {
-    const bushMesh = buildBlockMesh([], DEFAULT_STYLE, resolveBlockDetail({ trees: true }), [{ ...tree, kind: "bush" }]);
-    const treeMesh = buildBlockMesh([], DEFAULT_STYLE, resolveBlockDetail({ trees: true }), [tree]);
+    const bushMesh = buildBlockMesh([], DEFAULT_STYLE, resolveBlockDetail({ trees: true }), { trees: [{ ...tree, kind: "bush" }] });
+    const treeMesh = buildBlockMesh([], DEFAULT_STYLE, resolveBlockDetail({ trees: true }), { trees: [tree] });
     expect(bushMesh.vertexCount).toBe(treeMesh.vertexCount - 24);
     expect(Math.max(...heights(bushMesh))).toBeLessThan(Math.max(...heights(treeMesh)) * 0.6);
-    expect(buildBlockMesh([], DEFAULT_STYLE, resolveBlockDetail({ trees: true }), [{ ...tree, kind: "marker" }]).vertexCount).toBe(0);
-    expect(buildBlockMesh([], DEFAULT_STYLE, resolveBlockDetail(undefined), [tree]).vertexCount).toBe(0);
-    expect(buildBlockMesh([], DEFAULT_STYLE, resolveBlockDetail({ trees: true }), [{ ...tree, width: 0 }]).vertexCount).toBe(0);
+    expect(buildBlockMesh([], DEFAULT_STYLE, resolveBlockDetail({ trees: true }), { trees: [{ ...tree, kind: "marker" }] }).vertexCount).toBe(0);
+    expect(buildBlockMesh([], DEFAULT_STYLE, resolveBlockDetail(undefined), { trees: [tree] }).vertexCount).toBe(0);
+    expect(buildBlockMesh([], DEFAULT_STYLE, resolveBlockDetail({ trees: true }), { trees: [{ ...tree, width: 0 }] }).vertexCount).toBe(0);
   });
 
   it("casts a round shadow on the ground towards the south-east when shadows are on", () => {
-    const off = buildBlockMesh([], DEFAULT_STYLE, resolveBlockDetail({ trees: true }), [tree]);
-    const on = buildBlockMesh([], DEFAULT_STYLE, resolveBlockDetail({ trees: true, shadow: true }), [tree]);
+    const off = buildBlockMesh([], DEFAULT_STYLE, resolveBlockDetail({ trees: true }), { trees: [tree] });
+    const on = buildBlockMesh([], DEFAULT_STYLE, resolveBlockDetail({ trees: true, shadow: true }), { trees: [tree] });
     expect(off.shadowVertexCount).toBe(0);
     expect(on.shadowVertexCount).toBeGreaterThan(0);
     let sx = 0;
@@ -76,8 +76,8 @@ describe("the trees option", () => {
   });
 
   it("is the same tree every time for the same id", () => {
-    const a = buildBlockMesh([], DEFAULT_STYLE, resolveBlockDetail({ trees: true }), [tree]);
-    const b = buildBlockMesh([], DEFAULT_STYLE, resolveBlockDetail({ trees: true }), [tree]);
+    const a = buildBlockMesh([], DEFAULT_STYLE, resolveBlockDetail({ trees: true }), { trees: [tree] });
+    const b = buildBlockMesh([], DEFAULT_STYLE, resolveBlockDetail({ trees: true }), { trees: [tree] });
     expect([...a.positions]).toEqual([...b.positions]);
     expect([...a.colors]).toEqual([...b.colors]);
   });

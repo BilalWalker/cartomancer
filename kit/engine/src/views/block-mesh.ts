@@ -87,6 +87,38 @@ export const SETBACK_SHARE = 0.6;
 export const SETBACK_INSET_SHARE = 0.16;
 export const SETBACK_INSET_MIN = 1.2;
 
+/** The kind of blocked area that stands up as a hill when `hills` is on. */
+export const HILL_KIND = "mountain";
+
+/** A standing hill is this share of the square root of its area high, and never higher than `HILL_MAX_HEIGHT`. */
+export const HILL_HEIGHT_SHARE = 0.35;
+export const HILL_MAX_HEIGHT = 160;
+/** How far the rings of a hill wander in and out, and up and down, as shares: ridges and spurs instead of a dome. */
+export const HILL_RUGGED = 0.14;
+/** The rings of a hill from its foot up: share of the way out from the middle, share of its height. */
+export const HILL_RINGS: readonly (readonly [number, number])[] = [
+  [1, 0],
+  [0.9, 0.16],
+  [0.78, 0.34],
+  [0.65, 0.52],
+  [0.51, 0.68],
+  [0.37, 0.82],
+  [0.23, 0.93],
+  [0.09, 1],
+];
+/** The colours of a hill's rings from the foot up, and of its top: grey-green, rock, pale rock, snow. */
+export const HILL_COLORS: readonly (readonly [number, number, number])[] = [
+  [168, 176, 142],
+  [146, 168, 112],
+  [158, 160, 120],
+  [170, 162, 136],
+  [182, 172, 148],
+  [200, 192, 172],
+  [226, 222, 210],
+  [244, 242, 236],
+  [250, 249, 245],
+];
+
 /** The kinds of prop that stand up as trees when `trees` is on. */
 export const TREE_KINDS: readonly string[] = ["tree", "bush"];
 /** A standing tree is this many times its width high (a bush half of that). */
@@ -147,6 +179,98 @@ export function setbackOf(corners: readonly Point[], height: number): { at: numb
   const at = Math.max(2 * FACADE_FLOOR, Math.floor((height * SETBACK_SHARE) / FACADE_FLOOR) * FACADE_FLOOR);
   if (at >= height - FACADE_FLOOR) return undefined;
   return { at, corners: insetRectangle(corners, Math.max(SETBACK_INSET_MIN, shorter * SETBACK_INSET_SHARE)) };
+}
+
+/**
+ * A hill standing on an outline: rings drawn in towards the outline's middle
+ * as they rise (a rounded profile), closed at the top. Each ring has a colour
+ * from the foot to the top, and each face is lit by how much it faces the sun.
+ * An outline of fewer than three usable corners, or of no area, is left out.
+ */
+function standingHill(
+  outline: readonly Point[],
+  vertex: (p: Point, h: number, c: readonly [number, number, number, number]) => void,
+): void {
+  const corners = outline.filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
+  if (corners.length < 3) return;
+  let area = 0;
+  let cx = 0;
+  let cy = 0;
+  for (let i = 0; i < corners.length; i++) {
+    const p = corners[i]!;
+    const q = corners[(i + 1) % corners.length]!;
+    area += p.x * q.y - q.x * p.y;
+    cx += p.x;
+    cy += p.y;
+  }
+  area = Math.abs(area) / 2;
+  if (!(area > 0)) return;
+  const middle = { x: cx / corners.length, y: cy / corners.length };
+  const top = Math.min(HILL_MAX_HEIGHT, HILL_HEIGHT_SHARE * Math.sqrt(area));
+  // Wobbles round the hill, the same on every ring, so they run up it as ridges; the phases
+  // come from where the hill stands, so a map looks the same every time.
+  const seed = Math.abs(Math.sin(middle.x * 12.9898 + middle.y * 78.233)) * 43758.5453;
+  const phase = (k: number): number => ((seed * (k + 1)) % 1) * 2 * Math.PI;
+  const wobble = (angle: number): number =>
+    0.55 * Math.sin(3 * angle + phase(0)) + 0.3 * Math.sin(7 * angle + phase(1)) + 0.15 * Math.sin(13 * angle + phase(2));
+  const rings = HILL_RINGS.map(([share, rise], k) => {
+    // The foot keeps the outline; the wobble grows towards the middle of the slope.
+    const amount = k === 0 ? 0 : HILL_RUGGED * Math.sin(Math.PI * rise);
+    return {
+      points: corners.map((p) => {
+        const w = wobble(Math.atan2(p.y - middle.y, p.x - middle.x));
+        const s = share * (1 + amount * w);
+        return { x: middle.x + (p.x - middle.x) * s, y: middle.y + (p.y - middle.y) * s };
+      }),
+      heights: corners.map((p) => top * rise * (1 + amount * 0.8 * wobble(Math.atan2(p.y - middle.y, p.x - middle.x) + 0.6))),
+    };
+  });
+  // The light on a face: its normal against a sun in the north-west, high up.
+  const sun = { x: SUN_DIRECTION.x * 0.6, y: SUN_DIRECTION.y * 0.6, z: 0.8 };
+  const lit = (a: Point, ah: number, b: Point, bh: number, c: Point, ch: number): number => {
+    const ux = b.x - a.x;
+    const uy = b.y - a.y;
+    const uz = bh - ah;
+    const vx = c.x - a.x;
+    const vy = c.y - a.y;
+    const vz = ch - ah;
+    let nx = uy * vz - uz * vy;
+    let ny = uz * vx - ux * vz;
+    let nz = ux * vy - uy * vx;
+    if (nz < 0) {
+      nx = -nx;
+      ny = -ny;
+      nz = -nz;
+    }
+    const l = Math.hypot(nx, ny, nz) || 1;
+    const facing = (nx * sun.x + ny * sun.y + nz * sun.z) / l;
+    return 0.7 + 0.42 * Math.max(0, facing);
+  };
+  const colourAt = (k: number): readonly [number, number, number, number] => {
+    const c = HILL_COLORS[Math.min(k, HILL_COLORS.length - 1)]!;
+    return [c[0], c[1], c[2], 255];
+  };
+  const tri = (a: Point, ah: number, ac: number, b: Point, bh: number, bc: number, c: Point, ch: number, cc: number): void => {
+    const light = lit(a, ah, b, bh, c, ch);
+    vertex(a, ah, scaled(colourAt(ac), light));
+    vertex(b, bh, scaled(colourAt(bc), light));
+    vertex(c, ch, scaled(colourAt(cc), light));
+  };
+  const n = corners.length;
+  for (let k = 0; k + 1 < rings.length; k++) {
+    const lo = rings[k]!;
+    const hi = rings[k + 1]!;
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      tri(lo.points[i]!, lo.heights[i]!, k, lo.points[j]!, lo.heights[j]!, k, hi.points[j]!, hi.heights[j]!, k + 1);
+      tri(lo.points[i]!, lo.heights[i]!, k, hi.points[j]!, hi.heights[j]!, k + 1, hi.points[i]!, hi.heights[i]!, k + 1);
+    }
+  }
+  const last = rings[rings.length - 1]!;
+  const k = rings.length - 1;
+  for (let i = 0; i < n; i++) {
+    tri(last.points[i]!, last.heights[i]!, k, last.points[(i + 1) % n]!, last.heights[(i + 1) % n]!, k, middle, top, k + 1);
+  }
 }
 
 /** A small hash of a text, the same every time. */
@@ -272,7 +396,7 @@ export function buildBlockMesh(
   blocks: readonly { prop: PropData; height: number }[],
   style: ResolvedStyle,
   detail: ResolvedBlockDetail,
-  trees: readonly PropData[] = [],
+  extras: { trees?: readonly PropData[]; hills?: readonly (readonly Point[])[] } = {},
 ): BlockMesh {
   const positions: number[] = [];
   const colors: number[] = [];
@@ -555,8 +679,11 @@ export function buildBlockMesh(
       roofDetail(block.prop, corners, height, roofBytes, wallBytes, true);
     }
   }
+  if (detail.hills === true) {
+    for (const hill of extras.hills ?? []) standingHill(hill, vertex);
+  }
   if (detail.trees === true) {
-    for (const tree of trees) {
+    for (const tree of extras.trees ?? []) {
       const total = standingTree(tree, vertex);
       if (detail.shadow && total > 0) treeShadow(tree, total, shadows);
     }

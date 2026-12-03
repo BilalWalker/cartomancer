@@ -75,7 +75,7 @@ import {
   tiltedClipMatrix,
 } from "./tilted-projection.js";
 import type { BlockLayer, BlockLayerPart } from "./block-layer.js";
-import { buildBlockMesh, TREE_KINDS } from "./block-mesh.js";
+import { buildBlockMesh, HILL_KIND, TREE_KINDS } from "./block-mesh.js";
 import { badSize, isViewError, notice, type Notice, type ViewError } from "./view-errors.js";
 import { buildSpatialIndex, computeVisibleSet, type SpatialIndex } from "./visible-set.js";
 
@@ -436,7 +436,10 @@ export class TiltedView {
           const h = blockHeightOf(prop, this.heightFactors);
           if (typeof h === "number") blocks.push({ prop, height: h });
         }
-        return buildBlockMesh(blocks, this.style, this.blockDetail, this.map.props.filter((prop) => TREE_KINDS.includes(prop.kind)));
+        return buildBlockMesh(blocks, this.style, this.blockDetail, {
+          trees: this.map.props.filter((prop) => TREE_KINDS.includes(prop.kind)),
+          hills: this.map.blockedAreas.filter((a) => a.kind === HILL_KIND).map((a) => a.polygon),
+        });
       },
       meshOwner: this.map,
       meshKey: `${this.mapVersion}|${this.styleVersion}`,

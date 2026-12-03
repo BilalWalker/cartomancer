@@ -11,7 +11,7 @@ import type { PropData } from "../types.js";
 import { validateCamera } from "./camera.js";
 import { blockCover, blockDetailKey, drawRaisedBlocks, type RaisedBlock, type ResolvedBlockDetail } from "./block-drawing.js";
 import type { BlockLayer } from "./block-layer.js";
-import { buildBlockMesh, TREE_KINDS } from "./block-mesh.js";
+import { buildBlockMesh, HILL_KIND, TREE_KINDS } from "./block-mesh.js";
 import { blockHeightOf, RAISED_KINDS } from "./block-height.js";
 import type { CanvasInterface } from "./canvas-interface.js";
 import type { DrawMapLayersInput } from "./draw-map-layers.js";
@@ -70,7 +70,10 @@ function blockPicture(canvas: CanvasInterface, input: DrawTiltedMapLayersInput):
         const height = blockHeightOf(prop, {});
         if (typeof height === "number") blocks.push({ prop, height });
       }
-      return buildBlockMesh(blocks, input.style, input.blockDetail, input.map.props.filter((prop) => TREE_KINDS.includes(prop.kind)));
+      return buildBlockMesh(blocks, input.style, input.blockDetail, {
+        trees: input.map.props.filter((prop) => TREE_KINDS.includes(prop.kind)),
+        hills: input.map.blockedAreas.filter((a) => a.kind === HILL_KIND).map((a) => a.polygon),
+      });
     },
     meshOwner: input.map,
     meshKey: `${input.blockMeshKey ?? ""}|${blockDetailKey(input.blockDetail)}`,
