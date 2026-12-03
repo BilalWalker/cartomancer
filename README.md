@@ -68,11 +68,12 @@ npm run test:e2e    # browser checks (needs `npx playwright install chromium` on
 
 | Folder | Unit and property tests | Browser checks |
 | --- | --- | --- |
-| `kit/engine` | 1522 | none (the engine runs in Node) |
-| `kit/maker` | 650 | 47 |
-| `apps/city-run` | 575 | 27 |
+| `kit` | 72 (`npm run test:kit`: hooks, steering, template and readme of the kit) | none |
+| `kit/engine` | 1630 | none (the engine runs in Node) |
+| `kit/maker` | 676 | 49 |
+| `apps/city-run` | 596 | 29 |
 | `apps/room-finder` | 307 | 54 |
-| `site` | 246 | 51 |
+| `site` | 247 | 51 |
 
 Two property tests of the engine are known to fail now and then (about one run in six, and one in 25): `full-map-tilted-properties` Property 12 and `input-drag-from` Property 25. Both ask that the ground under the pointer stays under it while the pan limit, which keeps part of the map in view, moves the camera. They are left as they are until that is decided.
 
