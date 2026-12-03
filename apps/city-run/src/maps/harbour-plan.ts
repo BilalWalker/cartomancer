@@ -121,7 +121,7 @@ export const harbourPlan: MapPlan = {
   beach: 14,
   blockDetail: { windows: false, roofRim: false, shadow: true, outline: false },
   beaches: [
-    { id: "bay-beach", x: 1330, y: 1185, r: 150 },
+    { id: "bay-beach", x: 1290, y: 1165, r: 85 },
     { id: "west-beach", x: 250, y: 1150, r: 80 },
     { id: "point-beach", x: 2080, y: 1440, r: 70 },
   ],
@@ -129,19 +129,17 @@ export const harbourPlan: MapPlan = {
     [
       [180, 300], [420, 170], [700, 140], [980, 190], [1130, 300], [1290, 290], [1500, 170], [1760, 200],
       [1960, 330], [2060, 560], [2010, 760], [1850, 850], [1810, 1000], [1900, 1120], [2060, 1200],
-      [2140, 1330], [2130, 1480], [2010, 1540], [1880, 1480], [1790, 1340], [1700, 1250], [1560, 1170],
-      [1380, 1150], [1200, 1215],
+      [2140, 1330], [2130, 1480], [2010, 1540], [1880, 1480], [1790, 1340], [1700, 1250], [1570, 1170],
+      [1500, 1160], [1486, 1250], [1500, 1330], [1565, 1385], [1570, 1450], [1490, 1505], [1385, 1500],
+      [1320, 1440], [1335, 1370], [1405, 1330], [1444, 1250], [1436, 1158], [1380, 1150], [1200, 1215],
       [1080, 1340], [940, 1440], [720, 1470], [520, 1400], [380, 1260], [240, 1080], [150, 860],
       [200, 640], [130, 460],
-    ],
-    [
-      [1330, 1370], [1400, 1340], [1470, 1370], [1480, 1430], [1410, 1470], [1340, 1440],
     ],
     [
       [1180, 110], [1230, 90], [1275, 115], [1260, 160], [1205, 165],
     ],
     [
-      [1560, 1330], [1610, 1310], [1640, 1345], [1615, 1385], [1565, 1375],
+      [1660, 1400], [1705, 1385], [1735, 1420], [1705, 1455], [1662, 1445],
     ],
     [
       [1150, 1420], [1215, 1400], [1250, 1440], [1215, 1485], [1160, 1470],
@@ -208,6 +206,9 @@ export const harbourPlan: MapPlan = {
     { id: "l1", kind: "side", width: SIDE, points: [[610, 1315], [520, 1290], [440, 1230]] },
     { id: "l2", kind: "side", width: SIDE, points: [[660, 1070], [690, 1200], [640, 1330]] },
     { id: "l3", kind: "side", width: SIDE, points: [[770, 1330], [755, 1385], [800, 1412], [870, 1410], [905, 1380], [900, 1320]] },
+    // The causeway to Tern Island and the loop round the island.
+    { id: "causeway", kind: "side", width: SIDE, frontage: false, points: [[1462, 1070], [1465, 1160], [1465, 1250], [1470, 1335], [1452, 1392]] },
+    { id: "isle", kind: "side", width: SIDE, closed: true, points: [[1452, 1392], [1392, 1418], [1402, 1462], [1482, 1466], [1512, 1414]] },
     // Footpaths: the bay promenade, the pier walk, the lighthouse walk.
     { id: "prom", kind: "footpath", width: PATH, points: [[1050, 1220], [1130, 1215], [1230, 1165], [1400, 1115], [1560, 1130], [1600, 1100]] },
     { id: "light", kind: "footpath", width: PATH, points: [[1940, 1390], [2000, 1440], [2060, 1470]] },
@@ -231,6 +232,7 @@ export const harbourPlan: MapPlan = {
     { id: "quay-grocer", name: "Quay Grocer", category: "shop", x: 1580, y: 1080 },
     { id: "westgate-store", name: "Westgate Store", category: "shop", x: 580, y: 720 },
     { id: "cliff-kitchen", name: "Cliff Kitchen", category: "food", x: 1880, y: 520 },
+    { id: "tern-island", name: "Tern Island", category: "park", x: 1440, y: 1480 },
   ],
   districts: [
     { x: 1130, y: 770, r: 270, profile: DOWNTOWN, paved: true },
@@ -252,7 +254,7 @@ export const harbourPlan: MapPlan = {
     { id: "head-wood", x: 1990, y: 620, r: 44 },
     { id: "south-wood", x: 1975, y: 1475, r: 30 },
     { id: "lobe-wood", x: 420, y: 1330, r: 40 },
-    { id: "isle-wood", x: 1405, y: 1405, r: 34 },
+    { id: "isle-wood", x: 1448, y: 1432, r: 20 },
   ],
   trees: 150,
   rivers: [],
@@ -260,9 +262,12 @@ export const harbourPlan: MapPlan = {
   hills: [],
   fields: [],
   jetties: [
-    { from: [1818, 905], to: [1905, 905], width: 6, boats: 6 },
-    { from: [1806, 950], to: [1900, 950], width: 6, boats: 6 },
-    { from: [1806, 995], to: [1895, 995], width: 6, boats: 6 },
+    { from: [1826, 880], to: [1935, 880], width: 6, boats: 8 },
+    { from: [1816, 915], to: [1935, 915], width: 6, boats: 8 },
+    { from: [1808, 950], to: [1930, 950], width: 6, boats: 8 },
+    { from: [1804, 985], to: [1925, 985], width: 6, boats: 8 },
+    { from: [1806, 1020], to: [1920, 1020], width: 6, boats: 8 },
+    { from: [1818, 1055], to: [1915, 1055], width: 6, boats: 6 },
     { from: [1310, 1150], to: [1330, 1250], width: 8, boats: 0 },
   ],
 };

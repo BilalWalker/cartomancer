@@ -32,7 +32,7 @@ const MARKET: FrontageProfile = {
   split: 0.3,
 };
 
-const GRASS = "#cfe0b6";
+const GRASS = "#cfe3b0";
 
 export const countryPalette: Palette = {
   ...basePalette,
@@ -40,22 +40,44 @@ export const countryPalette: Palette = {
     ...basePalette.colors,
     // The ground is meadow, so the land runs on past the ground picture.
     ground: GRASS,
-    "road.side": "#eadcbc",
-    "road.footpath": "#c9b48a",
-    roadOutline: "#8a7c62",
+    "road.main": "#ffffff",
+    "road.side": "#f6efdc",
+    "road.footpath": "#e2cf9f",
+    roadOutline: "#b9b199",
+    raisedBlockTop: "#f29a6b",
+    raisedBlockSide: "#cf6f45",
+    raisedBlockShadow: "#1c2f3838",
+    prop: "#6fa860",
+    placeLabelBackground: "#ffffff",
     // Faint: the ground picture draws the water and the hills in full.
-    "blockedArea.water": "#8fc1d640",
-    "blockedArea.mountain": "#9b948430",
+    "blockedArea.water": "#4fb0c400",
+    "blockedArea.mountain": "#9b948400",
   },
   ground: {
     ...basePalette.ground,
     ...PLAN_GROUND,
     grass: GRASS,
-    wood: "#8fb37a",
-    woodLight: "#9dbf87",
-    woodDark: "#7ea56b",
-    verge: "#bfd3a4",
-    paved: "#ddd6bf",
+    wood: "#7fb56c",
+    woodLight: "#8fc27c",
+    woodDark: "#6fa860",
+    verge: "#bcd3a0",
+    sidewalk: "#d9d3bf",
+    paved: "#e6e1cf",
+    fieldA: "#e8dc8e",
+    fieldB: "#c4dd94",
+    rockFoot: "#a9b08f",
+    rock: "#b3a98f",
+    rockLight: "#c6bda6",
+    rockPale: "#dad3c2",
+    snow: "#f6f4ee",
+    water: "#4fb0c4",
+    bank: "#e9dba6",
+    park: "#a9d391",
+    parkPath: "#e9f1dc",
+    pier: "#8a6b4c",
+    pierEdge: "#5c4630",
+    boat: "#ffffff",
+    boatAlt: "#f29a6b",
   },
 };
 
@@ -66,6 +88,7 @@ export const countryPlan: MapPlan = {
   seed: 23,
   palette: countryPalette,
   beach: 0,
+  blockDetail: { windows: false, roofRim: false, shadow: true, outline: false },
   lands: [],
   streets: [
     // The valley road, west to east through Millbrook and Highmoor.

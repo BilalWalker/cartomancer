@@ -10571,28 +10571,28 @@
   ],
   "style": {
     "colors": {
-      "road.main": "#fbf7ec",
-      "road.side": "#eadcbc",
-      "road.footpath": "#c9b48a",
+      "road.main": "#ffffff",
+      "road.side": "#f6efdc",
+      "road.footpath": "#e2cf9f",
       "road.corridor": "#dcd3e6",
-      "roadOutline": "#8a7c62",
-      "ground": "#cfe0b6",
-      "blockedArea.mountain": "#9b948430",
-      "blockedArea.water": "#8fc1d640",
+      "roadOutline": "#b9b199",
+      "ground": "#cfe3b0",
+      "blockedArea.mountain": "#9b948400",
+      "blockedArea.water": "#4fb0c400",
       "blockedArea.wall": "#6d6a66",
       "blockedRoad": "#b3261e",
-      "prop": "#9fb58a",
-      "raisedBlockTop": "#e3b98f",
-      "raisedBlockSide": "#b98a63",
+      "prop": "#6fa860",
+      "raisedBlockTop": "#f29a6b",
+      "raisedBlockSide": "#cf6f45",
       "raisedBlockWindow": "#5e3d2a",
       "raisedBlockRoofRim": "#f6e3cc",
-      "raisedBlockShadow": "#2b1d1459",
+      "raisedBlockShadow": "#1c2f3838",
       "routeLine": "#0b4fb3",
       "routeLineOutline": "#06285c",
       "playerMarker": "#d1360f",
       "destinationMarker": "#7a1fa2",
       "placeLabelText": "#1f2a2e",
-      "placeLabelBackground": "#fffaf0",
+      "placeLabelBackground": "#ffffff",
       "rim": "#3b4a4f",
       "northMark": "#10303a"
     },
@@ -10643,7 +10643,7 @@
   "groundAreas": [
     {
       "id": "paved-0",
-      "color": "#ddd6bf",
+      "color": "#e6e1cf",
       "polygon": [
         {
           "x": 1065.2,
@@ -10869,7 +10869,7 @@
     },
     {
       "id": "field-0",
-      "color": "#dfd9a0",
+      "color": "#e8dc8e",
       "polygon": [
         {
           "x": 613.6,
@@ -10891,7 +10891,7 @@
     },
     {
       "id": "field-1",
-      "color": "#cfdc9f",
+      "color": "#c4dd94",
       "polygon": [
         {
           "x": 1121.2,
@@ -10913,7 +10913,7 @@
     },
     {
       "id": "field-2",
-      "color": "#dfd9a0",
+      "color": "#e8dc8e",
       "polygon": [
         {
           "x": 1227.6,
@@ -10935,7 +10935,7 @@
     },
     {
       "id": "field-3",
-      "color": "#cfdc9f",
+      "color": "#c4dd94",
       "polygon": [
         {
           "x": 763,
@@ -10957,7 +10957,7 @@
     },
     {
       "id": "field-4",
-      "color": "#dfd9a0",
+      "color": "#e8dc8e",
       "polygon": [
         {
           "x": 1113,
@@ -10979,7 +10979,7 @@
     },
     {
       "id": "field-5",
-      "color": "#cfdc9f",
+      "color": "#c4dd94",
       "polygon": [
         {
           "x": 1486.2,
@@ -11001,7 +11001,7 @@
     },
     {
       "id": "field-6",
-      "color": "#dfd9a0",
+      "color": "#e8dc8e",
       "polygon": [
         {
           "x": 1533.2,
@@ -11023,7 +11023,7 @@
     },
     {
       "id": "field-7",
-      "color": "#cfdc9f",
+      "color": "#c4dd94",
       "polygon": [
         {
           "x": 1826,
@@ -11045,7 +11045,7 @@
     },
     {
       "id": "field-8",
-      "color": "#dfd9a0",
+      "color": "#e8dc8e",
       "polygon": [
         {
           "x": 90.6,
@@ -11067,7 +11067,7 @@
     },
     {
       "id": "field-9",
-      "color": "#cfdc9f",
+      "color": "#c4dd94",
       "polygon": [
         {
           "x": 398,
@@ -11089,7 +11089,7 @@
     },
     {
       "id": "field-10",
-      "color": "#dfd9a0",
+      "color": "#e8dc8e",
       "polygon": [
         {
           "x": 906.6,
@@ -11111,7 +11111,7 @@
     },
     {
       "id": "field-11",
-      "color": "#cfdc9f",
+      "color": "#c4dd94",
       "polygon": [
         {
           "x": 1284.7,
@@ -11133,7 +11133,7 @@
     },
     {
       "id": "field-12",
-      "color": "#dfd9a0",
+      "color": "#e8dc8e",
       "polygon": [
         {
           "x": 379.9,
@@ -11155,7 +11155,7 @@
     },
     {
       "id": "wood-0",
-      "color": "#8fb37a",
+      "color": "#7fb56c",
       "polygon": [
         {
           "x": 510.5,
@@ -11753,7 +11753,7 @@
     },
     {
       "id": "wood-heart-0",
-      "color": "#9dbf87",
+      "color": "#8fc27c",
       "polygon": [
         {
           "x": 448.4,
@@ -12351,7 +12351,7 @@
     },
     {
       "id": "wood-1",
-      "color": "#8fb37a",
+      "color": "#7fb56c",
       "polygon": [
         {
           "x": 750,
@@ -12889,7 +12889,7 @@
     },
     {
       "id": "wood-heart-1",
-      "color": "#9dbf87",
+      "color": "#8fc27c",
       "polygon": [
         {
           "x": 704.6,
@@ -13427,7 +13427,7 @@
     },
     {
       "id": "wood-2",
-      "color": "#8fb37a",
+      "color": "#7fb56c",
       "polygon": [
         {
           "x": 2157.8,
@@ -14085,7 +14085,7 @@
     },
     {
       "id": "wood-heart-2",
-      "color": "#9dbf87",
+      "color": "#8fc27c",
       "polygon": [
         {
           "x": 2080,
@@ -14743,7 +14743,7 @@
     },
     {
       "id": "wood-3",
-      "color": "#8fb37a",
+      "color": "#7fb56c",
       "polygon": [
         {
           "x": 924.8,
@@ -15049,7 +15049,7 @@
     },
     {
       "id": "wood-heart-3",
-      "color": "#9dbf87",
+      "color": "#8fc27c",
       "polygon": [
         {
           "x": 902,
@@ -15355,7 +15355,7 @@
     },
     {
       "id": "wood-4",
-      "color": "#8fb37a",
+      "color": "#7fb56c",
       "polygon": [
         {
           "x": 821.7,
@@ -15593,7 +15593,7 @@
     },
     {
       "id": "wood-heart-4",
-      "color": "#9dbf87",
+      "color": "#8fc27c",
       "polygon": [
         {
           "x": 800.4,
@@ -15831,7 +15831,7 @@
     },
     {
       "id": "wood-5",
-      "color": "#8fb37a",
+      "color": "#7fb56c",
       "polygon": [
         {
           "x": 1448.5,
@@ -16045,7 +16045,7 @@
     },
     {
       "id": "wood-heart-5",
-      "color": "#9dbf87",
+      "color": "#8fc27c",
       "polygon": [
         {
           "x": 1428.4,
@@ -16259,7 +16259,7 @@
     },
     {
       "id": "wood-6",
-      "color": "#8fb37a",
+      "color": "#7fb56c",
       "polygon": [
         {
           "x": 2166.9,
@@ -16553,7 +16553,7 @@
     },
     {
       "id": "wood-heart-6",
-      "color": "#9dbf87",
+      "color": "#8fc27c",
       "polygon": [
         {
           "x": 2137,
@@ -16847,7 +16847,7 @@
     },
     {
       "id": "wood-7",
-      "color": "#8fb37a",
+      "color": "#7fb56c",
       "polygon": [
         {
           "x": 1626.4,
@@ -17081,7 +17081,7 @@
     },
     {
       "id": "wood-heart-7",
-      "color": "#9dbf87",
+      "color": "#8fc27c",
       "polygon": [
         {
           "x": 1603.6,
@@ -17315,7 +17315,7 @@
     },
     {
       "id": "hill-0-foot",
-      "color": "#b5ad98",
+      "color": "#a9b08f",
       "polygon": [
         {
           "x": 145.2,
@@ -17661,7 +17661,7 @@
     },
     {
       "id": "hill-0-a",
-      "color": "#c4bdaa",
+      "color": "#b3a98f",
       "polygon": [
         {
           "x": 198.4,
@@ -18007,7 +18007,7 @@
     },
     {
       "id": "hill-0-b",
-      "color": "#d6d0c0",
+      "color": "#c6bda6",
       "polygon": [
         {
           "x": 251.6,
@@ -18353,7 +18353,7 @@
     },
     {
       "id": "hill-0-c",
-      "color": "#d6d0c0",
+      "color": "#dad3c2",
       "polygon": [
         {
           "x": 299.9,
@@ -18699,7 +18699,7 @@
     },
     {
       "id": "hill-0-top",
-      "color": "#f1eee6",
+      "color": "#f6f4ee",
       "polygon": [
         {
           "x": 343.4,
@@ -19045,7 +19045,7 @@
     },
     {
       "id": "hill-1-foot",
-      "color": "#b5ad98",
+      "color": "#a9b08f",
       "polygon": [
         {
           "x": 894.9,
@@ -19335,7 +19335,7 @@
     },
     {
       "id": "hill-1-a",
-      "color": "#c4bdaa",
+      "color": "#b3a98f",
       "polygon": [
         {
           "x": 933.9,
@@ -19625,7 +19625,7 @@
     },
     {
       "id": "hill-1-b",
-      "color": "#d6d0c0",
+      "color": "#c6bda6",
       "polygon": [
         {
           "x": 971.1,
@@ -19915,7 +19915,7 @@
     },
     {
       "id": "hill-1-c",
-      "color": "#d6d0c0",
+      "color": "#dad3c2",
       "polygon": [
         {
           "x": 1005,
@@ -20205,7 +20205,7 @@
     },
     {
       "id": "hill-1-top",
-      "color": "#f1eee6",
+      "color": "#f6f4ee",
       "polygon": [
         {
           "x": 1035.4,
@@ -20495,7 +20495,7 @@
     },
     {
       "id": "hill-2-foot",
-      "color": "#b5ad98",
+      "color": "#a9b08f",
       "polygon": [
         {
           "x": 1614.5,
@@ -20829,7 +20829,7 @@
     },
     {
       "id": "hill-2-a",
-      "color": "#c4bdaa",
+      "color": "#b3a98f",
       "polygon": [
         {
           "x": 1665.8,
@@ -21163,7 +21163,7 @@
     },
     {
       "id": "hill-2-b",
-      "color": "#d6d0c0",
+      "color": "#c6bda6",
       "polygon": [
         {
           "x": 1716.3,
@@ -21497,7 +21497,7 @@
     },
     {
       "id": "hill-2-c",
-      "color": "#d6d0c0",
+      "color": "#dad3c2",
       "polygon": [
         {
           "x": 1762.1,
@@ -21831,7 +21831,7 @@
     },
     {
       "id": "hill-2-top",
-      "color": "#f1eee6",
+      "color": "#f6f4ee",
       "polygon": [
         {
           "x": 1803.3,
@@ -22165,7 +22165,7 @@
     },
     {
       "id": "river-0-bank",
-      "color": "#ecdcb0",
+      "color": "#e9dba6",
       "polygon": [
         {
           "x": 1425.5,
@@ -23491,7 +23491,7 @@
     },
     {
       "id": "river-0",
-      "color": "#8fc1d6",
+      "color": "#4fb0c4",
       "polygon": [
         {
           "x": 1430,
@@ -24817,7 +24817,7 @@
     },
     {
       "id": "lake-0-bank",
-      "color": "#ecdcb0",
+      "color": "#e9dba6",
       "polygon": [
         {
           "x": 1305.7,
@@ -25063,7 +25063,7 @@
     },
     {
       "id": "lake-0",
-      "color": "#8fc1d6",
+      "color": "#4fb0c4",
       "polygon": [
         {
           "x": 1310,
@@ -25309,7 +25309,7 @@
     },
     {
       "id": "park-0",
-      "color": "#b9d3a0",
+      "color": "#a9d391",
       "polygon": [
         {
           "x": 971,
@@ -25423,7 +25423,7 @@
     },
     {
       "id": "park-0-bed",
-      "color": "#e9dfc4",
+      "color": "#e9f1dc",
       "polygon": [
         {
           "x": 958.8,
@@ -25485,7 +25485,7 @@
     },
     {
       "id": "verge-0-0",
-      "color": "#bfd3a4",
+      "color": "#bcd3a0",
       "polygon": [
         {
           "x": 60.5,
@@ -25507,7 +25507,7 @@
     },
     {
       "id": "verge-0-1",
-      "color": "#d8d0bd",
+      "color": "#d9d3bf",
       "polygon": [
         {
           "x": 87.4,
@@ -25561,7 +25561,7 @@
     },
     {
       "id": "verge-0-2",
-      "color": "#bfd3a4",
+      "color": "#bcd3a0",
       "polygon": [
         {
           "x": 224.3,
@@ -25751,7 +25751,7 @@
     },
     {
       "id": "verge-0-3",
-      "color": "#d8d0bd",
+      "color": "#d9d3bf",
       "polygon": [
         {
           "x": 764.2,
@@ -25893,7 +25893,7 @@
     },
     {
       "id": "verge-0-4",
-      "color": "#bfd3a4",
+      "color": "#bcd3a0",
       "polygon": [
         {
           "x": 1155.4,
@@ -26035,7 +26035,7 @@
     },
     {
       "id": "verge-0-5",
-      "color": "#d8d0bd",
+      "color": "#d9d3bf",
       "polygon": [
         {
           "x": 1584.3,
@@ -26145,7 +26145,7 @@
     },
     {
       "id": "verge-0-6",
-      "color": "#bfd3a4",
+      "color": "#bcd3a0",
       "polygon": [
         {
           "x": 1878,
@@ -26239,7 +26239,7 @@
     },
     {
       "id": "verge-1-0",
-      "color": "#d8d0bd",
+      "color": "#d9d3bf",
       "polygon": [
         {
           "x": 992.2,
@@ -26325,7 +26325,7 @@
     },
     {
       "id": "verge-1-1",
-      "color": "#bfd3a4",
+      "color": "#bcd3a0",
       "polygon": [
         {
           "x": 953.3,
@@ -26467,7 +26467,7 @@
     },
     {
       "id": "verge-1-2",
-      "color": "#d8d0bd",
+      "color": "#d9d3bf",
       "polygon": [
         {
           "x": 1123.9,
@@ -26513,7 +26513,7 @@
     },
     {
       "id": "verge-2-0",
-      "color": "#bfd3a4",
+      "color": "#bcd3a0",
       "polygon": [
         {
           "x": 1456.1,
@@ -26679,7 +26679,7 @@
     },
     {
       "id": "verge-3-0",
-      "color": "#bfd3a4",
+      "color": "#bcd3a0",
       "polygon": [
         {
           "x": 1102.6,
@@ -26781,7 +26781,7 @@
     },
     {
       "id": "verge-3-1",
-      "color": "#d8d0bd",
+      "color": "#d9d3bf",
       "polygon": [
         {
           "x": 1390.8,
@@ -26827,7 +26827,7 @@
     },
     {
       "id": "verge-3-2",
-      "color": "#bfd3a4",
+      "color": "#bcd3a0",
       "polygon": [
         {
           "x": 1498.1,
@@ -27041,7 +27041,7 @@
     },
     {
       "id": "verge-3-3",
-      "color": "#d8d0bd",
+      "color": "#d9d3bf",
       "polygon": [
         {
           "x": 1768.7,
@@ -27095,7 +27095,7 @@
     },
     {
       "id": "verge-4-0",
-      "color": "#bfd3a4",
+      "color": "#bcd3a0",
       "polygon": [
         {
           "x": 293.9,
@@ -27133,7 +27133,7 @@
     },
     {
       "id": "verge-4-1",
-      "color": "#d8d0bd",
+      "color": "#d9d3bf",
       "polygon": [
         {
           "x": 321.9,
@@ -27219,7 +27219,7 @@
     },
     {
       "id": "verge-4-2",
-      "color": "#bfd3a4",
+      "color": "#bcd3a0",
       "polygon": [
         {
           "x": 435.3,
@@ -27417,7 +27417,7 @@
     },
     {
       "id": "verge-4-3",
-      "color": "#d8d0bd",
+      "color": "#d9d3bf",
       "polygon": [
         {
           "x": 1021.3,
@@ -27487,7 +27487,7 @@
     },
     {
       "id": "verge-5-0",
-      "color": "#d8d0bd",
+      "color": "#d9d3bf",
       "polygon": [
         {
           "x": 805.5,
@@ -27629,7 +27629,7 @@
     },
     {
       "id": "verge-6-0",
-      "color": "#d8d0bd",
+      "color": "#d9d3bf",
       "polygon": [
         {
           "x": 966.1,
@@ -27723,7 +27723,7 @@
     },
     {
       "id": "verge-7-0",
-      "color": "#d8d0bd",
+      "color": "#d9d3bf",
       "polygon": [
         {
           "x": 1705.7,
@@ -27889,7 +27889,7 @@
     },
     {
       "id": "verge-8-0",
-      "color": "#d8d0bd",
+      "color": "#d9d3bf",
       "polygon": [
         {
           "x": 347.5,
@@ -28039,7 +28039,7 @@
     },
     {
       "id": "verge-9-0",
-      "color": "#d8d0bd",
+      "color": "#d9d3bf",
       "polygon": [
         {
           "x": 1174,
@@ -28189,7 +28189,7 @@
     },
     {
       "id": "verge-10-0",
-      "color": "#bfd3a4",
+      "color": "#bcd3a0",
       "polygon": [
         {
           "x": 562.7,
@@ -28619,7 +28619,7 @@
     },
     {
       "id": "verge-11-0",
-      "color": "#bfd3a4",
+      "color": "#bcd3a0",
       "polygon": [
         {
           "x": 352.2,
@@ -28881,7 +28881,7 @@
     },
     {
       "id": "verge-12-0",
-      "color": "#bfd3a4",
+      "color": "#bcd3a0",
       "polygon": [
         {
           "x": 1848.2,
@@ -29111,7 +29111,7 @@
     },
     {
       "id": "bridge-0-0-edge",
-      "color": "#6f5438",
+      "color": "#5c4630",
       "polygon": [
         {
           "x": 1277.5,
@@ -29133,7 +29133,7 @@
     },
     {
       "id": "bridge-0-0",
-      "color": "#a5825c",
+      "color": "#8a6b4c",
       "polygon": [
         {
           "x": 1276.5,
@@ -29155,7 +29155,7 @@
     },
     {
       "id": "bridge-0-1-edge",
-      "color": "#6f5438",
+      "color": "#5c4630",
       "polygon": [
         {
           "x": 1066.1,
@@ -29177,7 +29177,7 @@
     },
     {
       "id": "bridge-0-1",
-      "color": "#a5825c",
+      "color": "#8a6b4c",
       "polygon": [
         {
           "x": 1066.1,
@@ -29199,7 +29199,7 @@
     },
     {
       "id": "bridge-0-2-edge",
-      "color": "#6f5438",
+      "color": "#5c4630",
       "polygon": [
         {
           "x": 1333.2,
@@ -29221,7 +29221,7 @@
     },
     {
       "id": "bridge-0-2",
-      "color": "#a5825c",
+      "color": "#8a6b4c",
       "polygon": [
         {
           "x": 1333.2,
@@ -29243,7 +29243,7 @@
     },
     {
       "id": "jetty-0-edge",
-      "color": "#6f5438",
+      "color": "#5c4630",
       "polygon": [
         {
           "x": 1296.4,
@@ -29265,7 +29265,7 @@
     },
     {
       "id": "jetty-0",
-      "color": "#a5825c",
+      "color": "#8a6b4c",
       "polygon": [
         {
           "x": 1296.8,
@@ -29287,7 +29287,7 @@
     },
     {
       "id": "boat-0-0",
-      "color": "#e3b98f",
+      "color": "#f29a6b",
       "polygon": [
         {
           "x": 1321.2,
@@ -29309,7 +29309,7 @@
     },
     {
       "id": "boat-0-1",
-      "color": "#fbf7ec",
+      "color": "#ffffff",
       "polygon": [
         {
           "x": 1339.2,
@@ -29331,7 +29331,7 @@
     },
     {
       "id": "boat-0-2",
-      "color": "#fbf7ec",
+      "color": "#ffffff",
       "polygon": [
         {
           "x": 1352.9,
