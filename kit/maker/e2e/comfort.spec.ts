@@ -131,11 +131,11 @@ test("a full session with the keyboard alone: new map, road, place, area, block,
   await page.keyboard.press("Enter");
   await expect(page.locator("#new-dialog")).toBeVisible();
   await expect(page.locator("#new-width")).toBeFocused();
-  await page.keyboard.press("Control+A");
+  await page.keyboard.press("ControlOrMeta+A");
   await page.keyboard.type("600");
   await page.keyboard.press("Tab");
   await expect(page.locator("#new-height")).toBeFocused();
-  await page.keyboard.press("Control+A");
+  await page.keyboard.press("ControlOrMeta+A");
   await page.keyboard.type("400");
   await page.keyboard.press("Tab");
   await expect(page.locator("#new-create")).toBeFocused();
