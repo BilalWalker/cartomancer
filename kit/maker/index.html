@@ -197,6 +197,19 @@
             <input type="checkbox" id="road-oneway" />
             <label for="road-oneway" data-text="oneWay"></label>
           </div>
+          <div class="field">
+            <label for="road-name" data-text="roadName"></label>
+            <input type="text" id="road-name" maxlength="40" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="road-speed" data-text="roadSpeed"></label>
+            <select id="road-speed">
+              <option value="slow" data-text="speedSlow"></option>
+              <option value="plain" data-text="speedPlain"></option>
+              <option value="main" data-text="speedMain"></option>
+              <option value="highway" data-text="speedHighway"></option>
+            </select>
+          </div>
           <div class="check">
             <input type="checkbox" id="road-line" />
             <label for="road-line" data-text="roadLine"></label>

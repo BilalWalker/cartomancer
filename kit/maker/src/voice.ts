@@ -149,6 +149,8 @@ export const fieldLabels = {
   oneWay: "One way",
   nodeHeight: "Height of the road at this point",
   roadBridge: "Height of the street as a bridge",
+  roadName: "Name of the street",
+  roadSpeed: "How fast the street is",
   roadLine: "Centre line along the whole street",
   roadLineColour: "Colour of the centre line",
   gridStep: "Grid step",
@@ -194,6 +196,9 @@ export const status = {
   pointOnGround: "The point is on the ground again.",
   streetNoInnerPoints: "This street has no point between its two ends, so nothing was raised. Select an end point and give it a height.",
   centreLineOn: "Centre line added along the whole street.",
+  streetNamed: "The whole street has this name now. Try it writes it along the street.",
+  streetNameRemoved: "The street has no name now.",
+  streetSpeedChanged: "The speed of the whole street changed. A route takes a fast street sooner than a slow one.",
   centreLineOff: "Centre line removed from the whole street.",
   centreLineColour: "Centre line colour changed.",
   placeAdded: "Place added.",
@@ -270,7 +275,8 @@ export function selectionText(doc: Document, ref: ItemRef): string {
       if (!road) return status.nothingSelected;
       const way = road.oneWay === true ? ", one way" : "";
       const line = typeof road.centerLine === "string" && road.centerLine !== "" ? ", with a centre line" : "";
-      return `${roadKindNames[road.kind]} ${road.id}, ${round(road.width)} wide${way}${line}, from point ${road.fromNodeId} to point ${road.toNodeId}.`;
+      const named = typeof road.name === "string" && road.name !== "" ? ` of ${road.name}` : "";
+      return `${roadKindNames[road.kind]} ${road.id}${named}, ${round(road.width)} wide${way}${line}, from point ${road.fromNodeId} to point ${road.toNodeId}.`;
     }
     case "place": {
       const place = doc.places.find((p) => p.id === ref.id);
@@ -433,6 +439,19 @@ export const editErrors: Record<EditErrorCode, string> = {
 export function editError(code: EditErrorCode): string {
   return editErrors[code];
 }
+
+/** The speeds a street may have, as the Road fields name them. */
+export const streetSpeedNames = {
+  slow: "Slow (a path)",
+  plain: "Ordinary street",
+  main: "Main street",
+  highway: "Highway",
+} as const;
+
+/** What is wrong with the name of a street, in plain words. The old name is kept. */
+export const streetErrors = {
+  "name-long": "A street name can be 40 characters long at most. The old name is kept.",
+} as const;
 
 /** What is wrong with the height of a point, in plain words. The old value is kept. */
 export const nodeErrors = {
@@ -682,6 +701,12 @@ export const pageText = {
   nodeHeightNote: nodeHeightNote,
   nodeDetails: nodeDetailsLabel,
   roadBridge: fieldLabels.roadBridge,
+  roadName: fieldLabels.roadName,
+  roadSpeed: fieldLabels.roadSpeed,
+  speedSlow: streetSpeedNames.slow,
+  speedPlain: streetSpeedNames.plain,
+  speedMain: streetSpeedNames.main,
+  speedHighway: streetSpeedNames.highway,
   roadBridgeNote: roadBridgeNote,
   roadLine: fieldLabels.roadLine,
   roadLineColour: fieldLabels.roadLineColour,

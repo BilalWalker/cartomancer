@@ -17,6 +17,7 @@ import { mountDetailsPanel } from "./ui/details-panel.js";
 import { mountLineDetails } from "./ui/line-details.js";
 import { mountNodeDetails } from "./ui/node-details.js";
 import { pageHistoryKey } from "./ui/page-keys.js";
+import { mountStreetFields } from "./ui/street-fields.js";
 import { mountStreetHeight } from "./ui/street-height.js";
 import type { BoxLike, CheckLike, ChoiceFieldLike, FieldLike, FileFieldLike, NoteLike } from "./ui/dom-like.js";
 import { copyText, downloadText } from "./ui/download.js";
@@ -274,6 +275,13 @@ function start(): void {
     getDocument: shown,
     commit: (next) => void controller.commit(next),
   });
+  const streetFields = mountStreetFields({
+    nameField: byId("road-name") as unknown as FieldLike,
+    speedField: byId("road-speed") as unknown as FieldLike,
+    statusLine,
+    getDocument: shown,
+    commit: (next) => void controller.commit(next),
+  });
   const lineDetails = mountLineDetails({
     lineField: byId("road-line") as unknown as CheckLike,
     colourField: byId("road-line-colour") as unknown as FieldLike,
@@ -427,6 +435,7 @@ function start(): void {
     details.show(changedDoc, selection);
     fillButton.textContent = fillButtonText(selection);
     lineDetails.show(changedDoc, selection);
+    streetFields.show(changedDoc, selection);
     nodeDetails.show(changedDoc, selection);
     streetHeight.show(changedDoc, selection);
     placeDetails.show(changedDoc, selection);
