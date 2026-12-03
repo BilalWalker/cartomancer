@@ -18,7 +18,7 @@ import {
   propFootprintCorners,
   type TiltedGroundView,
 } from "./tilted-ground.js";
-import { depthOf, eyeGroundPoint, focalDistanceFor, projectTilted, sortByDepth } from "./tilted-projection.js";
+import { depthOf, eyeGroundPoint, focalDistanceFor, projectTilted, sortByDepth, unprojectTilted } from "./tilted-projection.js";
 import { isViewError, notice, type Notice, type ViewError } from "./view-errors.js";
 
 /**
@@ -701,6 +701,117 @@ export function separatedOrder(
 
 /** Screen distances below this many CSS pixels do not count as an overlap. */
 const SCREEN_EPSILON = 1e-6;
+
+/**
+ * A test of screen points against the raised blocks: true when a block
+ * stands on the point, as the eye sees it (the point lies in the outline of
+ * the block's base and roof together). What is written on the ground there
+ * would be written across the block. `blocks` is asked for once, at the
+ * first test, and every block is projected then; a view that tests no point
+ * pays nothing.
+ */
+export function blockCover(
+  blocks: () => readonly { prop: PropData; height: number }[],
+  view: TiltedGroundView,
+): (x: number, y: number) => boolean {
+  const tilt = view.tiltAngleDegrees;
+  const camera = view.camera;
+  let all: readonly { prop: PropData; height: number }[] | undefined;
+  let tallest = 0;
+  // The blocks by the square of the map their middle lies in, so a test looks only at the blocks near its line.
+  let cell = 1;
+  let widest = 0;
+  const cells = new Map<number, number[]>();
+  const keyOf = (cx: number, cy: number): number => (cx + 32768) * 65536 + (cy + 32768);
+  // The outline of a block on the screen, worked out when a point first comes near the block;
+  // `null` for a block that cannot be projected. Few blocks are ever asked.
+  const hulls = new Map<number, { box: Box; hull: Point[] } | null>();
+  const hullOf = (index: number): { box: Box; hull: Point[] } | null => {
+    const known = hulls.get(index);
+    if (known !== undefined) return known;
+    const block = all![index]!;
+    const points: Point[] = [];
+    let made: { box: Box; hull: Point[] } | null = null;
+    let whole = true;
+    for (const corner of propFootprintCorners(block.prop)) {
+      const b = projectTilted(corner, 0, tilt, camera);
+      const t = projectTilted(corner, block.height, tilt, camera);
+      if (isViewError(b) || isViewError(t)) {
+        whole = false;
+        break;
+      }
+      points.push(b, t);
+    }
+    if (whole && points.length >= 6) {
+      const hull = convexHull(points);
+      if (hull.length >= 3) made = { box: boxOf(hull), hull };
+    }
+    hulls.set(index, made);
+    return made;
+  };
+  const inside = (shape: { box: Box; hull: Point[] }, x: number, y: number): boolean => {
+    const { box, hull } = shape;
+    if (x < box.minX || x > box.maxX || y < box.minY || y > box.maxY) return false;
+    // Inside a convex outline: on the same side of every edge.
+    let sign = 0;
+    for (let i = 0; i < hull.length; i++) {
+      const a = hull[i]!;
+      const b = hull[(i + 1) % hull.length]!;
+      const side = (b.x - a.x) * (y - a.y) - (b.y - a.y) * (x - a.x);
+      if (side === 0) continue;
+      if (sign === 0) sign = Math.sign(side);
+      else if (Math.sign(side) !== sign) return false;
+    }
+    return true;
+  };
+  return (x, y) => {
+    if (all === undefined) {
+      all = blocks();
+      for (const block of all) {
+        if (block.height > tallest) tallest = block.height;
+        // No corner of a footprint is farther from its middle than this.
+        const reach = (Math.abs(block.prop.width) + Math.abs(block.prop.height)) / 2;
+        if (reach > widest) widest = reach;
+      }
+      cell = Math.max(1, widest * 2);
+      all.forEach((block, index) => {
+        const key = keyOf(Math.floor(block.prop.x / cell), Math.floor(block.prop.y / cell));
+        const list = cells.get(key);
+        if (list === undefined) cells.set(key, [index]);
+        else list.push(index);
+      });
+    }
+    if (all.length === 0) return false;
+    // Everything the eye sees at this screen point, from the ground up to the tallest roof, lies
+    // over one line on the map: from the ground point there to the point reached at roof height.
+    // Only a block that touches that line can stand on the screen point.
+    const low = unprojectTilted({ x, y }, tilt, camera, view.focalDistancePx, 0);
+    const high = unprojectTilted({ x, y }, tilt, camera, view.focalDistancePx, tallest);
+    if (isViewError(low) || isViewError(high)) {
+      // No such line (the point is at the horizon): every block is asked.
+      for (let index = 0; index < all.length; index++) {
+        const shape = hullOf(index);
+        if (shape !== null && inside(shape, x, y)) return true;
+      }
+      return false;
+    }
+    const fromX = Math.floor((Math.min(low.x, high.x) - widest) / cell);
+    const toX = Math.floor((Math.max(low.x, high.x) + widest) / cell);
+    const fromY = Math.floor((Math.min(low.y, high.y) - widest) / cell);
+    const toY = Math.floor((Math.max(low.y, high.y) + widest) / cell);
+    for (let cx = fromX; cx <= toX; cx++) {
+      for (let cy = fromY; cy <= toY; cy++) {
+        const list = cells.get(keyOf(cx, cy));
+        if (list === undefined) continue;
+        for (const index of list) {
+          const shape = hullOf(index);
+          if (shape !== null && inside(shape, x, y)) return true;
+        }
+      }
+    }
+    return false;
+  };
+}
 
 /** Convex hull of screen points, counter-clockwise in screen coordinates (monotone chain). */
 function convexHull(points: readonly Point[]): Point[] {

@@ -13,6 +13,7 @@ import type { EngineMap, Position, PropData, Route } from "../types.js";
 import type { Camera } from "./camera.js";
 import { validateCamera } from "./camera.js";
 import {
+  blockCover,
   drawBlockShadows,
   drawRaisedBlocks,
   resolveBlockDetail,
@@ -480,6 +481,7 @@ export class TiltedView {
             moving: true,
             avoidRects: layout.labels.map((label) => label.rect),
             avoidDiscs: layout.markers.map((m) => ({ x: m.x, y: m.y, r: PLACE_MARKER_CLEAR_PX })),
+            covered: blockCover(() => raised, view),
           },
         ),
       );

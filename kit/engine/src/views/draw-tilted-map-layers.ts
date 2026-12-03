@@ -9,7 +9,7 @@
 
 import type { PropData } from "../types.js";
 import { validateCamera } from "./camera.js";
-import { drawRaisedBlocks, type RaisedBlock, type ResolvedBlockDetail } from "./block-drawing.js";
+import { blockCover, drawRaisedBlocks, type RaisedBlock, type ResolvedBlockDetail } from "./block-drawing.js";
 import { blockHeightOf, RAISED_KINDS } from "./block-height.js";
 import type { CanvasInterface } from "./canvas-interface.js";
 import type { DrawMapLayersInput } from "./draw-map-layers.js";
@@ -169,6 +169,15 @@ function aboveGroup(canvas: CanvasInterface, input: DrawTiltedMapLayersInput): N
           roadIds: visible.roadIds,
           avoidRects: layout.labels.map((label) => label.rect),
           avoidDiscs: layout.markers.map((m) => ({ x: m.x, y: m.y, r: PLACE_MARKER_CLEAR_PX })),
+          covered: blockCover(() => {
+            const blocks: { prop: PropData; height: number }[] = [];
+            for (const prop of map.props) {
+              if (!visible.propIds.has(prop.id) || !RAISED_KINDS.includes(prop.kind) || !hasUsableFootprint(prop)) continue;
+              const height = blockHeightOf(prop, {});
+              if (typeof height === "number") blocks.push({ prop, height });
+            }
+            return blocks;
+          }, viewOf(input)),
         },
       ),
     );

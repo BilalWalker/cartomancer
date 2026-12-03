@@ -191,7 +191,7 @@ Every option is optional.
 | `smoothingDurationMs` | all | finite number from 1 to 5000 (ms) | 300 |
 | `images` | all | an object or a function, see "Pictures" | no pictures |
 | `smoothPictures` | all | `true` or `false`; with `false` pictures are drawn without smoothing (nearest picture pixel), several times cheaper for a large background picture redrawn every frame, a little rougher where it is drawn small | `true` |
-| `roadLabels` | `mountTiltedView`, `mountFullMap` | `true` or `false`; with `false` the names of named streets are not written along them (the minimap never writes them) | `true` |
+| `roadLabels` | `mountTiltedView`, `mountFullMap` | `true` or `false`; with `false` the names of named streets are not written along them (the minimap never writes them). In a tilted view a name is not written where a raised block stands in front of the street; the next free stretch of the street is taken | `true` |
 | `services` | all | an object with some or all of the five services, see "Services" | the real browser globals |
 | `onNotice` | all | a function called with `{ message }` for each notice and drawing problem | none |
 | `onGuidance` | all | a function called with the guidance sentence whenever it changes | none |

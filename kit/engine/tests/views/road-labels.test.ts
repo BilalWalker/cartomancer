@@ -335,6 +335,21 @@ describe("street names and place labels", () => {
     expect(placeRoadLabels([short], flat, VIEW, wide, 11, 60, { rects: [{ x: 290, y: 285, width: 140, height: 30 }] })).toEqual([]);
   });
 
+  it("moves off a spot that something stands in front of, and leaves the name out when the whole street is hidden", () => {
+    const plain = placeRoadLabels([long], flat, VIEW, wide);
+    expect(plain[0]!.x).toBe(400);
+    // A building in front of the middle of the street, 120 wide on the screen.
+    const building = (x: number, y: number): boolean => x >= 340 && x <= 460 && y >= 250 && y <= 310;
+    const moved = placeRoadLabels([long], flat, VIEW, wide, 11, 60, { covered: building });
+    expect(moved.length).toBeGreaterThan(0);
+    for (const label of moved) {
+      expect(label.x - label.width / 2 > 460 || label.x + label.width / 2 < 340, String(label.x)).toBe(true);
+    }
+    expect(placeRoadLabels([long], flat, VIEW, wide, 11, 60, { covered: () => true })).toEqual([]);
+    // A building beside the street, not on it, changes nothing.
+    expect(placeRoadLabels([long], flat, VIEW, wide, 11, 60, { covered: (_x, y) => y < 280 })).toEqual(plain);
+  });
+
   it("in a view, writes no street name under a place label or its marker", () => {
     // A place in the middle of Mill Road: its marker and its label lie on the street.
     const text = file({ places: [{ id: "p", name: "Clock Hall", category: "civic", x: 150, y: 0 }] });
