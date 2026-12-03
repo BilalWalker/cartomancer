@@ -138,6 +138,10 @@
         <p id="tool-hint"></p>
         <label id="area-chooser" class="kind-chooser" hidden><span id="area-chooser-label"></span> <select id="area-chooser-kind"></select></label>
         <label id="block-chooser" class="kind-chooser" hidden><span id="block-chooser-label"></span> <select id="block-chooser-kind"></select></label>
+        <div id="building-row" class="kind-chooser" hidden>
+          <label><span data-text="buildingToPut"></span> <select id="building-design"></select></label>
+          <button type="button" id="btn-designer" data-text="openDesigner"></button>
+        </div>
         <label id="area-draws-row" class="kind-chooser" hidden><span data-text="areaDraws"></span>
           <select id="area-draws">
             <option value="" data-text="drawsBlocked"></option>
@@ -156,6 +160,72 @@
         </div>
       </section>
       <div id="side-column">
+      <section id="designer" aria-labelledby="designer-title" hidden>
+        <h2 id="designer-title" data-text="designerTitle"></h2>
+        <canvas id="designer-canvas" tabindex="0"></canvas>
+        <div class="actions">
+          <button type="button" id="designer-turn-left" data-text="designerTurnLeft"></button>
+          <button type="button" id="designer-turn-right" data-text="designerTurnRight"></button>
+        </div>
+        <div class="field">
+          <label for="designer-start" data-text="designerStart"></label>
+          <select id="designer-start"></select>
+        </div>
+        <div class="field">
+          <label for="designer-name" data-text="designerName"></label>
+          <input id="designer-name" type="text" maxlength="40" />
+        </div>
+        <div class="field">
+          <label for="designer-kind" data-text="designerKind"></label>
+          <select id="designer-kind"></select>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="designer-width" data-text="designerWidth"></label>
+            <input id="designer-width" type="number" min="2" max="200" step="1" />
+          </div>
+          <div class="field">
+            <label for="designer-depth" data-text="designerDepth"></label>
+            <input id="designer-depth" type="number" min="2" max="200" step="1" />
+          </div>
+          <div class="field">
+            <label for="designer-height" data-text="designerHeight"></label>
+            <input id="designer-height" type="number" min="2" max="200" step="1" />
+          </div>
+        </div>
+        <fieldset id="designer-tiers-box">
+          <legend data-text="designerTiers"></legend>
+          <div id="designer-tiers"></div>
+          <button type="button" id="designer-add-tier" data-text="designerAddTier"></button>
+        </fieldset>
+        <div class="field-row">
+          <div class="field">
+            <label for="designer-roof" data-text="designerRoof"></label>
+            <select id="designer-roof"></select>
+          </div>
+          <div class="field">
+            <label for="designer-spire" data-text="designerSpire"></label>
+            <input id="designer-spire" type="number" min="0" max="200" step="1" />
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="designer-roof-colour" data-text="designerRoofColour"></label>
+            <input id="designer-roof-colour" type="color" />
+          </div>
+          <div class="field">
+            <label for="designer-wall-colour" data-text="designerWallColour"></label>
+            <input id="designer-wall-colour" type="color" />
+          </div>
+        </div>
+        <p id="designer-message" role="status"></p>
+        <div class="actions">
+          <button type="button" id="designer-use" data-text="designerUse"></button>
+          <button type="button" id="designer-save" data-text="designerSave"></button>
+          <button type="button" id="designer-delete" data-text="designerDelete"></button>
+          <button type="button" id="designer-close" data-text="designerClose"></button>
+        </div>
+      </section>
       <section id="try-it" role="tabpanel" aria-labelledby="tab-try" hidden>
         <h2 id="try-title" data-text="tryIt"></h2>
         <div class="field">

@@ -30,6 +30,7 @@ import { mountPlaceDialog } from "./ui/place-dialog.js";
 import { domRowFactory, mountProblemsPanel } from "./ui/problems-panel.js";
 import type { ListLike, RowFactoryDocument } from "./ui/problems-panel.js";
 import { mountAutosavePanel, readKept } from "./ui/autosave-panel.js";
+import { mountDesigner } from "./ui/designer.js";
 import { browserStorage } from "./ui/storage.js";
 import { mountFirstVisitHint, mountHelpPanel } from "./ui/help-panel.js";
 import type { HelpBodyLike, HelpDocument } from "./ui/help-panel.js";
@@ -159,6 +160,37 @@ function start(): void {
   // choice, so the strip under the tools is no taller than it was.
   const bridgeBox = byId("road-over") as HTMLInputElement;
   bridgeBox.addEventListener("change", () => controller.choose({ roadBridge: bridgeBox.checked }));
+  // The building designer beside the map, and the Building tool's list of designs.
+  const designer = mountDesigner({
+    page: document,
+    row: byId("building-row"),
+    list: byId("building-design") as HTMLSelectElement,
+    openButton: byId("btn-designer") as HTMLButtonElement,
+    panel: byId("designer"),
+    canvas: byId("designer-canvas") as HTMLCanvasElement,
+    turnLeft: byId("designer-turn-left") as HTMLButtonElement,
+    turnRight: byId("designer-turn-right") as HTMLButtonElement,
+    start: byId("designer-start") as HTMLSelectElement,
+    name: byId("designer-name") as HTMLInputElement,
+    kind: byId("designer-kind") as HTMLSelectElement,
+    width: byId("designer-width") as HTMLInputElement,
+    depth: byId("designer-depth") as HTMLInputElement,
+    height: byId("designer-height") as HTMLInputElement,
+    tiers: byId("designer-tiers"),
+    addTier: byId("designer-add-tier") as HTMLButtonElement,
+    roof: byId("designer-roof") as HTMLSelectElement,
+    spire: byId("designer-spire") as HTMLInputElement,
+    roofColour: byId("designer-roof-colour") as HTMLInputElement,
+    wallColour: byId("designer-wall-colour") as HTMLInputElement,
+    message: byId("designer-message"),
+    use: byId("designer-use") as HTMLButtonElement,
+    save: byId("designer-save") as HTMLButtonElement,
+    remove: byId("designer-delete") as HTMLButtonElement,
+    close: byId("designer-close") as HTMLButtonElement,
+    storage,
+    choose: (choice) => controller.choose(choice),
+    mount: (target, engine, options) => mountFullMap(target as unknown as FullMapCanvas, engine, options),
+  });
   hooks.syncKinds = (toolState) => {
     kindChoosers.sync(toolState);
     const area = toolState.tool === "area";
@@ -169,6 +201,7 @@ function start(): void {
     if (curvedRow.hidden === road) curvedRow.hidden = !road;
     if (curvedBox.checked !== toolState.roadCurved) curvedBox.checked = toolState.roadCurved;
     if (bridgeBox.checked !== toolState.roadBridge) bridgeBox.checked = toolState.roadBridge;
+    designer.syncTool(toolState.tool);
   };
   // Fill the streets with buildings: one History step.
   // With a ground shape selected only the streets inside it are filled, so a

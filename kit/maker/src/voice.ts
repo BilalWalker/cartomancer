@@ -723,9 +723,73 @@ export const pageText = {
   step10: "10",
   step20: "20",
   step50: "50",
+  buildingToPut: "Building to put down",
+  openDesigner: "Design a building",
+  designerTitle: "Building designer",
+  designerStart: "Start from",
+  designerName: "Name",
+  designerKind: "Kind",
+  designerWidth: "Width",
+  designerDepth: "Depth",
+  designerHeight: "Height of the base",
+  designerTiers: "Tiers on the base, lowest first",
+  designerAddTier: "Add a tier",
+  designerRoof: "Roof",
+  designerSpire: "Height of the spire (0: as wide as the top)",
+  designerRoofColour: "Roof colour",
+  designerWallColour: "Wall colour",
+  designerTurnLeft: "Turn left",
+  designerTurnRight: "Turn right",
+  designerUse: "Put this building down",
+  designerSave: "Save to My buildings",
+  designerDelete: "Remove from My buildings",
+  designerClose: "Close",
 } as const satisfies Record<string, string>;
 
 export type PageTextKey = keyof typeof pageText;
+
+// --- building designer -------------------------------------------------------
+
+/** The names of the ready-made designs, in the lists of the Building tool and the designer. */
+export const presetNames = {
+  cube: "Cube",
+  cuboid: "Cuboid",
+  house: "House",
+  terrace: "Terrace",
+  spireTower: "Tower with a spire",
+  stepped: "Stepped skyscraper",
+  podium: "Tower on a podium",
+} as const;
+
+export const roofNames = {
+  flat: "Flat",
+  pitched: "Pitched",
+  spire: "Spire",
+} as const;
+
+export const designKindNames = {
+  building: "Building",
+  house: "House",
+  tower: "Tower",
+} as const;
+
+export const designer = {
+  /** The first entry of the Building tool's list: a building of the Buildings list's style. */
+  styleOfList: "A building in the style of the Buildings list",
+  presetGroup: "Ready-made",
+  mineGroup: "My buildings",
+  tierInset: (n: number): string => `Tier ${n}: step in by`,
+  tierHeight: (n: number): string => `Tier ${n}: height`,
+  removeTier: (n: number): string => `Remove tier ${n}`,
+  unnamed: (n: number): string => `My building ${n}`,
+  chosen: (name: string): string => `The Building tool now puts down: ${name}. Click on the map.`,
+  saved: (name: string): string => `Saved to My buildings as ${name}.`,
+  notSaved: "This browser did not keep the building. Your map is not affected.",
+  removed: (name: string): string => `${name} is no longer in My buildings.`,
+  badField:
+    "A size must be from 2 to 200, a step-in 0 or more, and a tier's height above 0. The preview shows the last good building.",
+  tooManyTiers: "A building has at most 12 tiers.",
+} as const;
 
 // --- help ------------------------------------------------------------------
 
