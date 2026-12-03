@@ -44,7 +44,8 @@ function deps(over: Partial<HeroDeps>): HeroDeps {
 describe("hero map text", () => {
   it("is the file City Run loads, through the same raw import", () => {
     expect(HERO_MAP_TEXT).toBe(read("../../apps/city-run/maps/city.map.json"));
-    expect(read("../../apps/city-run/src/main.ts")).toContain('from "../maps/city.map.json?raw"');
+    // City Run fetches each map when it is shown; the town's is this file.
+    expect(read("../../apps/city-run/src/map-source.ts")).toContain('import("../maps/city.map.json?raw")');
     expect(read("../src/dom/hero.ts")).toContain('from "../../../apps/city-run/maps/city.map.json?raw"');
   });
 });

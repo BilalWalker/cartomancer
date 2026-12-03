@@ -11,6 +11,13 @@ import { ISLANDS, crossing, grassEdge, landEdge, pier, r1, type Point2 } from ".
 export { ISLANDS, grassEdge, landEdge, pier, type Point2 } from "./land.js";
 import type { Palette } from "./palette.js";
 
+/** The town's ground picture for the picture loader: its reference and its size in pixels. */
+export const CITY_PICTURE = {
+  ref: GROUND_PICTURE.ref,
+  widthPx: WORLD_WIDTH / GROUND_PICTURE.scale,
+  heightPx: WORLD_HEIGHT / GROUND_PICTURE.scale,
+} as const;
+
 /** The reference the map file's background picture carries. */
 export const GROUND_REF: string = GROUND_PICTURE.ref;
 /** World units per picture pixel: the picture has twice the world's size in pixels. */

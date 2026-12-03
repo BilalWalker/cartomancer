@@ -176,6 +176,27 @@ button {
   margin-top: 8px;
 }
 
+/* The map chooser: a labelled list beside the Map button. */
+.map-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px 0 12px;
+  border-radius: 6px;
+  background: var(--hud-panel);
+  color: var(--hud-text);
+}
+
+.map-choice select {
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--hud-panel);
+  color: var(--hud-text);
+  font: inherit;
+}
+
 /* The driving buttons sit over the bottom of the main view. The slot lets
    taps through; only the buttons catch them. */
 #touch-controls-slot {
