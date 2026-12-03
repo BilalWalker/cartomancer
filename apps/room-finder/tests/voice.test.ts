@@ -126,6 +126,8 @@ describe("voice lines", () => {
     expect(voice.stepArrival("Room 3", "right")).toBe("Room 3 is on your right. You are there.");
     expect(voice.stepArrival("Room 3", "ahead")).toBe("Room 3 is ahead. You are there.");
     expect(voice.VOICE_PHRASES.some((p) => p.includes("on your side"))).toBe(false);
+    // With the last stretch the walk comes first and the rest is unchanged.
+    expect(voice.stepArrival("Room 3", "left", "11 m")).toBe("Walk 11 m. Room 3 is on your left. You are there.");
   });
 
   it("every phrase in VOICE_PHRASES really occurs in a voice line", () => {

@@ -85,6 +85,8 @@ export function buildSteps(
     routeEnd = part.end;
   }
   const side = previousHeading === undefined ? "ahead" : arrivalSide(previousHeading, routeEnd, roomPosition);
-  steps.push({ distanceWorldUnits: walked, text: voice.stepArrival(destinationName, side) });
+  // The last stretch is said too; one that rounds to 0 is not worth a word.
+  const lastStretch = Math.round(walked) > 0 ? distanceText(walked) : undefined;
+  steps.push({ distanceWorldUnits: walked, text: voice.stepArrival(destinationName, side, lastStretch) });
   return steps;
 }

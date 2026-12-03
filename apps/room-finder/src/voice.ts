@@ -171,9 +171,15 @@ export function stepTurn(turn: Turn, distanceText: string): string {
 /** Which side of the last stretch of the route a Room is on. */
 export type ArrivalSide = "left" | "right" | "ahead";
 
-export function stepArrival(name: string, side: ArrivalSide): string {
+/**
+ * The arrival Step. `distanceText` is the last stretch of the walk ("11 m");
+ * with it the Step starts with that walk, so the Step_List holds the whole
+ * route. Without it (nothing left to walk) only the arrival is said.
+ */
+export function stepArrival(name: string, side: ArrivalSide, distanceText?: string): string {
   const where = side === "ahead" ? "is ahead" : `is on your ${side}`;
-  return `${name} ${where}. You are there.`;
+  const walk = distanceText === undefined ? "" : `Walk ${distanceText}. `;
+  return `${walk}${name} ${where}. You are there.`;
 }
 
 // Distance line and Step_List announcement.
