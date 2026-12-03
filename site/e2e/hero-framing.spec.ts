@@ -218,9 +218,13 @@ const hexRgb = (hex: string): [number, number, number] => [
   parseInt(hex.slice(3, 5), 16),
   parseInt(hex.slice(5, 7), 16),
 ];
+// A place label may sit over a corner; a label is drawn on the map, so its two colours count as
+// painted map as well. Nothing else does.
 const GROUND_COLOURS: [number, number, number][] = [
   hexRgb(cityPalette.colors.ground!),
   ...Object.values(cityPalette.ground).map(hexRgb),
+  hexRgb(cityPalette.colors.placeLabelBackground!),
+  hexRgb(cityPalette.colors.placeLabelText!),
 ];
 
 test("a real drag past each map edge shows painted ground (sea or land) in the lower canvas corners", async ({ page }, info) => {
@@ -264,7 +268,7 @@ test("a real drag past each map edge shows painted ground (sea or land) in the l
       const distance = Math.min(
         ...GROUND_COLOURS.map((c) => Math.max(...c.map((value, k) => Math.abs(pixel[k]! - value)))),
       );
-      expect(distance, `${dir.name} ${name} is a ground colour: ${JSON.stringify(pixel)}`).toBeLessThanOrEqual(6);
+      expect(distance, `${dir.name} ${name} is a ground or place label colour: ${JSON.stringify(pixel)}`).toBeLessThanOrEqual(6);
       expect(pixel[3], `${dir.name} ${name} is painted`).toBe(255);
     }
     await shot(page, `edge-${dir.name}`);
