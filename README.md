@@ -11,7 +11,7 @@ Everything is static files. No server, no account, no real-world map data, no AI
 | `kit/engine/` | The engine. Loads a map file, finds the quickest way (roads may have a speed, turns may cost), follows a moving player, reroutes, gives guidance as data and as plain words, and draws three views on a canvas: a minimap, a full map and a tilted view with buildings lit by the sun, pitched roofs, raised bridges and flyovers, and street names written along the streets. The full map glides after a drag and eases its zoom. Where the graphics card can be used the raised buildings are drawn with WebGL, with shaped towers, standing trees and hills; elsewhere the same views draw in 2D. Generators make whole districts of streets, and a building on every lot, from a few numbers. |
 | `kit/maker/` | The map maker. Draw roads (straight or curved), places, blocked areas, ground shapes, blocks and ready-made landmarks; fill streets with buildings in five styles; put down single buildings, ready-made or shaped in the building designer with its 3D preview; give a street a name, a speed, a centre line or a bridge height; trace over a picture you choose; try the map with a route; save a map file. |
 | `kit/demo/` | The smallest page that uses the engine. |
-| `apps/city-run/` | City Run: a driving game on five maps (an island town, a harbour city with a coast highway, a valley with villages, twin shores with a long bridge and an interchange where one highway passes over another, and Kingsmere, a dense city of 5,500 buildings made of grid quarters and a round district). The map opens tilted or from straight above, where the shadows of the buildings tell their heights. |
+| `apps/city-run/` | City Run: a driving game on five maps (an island town, a harbour city with a coast highway, a valley with villages, twin shores with a long bridge and an interchange where one highway passes over another, and Kingsmere, a dense city of more than 5,700 buildings made of grid quarters and a round district). The map opens tilted or from straight above, where the shadows of the buildings tell their heights. |
 | `apps/room-finder/` | Room Finder: a guide through a clinic floor plan, with step-by-step directions. |
 | `site/` | The landing page, and the build that puts the page and the three tools into one folder. |
 | `.kiro/` | Specs, steering files and hooks used to build the project. `kit/.kiro/` holds the steering files, hooks and spec template for building a new application on the kit. |
@@ -69,11 +69,11 @@ npm run test:e2e    # browser checks (needs `npx playwright install chromium` on
 | Folder | Unit and property tests | Browser checks |
 | --- | --- | --- |
 | `kit` | 72 (`npm run test:kit`: hooks, steering, template and readme of the kit) | none |
-| `kit/engine` | 1639 | none (the engine runs in Node) |
-| `kit/maker` | 700 | 52 |
+| `kit/engine` | 1656 | none (the engine runs in Node) |
+| `kit/maker` | 744 | 52 |
 | `kit/demo` | 96 | `npm run gate` and `npm run bench` (frame time checks, not counted here) |
-| `apps/city-run` | 597 | 29 |
-| `apps/room-finder` | 308 | 54 |
+| `apps/city-run` | 604 | 29 |
+| `apps/room-finder` | 310 | 56 |
 | `site` | 248 | 51 |
 
 Two property tests of the engine are known to fail now and then (about one run in six, and one in 25): `full-map-tilted-properties` Property 12 and `input-drag-from` Property 25. Both ask that the ground under the pointer stays under it while the pan limit, which keeps part of the map in view, moves the camera. They are left as they are until that is decided.

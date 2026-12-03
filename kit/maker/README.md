@@ -59,6 +59,8 @@ The maker does not do these things.
 - It does not keep fields that the format does not list.
 - It does not offer a link that carries the map in the address.
 - It does not check whether a blocked area crosses itself.
+- It does not open a map with an item more than 100000 units from the top left corner, or a file larger than 20 MB. It says so and keeps the map on the page.
+- It does not use non-Latin letters in a picture's name: the name kept in the map file has only the letters A to Z, digits, dots, dashes and underscores of the file name.
 
 ## The shipped maps
 

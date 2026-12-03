@@ -10,7 +10,7 @@ There are five maps, chosen in the Area list beside the Map button or with `?map
 | `harbour` | Harbour city: a dense centre, suburbs with pitched roofs, a coast highway, a marina and a causeway island. |
 | `twin` | Twin Shores: two shores joined by a long raised bridge, with an interchange where one highway passes over another. |
 | `country` | Highmoor valley: a river valley with villages, hills, woods, fields, a lake and trails. |
-| `kingsmere` | Kingsmere: a dense city of about 5,500 buildings from the kit's generators (grid quarters at their own angles, a round district, every block cut into lots). |
+| `kingsmere` | Kingsmere: a dense city of about 5,750 buildings from the kit's generators (grid quarters at their own angles, a round district, every block cut into lots). |
 
 Every map is invented. There is no real-world map data, no server and no network request at run time.
 
