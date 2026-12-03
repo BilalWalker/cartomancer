@@ -219,6 +219,9 @@ label {
   list-style: none;
   max-height: calc(5 * (var(--row-height) + var(--row-gap)) + var(--row-gap));
   overflow-y: auto;
+  /* The rows measure their place from the list, so the chosen row can be
+     scrolled into the box without moving the page. */
+  position: relative;
   border: 1px solid var(--page-text-muted);
 }
 

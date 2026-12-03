@@ -21,6 +21,12 @@ export interface ChooserNode {
   append(...children: ChooserNode[]): void;
   replaceChildren(...children: ChooserNode[]): void;
   addEventListener(type: string, handler: (event?: ChooserEvent) => void): void;
+  focus?(): void;
+  /** Layout numbers of a real element; a list uses them to keep a row in view. */
+  offsetTop?: number;
+  offsetHeight?: number;
+  clientHeight?: number;
+  scrollTop?: number;
 }
 
 /** The part of a key event the view reads. */
@@ -102,7 +108,7 @@ export function createChooserView(options: ChooserViewOptions): ChooserView {
     button.textContent = `${room.name} (${kindLabel(room.category)})`;
     button.setAttribute("data-room-id", room.id);
     button.setAttribute("aria-pressed", room.id === chosen ? "true" : "false");
-    button.addEventListener("click", () => choose(room.id));
+    button.addEventListener("click", () => choose(room.id, true));
     item.append(button);
     shown.push({ id: room.id, button });
     return item;
@@ -124,10 +130,33 @@ export function createChooserView(options: ChooserViewOptions): ChooserView {
   }
 
   /** The visitor picked a Room, from the list or with Enter in the search field. */
-  function choose(roomId: string): void {
+  function choose(roomId: string, fromList: boolean): void {
     chosen = roomId;
+    // The search text has done its work: the field is emptied and the whole
+    // list is back, so the next choice does not start from a list of one.
+    const narrowed = query.trim() !== "";
+    query = "";
+    input.value = "";
+    message.textContent = "";
+    message.hidden = true;
     render(filterRooms(rooms, query, kindLabel));
+    const row = shown.find((entry) => entry.id === roomId)?.button;
+    // A narrowed list was made again, so the pressed button is gone: the
+    // focus goes to the same Room in the whole list.
+    if (narrowed && fromList) row?.focus?.();
+    keepInView(row);
     onChoose(roomId);
+  }
+
+  /** Scrolls the list (never the page) so that a row is inside its box. */
+  function keepInView(row: ChooserNode | undefined): void {
+    const top = row?.offsetTop;
+    const height = row?.offsetHeight;
+    const box = list.clientHeight;
+    const scrolled = list.scrollTop;
+    if (top === undefined || height === undefined || box === undefined || scrolled === undefined) return;
+    if (top < scrolled) list.scrollTop = top;
+    else if (top + height > scrolled + box) list.scrollTop = top + height - box;
   }
 
   function setQuery(next: string): void {
@@ -155,7 +184,7 @@ export function createChooserView(options: ChooserViewOptions): ChooserView {
     const first = filterRooms(rooms, query, kindLabel)[0];
     if (first === undefined) return;
     event.preventDefault?.();
-    choose(first.id);
+    choose(first.id, false);
   });
   render(filterRooms(rooms, query, kindLabel));
 
@@ -164,8 +193,11 @@ export function createChooserView(options: ChooserViewOptions): ChooserView {
     getQuery: () => query,
     getChosen: () => chosen,
     setChosen(roomId) {
+      const changed = roomId !== chosen;
       chosen = roomId;
       render(filterRooms(rooms, query, kindLabel));
+      // A choice made elsewhere (a tap on the plan, a link) is brought into the box.
+      if (changed) keepInView(shown.find((entry) => entry.id === roomId)?.button);
     },
   };
 }

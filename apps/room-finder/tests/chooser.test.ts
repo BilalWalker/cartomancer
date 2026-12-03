@@ -194,7 +194,12 @@ describe("chooser view", () => {
     a.buttons()[0]!.fire("click");
     expect(b.view.getQuery()).toBe("");
     expect(b.view.getChosen()).toBeUndefined();
-    expect(a.view.getQuery()).toBe("room");
+    // A pick empties the search text of its own Chooser only.
+    expect(a.view.getQuery()).toBe("");
     expect(a.view.getChosen()).toBe("r1");
+    b.type("desk");
+    a.type("wait");
+    expect(b.view.getQuery()).toBe("desk");
+    expect(a.view.getQuery()).toBe("wait");
   });
 });
