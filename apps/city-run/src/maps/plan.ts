@@ -97,6 +97,13 @@ export interface MapPlan {
    * and `lone` more on their own in the meadows. None when absent.
    */
   openTrees?: { spacing: number; gaps: number; lone: number };
+  /**
+   * What grows in the fields: field i takes crop i modulo the list. Each names
+   * the palette's ground colour of the field and, optionally, the one of rows
+   * that run along the field's longer side. Absent: the fields alternate the
+   * palette's fieldA and fieldB with no rows.
+   */
+  crops?: readonly { color: string; rows?: string }[];
   /** Wide beaches: sand blobs on the land, besides the sand along every shore. */
   beaches?: readonly Blob[];
   /** Which details the tilted views draw on this map's buildings. Default: all of them. */

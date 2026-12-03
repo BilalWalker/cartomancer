@@ -100,6 +100,11 @@ function slab(from: Point2, degrees: number, start: number, end: number, width: 
   return [at(start, -width / 2), at(end, -width / 2), at(end, width / 2), at(start, width / 2)];
 }
 
+/** Crop rows in a field: this wide, this far apart, and this far in from the field's edges. */
+export const CROP_ROW = 2.4;
+export const CROP_GAP = 4.2;
+export const CROP_EDGE = 4;
+
 /** The ground areas of a built map, in drawing order. */
 export function planGroundAreas(built: BuiltMap): GroundAreaData[] {
   const { plan } = built;
@@ -138,7 +143,25 @@ export function planGroundAreas(built: BuiltMap): GroundAreaData[] {
   }
   // Fields in two tones.
   plan.fields.forEach((field, i) => {
-    add(`field-${i}`, i % 2 === 0 ? c.fieldA : c.fieldB, slab({ x: field.x, y: field.y }, field.turn, -field.w / 2, field.w / 2, field.h));
+    const crop = plan.crops === undefined || plan.crops.length === 0 ? undefined : plan.crops[i % plan.crops.length];
+    const centre = { x: field.x, y: field.y };
+    add(`field-${i}`, crop === undefined ? (i % 2 === 0 ? c.fieldA : c.fieldB) : c[crop.color], slab(centre, field.turn, -field.w / 2, field.w / 2, field.h));
+    if (crop?.rows === undefined) return;
+    const rowColor = c[crop.rows];
+    // Rows along the longer side, kept a little in from the edges.
+    const long = field.w >= field.h;
+    const turn = long ? field.turn : field.turn + 90;
+    const length = long ? field.w : field.h;
+    const across = long ? field.h : field.w;
+    const usable = across - 2 * CROP_EDGE;
+    const count = Math.floor((usable + CROP_GAP) / (CROP_ROW + CROP_GAP));
+    const first = -usable / 2 + (usable - (count * CROP_ROW + (count - 1) * CROP_GAP)) / 2 + CROP_ROW / 2;
+    const rad = (turn * Math.PI) / 180;
+    for (let k = 0; k < count; k++) {
+      const offset = first + k * (CROP_ROW + CROP_GAP);
+      const at = { x: centre.x - Math.sin(rad) * offset, y: centre.y + Math.cos(rad) * offset };
+      add(`field-${i}-row-${k}`, rowColor, slab(at, turn, -length / 2 + CROP_EDGE, length / 2 - CROP_EDGE, CROP_ROW));
+    }
   });
   // Wide beaches.
   for (const beach of plan.beaches ?? []) add(`beach-${beach.id}`, c.sand, kept(fineBlob(beach)));
