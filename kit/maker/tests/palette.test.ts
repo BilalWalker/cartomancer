@@ -44,6 +44,6 @@ describe("theme", () => {
     applyTheme({ style: { setProperty: (name, value) => void (written[name] = value) } });
     expect(Object.keys(written)).toHaveLength(Object.keys(palette).length);
     expect(written).toEqual(themeVariables());
-    expect(written["--maker-teal"]).toBe(palette.teal);
+    expect(written["--maker-accent"]).toBe(palette.accent);
   });
 });

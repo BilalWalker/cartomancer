@@ -31,6 +31,7 @@
       </div>
     </header>
 
+    <div id="notices">
     <input type="file" id="open-file" accept=".json,application/json" data-label="open" hidden />
     <p id="open-notes" aria-live="polite" hidden></p>
 
@@ -105,12 +106,14 @@
       <option value="room"></option>
       <option value="other"></option>
     </datalist>
+    </div>
 
     <div id="view-tabs" role="tablist" data-label="views">
       <button type="button" role="tab" id="tab-draw" aria-selected="true" aria-controls="editor" tabindex="0" data-text="drawView"></button>
       <button type="button" role="tab" id="tab-try" aria-selected="false" aria-controls="try-it" tabindex="-1" data-text="tryIt"></button>
     </div>
 
+    <div id="workspace">
     <div id="toolbar" role="toolbar" data-label="tools">
       <button type="button" id="tool-select" data-text="toolSelect"></button>
       <button type="button" id="tool-road" data-text="toolRoad"></button>
@@ -119,45 +122,46 @@
       <button type="button" id="tool-block" data-text="toolBlock"></button>
       <button type="button" id="tool-building" data-text="toolBuilding"></button>
       <button type="button" id="tool-picture" data-text="toolPicture"></button>
-      <div id="grid-group">
-        <button type="button" id="btn-grid" data-text="gridOff" aria-pressed="false"></button>
-        <label for="grid-step" data-text="gridStep"></label>
-        <select id="grid-step" disabled>
-          <option value="5" data-text="step5"></option>
-          <option value="10" data-text="step10" selected></option>
-          <option value="20" data-text="step20"></option>
-          <option value="50" data-text="step50"></option>
-        </select>
-      </div>
     </div>
 
     <main id="page-main">
       <section id="editor" role="tabpanel" aria-labelledby="tab-draw">
         <h2 id="editor-title" class="visually-hidden" data-text="draw"></h2>
+        <div id="tool-options">
+          <label id="area-chooser" class="kind-chooser" hidden><span id="area-chooser-label"></span> <select id="area-chooser-kind"></select></label>
+          <label id="block-chooser" class="kind-chooser" hidden><span id="block-chooser-label"></span> <select id="block-chooser-kind"></select></label>
+          <div id="building-row" class="kind-chooser" hidden>
+            <label><span data-text="buildingToPut"></span> <select id="building-design"></select></label>
+            <button type="button" id="btn-designer" data-text="openDesigner"></button>
+          </div>
+          <label id="area-draws-row" class="kind-chooser" hidden><span data-text="areaDraws"></span>
+            <select id="area-draws">
+              <option value="" data-text="drawsBlocked"></option>
+              <option value="#cfe3b0" data-text="drawsGrass"></option>
+              <option value="#a9d391" data-text="drawsPark"></option>
+              <option value="#7fb56c" data-text="drawsWood"></option>
+              <option value="#f3dc9a" data-text="drawsSand"></option>
+              <option value="#4fb0c4" data-text="drawsWater"></option>
+              <option value="#e6e1cf" data-text="drawsPaved"></option>
+              <option value="#b3a98f" data-text="drawsRock"></option>
+            </select>
+          </label>
+          <div id="road-curved-row" class="kind-chooser" hidden>
+            <label><input type="checkbox" id="road-curved" /> <span data-text="roadCurved"></span></label>
+            <label><input type="checkbox" id="road-over" /> <span data-text="roadOver"></span></label>
+          </div>
+          <div id="grid-group">
+            <button type="button" id="btn-grid" data-text="gridOff" aria-pressed="false"></button>
+            <label for="grid-step" data-text="gridStep"></label>
+            <select id="grid-step" disabled>
+              <option value="5" data-text="step5"></option>
+              <option value="10" data-text="step10" selected></option>
+              <option value="20" data-text="step20"></option>
+              <option value="50" data-text="step50"></option>
+            </select>
+          </div>
+        </div>
         <canvas id="editor-canvas" tabindex="0" data-label="draw" aria-describedby="tool-hint"></canvas>
-        <p id="tool-hint"></p>
-        <label id="area-chooser" class="kind-chooser" hidden><span id="area-chooser-label"></span> <select id="area-chooser-kind"></select></label>
-        <label id="block-chooser" class="kind-chooser" hidden><span id="block-chooser-label"></span> <select id="block-chooser-kind"></select></label>
-        <div id="building-row" class="kind-chooser" hidden>
-          <label><span data-text="buildingToPut"></span> <select id="building-design"></select></label>
-          <button type="button" id="btn-designer" data-text="openDesigner"></button>
-        </div>
-        <label id="area-draws-row" class="kind-chooser" hidden><span data-text="areaDraws"></span>
-          <select id="area-draws">
-            <option value="" data-text="drawsBlocked"></option>
-            <option value="#cfe3b0" data-text="drawsGrass"></option>
-            <option value="#a9d391" data-text="drawsPark"></option>
-            <option value="#7fb56c" data-text="drawsWood"></option>
-            <option value="#f3dc9a" data-text="drawsSand"></option>
-            <option value="#4fb0c4" data-text="drawsWater"></option>
-            <option value="#e6e1cf" data-text="drawsPaved"></option>
-            <option value="#b3a98f" data-text="drawsRock"></option>
-          </select>
-        </label>
-        <div id="road-curved-row" class="kind-chooser" hidden>
-          <label><input type="checkbox" id="road-curved" /> <span data-text="roadCurved"></span></label>
-          <label><input type="checkbox" id="road-over" /> <span data-text="roadOver"></span></label>
-        </div>
       </section>
       <div id="side-column">
       <section id="designer" aria-labelledby="designer-title" hidden>
@@ -421,8 +425,10 @@
       </section>
       </div>
     </main>
+    </div>
 
     <footer id="page-footer">
+      <p id="tool-hint"></p>
       <p id="status-line" role="status" data-text="statusReady"></p>
       <p id="autosave-saved" hidden></p>
       <p id="selection-announce" class="visually-hidden" aria-live="polite"></p>
