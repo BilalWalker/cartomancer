@@ -15,7 +15,7 @@ import { RerouteDetector } from "./run/reroute-detector.js";
 import { RunState } from "./run/run-state.js";
 import type { RunPhase, RunResult } from "./run/run-state.js";
 import { parMs } from "./run/score.js";
-import { noReachablePlace, noStartPlace, noSuchPlace } from "./voice.js";
+import { markerName, noReachablePlace, noStartPlace, noSuchPlace } from "./voice.js";
 
 export const DEFAULT_START_PLACE = "depot";
 
@@ -331,7 +331,10 @@ export class Game {
       speed: this.car.speed,
       guidanceSentence: this.engine.getGuidanceSentence(),
       distanceLeft,
-      destinationName: this.destination?.name,
+      // A spot picked on the map has no place name: it is the player's own marker.
+      destinationName:
+        this.destination?.name ??
+        (this.activeDestination !== undefined && "point" in this.activeDestination ? markerName() : undefined),
       rerouted,
     };
     if (this.result) summary.result = this.result;

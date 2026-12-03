@@ -112,6 +112,11 @@ export function hudDestination(name: string): string {
   return `To: ${name}`;
 }
 
+/** What the HUD calls a destination the player marked on the map himself. */
+export function markerName(): string {
+  return "your marker";
+}
+
 export function hudDistanceLeft(distanceText: string): string {
   return `Distance left: ${distanceText}`;
 }

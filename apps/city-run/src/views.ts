@@ -196,6 +196,8 @@ export class Views {
     const { engine, hud, onSelect, liveRegion } = this.options;
     const result = this.mounts.mountFullMap(canvas, engine, {
       onSelect,
+      // A marker can be put anywhere: a spot off the roads goes to the nearest road.
+      selectAnywhere: true,
       tilted: true,
       tiltAngleDegrees: TILT_ANGLE_DEGREES,
       blockDetail: { ...(this.options.blockDetail ?? BLOCK_DETAIL) },
