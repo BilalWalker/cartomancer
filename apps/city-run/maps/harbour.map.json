@@ -21677,28 +21677,28 @@
   ],
   "style": {
     "colors": {
-      "road.main": "#fbf7ec",
-      "road.side": "#e9e2cf",
-      "road.footpath": "#d6cbb0",
+      "road.main": "#ffffff",
+      "road.side": "#f8f6f1",
+      "road.footpath": "#efe6cf",
       "road.corridor": "#dcd3e6",
-      "roadOutline": "#7c7566",
-      "ground": "#86bbd3",
+      "roadOutline": "#c8c2b6",
+      "ground": "#2c93a8",
       "blockedArea.mountain": "#9b9484",
       "blockedArea.water": "#8fc1d6",
       "blockedArea.wall": "#6d6a66",
       "blockedRoad": "#b3261e",
-      "prop": "#9fb58a",
-      "raisedBlockTop": "#e3b98f",
-      "raisedBlockSide": "#b98a63",
+      "prop": "#8fc27c",
+      "raisedBlockTop": "#f29a6b",
+      "raisedBlockSide": "#cf6f45",
       "raisedBlockWindow": "#5e3d2a",
-      "raisedBlockRoofRim": "#f6e3cc",
-      "raisedBlockShadow": "#2b1d1459",
+      "raisedBlockRoofRim": "#f8bf9f",
+      "raisedBlockShadow": "#1c2f3838",
       "routeLine": "#0b4fb3",
       "routeLineOutline": "#06285c",
       "playerMarker": "#d1360f",
       "destinationMarker": "#7a1fa2",
       "placeLabelText": "#1f2a2e",
-      "placeLabelBackground": "#fffaf0",
+      "placeLabelBackground": "#ffffff",
       "rim": "#3b4a4f",
       "northMark": "#10303a"
     },
@@ -21720,7 +21720,7 @@
         "width": 1
       },
       "roadOutline": {
-        "width": 2
+        "width": 1.5
       },
       "blockedRoad": {
         "width": 2,
@@ -21733,7 +21733,7 @@
         "width": 1.5
       },
       "propOutline": {
-        "width": 1
+        "width": 0.75
       },
       "routeLine": {
         "width": 6

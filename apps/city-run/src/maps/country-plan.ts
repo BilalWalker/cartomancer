@@ -4,7 +4,7 @@
 // and four small settlements. An invented layout; data only.
 import { palette as basePalette, type Palette } from "../palette.js";
 import type { FrontageProfile } from "./frontage.js";
-import { harbourPalette } from "./harbour-plan.js";
+import { PLAN_GROUND } from "./harbour-plan.js";
 import type { MapPlan } from "./plan.js";
 
 const MAIN = 9;
@@ -48,7 +48,8 @@ export const countryPalette: Palette = {
     "blockedArea.mountain": "#9b948430",
   },
   ground: {
-    ...harbourPalette.ground,
+    ...basePalette.ground,
+    ...PLAN_GROUND,
     grass: GRASS,
     wood: "#8fb37a",
     woodLight: "#9dbf87",

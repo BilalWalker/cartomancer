@@ -55,6 +55,10 @@ export interface MapPlan {
   hills: readonly { id: string; points: readonly XY[] }[];
   /** Field patches: centre, size and turn in degrees. */
   fields: readonly { x: number; y: number; w: number; h: number; turn: number }[];
+  /** Wide beaches: sand blobs on the land, besides the sand along every shore. */
+  beaches?: readonly Blob[];
+  /** Which details the tilted views draw on this map's buildings. Default: all of them. */
+  blockDetail?: { windows?: boolean; roofRim?: boolean; shadow?: boolean };
   /** Jetties from the shore into the water, with boats along them. */
   jetties: readonly { from: XY; to: XY; width: number; boats: number }[];
 }

@@ -4,6 +4,10 @@
 // wherever the picture ends. Pure and deterministic; no kit import.
 import { round1, type Point2 } from "./curve.js";
 import type { BuiltMap } from "./build-plan.js";
+import { blobOutline } from "./plan.js";
+
+/** A road at least this wide gets a casing where the palette has a casing colour. */
+const HIGHWAY_WIDTH = 14;
 
 function line(points: readonly Point2[]): string {
   return `M${points.map((p) => `${p.x} ${p.y}`).join("L")}`;
@@ -67,9 +71,21 @@ export function planGroundSvg(built: BuiltMap): string {
 
   if (hasSea) {
     out.push(`<rect width="${width}" height="${height}" fill="${c.sea}"/>`);
+    // Water grows lighter towards every shore: an outer shelf where the palette has one, then the shallows.
+    if (c.shelf !== undefined) {
+      out.push(`<g fill="none" stroke="${c.shelf}" stroke-linejoin="round">`);
+      for (const d of landPaths) out.push(`<path d="${d}" stroke-width="110"/>`);
+      out.push(`</g>`);
+    }
     out.push(`<g fill="none" stroke="${c.shallows}" stroke-linejoin="round">`);
     for (const d of landPaths) out.push(`<path d="${d}" stroke-width="46"/>`);
     out.push(`</g>`);
+    // A dark line where the land drops into the water.
+    if (c.shoreLine !== undefined) {
+      out.push(`<g fill="none" stroke="${c.shoreLine}" stroke-linejoin="round">`);
+      for (const d of landPaths) out.push(`<path d="${d}" stroke-width="5"/>`);
+      out.push(`</g>`);
+    }
     for (const d of landPaths) out.push(`<path d="${d}" fill="${c.grass}"/>`);
   } else {
     out.push(`<rect width="${width}" height="${height}" fill="${c.grass}"/>`);
@@ -110,6 +126,10 @@ export function planGroundSvg(built: BuiltMap): string {
     for (const d of landPaths) out.push(`<path d="${d}" stroke-width="${plan.beach * 2}"/>`);
     out.push(`</g>`);
   }
+  // Wide beaches.
+  for (const beach of plan.beaches ?? []) {
+    out.push(`<path d="${smoothClosed(blobOutline(beach))}" fill="${c.sand}"/>`);
+  }
   // Rivers and lakes, with a bank.
   for (const river of built.rivers) {
     out.push(
@@ -142,6 +162,15 @@ export function planGroundSvg(built: BuiltMap): string {
   }
   out.push(`<g fill="none" stroke="${c.verge}" stroke-linecap="round">`, ...verges, `</g>`);
   out.push(`<g fill="none" stroke="${c.sidewalk}" stroke-linecap="round">`, ...pavements, `</g>`);
+  // A dark casing under a wide road, so it reads as a highway.
+  if (c.casing !== undefined) {
+    const casings: string[] = [];
+    for (const chain of built.net.chains) {
+      if (chain.width < HIGHWAY_WIDTH) continue;
+      casings.push(`<path d="${line(chain.points)}" stroke-width="${chain.width + 7}"/>`);
+    }
+    out.push(`<g fill="none" stroke="${c.casing}" stroke-linecap="round" stroke-linejoin="round">`, ...casings, `</g>`);
+  }
   out.push(`</g>`);
 
   // Bridges: a deck across the river under each road that crosses it.

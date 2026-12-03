@@ -69,6 +69,13 @@ export const SMOOTH_PICTURES = false;
 /** Tilt of a view that shows the town from further up, as the landing page's hero does. */
 export const HERO_TILT_ANGLE_DEGREES = 60;
 
+/** Which details the tilted views draw on buildings. A map with many buildings may leave some off. */
+export interface BlockDetail {
+  windows?: boolean;
+  roofRim?: boolean;
+  shadow?: boolean;
+}
+
 export const HERO_VIEW_OPTIONS = {
   tiltAngleDegrees: HERO_TILT_ANGLE_DEGREES,
   blockDetail: BLOCK_DETAIL,
@@ -100,6 +107,8 @@ export interface ViewsOptions extends Partial<Mounts> {
   liveRegion: HTMLElement;
   /** The loaded pictures the map refers to (the ground picture), given to every view. */
   images?: ImageLookup;
+  /** The building detail of this map's look. Default: BLOCK_DETAIL (windows, roof rim, shadow). */
+  blockDetail?: BlockDetail;
 }
 
 interface Handle {
@@ -155,7 +164,7 @@ export class Views {
     const tilted = this.mounts.mountTiltedView(canvases.main, engine, {
       tiltAngleDegrees: TILT_ANGLE_DEGREES,
       heightFactors: { building: 1.2 },
-      blockDetail: { ...BLOCK_DETAIL },
+      blockDetail: { ...(this.options.blockDetail ?? BLOCK_DETAIL) },
       playerMarker: "vehicle",
       onNotice: this.onNotice,
       ...this.imageOption(),
@@ -187,7 +196,7 @@ export class Views {
       onSelect,
       tilted: true,
       tiltAngleDegrees: TILT_ANGLE_DEGREES,
-      blockDetail: { ...BLOCK_DETAIL },
+      blockDetail: { ...(this.options.blockDetail ?? BLOCK_DETAIL) },
       playerMarker: "vehicle",
       onNotice: this.onNotice,
       liveRegion,

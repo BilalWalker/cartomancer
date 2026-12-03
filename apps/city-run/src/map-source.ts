@@ -11,6 +11,8 @@ export interface MapSource {
   picture: { ref: string; widthPx: number; heightPx: number };
   /** The shore the car cannot leave, as a closed outline. */
   land: readonly { x: number; y: number }[];
+  /** The building detail of the map's look, when it differs from City Run's usual one. */
+  blockDetail?: { windows?: boolean; roofRim?: boolean; shadow?: boolean };
 }
 
 /** One loader per map file, so the bundler can split each map into its own piece. */
@@ -50,5 +52,6 @@ export async function loadMapSource(id: string): Promise<MapSource> {
       heightPx: plan.world.height / plan.picture.scale,
     },
     land: mainland(plan),
+    ...(plan.blockDetail === undefined ? {} : { blockDetail: plan.blockDetail }),
   };
 }

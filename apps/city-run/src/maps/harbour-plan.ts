@@ -42,25 +42,73 @@ const SUBURB: FrontageProfile = {
   houses: true,
 };
 
+/** The ground colours every plan's picture needs besides the first town's. */
+export const PLAN_GROUND: Record<string, string> = {
+  wood: "#a9c48f",
+  woodLight: "#b6cf9c",
+  woodDark: "#98b67f",
+  fieldA: "#dfd9a0",
+  fieldB: "#cfdc9f",
+  fieldLine: "#c3c98a",
+  rockFoot: "#b5ad98",
+  rock: "#c4bdaa",
+  rockLight: "#d6d0c0",
+  snow: "#f1eee6",
+  water: "#8fc1d6",
+  bank: "#ecdcb0",
+  verge: "#c3d4ae",
+  boat: "#fbf7ec",
+  boatAlt: "#e3b98f",
+};
+
+/**
+ * Harbour city's look: flat, clean colours. Pale stone land, white streets,
+ * one warm colour for every building with a darker side, deep teal water
+ * that grows lighter towards the shore, green only where there is a park.
+ */
 export const harbourPalette: Palette = {
   ...basePalette,
+  colors: {
+    ...basePalette.colors,
+    "road.main": "#ffffff",
+    "road.side": "#f8f6f1",
+    "road.footpath": "#efe6cf",
+    roadOutline: "#c8c2b6",
+    ground: "#2c93a8",
+    raisedBlockTop: "#f29a6b",
+    raisedBlockSide: "#cf6f45",
+    raisedBlockRoofRim: "#f8bf9f",
+    raisedBlockShadow: "#1c2f3838",
+    prop: "#8fc27c",
+    placeLabelBackground: "#ffffff",
+  },
+  lineStyles: {
+    ...basePalette.lineStyles,
+    roadOutline: { width: 1.5 },
+    propOutline: { width: 0.75 },
+  },
   ground: {
     ...basePalette.ground,
-    wood: "#a9c48f",
-    woodLight: "#b6cf9c",
-    woodDark: "#98b67f",
-    fieldA: "#dfd9a0",
-    fieldB: "#cfdc9f",
-    fieldLine: "#c3c98a",
-    rockFoot: "#b5ad98",
-    rock: "#c4bdaa",
-    rockLight: "#d6d0c0",
-    snow: "#f1eee6",
-    water: "#8fc1d6",
-    bank: "#ecdcb0",
-    verge: "#c3d4ae",
-    boat: "#fbf7ec",
-    boatAlt: "#e3b98f",
+    ...PLAN_GROUND,
+    sea: "#2c93a8",
+    shelf: "#45a9bb",
+    shallows: "#74c6d0",
+    shoreLine: "#1c6a7c",
+    sand: "#f3dc9a",
+    grass: "#e3e0d8",
+    paved: "#eeebe4",
+    sidewalk: "#d3cfc5",
+    verge: "#d3cfc5",
+    casing: "#5d6b7c",
+    park: "#a9d391",
+    parkPath: "#e9f1dc",
+    wood: "#94c680",
+    woodLight: "#a3d08f",
+    woodDark: "#84b872",
+    pier: "#8a6b4c",
+    pierEdge: "#5c4630",
+    boat: "#ffffff",
+    boatAlt: "#f29a6b",
   },
 };
 
@@ -71,7 +119,13 @@ export const harbourPlan: MapPlan = {
   picture: { ref: "harbour-ground", scale: 0.625 },
   seed: 11,
   palette: harbourPalette,
-  beach: 16,
+  beach: 14,
+  blockDetail: { windows: false, roofRim: true, shadow: true },
+  beaches: [
+    { id: "bay-beach", x: 1330, y: 1185, r: 150 },
+    { id: "west-beach", x: 250, y: 1150, r: 80 },
+    { id: "point-beach", x: 2080, y: 1440, r: 70 },
+  ],
   lands: [
     [
       [180, 300], [420, 170], [700, 140], [980, 190], [1130, 300], [1290, 290], [1500, 170], [1760, 200],
@@ -86,6 +140,15 @@ export const harbourPlan: MapPlan = {
     ],
     [
       [1180, 110], [1230, 90], [1275, 115], [1260, 160], [1205, 165],
+    ],
+    [
+      [1560, 1330], [1610, 1310], [1640, 1345], [1615, 1385], [1565, 1375],
+    ],
+    [
+      [1150, 1420], [1215, 1400], [1250, 1440], [1215, 1485], [1160, 1470],
+    ],
+    [
+      [2040, 880], [2085, 865], [2110, 905], [2080, 940], [2045, 925],
     ],
   ],
   streets: [

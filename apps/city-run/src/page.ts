@@ -98,6 +98,7 @@ function wireGame(shared: Shared): Running {
     ...deps.mounts,
     engine: deps.engine,
     ...(deps.images === undefined ? {} : { images: deps.images }),
+    ...(deps.blockDetail === undefined ? {} : { blockDetail: deps.blockDetail }),
     hud,
     canvases: {
       main: element<HTMLCanvasElement>(doc, ELEMENT_IDS.mainView),

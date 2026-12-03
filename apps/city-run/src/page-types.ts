@@ -37,6 +37,8 @@ export interface PageDeps {
   now(): number;
   /** The loaded pictures the map refers to (the ground picture). None: the views draw without. */
   images?: ImageLookup;
+  /** The building detail of this map's look; City Run's usual detail when left out. */
+  blockDetail?: { windows?: boolean; roofRim?: boolean; shadow?: boolean };
   /** The shore of the land as a closed polygon; the car cannot drive past it. */
   land?: readonly { x: number; y: number }[];
   /** Kit mount functions; the real ones when left out. */
