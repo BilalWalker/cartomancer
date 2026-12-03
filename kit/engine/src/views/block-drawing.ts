@@ -740,11 +740,16 @@ const SCREEN_EPSILON = 1e-6;
 
 /**
  * A test of screen points against the raised blocks: true when a block
- * stands on the point, as the eye sees it (the point lies in the outline of
- * the block's base and roof together). What is written on the ground there
- * would be written across the block. `blocks` is asked for once, at the
- * first test, and every block is projected then; a view that tests no point
- * pays nothing.
+ * stands on the point, as the eye sees it. What is written on the ground
+ * there would be written across the block. `blocks` is asked for once, at
+ * the first test; a view that tests no point pays nothing.
+ *
+ * No block is projected. All that the eye sees at one screen point, from
+ * the ground up, lies over one straight line on the map: from the ground
+ * point there (height 0) to the point reached at any height, which moves
+ * evenly with the height. A block of height h stands on the screen point
+ * exactly when the stretch of that line from height 0 to h touches its
+ * footprint, which is a test of a line against a rectangle on the map.
  */
 export function blockCover(
   blocks: () => readonly { prop: PropData; height: number }[],
@@ -759,44 +764,45 @@ export function blockCover(
   let widest = 0;
   const cells = new Map<number, number[]>();
   const keyOf = (cx: number, cy: number): number => (cx + 32768) * 65536 + (cy + 32768);
-  // The outline of a block on the screen, worked out when a point first comes near the block;
-  // `null` for a block that cannot be projected. Few blocks are ever asked.
-  const hulls = new Map<number, { box: Box; hull: Point[] } | null>();
-  const hullOf = (index: number): { box: Box; hull: Point[] } | null => {
-    const known = hulls.get(index);
-    if (known !== undefined) return known;
-    const block = all![index]!;
-    const points: Point[] = [];
-    let made: { box: Box; hull: Point[] } | null = null;
-    let whole = true;
-    for (const corner of propFootprintCorners(block.prop)) {
-      const b = projectTilted(corner, 0, tilt, camera);
-      const t = projectTilted(corner, block.height, tilt, camera);
-      if (isViewError(b) || isViewError(t)) {
-        whole = false;
-        break;
+  // The turn of each footprint, worked out when a line first comes near the block.
+  const turns = new Map<number, { cos: number; sin: number }>();
+  /** True when the stretch from (ax, ay) to (bx, by) touches the footprint of block `index`. */
+  const touches = (index: number, ax: number, ay: number, bx: number, by: number): boolean => {
+    const prop = all![index]!.prop;
+    let turn = turns.get(index);
+    if (turn === undefined) {
+      const r = (prop.rotationDegrees * Math.PI) / 180;
+      turn = { cos: Math.cos(r), sin: Math.sin(r) };
+      turns.set(index, turn);
+    }
+    // Into the footprint's own frame, where it is upright about the origin.
+    const px = ax - prop.x;
+    const py = ay - prop.y;
+    const qx = bx - prop.x;
+    const qy = by - prop.y;
+    const x0 = px * turn.cos + py * turn.sin;
+    const y0 = -px * turn.sin + py * turn.cos;
+    const x1 = qx * turn.cos + qy * turn.sin;
+    const y1 = -qx * turn.sin + qy * turn.cos;
+    const hw = Math.abs(prop.width) / 2;
+    const hh = Math.abs(prop.height) / 2;
+    // The part of the stretch (0..1) inside both pairs of sides.
+    let from = 0;
+    let to = 1;
+    for (const [start, end, half] of [
+      [x0, x1, hw],
+      [y0, y1, hh],
+    ] as const) {
+      const d = end - start;
+      if (d === 0) {
+        if (start < -half || start > half) return false;
+        continue;
       }
-      points.push(b, t);
-    }
-    if (whole && points.length >= 6) {
-      const hull = convexHull(points);
-      if (hull.length >= 3) made = { box: boxOf(hull), hull };
-    }
-    hulls.set(index, made);
-    return made;
-  };
-  const inside = (shape: { box: Box; hull: Point[] }, x: number, y: number): boolean => {
-    const { box, hull } = shape;
-    if (x < box.minX || x > box.maxX || y < box.minY || y > box.maxY) return false;
-    // Inside a convex outline: on the same side of every edge.
-    let sign = 0;
-    for (let i = 0; i < hull.length; i++) {
-      const a = hull[i]!;
-      const b = hull[(i + 1) % hull.length]!;
-      const side = (b.x - a.x) * (y - a.y) - (b.y - a.y) * (x - a.x);
-      if (side === 0) continue;
-      if (sign === 0) sign = Math.sign(side);
-      else if (Math.sign(side) !== sign) return false;
+      const a = (-half - start) / d;
+      const b = (half - start) / d;
+      from = Math.max(from, Math.min(a, b));
+      to = Math.min(to, Math.max(a, b));
+      if (from > to) return false;
     }
     return true;
   };
@@ -818,30 +824,31 @@ export function blockCover(
       });
     }
     if (all.length === 0) return false;
-    // Everything the eye sees at this screen point, from the ground up to the tallest roof, lies
-    // over one line on the map: from the ground point there to the point reached at roof height.
-    // Only a block that touches that line can stand on the screen point.
     const low = unprojectTilted({ x, y }, tilt, camera, view.focalDistancePx, 0);
-    const high = unprojectTilted({ x, y }, tilt, camera, view.focalDistancePx, tallest);
-    if (isViewError(low) || isViewError(high)) {
-      // No such line (the point is at the horizon): every block is asked.
-      for (let index = 0; index < all.length; index++) {
-        const shape = hullOf(index);
-        if (shape !== null && inside(shape, x, y)) return true;
-      }
-      return false;
+    // A point at or above the horizon shows no ground and no block that stands on ground in sight.
+    if (isViewError(low)) return false;
+    let dx = 0;
+    let dy = 0;
+    if (tallest > 0) {
+      const high = unprojectTilted({ x, y }, tilt, camera, view.focalDistancePx, tallest);
+      if (isViewError(high)) return false;
+      // How far the line moves on the map for each unit of height.
+      dx = (high.x - low.x) / tallest;
+      dy = (high.y - low.y) / tallest;
     }
-    const fromX = Math.floor((Math.min(low.x, high.x) - widest) / cell);
-    const toX = Math.floor((Math.max(low.x, high.x) + widest) / cell);
-    const fromY = Math.floor((Math.min(low.y, high.y) - widest) / cell);
-    const toY = Math.floor((Math.max(low.y, high.y) + widest) / cell);
+    const endX = low.x + dx * tallest;
+    const endY = low.y + dy * tallest;
+    const fromX = Math.floor((Math.min(low.x, endX) - widest) / cell);
+    const toX = Math.floor((Math.max(low.x, endX) + widest) / cell);
+    const fromY = Math.floor((Math.min(low.y, endY) - widest) / cell);
+    const toY = Math.floor((Math.max(low.y, endY) + widest) / cell);
     for (let cx = fromX; cx <= toX; cx++) {
       for (let cy = fromY; cy <= toY; cy++) {
         const list = cells.get(keyOf(cx, cy));
         if (list === undefined) continue;
         for (const index of list) {
-          const shape = hullOf(index);
-          if (shape !== null && inside(shape, x, y)) return true;
+          const h = Math.max(0, all[index]!.height);
+          if (touches(index, low.x, low.y, low.x + dx * h, low.y + dy * h)) return true;
         }
       }
     }

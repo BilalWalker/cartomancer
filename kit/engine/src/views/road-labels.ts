@@ -40,6 +40,9 @@ export const ROAD_LABEL_ALPHA = 0.78;
 /** The most names a view draws that follows a moving player, where every frame is drawn anew. */
 export const ROAD_LABEL_MAX_MOVING = 14;
 
+/** In such a view, the most spots tried on one stretch of a street that blocks hide. */
+export const ROAD_LABEL_TRIES_MOVING = 3;
+
 /** One street: its name, its widest road, its points in order, each with the height of the road there. */
 export interface NamedStreet {
   name: string;
@@ -205,6 +208,8 @@ export function placeRoadLabels(
     rects?: readonly { x: number; y: number; width: number; height: number }[];
     discs?: readonly { x: number; y: number; r: number }[];
     covered?: (x: number, y: number) => boolean;
+    /** The most spots tried on one stretch of a street; every spot when left out. */
+    tries?: number;
   } = {},
 ): RoadLabel[] {
   const labels: RoadLabel[] = [];
@@ -278,6 +283,7 @@ export function placeRoadLabels(
         if (offset > 0 && total / 2 - offset >= width / 2) spots.push(total / 2 - offset);
       }
       const placedAt: number[] = [];
+      let tried = 0;
       for (const at of spots) {
         if (labels.length >= most) break;
         if (placedAt.some((p) => Math.abs(p - at) < ROAD_LABEL_REPEAT_PX)) continue;
@@ -297,7 +303,16 @@ export function placeRoadLabels(
         }));
         if (mine.some((m) => onRect(m) || discs.some((d) => Math.hypot(m.x - d.x, m.y - d.y) < m.r + d.r))) continue;
         // Something stands in front of the street here (a building): the name would be written across it.
-        if (covered !== undefined && mine.some((m) => covered(m.x, m.y))) continue;
+        if (covered !== undefined) {
+          // Each try costs a look at the blocks about the spot: a view drawn every frame gives up
+          // on a stretch after a few, where a town's walls hide the street all along it.
+          tried += 1;
+          if (avoid.tries !== undefined && tried > avoid.tries) break;
+          // Both ends, the middle and the quarter points: a block narrower than the gaps between
+          // them cannot hide much of the name.
+          const sample = [0, 0.25, 0.5, 0.75, 1].map((share) => mine[Math.round(share * (mine.length - 1))] as { x: number; y: number });
+          if (sample.some((m) => covered(m.x, m.y))) continue;
+        }
         let angle = Math.atan2(to.y - from.y, to.x - from.x);
         if (angle > Math.PI / 2) angle -= Math.PI;
         else if (angle <= -Math.PI / 2) angle += Math.PI;
@@ -435,6 +450,7 @@ export function drawRoadLabels(
       ...(options.avoidRects === undefined ? {} : { rects: options.avoidRects }),
       ...(options.avoidDiscs === undefined ? {} : { discs: options.avoidDiscs }),
       ...(options.covered === undefined ? {} : { covered: options.covered }),
+      ...(options.moving === true ? { tries: ROAD_LABEL_TRIES_MOVING } : {}),
     },
   );
 
