@@ -24,21 +24,49 @@ export interface StreetPlan {
   centerLine?: string;
   /** The name of the street: every road of it carries the name, and the views write it along the street. */
   name?: string;
+  /**
+   * Ids of streets this street passes over. Where it crosses one of them the
+   * two get no shared node: this street rises on a ramp to a level deck
+   * (`OVERPASS_HEIGHT`) and comes down again, and the other runs under it.
+   * A street that ends on this one near the crossing joins it at the height
+   * it has there, so a ramp really climbs.
+   */
+  over?: readonly string[];
 }
 
-/** One street after the build: the positions of its nodes, in order. */
+/** How high a street stands where it passes over another, in world units. */
+export const OVERPASS_HEIGHT = 9;
+
+/** The deck is level for this far to each side of the crossing. */
+export const OVERPASS_LEVEL = 40;
+
+/** Beyond the level part the street comes down to the ground over this distance. */
+export const OVERPASS_RAMP = 150;
+
+/** One place where a street passes over another. */
+export interface Overpass {
+  over: string;
+  under: string;
+  point: Point2;
+}
+
+/** One street after the build: the positions of its nodes, in order, and their ids. */
 export interface StreetChain {
   id: string;
   kind: RoadKind;
   width: number;
   frontage: boolean;
   points: Point2[];
+  /** The id of the node at each point; present on the chains `buildRoadNet` makes. */
+  nodeIds?: string[];
 }
 
 export interface RoadNet {
   nodes: NodeData[];
   roads: RoadData[];
   chains: StreetChain[];
+  /** Where a street passes over another (see `StreetPlan.over`). */
+  overpasses: Overpass[];
 }
 
 /** Spacing of the dense curve the junctions are found on. */
@@ -183,10 +211,16 @@ export function buildRoadNet(streets: readonly StreetPlan[]): RoadNet {
   }
 
   // 2. Find where two streets cross.
+  const overpasses: Overpass[] = [];
   const boxes = dense.map((line) => boxOf(line, 1));
   for (let i = 0; i < dense.length; i += 1) {
     for (let j = i + 1; j < dense.length; j += 1) {
       if (!boxesMeet(boxes[i] as Box, boxes[j] as Box)) continue;
+      const si = streets[i] as StreetPlan;
+      const sj = streets[j] as StreetPlan;
+      // One passes over the other: the crossing is noted, and no junction is made.
+      const iOver = si.over?.includes(sj.id) === true;
+      const jOver = sj.over?.includes(si.id) === true;
       const a = dense[i] as Point2[];
       const b = dense[j] as Point2[];
       for (let k = 1; k < a.length; k += 1) {
@@ -201,6 +235,15 @@ export function buildRoadNet(streets: readonly StreetPlan[]): RoadNet {
           if (Math.max(b0.y, b1.y) < segmentBox.minY || Math.min(b0.y, b1.y) > segmentBox.maxY) continue;
           const hit = crossing(a0, a1, b0, b1);
           if (hit === undefined) continue;
+          if (iOver || jOver) {
+            const over = iOver ? si.id : sj.id;
+            const under = iOver ? sj.id : si.id;
+            // Two streets that share a drawn point cross there on two segments each: one overpass.
+            if (!overpasses.some((o) => o.over === over && o.under === under && distance(o.point, hit.point) <= MERGE)) {
+              overpasses.push({ over, under, point: { x: round1(hit.point.x), y: round1(hit.point.y) } });
+            }
+            continue;
+          }
           (cuts[i] as Cut[]).push({ segment: k - 1, t: hit.t, point: hit.point });
           (cuts[j] as Cut[]).push({ segment: m - 1, t: hit.u, point: hit.point });
         }
@@ -271,6 +314,7 @@ export function buildRoadNet(streets: readonly StreetPlan[]): RoadNet {
     stretchEnds.sort((a, b) => a - b);
 
     const chain: Point2[] = [];
+    const chainIds: string[] = [];
     let innerCount = 0;
     let piece = 0;
     // `moved` is how far merging moved a junction away from this street's own line.
@@ -316,7 +360,10 @@ export function buildRoadNet(streets: readonly StreetPlan[]): RoadNet {
       }
       if (inner.length > 0 && run + distance(path[path.length - 2] as Point2, path[path.length - 1] as Point2) < MIN_PIECE) inner.pop();
       addNode(from.id, from.point);
-      if (chain.length === 0) chain.push(from.point);
+      if (chain.length === 0) {
+        chain.push(from.point);
+        chainIds.push(from.id);
+      }
       let previous: { id: string; point: Point2 } = from;
       for (let k = 0; k <= inner.length; k += 1) {
         let here: { id: string; point: Point2 };
@@ -340,6 +387,7 @@ export function buildRoadNet(streets: readonly StreetPlan[]): RoadNet {
         if (street.name !== undefined && street.name !== "") road.name = street.name;
         roads.push(road);
         chain.push(here.point);
+        chainIds.push(here.id);
         piece += 1;
         previous = here;
       }
@@ -351,8 +399,37 @@ export function buildRoadNet(streets: readonly StreetPlan[]): RoadNet {
       width: street.width,
       frontage: street.frontage ?? street.kind !== "footpath",
       points: chain,
+      nodeIds: chainIds,
     });
   });
 
-  return { nodes, roads, chains };
+  // 6. Raise each street that passes over another: level over the crossing, a smooth ramp to each side.
+  const nodeById = new Map(nodes.map((n) => [n.id, n]));
+  for (const pass of overpasses) {
+    const chain = chains.find((c) => c.id === pass.over);
+    if (chain === undefined || chain.points.length < 2) continue;
+    // How far along the street the crossing lies.
+    const sums = [0];
+    let at = 0;
+    let nearest = Infinity;
+    for (let k = 1; k < chain.points.length; k += 1) {
+      const a = chain.points[k - 1] as Point2;
+      const b = chain.points[k] as Point2;
+      const hit = nearestOnSegment(pass.point, a, b);
+      if (hit.d < nearest) {
+        nearest = hit.d;
+        at = (sums[k - 1] as number) + distance(a, hit.point);
+      }
+      sums.push((sums[k - 1] as number) + distance(a, b));
+    }
+    (chain.nodeIds ?? []).forEach((id, k) => {
+      const away = Math.abs((sums[k] as number) - at);
+      const t = Math.min(1, Math.max(0, 1 - (away - OVERPASS_LEVEL) / OVERPASS_RAMP));
+      const height = round1(OVERPASS_HEIGHT * t * t * (3 - 2 * t));
+      const node = nodeById.get(id);
+      if (node !== undefined && height > (node.elevation ?? 0)) node.elevation = height;
+    });
+  }
+
+  return { nodes, roads, chains, overpasses };
 }

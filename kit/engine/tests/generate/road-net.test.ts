@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { lengthOf, ribbon, smooth, totalTurn } from "../../src/generate/curve.js";
-import { buildRoadNet, type StreetPlan } from "../../src/generate/road-net.js";
+import { buildRoadNet, OVERPASS_HEIGHT, OVERPASS_LEVEL, OVERPASS_RAMP, type StreetPlan } from "../../src/generate/road-net.js";
 
 const street = (id: string, points: [number, number][], extra: Partial<StreetPlan> = {}): StreetPlan => ({
   id,
@@ -132,5 +132,68 @@ describe("buildRoadNet", () => {
   it("gives the same net for the same streets", () => {
     const streets = [street("a", [[0, 100], [300, 120]]), street("b", [[150, 0], [140, 220]])];
     expect(buildRoadNet(streets)).toEqual(buildRoadNet(streets));
+  });
+});
+
+describe("a street that passes over another", () => {
+  // A long street west to east, and one north to south that crosses it in the middle.
+  const across = (extra: Partial<StreetPlan> = {}) => street("across", [[0, 500], [500, 500], [1000, 500]], { kind: "main", width: 14, ...extra });
+  const down = street("down", [[500, 0], [500, 500], [500, 1000]], { kind: "main", width: 14 });
+  const heightOf = (net: ReturnType<typeof buildRoadNet>, id: string): number => net.nodes.find((n) => n.id === id)?.elevation ?? 0;
+
+  it("crosses at a shared node when neither is over the other", () => {
+    const net = buildRoadNet([across(), down]);
+    expect(net.overpasses).toEqual([]);
+    const ids = (chain: string): string[] => net.chains.find((c) => c.id === chain)!.nodeIds!;
+    expect(ids("across").filter((id) => ids("down").includes(id))).toHaveLength(1);
+    expect(net.nodes.every((n) => n.elevation === undefined)).toBe(true);
+  });
+
+  it("gets no shared node, and the crossing is noted once", () => {
+    const net = buildRoadNet([across({ over: ["down"] }), down]);
+    expect(net.overpasses).toEqual([{ over: "across", under: "down", point: { x: 500, y: 500 } }]);
+    const ids = (chain: string): string[] => net.chains.find((c) => c.id === chain)!.nodeIds!;
+    expect(ids("across").filter((id) => ids("down").includes(id))).toEqual([]);
+    // No road of one street ends on a node of the other.
+    const downIds = new Set(ids("down"));
+    for (const road of net.roads.filter((r) => r.id.startsWith("across-"))) {
+      expect(downIds.has(road.fromNodeId) || downIds.has(road.toNodeId)).toBe(false);
+    }
+    // It does not matter which of the two is listed first.
+    expect(buildRoadNet([down, across({ over: ["down"] })]).overpasses).toHaveLength(1);
+  });
+
+  it("rises to a level deck over the crossing and is on the ground far from it; the street below stays down", () => {
+    const net = buildRoadNet([across({ over: ["down"] }), down]);
+    const chain = net.chains.find((c) => c.id === "across")!;
+    const heights = chain.points.map((p, k) => ({ x: p.x, h: heightOf(net, chain.nodeIds![k]!) }));
+    for (const { x, h } of heights) {
+      const away = Math.abs(x - 500);
+      if (away <= OVERPASS_LEVEL) expect(h, String(x)).toBe(OVERPASS_HEIGHT);
+      else if (away >= OVERPASS_LEVEL + OVERPASS_RAMP) expect(h, String(x)).toBe(0);
+      else {
+        expect(h, String(x)).toBeGreaterThanOrEqual(0);
+        expect(h, String(x)).toBeLessThanOrEqual(OVERPASS_HEIGHT);
+      }
+    }
+    expect(Math.max(...heights.map((v) => v.h))).toBe(OVERPASS_HEIGHT);
+    expect(heights[0]!.h).toBe(0);
+    expect(heights[heights.length - 1]!.h).toBe(0);
+    // The climb never jumps: neighbours differ by less than the deck's height.
+    for (let k = 1; k < heights.length; k += 1) expect(Math.abs(heights[k]!.h - heights[k - 1]!.h)).toBeLessThan(OVERPASS_HEIGHT);
+    const below = net.chains.find((c) => c.id === "down")!;
+    expect(below.nodeIds!.map((id) => heightOf(net, id))).toEqual(below.nodeIds!.map(() => 0));
+  });
+
+  it("lets a ramp that ends on the deck join it at the deck's height", () => {
+    const ramp = street("ramp", [[540, 500], [600, 560], [640, 700]]);
+    const net = buildRoadNet([across({ over: ["down"] }), down, ramp]);
+    const ids = (chain: string): string[] => net.chains.find((c) => c.id === chain)!.nodeIds!;
+    const shared = ids("ramp").filter((id) => ids("across").includes(id));
+    expect(shared).toHaveLength(1);
+    expect(heightOf(net, shared[0]!)).toBe(OVERPASS_HEIGHT);
+    // Its far end is its own node, on the ground.
+    const far = ids("ramp").find((id) => !shared.includes(id) && net.nodes.find((n) => n.id === id)!.y > 690)!;
+    expect(heightOf(net, far)).toBe(0);
   });
 });
