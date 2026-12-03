@@ -45,8 +45,8 @@ describe("a map's own building detail", () => {
 });
 
 describe("Harbour city's look", () => {
-  it("draws its many buildings flat: no window marks, rim or outline, with shadows", () => {
-    expect(harbourPlan.blockDetail).toEqual({ windows: false, roofRim: false, shadow: true, outline: false });
+  it("draws its many buildings flat (no window marks, rim or outline, with shadows) and its roads as exact shapes", () => {
+    expect(harbourPlan.blockDetail).toEqual({ windows: false, roofRim: false, shadow: true, outline: false, roadShapes: true });
     // A flat look needs a roof and walls that differ.
     expect(harbourPlan.palette.colors.raisedBlockTop).not.toBe(harbourPlan.palette.colors.raisedBlockSide);
   });

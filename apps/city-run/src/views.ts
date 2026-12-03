@@ -76,6 +76,8 @@ export interface BlockDetail {
   shadow?: boolean;
   /** The thin line around walls and roofs; on unless false. */
   outline?: boolean;
+  /** Roads drawn as exact shapes with smooth edges instead of stepped strokes; off unless true. */
+  roadShapes?: boolean;
 }
 
 export const HERO_VIEW_OPTIONS = {
