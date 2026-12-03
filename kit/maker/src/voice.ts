@@ -877,7 +877,7 @@ export const helpLimits: readonly string[] = [
   "You cannot add pictures as props. Pictures in a map you open are kept as they are.",
   "A background picture, when a map has one, stays in the top left corner. The map format has no place to say where it goes.",
   "The picture itself is not saved inside the map file.",
-  "Roads are straight. The map format cannot hold curved roads.",
+  "A curved road is saved as short straight pieces. The map format holds straight roads only.",
   "You cannot select many items at once, copy and paste, or turn a group. Your undo steps are not kept between visits.",
   "In Try it you cannot walk or drive. You choose a start and a destination, and a new start shows how the route changes.",
   "Fields that the map format does not list are left out when you save.",
