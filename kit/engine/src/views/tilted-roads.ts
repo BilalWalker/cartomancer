@@ -333,9 +333,40 @@ function traceSameWay(canvas: CanvasInterface, points: readonly { x: number; y: 
  * path and one fill per colour. `pass` is "outlines" (every road in the
  * outline colour, wider by the outline width) or "fills" (each road in the
  * colour of its kind, then the centre lines). A dashed kind is drawn in
- * dashes of its style's lengths. A raised road is drawn at its height.
+ * dashes of its style's lengths. A raised road is drawn at its height, and
+ * after every road on the ground, so a deck covers the road it crosses.
  */
 export function drawTiltedRoadShapes(
+  canvas: CanvasInterface,
+  map: EngineMap,
+  roadIds: Iterable<string>,
+  view: TiltedGroundView,
+  style: ResolvedStyle,
+  pass: "outlines" | "fills",
+): Notice[] {
+  if (!hasElevation(map)) return drawRoadShapeSet(canvas, map, roadIds, view, style, pass);
+  // A raised road lies over the roads on the ground: where a deck crosses a
+  // road below it, the deck's outline and fill must both come after the
+  // lower road's fill. So the roads on the ground are drawn in the two
+  // passes as always, and the raised roads follow, outline then fill, at the
+  // end of the "fills" pass.
+  const ground: string[] = [];
+  const up: string[] = [];
+  for (const id of roadIds) {
+    const [from, to] = roadEndElevations(map, id);
+    if (from > 0 || to > 0) up.push(id);
+    else ground.push(id);
+  }
+  const notices = drawRoadShapeSet(canvas, map, ground, view, style, pass);
+  if (pass === "fills" && up.length > 0) {
+    notices.push(...drawRoadShapeSet(canvas, map, up, view, style, "outlines"));
+    notices.push(...drawRoadShapeSet(canvas, map, up, view, style, "fills"));
+  }
+  return notices;
+}
+
+/** Draws one set of roads in one pass; see `drawTiltedRoadShapes`. */
+function drawRoadShapeSet(
   canvas: CanvasInterface,
   map: EngineMap,
   roadIds: Iterable<string>,

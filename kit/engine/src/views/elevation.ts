@@ -5,7 +5,7 @@
 // distances and the flat views do not use it.
 
 import { isNoUsableRoad, snapToRoad } from "../snapping.js";
-import type { EngineMap } from "../types.js";
+import type { EngineMap, Route } from "../types.js";
 
 interface Heights {
   any: boolean;
@@ -81,4 +81,27 @@ export function elevationAt(map: EngineMap, point: { x: number; y: number }): nu
   if (road === undefined) return 0;
   if (Math.hypot(point.x - snapped.x, point.y - snapped.y) > road.width / 2) return 0;
   return roadElevationAt(map, snapped.roadId, snapped);
+}
+
+/**
+ * The height the player stands at. Where one road crosses over another, two
+ * roads lie under the same point, and the nearest one may be the wrong one:
+ * a player under a deck would jump up onto it. So when the player has a
+ * route and lies on the road its first part runs along, that road's height
+ * is taken; otherwise `elevationAt` decides.
+ */
+export function playerElevation(map: EngineMap, point: { x: number; y: number }, route?: Route): number {
+  const known = heights(map);
+  if (!known.any) return 0;
+  const roadId = route?.parts[0]?.roadId;
+  const road = roadId === undefined ? undefined : known.ends.get(roadId);
+  if (roadId !== undefined && road !== undefined) {
+    const dx = road.x2 - road.x1;
+    const dy = road.y2 - road.y1;
+    const length2 = dx * dx + dy * dy;
+    const t = length2 === 0 ? 0 : Math.min(1, Math.max(0, ((point.x - road.x1) * dx + (point.y - road.y1) * dy) / length2));
+    const off = Math.hypot(point.x - (road.x1 + dx * t), point.y - (road.y1 + dy * t));
+    if (off <= road.width / 2) return road.e1 + (road.e2 - road.e1) * t;
+  }
+  return elevationAt(map, point);
 }

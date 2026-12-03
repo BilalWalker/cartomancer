@@ -8,7 +8,7 @@
 // through `advanceCamera` and draws only when its FrameGate says a frame is
 // due. No browser code.
 
-import { elevationAt } from "./elevation.js";
+import { elevationAt, playerElevation } from "./elevation.js";
 import type { EngineMap, Position, PropData, Route } from "../types.js";
 import type { Camera } from "./camera.js";
 import { validateCamera } from "./camera.js";
@@ -458,7 +458,7 @@ export class TiltedView {
         view,
         undefined,
         this.playerMarker,
-        elevationAt(this.map, state.position),
+        playerElevation(this.map, state.position, state.remainingRoute),
       ),
     );
     canvas.restore();

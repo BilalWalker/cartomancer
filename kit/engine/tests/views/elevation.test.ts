@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import { Engine, saveMap, type EngineMap, type MapFile, type Route } from "../../src/index.js";
 import { createCamera } from "../../src/views/camera.js";
-import { elevationAt, hasElevation, roadElevationAt, roadEndElevations } from "../../src/views/elevation.js";
+import { elevationAt, hasElevation, playerElevation, roadElevationAt, roadEndElevations } from "../../src/views/elevation.js";
 import { RecordingCanvas } from "../../src/views/recording-canvas.js";
 import { DEFAULT_STYLE } from "../../src/views/style.js";
 import { drawTiltedDestinationMarker, drawTiltedPlaceMarkers, drawTiltedPlayerMarker, drawTiltedRouteLine } from "../../src/views/tilted-ground.js";
 import { projectTilted } from "../../src/views/tilted-projection.js";
-import { tiltedRoadPieces } from "../../src/views/tilted-roads.js";
+import { drawTiltedRoadShapes, tiltedRoadPieces } from "../../src/views/tilted-roads.js";
 import { isViewError } from "../../src/views/view-errors.js";
 
 const TILT = 50;
@@ -212,5 +212,72 @@ describe("markers on a raised road", () => {
     close(draw(0, 40, map), at(0, 40, 0));
     // A map with no raised point draws as before.
     close(draw(150, 2, loaded([undefined, undefined, undefined])), at(150, 2, 0));
+  });
+});
+
+describe("a raised road over a road on the ground", () => {
+  // The deck runs level at 10 from (0,0) to (200,0); a street on the ground
+  // passes under it at x = 100 with no point shared: an overpass.
+  function overpass(): EngineMap {
+    const engine = new Engine();
+    const result = engine.loadMap(
+      JSON.stringify({
+        formatVersion: 1,
+        nodes: [
+          { id: "a", x: 0, y: 0, elevation: 10 },
+          { id: "b", x: 200, y: 0, elevation: 10 },
+          { id: "s", x: 100, y: -80 },
+          { id: "t", x: 100, y: 80 },
+        ],
+        roads: [
+          { id: "deck", fromNodeId: "a", toNodeId: "b", width: 10, kind: "main" },
+          { id: "under", fromNodeId: "s", toNodeId: "t", width: 8, kind: "side" },
+        ],
+        places: [],
+        blockedAreas: [],
+        props: [],
+        style: { colors: {}, lineStyles: {} },
+      }),
+    );
+    if ("errors" in result) throw new Error(JSON.stringify(result.errors));
+    return engine.getMap()!;
+  }
+
+  it("draws the deck, outline then fill, after the road below it", () => {
+    const map = overpass();
+    const colours = (pass: "outlines" | "fills"): string[] => {
+      const rec = new RecordingCanvas();
+      expect(drawTiltedRoadShapes(rec, map, ["deck", "under"], view(), DEFAULT_STYLE, pass)).toEqual([]);
+      return rec.findCalls("fill").map((c) => c.state.fillColor);
+    };
+    // The outline pass holds only the road on the ground.
+    expect(colours("outlines")).toEqual([DEFAULT_STYLE.roadOutlineColor]);
+    // The fill pass: the lower road, then the deck's outline, then the deck.
+    expect(colours("fills")).toEqual([DEFAULT_STYLE.roadColors.side, DEFAULT_STYLE.roadOutlineColor, DEFAULT_STYLE.roadColors.main]);
+  });
+
+  it("draws a map with no raised road in the two passes as before", () => {
+    const flat = loaded([undefined, undefined, undefined]);
+    const rec = new RecordingCanvas();
+    drawTiltedRoadShapes(rec, flat, ["ramp", "deck", "side"], view(), DEFAULT_STYLE, "fills");
+    expect(rec.findCalls("fill").map((c) => c.state.fillColor)).not.toContain(DEFAULT_STYLE.roadOutlineColor);
+  });
+
+  it("puts the player at the height of the road its route runs along, under the deck and on it", () => {
+    const map = overpass();
+    const crossing = { x: 100, y: 0 };
+    const along = (roadId: string): Route => ({
+      parts: [{ roadId, direction: "forward", start: crossing, end: { x: 100, y: 60 } }],
+      lengthWorldUnits: 60,
+      destination: { point: { x: 100, y: 60 } },
+    });
+    expect(playerElevation(map, crossing, along("under"))).toBe(0);
+    expect(playerElevation(map, crossing, along("deck"))).toBe(10);
+    // Off the routed road, and without a route, the nearest road decides as before.
+    expect(playerElevation(map, { x: 30, y: 0 }, along("under"))).toBe(10);
+    expect(playerElevation(map, { x: 100, y: 50 })).toBe(0);
+    expect(playerElevation(map, { x: 30, y: 0 })).toBe(elevationAt(map, { x: 30, y: 0 }));
+    // A map with no raised point: always the ground.
+    expect(playerElevation(loaded([undefined, undefined, undefined]), { x: 50, y: 0 })).toBe(0);
   });
 });

@@ -13,7 +13,7 @@ import { drawRaisedBlocks, type RaisedBlock, type ResolvedBlockDetail } from "./
 import { blockHeightOf, RAISED_KINDS } from "./block-height.js";
 import type { CanvasInterface } from "./canvas-interface.js";
 import type { DrawMapLayersInput } from "./draw-map-layers.js";
-import { elevationAt } from "./elevation.js";
+import { elevationAt, playerElevation } from "./elevation.js";
 import { createPictureResolver, pictureRefOfKind } from "./image-lookup.js";
 import { drawPlaceLabels } from "./layers-places.js";
 import { drawRoadLabels } from "./road-labels.js";
@@ -186,7 +186,7 @@ function playerLayer(canvas: CanvasInterface, input: DrawTiltedMapLayersInput): 
       viewOf(input),
       undefined,
       input.playerMarker,
-      elevationAt(input.map, input.position),
+      playerElevation(input.map, input.position, input.remainingRoute),
     ),
   );
   canvas.restore();
