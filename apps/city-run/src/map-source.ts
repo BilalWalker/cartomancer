@@ -16,9 +16,11 @@ export interface MapSource {
 /** One loader per map file, so the bundler can split each map into its own piece. */
 const MAP_TEXTS: Record<string, () => Promise<{ default: string }>> = {
   harbour: () => import("../maps/harbour.map.json?raw"),
+  country: () => import("../maps/country.map.json?raw"),
 };
 const GROUND_SVGS: Record<string, () => Promise<{ default: string }>> = {
   harbour: () => import("../assets/harbour-ground.svg?raw"),
+  country: () => import("../assets/country-ground.svg?raw"),
 };
 
 export async function loadMapSource(id: string): Promise<MapSource> {

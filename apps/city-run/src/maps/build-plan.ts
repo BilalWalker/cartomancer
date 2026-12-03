@@ -24,11 +24,14 @@ export interface BuiltMap {
   hills: Point2[][];
 }
 
-/** Moves a place to the side of the nearest street a building could face. */
+/**
+ * Moves a place to the side of the nearest street or trail. A road no
+ * building may face (a highway, a pass road) takes no place either.
+ */
 function toRoadside(place: PlaceData, net: RoadNet): PlaceData {
   let best: { d: number; a: Point2; b: Point2; width: number } | undefined;
   for (const chain of net.chains) {
-    if (!chain.frontage) continue;
+    if (!chain.frontage && chain.kind !== "footpath") continue;
     for (let i = 1; i < chain.points.length; i += 1) {
       const a = chain.points[i - 1] as Point2;
       const b = chain.points[i] as Point2;
