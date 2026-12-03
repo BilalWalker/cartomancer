@@ -132,6 +132,21 @@ export function moveGround(doc: Document, groundId: string, dx: number, dy: numb
   };
 }
 
+/**
+ * Puts a ground shape on top of the others ("front") or under them ("back").
+ * The shapes are drawn in the order of the list, so this moves the shape to
+ * the end or the start of it. A shape already there, or an unknown id, gives
+ * the same Document.
+ */
+export function orderGround(doc: Document, groundId: string, to: "front" | "back"): { doc: Document } {
+  const all = doc.groundAreas ?? [];
+  const at = all.findIndex((g) => g.id === groundId);
+  if (at < 0 || at === (to === "front" ? all.length - 1 : 0)) return { doc };
+  const ground = all[at] as GroundAreaData;
+  const rest = all.filter((g) => g.id !== groundId);
+  return { doc: { ...doc, groundAreas: to === "front" ? [...rest, ground] : [ground, ...rest] } };
+}
+
 function inside(p: Pt, poly: readonly Pt[]): boolean {
   let hit = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {

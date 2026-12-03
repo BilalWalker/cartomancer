@@ -278,6 +278,8 @@ function start(): void {
     form: byId("ground-form") as unknown as BoxLike,
     colourField: byId("ground-colour") as unknown as FieldLike,
     deleteButton: button("ground-delete"),
+    frontButton: button("ground-front"),
+    backButton: button("ground-back"),
     statusLine,
     getDocument: shown,
     commit: (next) => void controller.commit(next),

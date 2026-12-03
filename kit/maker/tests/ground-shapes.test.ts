@@ -8,6 +8,7 @@ import {
   addGround,
   deleteGround,
   groundAt,
+  orderGround,
   setGroundColour,
 } from "../src/model/ground.js";
 import { addRoadPath } from "../src/model/junction.js";
@@ -170,7 +171,68 @@ describe("selecting a ground shape", () => {
   });
 });
 
+describe("the order of ground shapes", () => {
+  function three(): Document {
+    let doc = withLawn();
+    for (const colour of [GROUND_PRESETS.water, GROUND_PRESETS.sand]) {
+      const made = addGround(doc, colour, SQUARE);
+      if ("error" in made) throw new Error(made.error);
+      doc = made.doc;
+    }
+    return doc;
+  }
+  const ids = (doc: Document): string[] => (doc.groundAreas ?? []).map((g) => g.id);
+
+  it("brings a shape to the front and sends it to the back, and the rest keep their order", () => {
+    const doc = three();
+    expect(ids(orderGround(doc, "ground-1", "front").doc)).toEqual(["ground-2", "ground-3", "ground-1"]);
+    expect(ids(orderGround(doc, "ground-3", "back").doc)).toEqual(["ground-3", "ground-1", "ground-2"]);
+    expect(ids(orderGround(doc, "ground-2", "front").doc)).toEqual(["ground-1", "ground-3", "ground-2"]);
+    expect(ids(doc)).toEqual(["ground-1", "ground-2", "ground-3"]);
+  });
+
+  it("gives the same Document for a shape already there and for an unknown shape", () => {
+    const doc = three();
+    expect(orderGround(doc, "ground-3", "front").doc).toBe(doc);
+    expect(orderGround(doc, "ground-1", "back").doc).toBe(doc);
+    expect(orderGround(doc, "ground-9", "front").doc).toBe(doc);
+  });
+
+  it("changes which shape a click on the ground selects, and what the map file lists first", () => {
+    const doc = orderGround(three(), "ground-1", "front").doc;
+    expect(groundAt(doc, { x: 200, y: 200 })?.id).toBe("ground-1");
+    expect(JSON.parse(documentToText(doc)).groundAreas.map((g: { id: string }) => g.id)).toEqual(["ground-2", "ground-3", "ground-1"]);
+  });
+
+  it("has its texts", () => {
+    const table = pageText as Record<string, string>;
+    expect(table.groundFront).toBe("Bring to front");
+    expect(table.groundBack).toBe("Send to back");
+  });
+});
+
 describe("the ground shape part of the Details panel", () => {
+  it("brings to the front and sends to the back as History steps, and says so when the shape is already there", () => {
+    const made = addGround(withLawn(), GROUND_PRESETS.water, SQUARE);
+    if ("error" in made) throw new Error(made.error);
+    const t = rig(made.doc);
+    t.details.show(made.doc, { type: "ground", id: "ground-1" });
+    t.back.fire("click");
+    expect(t.steps).toHaveLength(0);
+    expect(t.statusLine.textContent).toBe(status.groundAlreadyBack);
+    t.front.fire("click");
+    expect(t.steps).toHaveLength(1);
+    expect(t.doc().groundAreas?.map((g) => g.id)).toEqual(["ground-2", "ground-1"]);
+    expect(t.statusLine.textContent).toBe(status.groundToFront);
+    t.front.fire("click");
+    expect(t.steps).toHaveLength(1);
+    expect(t.statusLine.textContent).toBe(status.groundAlreadyFront);
+    t.back.fire("click");
+    expect(t.steps).toHaveLength(2);
+    expect(t.doc().groundAreas?.map((g) => g.id)).toEqual(["ground-1", "ground-2"]);
+    expect(t.statusLine.textContent).toBe(status.groundToBack);
+  });
+
   class Field {
     value = "";
     hidden = false;
@@ -188,6 +250,8 @@ describe("the ground shape part of the Details panel", () => {
     const form = new Field();
     const colour = new Field();
     const del = new Field();
+    const front = new Field();
+    const back = new Field();
     const statusLine = { textContent: "" as string | null };
     const steps: Document[] = [];
     let shown = start;
@@ -195,6 +259,8 @@ describe("the ground shape part of the Details panel", () => {
       form: form as never,
       colourField: colour as never,
       deleteButton: del as never,
+      frontButton: front as never,
+      backButton: back as never,
       statusLine,
       getDocument: () => shown,
       commit: (doc) => {
@@ -202,7 +268,7 @@ describe("the ground shape part of the Details panel", () => {
         shown = doc;
       },
     });
-    return { form, colour, del, statusLine, steps, details, doc: () => shown };
+    return { form, colour, del, front, back, statusLine, steps, details, doc: () => shown };
   }
 
   it("shows only for a selected ground shape, with its colour", () => {

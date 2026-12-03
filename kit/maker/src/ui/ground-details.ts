@@ -1,8 +1,9 @@
-// The ground shape part of the Details panel: change the colour, delete.
+// The ground shape part of the Details panel: change the colour, put the
+// shape on top of the others or under them, delete.
 // Every change is one History step. The colour the shape already has is not
 // a change, so it is not a History step.
 
-import { deleteGround, setGroundColour } from "../model/ground.js";
+import { deleteGround, orderGround, setGroundColour } from "../model/ground.js";
 import type { Document, ItemRef } from "../model/types.js";
 import { status } from "../voice.js";
 import type { BoxLike, ButtonLike, FieldLike, TextLike } from "./dom-like.js";
@@ -12,6 +13,9 @@ export interface GroundDetailsDeps {
   form: BoxLike;
   colourField: FieldLike;
   deleteButton: ButtonLike;
+  /** Puts the shape on top of the other ground shapes, and under them. */
+  frontButton: ButtonLike;
+  backButton: ButtonLike;
   statusLine: TextLike;
   /** The Document now shown. */
   getDocument: () => Document;
@@ -47,6 +51,20 @@ export function mountGroundDetails(deps: GroundDetailsDeps): GroundDetails {
     deps.commit(result.doc);
     deps.statusLine.textContent = status.groundChanged;
   });
+
+  const order = (to: "front" | "back"): void => {
+    if (groundId === null) return;
+    const before = deps.getDocument();
+    const result = orderGround(before, groundId, to);
+    if (result.doc === before) {
+      deps.statusLine.textContent = to === "front" ? status.groundAlreadyFront : status.groundAlreadyBack;
+      return;
+    }
+    deps.commit(result.doc);
+    deps.statusLine.textContent = to === "front" ? status.groundToFront : status.groundToBack;
+  };
+  deps.frontButton.addEventListener("click", () => order("front"));
+  deps.backButton.addEventListener("click", () => order("back"));
 
   deps.deleteButton.addEventListener("click", () => {
     if (groundId === null) return;
