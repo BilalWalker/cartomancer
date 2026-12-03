@@ -92,3 +92,12 @@ describe("styles.css", () => {
     expect(css).toContain(TOUCH_CONTROLS_CSS);
   });
 });
+
+describe("page icon", () => {
+  it("links the icon in the public folder by a relative path", () => {
+    expect(html).toContain('<link rel="icon" type="image/svg+xml" href="./favicon.svg" />');
+    const icon = read("../public/favicon.svg");
+    expect(icon.startsWith("<svg")).toBe(true);
+    expect(icon).toContain('viewBox="0 0 32 32"');
+  });
+});
