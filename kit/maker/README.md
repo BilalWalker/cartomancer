@@ -1,9 +1,10 @@
 # Map Maker
 
 A browser page for drawing a map file for the kit's engine. You draw roads,
-name places, mark blocked areas and add block props, see the result at once
-in a flat and a tilted view, and save the map file. Everything runs in the
-page: no server, no account, no map data from outside.
+name places, mark blocked areas, lay ground shapes and put down buildings,
+see the result at once in a flat and a tilted view, and save the map file.
+Everything runs in the page: no server, no account, no map data from
+outside.
 
 The page is built from `.kiro/specs/map-maker/`.
 
@@ -21,22 +22,28 @@ Run these in this folder.
 
 ## What is built
 
+- **A dark editor layout:** the tools in a rail on the left, the map as a sheet in the middle, and the panels (Try it, Details, Check, Building designer) docked on the right from 1100 px width on. Each panel folds by its header.
 - **New map:** a dialog that starts an empty map.
-- **Roads with junctions:** click to add points, Enter finishes, Escape cancels. Ends snap to nearby points and roads, and roads that cross are joined at the crossing.
-- **Select, move and delete** for points, roads, places, blocked areas and props, with undo and redo.
-- **Places:** a name and a category, placed on the map.
+- **Roads with junctions:** click to add points; Enter, a double click or a click on the last point finishes, Escape cancels. Ends snap to nearby points and roads, and Join crossings joins roads that cross.
+- **Curved roads:** with "Curved road" on, the road runs smoothly through the clicked points. It is saved as short straight pieces, because the format holds straight roads.
+- **Streets:** a street takes a name, a speed (slow, plain, main, highway), a centre line in a colour, and a height as a bridge that passes over the roads it crosses.
+- **Select, move and delete** for points, roads, places, blocked areas, ground shapes and props, with undo and redo.
+- **Places:** a name, a category and an icon, placed on the map.
 - **Blocked areas:** polygons with a kind. A road that crosses one is drawn red and is left out of routes.
-- **Block props:** raised blocks with a height, shown in the tilted view.
-- **Try it:** the map in a flat and a tilted view, side by side on wide screens. Choose a start and a destination to see the route.
+- **Ground shapes:** grass, park lawn, wood, sand, water, paving and rock, drawn under everything else. They block nothing. A shape can carry what lies on it when it is moved.
+- **Blocks and landmarks:** the Block tool drops one raised block, or a ready-made landmark (a stadium, a park with a pond, a car park, a container yard, a tower on a square) made of ground shapes and blocks.
+- **Fill streets with buildings:** buildings on the free lots along the streets, in five styles (plain, centre, town, suburb, village), on the whole map or inside a selected ground shape. Remove filled buildings takes them away again.
+- **Building tool (G):** puts down one building, turned to the nearest road: one in the style of the Buildings list, one of seven ready-made designs (cube, cuboid, house, terrace, tower with a spire, stepped skyscraper, tower on a podium), or one of your own.
+- **Building designer:** shape a building from a base, tiers that step in, and a flat, pitched or spire roof, with roof and wall colours. A 3D preview turns left and right. Save to My buildings keeps the design in the browser.
+- **Try it:** the map in a flat and a tilted view, with the look of the example maps when tilted. Choose a start and a destination to see the route. Where the graphics card can be used the raised buildings, also the shaped ones, are drawn with WebGL; elsewhere they are drawn in 2D, a shaped building as its base block.
 - **Autosave and start over:** the work is kept in the browser between visits. Start over clears it.
 - **Help:** `?` or the Help button opens a panel with the keys and the limits.
 - **Small-screen mode:** below the editing width the page shows a plain note, the Draw view and Try it as two tabs, the check list, and Save and Open.
 - **Check panel:** places that cannot be reached, roads through blocked areas and loose ends, in plain words, with a mark on the canvas.
-- **Save and open** a map file.
+- **Save and open** a map file, and Copy snippet for the lines that load it.
 - **Test probe:** `window.__mapMaker`, there only when the page opens with `?test`.
 
-The building tool and the background picture are built elsewhere, not in
-this folder.
+The background picture tool is not built.
 
 ## Limits
 
@@ -46,7 +53,7 @@ The maker does not do these things.
 - It does not create picture props (`picture:` and `upload:`). Such props in an opened file are kept as they are.
 - It does not place a background picture anywhere but the top left corner, because the format has no position field.
 - It does not store picture bytes in the map file.
-- It does not draw curved roads, because the format holds straight roads only.
+- It does not save a curve as a curve: the format holds straight roads only, so a curved road is saved as short straight pieces.
 - It has no select-many, no copy and paste, no group rotation, and keeps no undo history between visits.
 - It does not let you walk or drive in Try it. You choose the start and the destination, and a new start shows how the route changes.
 - It does not keep fields that the format does not list.
