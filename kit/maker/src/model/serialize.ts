@@ -33,12 +33,13 @@ export type ImportResult =
 
 /** The fields the map file format lists, per part of the file. */
 const FILE_FIELDS: Record<string, readonly string[]> = {
-  file: ["formatVersion", "nodes", "roads", "places", "blockedAreas", "props", "backgroundPicture", "style"],
-  nodes: ["id", "x", "y"],
-  roads: ["id", "fromNodeId", "toNodeId", "width", "kind", "oneWay"],
-  places: ["id", "name", "category", "x", "y"],
+  file: ["formatVersion", "nodes", "roads", "places", "blockedAreas", "props", "groundAreas", "backgroundPicture", "style"],
+  nodes: ["id", "x", "y", "elevation"],
+  roads: ["id", "fromNodeId", "toNodeId", "width", "kind", "oneWay", "centerLine"],
+  places: ["id", "name", "category", "x", "y", "icon", "color"],
   blockedAreas: ["id", "kind", "polygon"],
-  props: ["id", "kind", "x", "y", "width", "height", "rotationDegrees", "blockHeight"],
+  props: ["id", "kind", "x", "y", "width", "height", "rotationDegrees", "blockHeight", "color", "sideColor"],
+  groundAreas: ["id", "color", "polygon"],
   backgroundPicture: ["ref", "scale", "opacity"],
   style: ["colors", "lineStyles"],
   lineStyles: ["width", "dash"],
@@ -53,6 +54,7 @@ export function documentToText(doc: Document): string {
     places: doc.places,
     blockedAreas: doc.blockedAreas,
     props: doc.props,
+    ...(doc.groundAreas !== undefined ? { groundAreas: doc.groundAreas } : {}),
     ...(doc.backgroundPicture !== undefined ? { backgroundPicture: doc.backgroundPicture } : {}),
     style: doc.style,
     usableRoadIds: new Set<string>(),
@@ -80,7 +82,7 @@ function unknownFieldNotes(raw: unknown): ImportNote[] {
   };
   if (!isRecord(raw)) return notes;
   check("file", raw);
-  for (const list of ["nodes", "roads", "places", "blockedAreas", "props"]) {
+  for (const list of ["nodes", "roads", "places", "blockedAreas", "props", "groundAreas"]) {
     const items = raw[list];
     if (Array.isArray(items)) for (const item of items) check(list, item);
   }
@@ -146,6 +148,7 @@ export function textToDocument(text: string, engine: Pick<Engine, "loadMap" | "g
     places: map.places,
     blockedAreas: map.blockedAreas,
     props: map.props,
+    ...(map.groundAreas !== undefined ? { groundAreas: map.groundAreas } : {}),
     ...(map.backgroundPicture !== undefined ? { backgroundPicture: map.backgroundPicture } : {}),
     style: map.style,
   };

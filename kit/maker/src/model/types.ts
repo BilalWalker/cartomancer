@@ -4,6 +4,7 @@
 import type {
   BackgroundPictureData,
   BlockedAreaData,
+  GroundAreaData,
   NodeData,
   PlaceData,
   PropData,
@@ -11,7 +12,16 @@ import type {
   StyleData,
 } from "@kit/index.js";
 
-export type { BackgroundPictureData, BlockedAreaData, NodeData, PlaceData, PropData, RoadData, StyleData };
+export type {
+  BackgroundPictureData,
+  BlockedAreaData,
+  GroundAreaData,
+  NodeData,
+  PlaceData,
+  PropData,
+  RoadData,
+  StyleData,
+};
 
 export interface Pt {
   x: number;
@@ -40,6 +50,8 @@ export interface Document {
   places: PlaceData[];
   blockedAreas: BlockedAreaData[];
   props: PropData[];
+  /** Shapes of the ground (land, sand, parks) of a map that has them; kept and shown as they are. */
+  groundAreas?: GroundAreaData[];
   backgroundPicture?: BackgroundPictureData;
   style: StyleData;
   counters: Counters;
