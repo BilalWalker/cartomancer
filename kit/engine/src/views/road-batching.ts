@@ -55,7 +55,7 @@ interface Lookup {
 
 const lookups = new WeakMap<EngineMap, Lookup>();
 
-function lookupOf(map: EngineMap): Lookup {
+export function lookupOf(map: EngineMap): Lookup {
   let found = lookups.get(map);
   if (found === undefined || found.roads.size !== map.roads.length) {
     found = {

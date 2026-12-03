@@ -11,6 +11,7 @@ import {
   batchUsableRoads,
   drawRoadPass,
   segmentOf,
+  lookupOf,
 } from "./road-batching.js";
 import type { ResolvedStyle } from "./style.js";
 import { notice, type Notice } from "./view-errors.js";
@@ -73,7 +74,54 @@ export function drawRoadFills(
       setDash(canvas, style.roadLineStyles[batch.kind].dash, camera.zoom);
     },
   );
+  drawCenterLines(canvas, map, roadIds, 1);
   return notices;
+}
+
+/** The centre line is this share of its road's width, and never thinner than one unit of `floor`. */
+export const CENTER_LINE_SHARE = 0.1;
+
+/**
+ * Strokes a thin solid line along the middle of every usable road of the list
+ * that has a `centerLine` colour, one path per colour and width. The map's
+ * coordinates are the canvas's (world units under the camera transform, or
+ * screen pixels for the pieces of a tilted view); `floor` is the thinnest
+ * line in those units. A map without centre lines makes no call.
+ */
+export function drawCenterLines(
+  canvas: CanvasInterface,
+  map: EngineMap,
+  roadIds: Iterable<string>,
+  floor: number,
+): void {
+  const groups = new Map<string, { color: string; width: number; ids: string[] }>();
+  const { roads } = lookupOf(map);
+  for (const id of roadIds) {
+    const road = roads.get(id);
+    if (road === undefined || typeof road.centerLine !== "string" || road.centerLine === "") continue;
+    if (!map.usableRoadIds.has(id) || !(road.width > 0) || !Number.isFinite(road.width)) continue;
+    const width = Math.max(floor, road.width * CENTER_LINE_SHARE);
+    const key = `${road.centerLine}|${width}`;
+    const group = groups.get(key) ?? { color: road.centerLine, width, ids: [] };
+    group.ids.push(id);
+    groups.set(key, group);
+  }
+  for (const group of groups.values()) {
+    canvas.beginPath();
+    let any = false;
+    for (const id of group.ids) {
+      const segment = segmentOf(map, id);
+      if (segment === undefined) continue;
+      canvas.moveTo(segment.x1, segment.y1);
+      canvas.lineTo(segment.x2, segment.y2);
+      any = true;
+    }
+    if (!any) continue;
+    canvas.setStrokeColor(group.color);
+    canvas.setLineWidth(group.width);
+    canvas.setLineDash([]);
+    canvas.stroke();
+  }
 }
 
 /**

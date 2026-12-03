@@ -53,6 +53,7 @@ here are ignored.
 | `width`      | number  | Finite and greater than 0.                                  |
 | `kind`       | text    | One of `main`, `side`, `footpath`, `corridor`.              |
 | `oneWay`     | boolean | Optional. When `true`, travel is allowed only from `fromNodeId` to `toNodeId`. |
+| `centerLine` | text    | Optional. A CSS colour; a thin line in it is drawn along the middle of the road. |
 
 A road that crosses a blocked area is not used for routes. The engine reports
 it as a notice.

@@ -17,6 +17,7 @@ import {
   drawRoadPass,
   segmentOf,
 } from "./road-batching.js";
+import { drawCenterLines } from "./layers-roads.js";
 import type { ResolvedStyle } from "./style.js";
 import { FAR_CLIP_FRACTION, type TiltedGroundView } from "./tilted-ground.js";
 import {
@@ -156,7 +157,9 @@ export function tiltedRoadPieces(
   const zoom = view.camera.zoom;
   const add = (id: string, road: RoadData, width: number, a: [number, number], b: [number, number]) => {
     nodes.push({ id: `${id}:a`, x: a[0], y: a[1] }, { id: `${id}:b`, x: b[0], y: b[1] });
-    roads.push({ id, fromNodeId: `${id}:a`, toNodeId: `${id}:b`, width, kind: road.kind });
+    const piece: RoadData = { id, fromNodeId: `${id}:a`, toNodeId: `${id}:b`, width, kind: road.kind };
+    if (road.centerLine !== undefined) piece.centerLine = road.centerLine;
+    roads.push(piece);
     if (usable) usableRoadIds.add(id);
     pieceIds.push(id);
   };
@@ -265,6 +268,7 @@ export function drawTiltedRoadFills(
       canvas.setLineDash(style.roadLineStyles[batch.kind].dash?.slice() ?? []);
     },
   );
+  drawCenterLines(canvas, pieceMap, pieceIds, 1);
   return [...notices, ...batched.notices];
 }
 

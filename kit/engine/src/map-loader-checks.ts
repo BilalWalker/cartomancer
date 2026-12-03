@@ -140,6 +140,12 @@ export function checkRoads(
     if (oneWay !== undefined && typeof oneWay !== "boolean") {
       errors.push(wrongType("oneWay", "true or false", item));
     }
+    for (const field of ["centerLine"]) {
+      const value = entry[field];
+      if (value !== undefined && (typeof value !== "string" || value === "")) {
+        errors.push(wrongType(field, "a non-empty text", item));
+      }
+    }
   });
   return errors;
 }

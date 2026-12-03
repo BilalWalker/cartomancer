@@ -18,6 +18,8 @@ export interface RoadData {
   kind: RoadKind;
   /** Travel is allowed only fromNodeId -> toNodeId when true. */
   oneWay?: boolean;
+  /** Optional: a CSS colour. A thin line in this colour is drawn along the middle of the road. */
+  centerLine?: string;
 }
 
 export interface PlaceData {
