@@ -86,6 +86,32 @@ describe("buildRoadNet", () => {
     expect(net.chains.map((c) => c.frontage)).toEqual([true, false]);
   });
 
+  it("cuts a tight corner into shorter pieces than a straight stretch", () => {
+    const net = buildRoadNet([street("hook", [[0, 0], [200, 0], [230, 30], [200, 60], [0, 60]])]);
+    const chain = net.chains[0]!.points;
+    const lengths = chain.slice(1).map((p, i) => lengthOf([chain[i]!, p]));
+    expect(Math.min(...lengths)).toBeLessThan(15);
+    expect(Math.max(...lengths)).toBeGreaterThan(24);
+    for (let i = 2; i < chain.length; i += 1) expect(totalTurn([chain[i - 2]!, chain[i - 1]!, chain[i]!])).toBeLessThan(30);
+  });
+
+  it("runs a joined street straight into its junction, and never out of a node and back", () => {
+    // "side" ends 12 units beside the point it aims at; "second" crosses close to that junction.
+    const net = buildRoadNet([
+      street("long", [[0, 0], [400, 0]]),
+      street("side", [[150, 200], [160, 100], [212, 10]]),
+      street("second", [[205, -80], [203, 90]]),
+    ]);
+    for (const road of net.roads) expect(road.fromNodeId).not.toBe(road.toNodeId);
+    for (const chain of net.chains) {
+      for (let i = 2; i < chain.points.length; i += 1) {
+        expect(totalTurn([chain.points[i - 2]!, chain.points[i - 1]!, chain.points[i]!]), chain.id).toBeLessThan(45);
+      }
+    }
+    const pairs = net.roads.map((r) => [r.fromNodeId, r.toNodeId].sort().join("|"));
+    expect(new Set(pairs).size).toBe(pairs.length);
+  });
+
   it("gives the same net for the same streets", () => {
     const streets = [street("a", [[0, 100], [300, 120]]), street("b", [[150, 0], [140, 220]])];
     expect(buildRoadNet(streets)).toEqual(buildRoadNet(streets));

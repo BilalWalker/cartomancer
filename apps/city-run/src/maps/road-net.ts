@@ -3,11 +3,11 @@
 // A street is a short list of points. It is smoothed into a curve; where two
 // streets cross, or one ends on another, they get a shared node, so the
 // author never has to name a junction. Each stretch between two junctions is
-// then cut into short straight pieces, short enough that guidance reads a
-// curve as "straight on". Pure and deterministic.
+// then cut into short straight pieces, shorter where it bends more, so that
+// guidance reads a curve as "straight on". Pure and deterministic.
 import type { NodeData, RoadData, RoadKind } from "@kit/index.js";
 
-import { distance, lengthOf, pointAlong, round1, smooth, totalTurn, type Point2 } from "./curve.js";
+import { distance, lengthOf, round1, smooth, totalTurn, type Point2 } from "./curve.js";
 
 export interface StreetPlan {
   id: string;
@@ -38,16 +38,17 @@ export interface RoadNet {
 }
 
 /** Spacing of the dense curve the junctions are found on. */
-const DENSE_STEP = 5;
+const DENSE_STEP = 3;
 /** A street end this close to another street is joined to it. */
 const SNAP = 14;
 /** Junctions closer than this become one node. */
 const MERGE = 6;
 /** A loose end shorter than this past its last junction is cut off. */
 const STUB = 12;
-/** The wanted length of one road piece, and the most it may turn. */
+/** The longest and shortest a road piece is cut, and how far it may turn before it is cut. */
 const PIECE = 26;
-const PIECE_TURN_DEGREES = 14;
+const MIN_PIECE = 4;
+const PIECE_TURN_DEGREES = 12;
 
 interface Vertex extends Point2 {
   junction: boolean;
@@ -119,6 +120,7 @@ export function buildRoadNet(streets: readonly StreetPlan[]): RoadNet {
   const endJunction: [boolean, boolean][] = streets.map((s) => [s.closed === true, s.closed === true]);
 
   // 1. Join every loose street end to a street it ends on (or nearly on).
+  const joins: { street: number; point: Point2 }[] = [];
   streets.forEach((street, i) => {
     if (street.closed === true) return;
     const line = dense[i] as Point2[];
@@ -135,10 +137,27 @@ export function buildRoadNet(streets: readonly StreetPlan[]): RoadNet {
       if (best === undefined) continue;
       end.x = best.point.x;
       end.y = best.point.y;
-      (cuts[best.street] as Cut[]).push({ segment: best.segment, t: best.t, point: best.point });
+      // Drop the curve's own points close to the moved end, the more the
+      // further it moved, so the street runs into the junction without a kink.
+      const clear = Math.min(2 * SNAP, 3 * best.d);
+      for (let k = line.length - 2; k >= 1; k -= 1) {
+        if (distance(line[k] as Point2, end) < clear && line.length > 2) line.splice(k, 1);
+      }
+      joins.push({ street: best.street, point: best.point });
       (endJunction[i] as [boolean, boolean])[which] = true;
     }
   });
+  // The joins are put into the lines only now: dropping points above moves
+  // the positions in a line, so each join is looked up again by its place.
+  for (const join of joins) {
+    const line = dense[join.street] as Point2[];
+    let best: { segment: number; t: number; point: Point2; d: number } | undefined;
+    for (let k = 1; k < line.length; k += 1) {
+      const hit = nearestOnSegment(join.point, line[k - 1] as Point2, line[k] as Point2);
+      if (best === undefined || hit.d < best.d) best = { segment: k - 1, ...hit };
+    }
+    if (best !== undefined) (cuts[join.street] as Cut[]).push({ segment: best.segment, t: best.t, point: best.point });
+  }
 
   // 2. Find where two streets cross.
   const boxes = dense.map((line) => boxOf(line, 1));
@@ -229,14 +248,18 @@ export function buildRoadNet(streets: readonly StreetPlan[]): RoadNet {
     stretchEnds.sort((a, b) => a - b);
 
     const chain: Point2[] = [];
-    let inner = 0;
+    let innerCount = 0;
     let piece = 0;
-    const idAt = (k: number): { id: string; point: Point2 } => {
+    // `moved` is how far merging moved a junction away from this street's own line.
+    const idAt = (k: number): { id: string; point: Point2; moved: number } => {
       const vertex = line[k] as Vertex;
       const junction = junctionOf.get(vertex);
-      if (junction !== undefined) return { id: `x${junction}`, point: junctions[junction] as Point2 };
-      inner += 1;
-      return { id: `${street.id}~${inner}`, point: { x: round1(vertex.x), y: round1(vertex.y) } };
+      if (junction !== undefined) {
+        const point = junctions[junction] as Point2;
+        return { id: `x${junction}`, point, moved: distance(point, vertex) };
+      }
+      innerCount += 1;
+      return { id: `${street.id}~${innerCount}`, point: { x: round1(vertex.x), y: round1(vertex.y) }, moved: 0 };
     };
     let from = stretchEnds.length > 0 ? idAt(stretchEnds[0] as number) : undefined;
     for (let s = 1; s < stretchEnds.length && from !== undefined; s += 1) {
@@ -244,21 +267,42 @@ export function buildRoadNet(streets: readonly StreetPlan[]): RoadNet {
       const endIndex = stretchEnds[s] as number;
       if (endIndex === startIndex) continue;
       const to = idAt(endIndex);
-      const path: Point2[] = [from.point, ...line.slice(startIndex + 1, endIndex), to.point];
+      // Leave out the line's own points close to a moved junction, so the
+      // street runs into it without a kink.
+      const start = from;
+      const between = line
+        .slice(startIndex + 1, endIndex)
+        .filter((p) => distance(p, start.point) >= 3 * start.moved && distance(p, to.point) >= 3 * to.moved);
+      const path: Point2[] = [from.point, ...between, to.point];
       const length = lengthOf(path);
-      if (from.id === to.id && length < 2 * STUB) continue;
-      const pieces = Math.max(1, Math.round(length / PIECE), Math.ceil(totalTurn(path) / PIECE_TURN_DEGREES));
+      // Two junction points merged into one node: nothing lies between them.
+      if (from.id === to.id && length < 5 * STUB) continue;
+      // Cut where a piece has grown long enough or has turned enough, so a
+      // tight corner gets short pieces and a straight stretch long ones.
+      const inner: Point2[] = [];
+      let run = 0;
+      let turned = 0;
+      for (let k = 1; k < path.length - 1; k += 1) {
+        run += distance(path[k - 1] as Point2, path[k] as Point2);
+        turned += totalTurn([path[k - 1] as Point2, path[k] as Point2, path[k + 1] as Point2]);
+        if (run >= MIN_PIECE && (run >= PIECE || turned >= PIECE_TURN_DEGREES)) {
+          inner.push(path[k] as Point2);
+          run = 0;
+          turned = 0;
+        }
+      }
+      if (inner.length > 0 && run + distance(path[path.length - 2] as Point2, path[path.length - 1] as Point2) < MIN_PIECE) inner.pop();
       addNode(from.id, from.point);
       if (chain.length === 0) chain.push(from.point);
-      let previous = from;
-      for (let k = 1; k <= pieces; k += 1) {
+      let previous: { id: string; point: Point2 } = from;
+      for (let k = 0; k <= inner.length; k += 1) {
         let here: { id: string; point: Point2 };
-        if (k === pieces) {
+        if (k === inner.length) {
           here = to;
         } else {
-          inner += 1;
-          const p = pointAlong(path, (length * k) / pieces);
-          here = { id: `${street.id}~${inner}`, point: { x: round1(p.x), y: round1(p.y) } };
+          innerCount += 1;
+          const p = inner[k] as Point2;
+          here = { id: `${street.id}~${innerCount}`, point: { x: round1(p.x), y: round1(p.y) } };
         }
         addNode(here.id, here.point);
         const road: RoadData = {
