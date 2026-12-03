@@ -35,6 +35,8 @@ import { deleteItem, moveNode } from "./edit.js";
 import { addBlock, DEFAULT_BLOCK_KIND, deleteBlock, isBlockKind, isBlockProp, moveBlock } from "./props.js";
 import type { BlockKind, PropErrorCode } from "./props.js";
 import { distance, EPS, projectToSegment } from "./geometry.js";
+import { addLandmark, isLandmarkKind } from "./landmarks.js";
+import type { LandmarkKind } from "./landmarks.js";
 import { addRoadPath } from "./junction.js";
 import { addPlace, movePlace } from "./places.js";
 import type { PlaceErrorCode } from "./places.js";
@@ -82,6 +84,8 @@ export interface ToolState {
   areaGround: string | null;
   /** The kind the next block gets. */
   blockKind: BlockKind;
+  /** The landmark the Block tool drops instead of one block, or null for a block. */
+  blockLandmark: LandmarkKind | null;
 }
 
 export type ToolEvent =
@@ -99,10 +103,11 @@ export type Choice =
   | { areaGround: string | null }
   | { areaKind: BlockedAreaKind }
   | { blockKind: BlockKind }
+  | { blockLandmark: LandmarkKind | null }
   | { gridStep: number | null }
   | { radiusWorld: number };
 
-export type CommitLabel = "road" | "move" | "delete" | "place" | "area" | "block" | "corner-added" | "corner-removed";
+export type CommitLabel = "road" | "move" | "delete" | "place" | "area" | "block" | "corner-added" | "corner-removed" | "landmark";
 
 export type ToolCommand =
   | { type: "commit"; doc: Document; label: CommitLabel }
@@ -156,6 +161,7 @@ export function createToolState(doc: Document, options?: Partial<ToolOptions>): 
     areaKind: DEFAULT_AREA_KIND,
     areaGround: null,
     blockKind: DEFAULT_BLOCK_KIND,
+    blockLandmark: null,
   };
 }
 
@@ -214,6 +220,16 @@ function isBlockSelection(doc: Document, ref: ItemRef): boolean {
 /** The Block Tool drops a block of the chosen kind where the pointer or cursor is; the tool stays on. */
 function addBlockAt(state: ToolState, snap: SnapResult): StepResult {
   const next = { ...state, cursor: snap.point, pointer: snap };
+  if (state.blockLandmark !== null) {
+    const made = addLandmark(state.doc, state.blockLandmark, snap.point);
+    if ("error" in made) return none(next, [{ code: made.error }]);
+    // The landmark is many parts: none is selected, so the next click drops another.
+    return {
+      state: { ...next, doc: made.doc, selection: null },
+      commands: [{ type: "commit", doc: made.doc, label: "landmark" }],
+      hints: [],
+    };
+  }
   const result = addBlock(state.doc, state.blockKind, snap.point);
   if ("error" in result) return none(next, [{ code: result.error }]);
   const prop = result.prop;
@@ -369,9 +385,14 @@ function choose(state: ToolState, choice: Choice): StepResult {
     if (!isAreaKind(choice.areaKind)) return none(state);
     return none({ ...state, areaKind: choice.areaKind });
   }
+  if ("blockLandmark" in choice) {
+    if (choice.blockLandmark !== null && !isLandmarkKind(choice.blockLandmark)) return none(state);
+    return none({ ...state, blockLandmark: choice.blockLandmark });
+  }
   if ("blockKind" in choice) {
     if (!isBlockKind(choice.blockKind)) return none(state);
-    return none({ ...state, blockKind: choice.blockKind });
+    // Choosing a kind of block also leaves the landmarks.
+    return none({ ...state, blockKind: choice.blockKind, blockLandmark: null });
   }
   if ("roadWidth" in choice) {
     const w = choice.roadWidth;

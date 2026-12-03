@@ -161,6 +161,7 @@ const labelText: Record<CommitLabel, string> = {
   block: status.blockAdded,
   "corner-added": status.cornerAdded,
   "corner-removed": status.cornerRemoved,
+  landmark: status.landmarkAdded,
 };
 
 /** The status line for a state. A hint wins over a message, a message over the state. */

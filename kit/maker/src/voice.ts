@@ -118,6 +118,16 @@ export const blockKindNames = {
   "wall-block": "Wall block",
 } as const;
 
+/** The ready-made landmarks at the end of the Block tool's list. */
+export const landmarkNames = {
+  stadium: "Landmark: stadium",
+  park: "Landmark: park with a pond",
+  "car-park": "Landmark: car park",
+  "container-yard": "Landmark: container yard",
+  "tower-square": "Landmark: tower on a square",
+  farm: "Landmark: farm",
+} as const;
+
 /** The labels of the kind lists beside the tool hint (not the Details fields). */
 export const chooserLabels = {
   area: "Kind for new areas",
@@ -156,7 +166,7 @@ export const toolHints: Record<ToolId, string> = {
   road: "Click to add points. Enter finishes. Escape cancels.",
   place: "Click where the place is, then name it. Space uses the cursor.",
   area: "Click each corner. Enter or a double click finishes. Escape cancels.",
-  block: "Click to drop a block. Set its size under Details.",
+  block: "Click to drop a block or a landmark. Set a block's size under Details.",
   building: "Click an empty spot to build.",
   picture: "Choose a picture to trace over.",
 };
@@ -198,6 +208,7 @@ export const status = {
   groundAlreadyFront: "The ground shape already lies on top of the others.",
   groundAlreadyBack: "The ground shape already lies under the others.",
   blockAdded: "Block added.",
+  landmarkAdded: "Landmark added. Its parts are ground shapes and blocks: select one to change it. Undo takes all of it away.",
   blockChanged: "Block changed.",
   blockColourChanged: "Block colour changed. The walls are a darker shade of it.",
   blockColourPlain: "The block has the colour of the map again.",
