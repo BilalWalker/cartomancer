@@ -5,7 +5,7 @@
 // lit by the sun when `shading` is on, a gabled roof on a house when `roofs`
 // is on), so the two ways of drawing show the same town.
 
-import type { PropData } from "../types.js";
+import type { BuildingShape, PropData } from "../types.js";
 import {
   PITCHED_ROOF_KIND,
   SHADOW_DIRECTION,
@@ -155,6 +155,28 @@ export function hexColorBytes(color: string): readonly [number, number, number, 
   }
   if (parsed.size < 4096) parsed.set(color, bytes);
   return bytes ?? undefined;
+}
+
+/** The shorter side of a four-cornered footprint. */
+function shorterSide(cs: readonly Point[]): number {
+  const side = (i: number): number => Math.hypot(cs[(i + 1) % 4]!.x - cs[i]!.x, cs[(i + 1) % 4]!.y - cs[i]!.y);
+  return Math.min(side(0), side(1));
+}
+
+/**
+ * How high a shaped building stands: its base, every usable tier and half of
+ * a spire (a spire is thin, so its shadow is short). A building without a
+ * shape is its base.
+ */
+export function shapedHeight(shape: BuildingShape | undefined, base: number): number {
+  if (shape === undefined || !(base > 0)) return base;
+  let height = base;
+  for (const tier of shape.tiers ?? []) {
+    if (!(tier.height > 0) || !(tier.inset >= 0)) break;
+    height += tier.height;
+  }
+  if (shape.roof === "spire" && typeof shape.spireHeight === "number" && shape.spireHeight > 0) height += shape.spireHeight / 2;
+  return height;
 }
 
 /** The four corners of a rectangle each moved in by `width` along both of its sides. */
@@ -552,7 +574,7 @@ export function buildBlockMesh(
     if (corners.length < 3 || corners.some((c) => !Number.isFinite(c.x) || !Number.isFinite(c.y))) continue;
     const height = Number.isFinite(block.height) && block.height > 0 ? block.height : 0;
     if (detail.shadow && height > 0) {
-      const outline = shadowOutline(block.prop, height);
+      const outline = shadowOutline(block.prop, shapedHeight(block.prop.shape, height));
       for (let i = 1; i + 1 < outline.length; i++) {
         shadows.push(outline[0]!.x, outline[0]!.y, 0, outline[i]!.x, outline[i]!.y, 0, outline[i + 1]!.x, outline[i + 1]!.y, 0);
       }
@@ -570,6 +592,69 @@ export function buildBlockMesh(
       area += p.x * q.y - q.x * p.y;
     }
     const outward = area >= 0 ? 1 : -1;
+    /** A gabled roof on four corners at `base`: the ridge along the longer side, two slopes, two gables. */
+    const gabledRoof = (cs: readonly Point[], base: number, rise: number): void => {
+      const length = (i: number): number => Math.hypot(cs[(i + 1) % 4]!.x - cs[i]!.x, cs[(i + 1) % 4]!.y - cs[i]!.y);
+      const first = length(0) >= length(1) ? 0 : 1;
+      const at = (i: number): number => (first + i) % 4;
+      const middle = (i: number, j: number): Point => ({ x: (cs[i]!.x + cs[j]!.x) / 2, y: (cs[i]!.y + cs[j]!.y) / 2 });
+      const ridge = [middle(at(1), at(2)), middle(at(3), at(0))];
+      const top = base + rise;
+      const lights = lit ?? wallLights(cs);
+      const slope = (i: number): readonly [number, number, number, number] =>
+        bytesOf(shadeColor(roofColor, lights[at(i)]!), style.raisedBlockTopColor);
+      const gable = (i: number): readonly [number, number, number, number] =>
+        bytesOf(lit === undefined ? sideColor : shadeColor(sideColor, lights[at(i)]!), style.raisedBlockSideColor);
+      face([[cs[at(0)]!, base], [cs[at(1)]!, base], [ridge[0]!, top], [ridge[1]!, top]], slope(0));
+      face([[cs[at(2)]!, base], [cs[at(3)]!, base], [ridge[1]!, top], [ridge[0]!, top]], slope(2));
+      face([[cs[at(1)]!, base], [cs[at(2)]!, base], [ridge[0]!, top]], gable(1));
+      face([[cs[at(3)]!, base], [cs[at(0)]!, base], [ridge[1]!, top]], gable(3));
+    };
+    /** A spire on four corners at `base`: four faces up to a point over the middle, lit like walls. */
+    const spireRoof = (cs: readonly Point[], base: number, rise: number): void => {
+      const apex = { x: (cs[0]!.x + cs[1]!.x + cs[2]!.x + cs[3]!.x) / 4, y: (cs[0]!.y + cs[1]!.y + cs[2]!.y + cs[3]!.y) / 4 };
+      const lights = lit ?? wallLights(cs);
+      for (let i = 0; i < 4; i++) {
+        face([[cs[i]!, base], [cs[(i + 1) % 4]!, base], [apex, base + rise]], bytesOf(shadeColor(roofColor, lights[i]!), style.raisedBlockTopColor));
+      }
+    };
+    const shape = block.prop.shape;
+    if (shape !== undefined && height > 0 && corners.length === 4) {
+      // The parts of a shaped building: the base on the footprint, then each tier moved in
+      // from the part below. A tier that would leave no footprint ends the stack.
+      const parts: { corners: Point[]; bottom: number; top: number }[] = [{ corners: [...corners], bottom: 0, top: height }];
+      for (const tier of shape.tiers ?? []) {
+        const below = parts[parts.length - 1]!;
+        if (!(tier.height > 0) || !(tier.inset >= 0) || !(tier.inset * 2 < shorterSide(below.corners) - 1)) break;
+        parts.push({
+          corners: tier.inset > 0 ? insetRectangle(below.corners, tier.inset) : below.corners,
+          bottom: below.top,
+          top: below.top + tier.height,
+        });
+      }
+      const roofBytes = bytesOf(roofColor, style.raisedBlockTopColor);
+      parts.forEach((part, k) => {
+        const last = k === parts.length - 1;
+        for (let i = 0; i < 4; i++) {
+          const a = part.corners[i]!;
+          const b = part.corners[(i + 1) % 4]!;
+          const head = wallBytes(i);
+          wall(a, b, part.bottom, part.top, detail.facades === true ? scaled(head, k === 0 ? WALL_FOOT_SHADE : 0.9) : head, head);
+          if (detail.facades === true) panesOn(a, b, part.bottom, part.top, head, outward);
+        }
+        if (last && shape.roof === "spire") {
+          spireRoof(part.corners, part.top, shape.spireHeight ?? shorterSide(part.corners));
+          return;
+        }
+        if (last && shape.roof === "pitched") {
+          gabledRoof(part.corners, part.top, roofRise(part.corners));
+          return;
+        }
+        face(part.corners.map((c): readonly [Point, number] => [c, part.top]), roofBytes);
+        if (detail.facades === true) roofDetail(block.prop, part.corners, part.top, roofBytes, wallBytes, last);
+      });
+      continue;
+    }
     const setback = detail.facades === true && !(detail.roofs === true && block.prop.kind === PITCHED_ROOF_KIND)
       ? setbackOf(corners, height)
       : undefined;
@@ -598,56 +683,7 @@ export function buildBlockMesh(
     }
     const rise = detail.roofs === true && height > 0 && block.prop.kind === PITCHED_ROOF_KIND ? roofRise(corners) : 0;
     if (rise > 0 && corners.length === 4) {
-      // The same roof as drawGabledRoof: the ridge along the longer side, two slopes, two gables.
-      const length = (i: number): number =>
-        Math.hypot(corners[(i + 1) % 4]!.x - corners[i]!.x, corners[(i + 1) % 4]!.y - corners[i]!.y);
-      const first = length(0) >= length(1) ? 0 : 1;
-      const at = (i: number): number => (first + i) % 4;
-      const middle = (i: number, j: number): Point => ({
-        x: (corners[i]!.x + corners[j]!.x) / 2,
-        y: (corners[i]!.y + corners[j]!.y) / 2,
-      });
-      const ridge = [middle(at(1), at(2)), middle(at(3), at(0))];
-      const top = height + rise;
-      const lights = lit ?? wallLights(corners);
-      const slope = (i: number): readonly [number, number, number, number] =>
-        bytesOf(shadeColor(roofColor, lights[at(i)]!), style.raisedBlockTopColor);
-      const gable = (i: number): readonly [number, number, number, number] =>
-        bytesOf(lit === undefined ? sideColor : shadeColor(sideColor, lights[at(i)]!), style.raisedBlockSideColor);
-      face(
-        [
-          [corners[at(0)]!, height],
-          [corners[at(1)]!, height],
-          [ridge[0]!, top],
-          [ridge[1]!, top],
-        ],
-        slope(0),
-      );
-      face(
-        [
-          [corners[at(2)]!, height],
-          [corners[at(3)]!, height],
-          [ridge[1]!, top],
-          [ridge[0]!, top],
-        ],
-        slope(2),
-      );
-      face(
-        [
-          [corners[at(1)]!, height],
-          [corners[at(2)]!, height],
-          [ridge[0]!, top],
-        ],
-        gable(1),
-      );
-      face(
-        [
-          [corners[at(3)]!, height],
-          [corners[at(0)]!, height],
-          [ridge[1]!, top],
-        ],
-        gable(3),
-      );
+      gabledRoof(corners, height, rise);
       continue;
     }
     const roofBytes = bytesOf(roofColor, style.raisedBlockTopColor);
