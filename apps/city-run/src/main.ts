@@ -1,6 +1,7 @@
 // Entry point. With frame-loop.ts, the only file that reads the real clock
 // and the browser globals; everything else gets them injected.
 import { Engine } from "@kit/index.js";
+import { ROUTE_TURN_COST } from "./route-options.js";
 
 import { MAP_CHOICES, mapFromQuery, searchWithMap } from "./map-choice.js";
 import { loadMapSource } from "./map-source.js";
@@ -32,8 +33,10 @@ async function start(): Promise<void> {
   const mapId = mapFromQuery(window.location.search);
   bindMapChooser(mapId);
   const source = await loadMapSource(mapId);
+  const engine = new Engine({ distanceUnitLabel: DISTANCE_UNIT_LABEL });
+  engine.configure({ turnCost: ROUTE_TURN_COST });
   const page = createPage({
-    engine: new Engine({ distanceUnitLabel: DISTANCE_UNIT_LABEL }),
+    engine,
     cityText: source.mapText,
     seed,
     images: {},
