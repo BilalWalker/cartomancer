@@ -306,3 +306,57 @@ describe("the roadLabels option of the full map", () => {
     }
   });
 });
+
+describe("street names and place labels", () => {
+  const long: NamedStreet = { name: "Mill Road", width: 8, points: [{ x: 50, y: 300 }, { x: 750, y: 300 }] };
+  /** True when the name's box (as wide as the name, as high as the font) overlaps the rectangle. */
+  const overlaps = (label: { x: number; y: number; width: number; height: number }, rect: { x: number; y: number; width: number; height: number }): boolean =>
+    label.x + label.width / 2 > rect.x && label.x - label.width / 2 < rect.x + rect.width && label.y + label.height / 2 > rect.y && label.y - label.height / 2 < rect.y + rect.height;
+
+  it("moves a name along its street, away from a place label that lies on the middle of it", () => {
+    const free = placeRoadLabels([long], flat, VIEW, wide);
+    expect(free[0]).toMatchObject({ x: 400, y: 300 });
+    const rect = { x: 360, y: 290, width: 90, height: 20 };
+    const moved = placeRoadLabels([long], flat, VIEW, wide, 11, 60, { rects: [rect] });
+    expect(moved.length).toBeGreaterThanOrEqual(1);
+    for (const label of moved) {
+      expect(label.y).toBe(300);
+      expect(overlaps(label, rect)).toBe(false);
+    }
+    expect(moved[0]!.x).not.toBe(400);
+  });
+
+  it("keeps clear of a place marker, and leaves a name out when its whole street is covered", () => {
+    const marker = { x: 400, y: 300, r: 9 };
+    const moved = placeRoadLabels([long], flat, VIEW, wide, 11, 60, { discs: [marker] });
+    for (const label of moved) expect(Math.abs(label.x - 400)).toBeGreaterThan(label.width / 2);
+    const short: NamedStreet = { name: "Mill Road", width: 8, points: [{ x: 300, y: 300 }, { x: 420, y: 300 }] };
+    expect(placeRoadLabels([short], flat, VIEW, wide)).toHaveLength(1);
+    expect(placeRoadLabels([short], flat, VIEW, wide, 11, 60, { rects: [{ x: 290, y: 285, width: 140, height: 30 }] })).toEqual([]);
+  });
+
+  it("in a view, writes no street name under a place label or its marker", () => {
+    // A place in the middle of Mill Road: its marker and its label lie on the street.
+    const text = file({ places: [{ id: "p", name: "Clock Hall", category: "civic", x: 150, y: 0 }] });
+    const map = loaded(text);
+    const view = FullMap.create(map, { width: 800, height: 600 });
+    if (isViewError(view)) throw new Error(view.message);
+    const rec = new RecordingCanvas();
+    view.draw(rec, { position: { x: 20, y: 140, headingDegrees: 0 } }, 0);
+    const calls = rec.getLayers().flatMap((l) => l.canvas.getCalls());
+    // The place label: the rectangle drawn just before the text "Clock Hall".
+    const at = calls.findIndex((c) => c.op === "drawText" && c.args[0] === "Clock Hall");
+    expect(at).toBeGreaterThan(0);
+    const corners = calls.slice(0, at).filter((c) => c.op === "moveTo" || c.op === "lineTo").slice(-4);
+    const xs = corners.map((c) => c.args[0] as number);
+    const ys = corners.map((c) => c.args[1] as number);
+    const rect = { x: Math.min(...xs), y: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) };
+    // The street name: where its text is written (after a translate to its middle).
+    const name = calls.findIndex((c) => c.op === "drawText" && c.args[0] === "Mill Road" && c.state.fillColor === DEFAULT_STYLE.placeLabelTextColor);
+    expect(name).toBeGreaterThan(0);
+    expect(name).toBeLessThan(at);
+    const moved = calls.slice(0, name).filter((c) => c.op === "translate").pop()!;
+    const label = { x: moved.args[0] as number, y: moved.args[1] as number, width: 60, height: 11 };
+    expect(overlaps(label, rect)).toBe(false);
+  });
+});

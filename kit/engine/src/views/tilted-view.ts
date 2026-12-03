@@ -30,7 +30,7 @@ import {
   pictureRefOfKind,
   type ImageLookup,
 } from "./image-lookup.js";
-import { drawPlaceLabels } from "./layers-places.js";
+import { layoutPlaceLabels, paintPlaceLabels, PLACE_MARKER_CLEAR_PX } from "./layers-places.js";
 import { drawRoadLabels } from "./road-labels.js";
 import {
   ROUTE_LINE_MAX_WIDTH_PX,
@@ -463,6 +463,10 @@ export class TiltedView {
     );
     canvas.restore();
 
+    // The place labels are worked out first, so the street names keep clear of them and of the markers.
+    const layout = layoutPlaceLabels(canvas, places, camera, state.destinationPlaceId, undefined, (point) =>
+      projectTilted(point, elevationAt(this.map, point), this.tiltDegrees, camera),
+    );
     if (this.roadLabels) {
       notices.push(
         ...drawRoadLabels(
@@ -471,21 +475,17 @@ export class TiltedView {
           this.style,
           camera,
           (point, height) => projectTilted(point, height, this.tiltDegrees, camera),
-          { roadIds: visible.roadIds, moving: true },
+          {
+            roadIds: visible.roadIds,
+            moving: true,
+            avoidRects: layout.labels.map((label) => label.rect),
+            avoidDiscs: layout.markers.map((m) => ({ x: m.x, y: m.y, r: PLACE_MARKER_CLEAR_PX })),
+          },
         ),
       );
     }
-    notices.push(
-      ...drawPlaceLabels(
-        canvas,
-        this.style,
-        places,
-        camera,
-        state.destinationPlaceId,
-        undefined,
-        (point) => projectTilted(point, elevationAt(this.map, point), this.tiltDegrees, camera),
-      ),
-    );
+    paintPlaceLabels(canvas, this.style, layout);
+    notices.push(...layout.notices);
     return notices;
   }
 

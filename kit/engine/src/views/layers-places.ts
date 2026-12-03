@@ -85,29 +85,38 @@ export function drawPlaceMarkers(
   return notices;
 }
 
+/** Where the place labels of one frame go: worked out once, then painted, and street names keep clear of them. */
+export interface PlaceLabelLayout {
+  notices: Notice[];
+  font: string;
+  /** The labels that fit, in drawing order: the name and its rectangle in CSS pixels. */
+  labels: { name: string; rect: { x: number; y: number; width: number; height: number } }[];
+  /** The middle of every place marker on the screen, also of a place whose label did not fit. */
+  markers: Point[];
+}
+
 /**
- * Draws the place labels chosen by `placeLabels`: a background rectangle in
- * the label background colour and the name in the label text colour. The
+ * Works out the place labels chosen by `placeLabels`, without drawing. The
  * destination place is placed first. `fontPx` is kept between 11 and 16.
  */
-export function drawPlaceLabels(
+export function layoutPlaceLabels(
   canvas: CanvasInterface,
-  style: ResolvedStyle,
   places: readonly PlaceData[],
   camera: Camera,
   destinationPlaceId?: string,
   fontPx: number = LABEL_FONT_DEFAULT_PX,
   project: (point: Point) => Point | ViewError = (point) => worldToScreen(camera, point),
-): Notice[] {
-  if (!Number.isFinite(camera.zoom) || camera.zoom <= 0) return [zoomNotice()];
-  const notices: Notice[] = [];
+): PlaceLabelLayout {
   const size = Math.min(
     LABEL_FONT_MAX_PX,
     Math.max(LABEL_FONT_MIN_PX, Number.isFinite(fontPx) ? fontPx : LABEL_FONT_DEFAULT_PX),
   );
   const font = `${size}px sans-serif`;
+  if (!Number.isFinite(camera.zoom) || camera.zoom <= 0) return { notices: [zoomNotice()], font, labels: [], markers: [] };
+  const notices: Notice[] = [];
   const candidates: LabelCandidate[] = [];
   const names = new Map<string, string>();
+  const markers: Point[] = [];
   for (const place of places) {
     if (badPlace(place)) {
       notices.push(
@@ -124,6 +133,7 @@ export function drawPlaceLabels(
       notices.push(notice(screen.message));
       continue;
     }
+    markers.push({ x: screen.x, y: screen.y });
     const measured = canvas.measureText(place.name, font);
     const width = measured.width + 2 * LABEL_PADDING_PX;
     const height = measured.height + 2 * LABEL_PADDING_PX;
@@ -142,8 +152,19 @@ export function drawPlaceLabels(
     height: camera.viewportHeight,
   });
   notices.push(...placement.notices);
+  return {
+    notices,
+    font,
+    labels: placement.labels.map((label) => ({ name: names.get(label.placeId) ?? "", rect: label.rect })),
+    markers,
+  };
+}
+
+/** Paints a layout of place labels: a background rectangle in the label background colour and the name in the label text colour. */
+export function paintPlaceLabels(canvas: CanvasInterface, style: ResolvedStyle, layout: PlaceLabelLayout): void {
+  if (layout.labels.length === 0 && layout.notices.some((n) => n.message === zoomNotice().message)) return;
   canvas.setLineDash([]);
-  for (const label of placement.labels) {
+  for (const label of layout.labels) {
     const { x, y, width, height } = label.rect;
     canvas.setFillColor(style.placeLabelBackgroundColor);
     canvas.beginPath();
@@ -154,7 +175,28 @@ export function drawPlaceLabels(
     canvas.closePath();
     canvas.fill();
     canvas.setFillColor(style.placeLabelTextColor);
-    canvas.drawText(names.get(label.placeId) ?? "", x + LABEL_PADDING_PX, y + height / 2, font, "left");
+    canvas.drawText(label.name, x + LABEL_PADDING_PX, y + height / 2, layout.font, "left");
   }
-  return notices;
 }
+
+/**
+ * Draws the place labels chosen by `placeLabels`: a background rectangle in
+ * the label background colour and the name in the label text colour. The
+ * destination place is placed first. `fontPx` is kept between 11 and 16.
+ */
+export function drawPlaceLabels(
+  canvas: CanvasInterface,
+  style: ResolvedStyle,
+  places: readonly PlaceData[],
+  camera: Camera,
+  destinationPlaceId?: string,
+  fontPx: number = LABEL_FONT_DEFAULT_PX,
+  project: (point: Point) => Point | ViewError = (point) => worldToScreen(camera, point),
+): Notice[] {
+  const layout = layoutPlaceLabels(canvas, places, camera, destinationPlaceId, fontPx, project);
+  paintPlaceLabels(canvas, style, layout);
+  return layout.notices;
+}
+
+/** How far a street name keeps from a place marker, in CSS pixels. */
+export const PLACE_MARKER_CLEAR_PX = MARKER_RADIUS_PX + 4;

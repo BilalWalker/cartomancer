@@ -18,7 +18,7 @@ import {
   drawGroundAreas,
   type WorldRegion,
 } from "./layers-areas.js";
-import { drawPlaceLabels, drawPlaceMarkers } from "./layers-places.js";
+import { drawPlaceMarkers, layoutPlaceLabels, paintPlaceLabels, PLACE_MARKER_CLEAR_PX } from "./layers-places.js";
 import { drawRoadLabels } from "./road-labels.js";
 import {
   drawBlockedRoadMarks,
@@ -147,12 +147,20 @@ function aboveGroup(canvas: CanvasInterface, input: DrawMapLayersInput): Notice[
   notices.push(...drawPlaceMarkers(canvas, style, places, camera));
   canvas.restore();
   mark("placeLabels");
+  // The place labels are worked out first, so the street names can keep clear of them and of the
+  // markers; the names are written, and the place labels are painted over whatever is left.
+  const layout = layoutPlaceLabels(canvas, places, camera, destinationPlaceId);
   if (input.roadLabels === true) {
     notices.push(
-      ...drawRoadLabels(canvas, map, style, camera, (point) => worldToScreen(camera, point), { roadIds: visible.roadIds }),
+      ...drawRoadLabels(canvas, map, style, camera, (point) => worldToScreen(camera, point), {
+        roadIds: visible.roadIds,
+        avoidRects: layout.labels.map((label) => label.rect),
+        avoidDiscs: layout.markers.map((m) => ({ x: m.x, y: m.y, r: PLACE_MARKER_CLEAR_PX })),
+      }),
     );
   }
-  notices.push(...drawPlaceLabels(canvas, style, places, camera, destinationPlaceId));
+  paintPlaceLabels(canvas, style, layout);
+  notices.push(...layout.notices);
   return notices;
 }
 

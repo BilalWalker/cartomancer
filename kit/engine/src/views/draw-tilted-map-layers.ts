@@ -15,7 +15,7 @@ import type { CanvasInterface } from "./canvas-interface.js";
 import type { DrawMapLayersInput } from "./draw-map-layers.js";
 import { elevationAt, playerElevation } from "./elevation.js";
 import { createPictureResolver, pictureRefOfKind } from "./image-lookup.js";
-import { drawPlaceLabels } from "./layers-places.js";
+import { layoutPlaceLabels, paintPlaceLabels, PLACE_MARKER_CLEAR_PX } from "./layers-places.js";
 import { drawRoadLabels } from "./road-labels.js";
 import { drawTiltedBackgroundPicture, drawTiltedPictureProps } from "./tilted-pictures.js";
 import {
@@ -153,6 +153,10 @@ function aboveGroup(canvas: CanvasInterface, input: DrawTiltedMapLayersInput): N
   notices.push(...drawTiltedPlaceMarkers(canvas, style, places, viewOf(input), input.map));
   canvas.restore();
   mark("placeLabels");
+  // The place labels are worked out first, so the street names keep clear of them and of the markers.
+  const layout = layoutPlaceLabels(canvas, places, camera, destinationPlaceId, undefined, (point) =>
+    projectTilted(point, elevationAt(input.map, point), input.tiltAngleDegrees, camera),
+  );
   if (input.roadLabels === true) {
     notices.push(
       ...drawRoadLabels(
@@ -161,15 +165,16 @@ function aboveGroup(canvas: CanvasInterface, input: DrawTiltedMapLayersInput): N
         style,
         camera,
         (point, height) => projectTilted(point, height, input.tiltAngleDegrees, camera),
-        { roadIds: visible.roadIds },
+        {
+          roadIds: visible.roadIds,
+          avoidRects: layout.labels.map((label) => label.rect),
+          avoidDiscs: layout.markers.map((m) => ({ x: m.x, y: m.y, r: PLACE_MARKER_CLEAR_PX })),
+        },
       ),
     );
   }
-  notices.push(
-    ...drawPlaceLabels(canvas, style, places, camera, destinationPlaceId, undefined, (point) =>
-      projectTilted(point, elevationAt(input.map, point), input.tiltAngleDegrees, camera),
-    ),
-  );
+  paintPlaceLabels(canvas, style, layout);
+  notices.push(...layout.notices);
   return notices;
 }
 

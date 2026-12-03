@@ -201,9 +201,19 @@ export function placeRoadLabels(
   measure: (name: string) => number,
   fontPx: number = ROAD_LABEL_FONT_PX,
   most: number = ROAD_LABEL_MAX,
+  avoid: { rects?: readonly { x: number; y: number; width: number; height: number }[]; discs?: readonly { x: number; y: number; r: number }[] } = {},
 ): RoadLabel[] {
   const labels: RoadLabel[] = [];
-  const discs: { x: number; y: number; r: number }[] = [];
+  // What a name may not touch: the names placed before it, and the place markers given.
+  const discs: { x: number; y: number; r: number }[] = [...(avoid.discs ?? [])];
+  const rects = avoid.rects ?? [];
+  /** True when the disc touches one of the rectangles to keep clear of. */
+  const onRect = (m: { x: number; y: number; r: number }): boolean =>
+    rects.some((rect) => {
+      const nx = Math.min(rect.x + rect.width, Math.max(rect.x, m.x));
+      const ny = Math.min(rect.y + rect.height, Math.max(rect.y, m.y));
+      return Math.hypot(m.x - nx, m.y - ny) < m.r;
+    });
   const radius = fontPx * 0.75;
   for (const street of streets) {
     if (labels.length >= most) break;
@@ -280,7 +290,7 @@ export function placeRoadLabels(
           y: from.y + ((to.y - from.y) * k) / count,
           r: radius,
         }));
-        if (mine.some((m) => discs.some((d) => Math.hypot(m.x - d.x, m.y - d.y) < m.r + d.r))) continue;
+        if (mine.some((m) => onRect(m) || discs.some((d) => Math.hypot(m.x - d.x, m.y - d.y) < m.r + d.r))) continue;
         let angle = Math.atan2(to.y - from.y, to.x - from.x);
         if (angle > Math.PI / 2) angle -= Math.PI;
         else if (angle <= -Math.PI / 2) angle += Math.PI;
@@ -298,6 +308,10 @@ export function placeRoadLabels(
 export interface RoadLabelOptions {
   /** Only streets with a road in this set are looked at: the roads a view found to be in sight. */
   roadIds?: ReadonlySet<string>;
+  /** Rectangles on the screen a street name must not touch: the place labels of the frame. */
+  avoidRects?: readonly { x: number; y: number; width: number; height: number }[];
+  /** Discs on the screen a street name must not touch: the place markers of the frame. */
+  avoidDiscs?: readonly { x: number; y: number; r: number }[];
   /**
    * The view follows a moving player and draws every frame anew: fewer names
    * (`ROAD_LABEL_MAX_MOVING`), and each name is written once onto a small
@@ -404,6 +418,7 @@ export function drawRoadLabels(
     measure,
     ROAD_LABEL_FONT_PX,
     options.moving === true ? ROAD_LABEL_MAX_MOVING : ROAD_LABEL_MAX,
+    { ...(options.avoidRects === undefined ? {} : { rects: options.avoidRects }), ...(options.avoidDiscs === undefined ? {} : { discs: options.avoidDiscs }) },
   );
 
   if (labels.length === 0) return [];
