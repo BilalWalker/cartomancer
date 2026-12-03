@@ -35,6 +35,7 @@ export const buttons = {
   save: "Save map file",
   undo: "Undo",
   redo: "Redo",
+  fillBuildings: "Fill streets with buildings",
   help: "Help",
   close: "Close",
   cancel: "Cancel",
@@ -149,6 +150,7 @@ export const status = {
   placeRenamed: "Place renamed.",
   placeCategoryChanged: "Place category changed.",
   placeIconChanged: "Place icon changed.",
+  buildingsNone: "No free lot along the streets, so no building was added.",
   placeColorChanged: "Place colour changed.",
   placeAddCancelled: "No place was added.",
   areaAdded: "Blocked area added.",
@@ -492,6 +494,7 @@ export const pageText = {
   open: buttons.open,
   save: buttons.save,
   undo: buttons.undo,
+  fillBuildings: buttons.fillBuildings,
   roadCurved: "Curved road (smooth through the points)",
   redo: buttons.redo,
   help: buttons.help,
@@ -748,4 +751,9 @@ export const tryFitOffer = "The map size changed. Press Fit to see all of it.";
 /** The label of the button that says what the next click on the Try_It map sets. */
 export function tryNextClickSets(mode: "destination" | "start"): string {
   return `Next click sets: ${mode === "start" ? pageText.tryStart : pageText.tryDestination}`;
+}
+
+/** What the status line says after the streets were filled. */
+export function buildingsAdded(count: number): string {
+  return count === 1 ? "1 building added along the streets." : `${count} buildings added along the streets.`;
 }

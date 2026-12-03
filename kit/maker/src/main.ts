@@ -10,7 +10,7 @@ import type { Document, ItemRef, Pt } from "./model/types.js";
 import { applyTheme } from "./theme.js";
 import { installProbe } from "./test-probe.js";
 import type { ProbeTarget } from "./test-probe.js";
-import { status, statusViewProblem } from "./voice.js";
+import { buildingsAdded, status, statusViewProblem } from "./voice.js";
 import { mountEditorView } from "./ui/editor-view.js";
 import type { EditorCanvasElement, MountedEditor } from "./ui/editor-view.js";
 import { mountDetailsPanel } from "./ui/details-panel.js";
@@ -28,6 +28,7 @@ import { browserStorage } from "./ui/storage.js";
 import { mountFirstVisitHint, mountHelpPanel } from "./ui/help-panel.js";
 import type { HelpBodyLike, HelpDocument } from "./ui/help-panel.js";
 import { mountInput } from "./ui/input.js";
+import { fillBuildings } from "./model/fill-buildings.js";
 import { mountKindChoosers } from "./ui/kind-choosers.js";
 import type { KindChooserElements } from "./ui/kind-choosers.js";
 import type { ToolState } from "./model/tool-machine.js";
@@ -143,7 +144,16 @@ function start(): void {
     if (curvedRow.hidden === road) curvedRow.hidden = !road;
     if (curvedBox.checked !== toolState.roadCurved) curvedBox.checked = toolState.roadCurved;
   };
-
+  // Fill the streets with buildings: one History step.
+  byId("btn-fill-buildings").addEventListener("click", () => {
+    const result = fillBuildings(controller.state.doc);
+    if (result.buildings === 0) {
+      statusLine.textContent = status.buildingsNone;
+      return;
+    }
+    void controller.commit(result.doc);
+    statusLine.textContent = buildingsAdded(result.buildings);
+  });
   const makeEngine = (): Engine => new Engine();
   // A map taken from the Autosave is not saved to a file, so it counts as changed.
   const saved = new SavedMark(opened.kind === "restored" ? blankDocument(DEFAULT_SIZE) : doc);
