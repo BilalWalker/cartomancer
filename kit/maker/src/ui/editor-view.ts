@@ -397,6 +397,10 @@ export function selectionOutline(doc: Document, ref: ItemRef): SelectionOutline 
       if (vertex) return { kind: "point", at: { x: vertex.x, y: vertex.y }, vertex: true };
       return { kind: "polygon", points: area.polygon.map((p) => ({ x: p.x, y: p.y })) };
     }
+    case "ground": {
+      const ground = (doc.groundAreas ?? []).find((g) => g.id === ref.id);
+      return ground ? { kind: "polygon", points: ground.polygon.map((p) => ({ x: p.x, y: p.y })) } : null;
+    }
     case "prop": {
       const prop = doc.props.find((p) => p.id === ref.id);
       if (!prop) return null;

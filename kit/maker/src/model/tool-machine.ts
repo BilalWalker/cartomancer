@@ -11,6 +11,7 @@ import type { BlockedAreaKind, RoadKind } from "@kit/index.js";
 import { actionFor, WIRED_TOOLS } from "../keys.js";
 import type { KeyAction, KeyInput, ToolId } from "../keys.js";
 import { curvedSnaps } from "./curve-road.js";
+import { addGround, groundAt, isGroundColour } from "./ground.js";
 import { addArea, DEFAULT_AREA_KIND, isAreaKind, moveArea, moveAreaVertex, MIN_AREA_POINTS } from "./areas.js";
 import type { AreaErrorCode } from "./areas.js";
 import { deleteItem, moveNode } from "./edit.js";
@@ -60,6 +61,8 @@ export interface ToolState {
   roadCurved: boolean;
   /** The kind the next blocked area gets. */
   areaKind: BlockedAreaKind;
+  /** A colour: the Blocked area tool draws a ground shape of it instead of a blocked area. null: a blocked area. */
+  areaGround: string | null;
   /** The kind the next block gets. */
   blockKind: BlockKind;
 }
@@ -76,6 +79,7 @@ export type Choice =
   | { roadKind: RoadKind }
   | { roadWidth: number | null }
   | { roadCurved: boolean }
+  | { areaGround: string | null }
   | { areaKind: BlockedAreaKind }
   | { blockKind: BlockKind }
   | { gridStep: number | null }
@@ -131,6 +135,7 @@ export function createToolState(doc: Document, options?: Partial<ToolOptions>): 
     roadWidth: null,
     roadCurved: false,
     areaKind: DEFAULT_AREA_KIND,
+    areaGround: null,
     blockKind: DEFAULT_BLOCK_KIND,
   };
 }
@@ -151,6 +156,7 @@ export function itemsOf(doc: Document): ItemRef[] {
     ...doc.nodes.map((x): ItemRef => ({ type: "node", id: x.id })),
     ...doc.places.map((x): ItemRef => ({ type: "place", id: x.id })),
     ...doc.props.map((x): ItemRef => ({ type: "prop", id: x.id })),
+    ...(doc.groundAreas ?? []).map((x): ItemRef => ({ type: "ground", id: x.id })),
     ...doc.roads.map((x): ItemRef => ({ type: "road", id: x.id })),
     ...doc.blockedAreas.map((x): ItemRef => ({ type: "area", id: x.id })),
   ];
@@ -228,7 +234,7 @@ function vertexHit(state: ToolState, p: Pt): ItemRef | null {
   return best ? { type: "area", id: area.id, vertex: (best as { vertex: number }).vertex } : null;
 }
 
-const PRIORITY: Record<ItemRef["type"], number> = { node: 0, place: 1, prop: 2, road: 3, area: 4 };
+const PRIORITY: Record<ItemRef["type"], number> = { node: 0, place: 1, prop: 2, road: 3, area: 4, ground: 5 };
 
 function insidePolygon(p: Pt, poly: readonly Pt[]): boolean {
   let inside = false;
@@ -272,7 +278,10 @@ export function hitTest(doc: Document, p: Pt, radius: number): ItemRef | null {
     }
     offer({ type: "area", id: area.id }, insidePolygon(p, poly) ? 0 : d);
   }
-  return best ? (best as { ref: ItemRef }).ref : null;
+  if (best) return (best as { ref: ItemRef }).ref;
+  // The ground lies under everything: a ground shape is hit only where nothing else is.
+  const ground = groundAt(doc, p);
+  return ground ? { type: "ground", id: ground.id } : null;
 }
 
 // --- step ----------------------------------------------------------------
@@ -304,6 +313,10 @@ function choose(state: ToolState, choice: Choice): StepResult {
   if ("tool" in choice) return setTool(state, choice.tool);
   if ("roadKind" in choice) return none({ ...state, roadKind: choice.roadKind });
   if ("roadCurved" in choice) return none({ ...state, roadCurved: choice.roadCurved === true });
+  if ("areaGround" in choice) {
+    if (choice.areaGround !== null && !isGroundColour(choice.areaGround)) return none(state);
+    return none({ ...state, areaGround: choice.areaGround });
+  }
   if ("areaKind" in choice) {
     if (!isAreaKind(choice.areaKind)) return none(state);
     return none({ ...state, areaKind: choice.areaKind });
@@ -461,6 +474,20 @@ function finishRoad(state: ToolState): StepResult {
 
 function finishArea(state: ToolState): StepResult {
   if (state.drawing.length < MIN_AREA_POINTS) return none(state, [{ code: "area-needs-three-points" }]);
+  if (state.areaGround !== null) {
+    const made = addGround(
+      state.doc,
+      state.areaGround,
+      state.drawing.map((s) => s.point),
+    );
+    const clearedGround = { ...state, drawing: [] as SnapResult[], pointer: null };
+    if ("error" in made || !made.ground) return none(clearedGround);
+    return {
+      state: { ...clearedGround, doc: made.doc, selection: { type: "ground", id: made.ground.id } },
+      commands: [{ type: "commit", doc: made.doc, label: "area" }],
+      hints: [],
+    };
+  }
   const result = addArea(
     state.doc,
     state.areaKind,

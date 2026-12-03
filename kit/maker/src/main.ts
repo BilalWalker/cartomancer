@@ -18,6 +18,7 @@ import type { BoxLike, CheckLike, ChoiceFieldLike, FieldLike, FileFieldLike, Not
 import { copyText, downloadText } from "./ui/download.js";
 import { mountGridPanel } from "./ui/grid-panel.js";
 import { mountAreaDetails } from "./ui/area-details.js";
+import { mountGroundDetails } from "./ui/ground-details.js";
 import { mountBlockDetails } from "./ui/block-details.js";
 import { mountPlaceDetails } from "./ui/place-details.js";
 import { mountPlaceDialog } from "./ui/place-dialog.js";
@@ -134,12 +135,20 @@ function start(): void {
     choose: (choice) => controller.choose(choice),
     focusCanvas: () => canvas.focus(),
   });
+  // What the Blocked area tool draws: a blocked area, or a ground shape of one of a few colours.
+  const drawsRow = byId("area-draws-row");
+  const drawsList = byId("area-draws") as HTMLSelectElement;
+  drawsList.addEventListener("change", () => controller.choose({ areaGround: drawsList.value === "" ? null : drawsList.value }));
   // The Road tool's own choice: a curved road. Shown only while the tool is active.
   const curvedRow = byId("road-curved-row");
   const curvedBox = byId("road-curved") as HTMLInputElement;
   curvedBox.addEventListener("change", () => controller.choose({ roadCurved: curvedBox.checked }));
   hooks.syncKinds = (toolState) => {
     kindChoosers.sync(toolState);
+    const area = toolState.tool === "area";
+    if (drawsRow.hidden === area) drawsRow.hidden = !area;
+    const drawn = toolState.areaGround ?? "";
+    if (drawsList.value !== drawn) drawsList.value = drawn;
     const road = toolState.tool === "road";
     if (curvedRow.hidden === road) curvedRow.hidden = !road;
     if (curvedBox.checked !== toolState.roadCurved) curvedBox.checked = toolState.roadCurved;
@@ -250,6 +259,14 @@ function start(): void {
     getDocument: shown,
     commit: (next) => void controller.commit(next),
   });
+  const groundDetails = mountGroundDetails({
+    form: byId("ground-form") as unknown as BoxLike,
+    colourField: byId("ground-colour") as unknown as FieldLike,
+    deleteButton: button("ground-delete"),
+    statusLine,
+    getDocument: shown,
+    commit: (next) => void controller.commit(next),
+  });
   const areaDetails = mountAreaDetails({
     form: byId("area-form") as unknown as BoxLike,
     kindField: byId("area-kind") as unknown as FieldLike,
@@ -354,6 +371,7 @@ function start(): void {
     details.show(changedDoc, selection);
     placeDetails.show(changedDoc, selection);
     areaDetails.show(changedDoc, selection);
+    groundDetails.show(changedDoc, selection);
     blockDetails.show(changedDoc, selection);
     if (changedDoc !== lastDoc) {
       lastDoc = changedDoc;

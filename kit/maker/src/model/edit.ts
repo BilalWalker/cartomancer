@@ -2,6 +2,7 @@
 // argument is never changed. Road constructors come first; the other
 // commands (move, delete, settings) follow in later tasks.
 
+import { deleteGround } from "./ground.js";
 import type { RoadKind } from "@kit/index.js";
 import { nextId } from "./ids.js";
 import type { Document, EditErrorCode, EditNote, ItemRef, NodeData, Pt, RoadData } from "./types.js";
@@ -65,6 +66,8 @@ export function deleteItem(doc: Document, ref: ItemRef): { doc: Document; notes:
       return { doc: { ...doc, blockedAreas: keep(doc.blockedAreas) }, notes: [] };
     case "prop":
       return { doc: { ...doc, props: keep(doc.props) }, notes: [] };
+    case "ground":
+      return { doc: deleteGround(doc, ref.id).doc, notes: [] };
   }
 }
 

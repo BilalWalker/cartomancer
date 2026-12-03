@@ -36,6 +36,7 @@ export const buttons = {
   undo: "Undo",
   redo: "Redo",
   fillBuildings: "Fill streets with buildings",
+  deleteGround: "Delete this ground shape",
   help: "Help",
   close: "Close",
   cancel: "Cancel",
@@ -82,6 +83,16 @@ export const placeIconNames = {
   star: "Star",
 } as const;
 
+export const groundNames = {
+  grass: "Ground: grass",
+  park: "Ground: park lawn",
+  wood: "Ground: wood",
+  sand: "Ground: sand",
+  water: "Ground: water (no barrier)",
+  paved: "Ground: paving",
+  rock: "Ground: rock",
+} as const;
+
 export const areaKindNames = {
   mountain: "Mountain",
   water: "Water",
@@ -117,6 +128,7 @@ export const fieldLabels = {
   fileName: "File name",
   placeName: "Name of the place",
   placeCategory: "Category",
+  groundColour: "Colour of the ground",
   placeIcon: "Icon on the marker",
   placeColor: "Colour of the marker",
 } as const;
@@ -155,6 +167,7 @@ export const status = {
   placeAddCancelled: "No place was added.",
   areaAdded: "Blocked area added.",
   areaChanged: "Blocked area changed.",
+  groundChanged: "Ground shape changed.",
   blockAdded: "Block added.",
   blockChanged: "Block changed.",
   nothingToJoin: "No roads cross without a shared point, so nothing was joined.",
@@ -177,12 +190,13 @@ export function statusSelected(kind: string, id: string): string {
 }
 
 /** What each kind of item is called in a sentence. */
-export const itemKindNames: Record<ListKind, string> = {
+export const itemKindNames: Record<ListKind | "ground", string> = {
   node: "point",
   road: "road",
   place: "place",
   area: "blocked area",
   prop: "block",
+  ground: "ground shape",
 };
 
 /**
@@ -216,6 +230,11 @@ export function selectionText(doc: Document, ref: ItemRef): string {
       if (!area) return status.nothingSelected;
       if (ref.vertex !== undefined) return `Corner ${ref.vertex + 1} of ${area.kind} area ${area.id}.`;
       return `Blocked area ${area.id}, ${area.kind}, ${area.polygon.length} corners.`;
+    }
+    case "ground": {
+      const ground = (doc.groundAreas ?? []).find((g) => g.id === ref.id);
+      if (!ground) return status.nothingSelected;
+      return `Ground shape ${ground.id}, ${ground.polygon.length} corners. It blocks nothing.`;
     }
     case "prop": {
       const prop = doc.props.find((p) => p.id === ref.id);
@@ -523,6 +542,18 @@ export const pageText = {
   addPlace: buttons.addPlace,
   deletePlace: buttons.deletePlace,
   areaDetails: "Blocked area",
+  groundDetails: "Ground shape",
+  groundColour: fieldLabels.groundColour,
+  deleteGround: buttons.deleteGround,
+  areaDraws: "The tool draws",
+  drawsBlocked: "A blocked area",
+  drawsGrass: groundNames.grass,
+  drawsPark: groundNames.park,
+  drawsWood: groundNames.wood,
+  drawsSand: groundNames.sand,
+  drawsWater: groundNames.water,
+  drawsPaved: groundNames.paved,
+  drawsRock: groundNames.rock,
   areaKind: fieldLabels.areaKind,
   kindMountain: areaKindNames.mountain,
   kindWater: areaKindNames.water,

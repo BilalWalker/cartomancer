@@ -1,0 +1,105 @@
+// Ground shapes: filled shapes of the ground (grass, sand, water, a square)
+// that the kit draws under everything else. They are decoration: they block
+// no road. A later shape lies on an earlier one. Pure: every command gives a
+// new Document and leaves the old one as it was.
+
+import { clampToSize } from "./snap.js";
+import type { Document, GroundAreaData, Pt } from "./types.js";
+
+/** The colours the Ground choice offers, by name. */
+export const GROUND_PRESETS = {
+  grass: "#cfe3b0",
+  park: "#a9d391",
+  wood: "#7fb56c",
+  sand: "#f3dc9a",
+  water: "#4fb0c4",
+  paved: "#e6e1cf",
+  rock: "#b3a98f",
+} as const;
+
+export type GroundPreset = keyof typeof GROUND_PRESETS;
+
+export const GROUND_PRESET_NAMES = Object.keys(GROUND_PRESETS) as GroundPreset[];
+
+function isFinitePoint(p: Pt): boolean {
+  return Number.isFinite(p.x) && Number.isFinite(p.y);
+}
+
+/** The fewest corners a ground shape has. */
+export const MIN_GROUND_POINTS = 3;
+
+/** A colour as the page's colour field gives it: "#" and six hex digits. */
+const COLOUR = /^#[0-9a-fA-F]{6}$/;
+
+export function isGroundColour(value: unknown): value is string {
+  return typeof value === "string" && COLOUR.test(value);
+}
+
+export type GroundErrorCode = "bad-colour" | "ground-needs-three-points" | "bad-number";
+
+export type GroundResult = { doc: Document; ground?: GroundAreaData } | { doc: Document; error: GroundErrorCode };
+
+function nextGroundId(doc: Document): string {
+  const used = new Set((doc.groundAreas ?? []).map((g) => g.id));
+  let n = (doc.groundAreas ?? []).length + 1;
+  while (used.has(["ground", n].join("-"))) n += 1;
+  return ["ground", n].join("-");
+}
+
+/** Adds a ground shape of `color` with the given corners (3 or more), kept inside the Work_Area_Size. */
+export function addGround(doc: Document, color: string, points: readonly Pt[]): GroundResult {
+  if (!isGroundColour(color)) return { doc, error: "bad-colour" };
+  if (points.length < MIN_GROUND_POINTS) return { doc, error: "ground-needs-three-points" };
+  if (!points.every(isFinitePoint)) return { doc, error: "bad-number" };
+  const ground: GroundAreaData = {
+    id: nextGroundId(doc),
+    color: color.toLowerCase(),
+    polygon: points.map((p) => {
+      const q = clampToSize(p, doc.size);
+      return { x: q.x, y: q.y };
+    }),
+  };
+  return { doc: { ...doc, groundAreas: [...(doc.groundAreas ?? []), ground] }, ground };
+}
+
+/** Changes the colour of a ground shape. The same colour, or an unknown id, gives the same Document. */
+export function setGroundColour(doc: Document, groundId: string, color: string): GroundResult {
+  if (!isGroundColour(color)) return { doc, error: "bad-colour" };
+  const wanted = color.toLowerCase();
+  const ground = (doc.groundAreas ?? []).find((g) => g.id === groundId);
+  if (!ground || ground.color === wanted) return { doc };
+  return { doc: { ...doc, groundAreas: (doc.groundAreas ?? []).map((g) => (g.id === groundId ? { ...g, color: wanted } : g)) } };
+}
+
+/**
+ * Deletes a ground shape. An unknown id gives the same Document; the last
+ * shape gone leaves the Document with no ground list at all, as a new map has.
+ */
+export function deleteGround(doc: Document, groundId: string): GroundResult {
+  const all = doc.groundAreas ?? [];
+  if (!all.some((g) => g.id === groundId)) return { doc };
+  const kept = all.filter((g) => g.id !== groundId);
+  if (kept.length > 0) return { doc: { ...doc, groundAreas: kept } };
+  const { groundAreas: _gone, ...rest } = doc;
+  return { doc: rest };
+}
+
+function inside(p: Pt, poly: readonly Pt[]): boolean {
+  let hit = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i] as Pt;
+    const b = poly[j] as Pt;
+    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) hit = !hit;
+  }
+  return hit;
+}
+
+/** The ground shape under a point: the one drawn last of those that hold it, or undefined. */
+export function groundAt(doc: Document, p: Pt): GroundAreaData | undefined {
+  const all = doc.groundAreas ?? [];
+  for (let i = all.length - 1; i >= 0; i -= 1) {
+    const ground = all[i] as GroundAreaData;
+    if (inside(p, ground.polygon)) return ground;
+  }
+  return undefined;
+}

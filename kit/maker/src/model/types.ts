@@ -61,7 +61,8 @@ export interface Document {
 export type ListKind = "node" | "road" | "place" | "area" | "prop";
 
 export interface ItemRef {
-  type: ListKind;
+  /** A list of the Document, or "ground" for a ground shape (which has no counter and is never a Problem's item). */
+  type: ListKind | "ground";
   id: string;
   /** Vertex index, for area vertices only. */
   vertex?: number;
@@ -104,9 +105,14 @@ export type ProblemCode =
   | "crossing"
   | "same-name";
 
+/** A reference to an item of one of the Document's lists: what a Problem can point at. */
+export interface ListItemRef extends ItemRef {
+  type: ListKind;
+}
+
 export interface Problem {
   code: ProblemCode;
-  item?: ItemRef;
+  item?: ListItemRef;
   at: Pt;
   params: Record<string, string | number>;
 }

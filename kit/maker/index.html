@@ -128,6 +128,18 @@
         <p id="tool-hint"></p>
         <label id="area-chooser" class="kind-chooser" hidden><span id="area-chooser-label"></span> <select id="area-chooser-kind"></select></label>
         <label id="block-chooser" class="kind-chooser" hidden><span id="block-chooser-label"></span> <select id="block-chooser-kind"></select></label>
+        <label id="area-draws-row" class="kind-chooser" hidden><span data-text="areaDraws"></span>
+          <select id="area-draws">
+            <option value="" data-text="drawsBlocked"></option>
+            <option value="#cfe3b0" data-text="drawsGrass"></option>
+            <option value="#a9d391" data-text="drawsPark"></option>
+            <option value="#7fb56c" data-text="drawsWood"></option>
+            <option value="#f3dc9a" data-text="drawsSand"></option>
+            <option value="#4fb0c4" data-text="drawsWater"></option>
+            <option value="#e6e1cf" data-text="drawsPaved"></option>
+            <option value="#b3a98f" data-text="drawsRock"></option>
+          </select>
+        </label>
         <label id="road-curved-row" class="kind-chooser" hidden><input type="checkbox" id="road-curved" /> <span data-text="roadCurved"></span></label>
       </section>
       <div id="side-column">
@@ -188,6 +200,13 @@
             </select>
           </div>
           <button type="button" id="area-delete" data-text="deleteArea"></button>
+        </div>
+        <div id="ground-form" role="group" data-label="groundDetails" hidden>
+          <div class="field">
+            <label for="ground-colour" data-text="groundColour"></label>
+            <input type="color" id="ground-colour" />
+          </div>
+          <button type="button" id="ground-delete" data-text="deleteGround"></button>
         </div>
         <div id="block-form" role="group" data-label="blockDetails" hidden>
           <div class="field">
