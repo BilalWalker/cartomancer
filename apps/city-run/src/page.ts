@@ -24,6 +24,7 @@ import { ELEMENT_IDS } from "./ui/ids.js";
 import { MapOverlay, mapOverlayElementsFrom } from "./ui/map-overlay.js";
 import { ResultPanel, resultPanelElementsFrom } from "./ui/result-panel.js";
 import { Views } from "./views.js";
+import { bindMapCamera, type MapCameraTarget } from "./ui/map-camera.js";
 import { arrived, nextRunFailed, pickFailed, runStart, startFailed } from "./voice.js";
 
 export type { ControlsOverride, Page, PageDeps, PageDoc, PageWindow } from "./page-types.js";
@@ -143,6 +144,16 @@ function wireGame(shared: Shared): Running {
 
   unbinders.push(bindKeyboard(win, keyboard, () => !mapOverlay.isOpen()));
   unbinders.push(bindPageKeys(shared, mapOverlay, panel));
+  unbinders.push(
+    bindMapCamera({
+      find: (id) => (doc.getElementById(id) ?? undefined) as MapCameraTarget | undefined,
+      win: win as unknown as MapCameraTarget,
+      canvas: fullMapCanvas as unknown as Partial<MapCameraTarget>,
+      isOpen: () => mapOverlay.isOpen(),
+      turn: (degrees) => views.turnFullMap(degrees),
+      tilt: (degrees) => views.tiltFullMap(degrees),
+    }),
+  );
   unbinders.push(bindResize(shared, views));
 
   const started = game.start();

@@ -85,6 +85,10 @@ export const HERO_VIEW_OPTIONS = {
   smoothPictures: SMOOTH_PICTURES,
 } as const;
 
+/** The tilt range of the full map a player may choose, inside the kit's 20 to 70 degrees. */
+export const FULL_MAP_TILT_MIN = 25;
+export const FULL_MAP_TILT_MAX = 68;
+
 /** The kit mount functions, injected so tests can use fakes. */
 export interface Mounts {
   mountTiltedView: typeof mountTiltedView;
@@ -254,6 +258,29 @@ export class Views {
     }
     const followed = handle.follow();
     if (followed !== undefined) hud.showNotice(viewNotice(followed.message));
+  }
+
+  /** Turns the open full map about the middle of its view. Does nothing while it is closed. */
+  turnFullMap(degrees: number): void {
+    const handle = this.fullMap;
+    if (handle === undefined || typeof handle.rotateBy !== "function") return;
+    const failed = handle.rotateBy(degrees);
+    if (failed !== undefined) this.options.hud.showNotice(viewNotice(failed.message));
+  }
+
+  /**
+   * Tilts the open full map by `degrees` (more is flatter to the ground),
+   * kept inside the kit's 20 to 70 degrees. Does nothing while it is closed.
+   */
+  tiltFullMap(degrees: number): void {
+    const handle = this.fullMap;
+    if (handle === undefined || typeof handle.getView !== "function" || typeof handle.setTiltAngle !== "function") return;
+    const view = handle.getView();
+    if ("message" in view || view.tiltAngleDegrees === undefined) return;
+    const wanted = Math.min(FULL_MAP_TILT_MAX, Math.max(FULL_MAP_TILT_MIN, view.tiltAngleDegrees + degrees));
+    if (wanted === view.tiltAngleDegrees) return;
+    const failed = handle.setTiltAngle(wanted);
+    if (failed !== undefined) this.options.hud.showNotice(viewNotice(failed.message));
   }
 
   /** The kit fits a tilted map again on every resize; in follow mode the opening zoom is put back. */

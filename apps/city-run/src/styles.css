@@ -276,6 +276,7 @@ button {
 
 .map-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   align-self: flex-start;
 }
