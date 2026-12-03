@@ -522,6 +522,7 @@ export const importErrors = {
   notText: "This is not text, so it cannot be a map file.",
   tooLarge: "This file is larger than 20 MB, which is too large for a map file.",
   unreadable: "The file could not be read as a map.",
+  tooFar: "Something in this map lies more than 100000 units from the top left corner, which is too far away for the maker to work on.",
 } as const;
 
 export const importNotes = {

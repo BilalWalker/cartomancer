@@ -18,6 +18,14 @@ const MARGIN = 50;
 /** Sizes above this are raised only as far as the items need, with a note. */
 const SOFT_MAX = 4000;
 
+/**
+ * The farthest an item of an opened map may lie from the top left corner, to
+ * any side, in world units: 25 times the largest new map. The kit reads a
+ * map with an item a billion units away, but the maker's drawing area would
+ * grow to hold it and Fill streets would walk a road that long.
+ */
+export const MAX_MAP_REACH = 100_000;
+
 export type ImportNote =
   | {
       code: "unknown-field";
@@ -117,6 +125,18 @@ function deriveSize(doc: Omit<Document, "size" | "counters">): WorkAreaSize {
   };
 }
 
+/** True when a node, place, block or corner of the map lies farther than `MAX_MAP_REACH` from the top left corner. */
+function reachesTooFar(doc: Omit<Document, "size" | "counters">): boolean {
+  const far = (p: { x: number; y: number }): boolean => Math.abs(p.x) > MAX_MAP_REACH || Math.abs(p.y) > MAX_MAP_REACH;
+  return (
+    doc.nodes.some(far) ||
+    doc.places.some(far) ||
+    doc.props.some(far) ||
+    doc.blockedAreas.some((a) => a.polygon.some(far)) ||
+    (doc.groundAreas ?? []).some((g) => g.polygon.some(far))
+  );
+}
+
 /**
  * Reads map file text through `engine` (which keeps the loaded map as a side
  * effect). On any failure no Document is returned and `error` is the first
@@ -152,6 +172,10 @@ export function textToDocument(text: string, engine: Pick<Engine, "loadMap" | "g
     ...(map.backgroundPicture !== undefined ? { backgroundPicture: map.backgroundPicture } : {}),
     style: map.style,
   };
+  if (reachesTooFar(parts)) {
+    const error = importErrors.tooFar;
+    return { error, errors: [error] };
+  }
   const size = deriveSize(parts);
   const doc: Document = { size, ...parts, counters: countersFromDocument(parts) };
 
