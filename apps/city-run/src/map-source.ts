@@ -20,6 +20,7 @@ export interface MapSource {
 const MAP_TEXTS: Record<string, () => Promise<{ default: string }>> = {
   harbour: () => import("../maps/harbour.map.json?raw"),
   country: () => import("../maps/country.map.json?raw"),
+  twin: () => import("../maps/twin.map.json?raw"),
 };
 
 export async function loadMapSource(id: string): Promise<MapSource> {

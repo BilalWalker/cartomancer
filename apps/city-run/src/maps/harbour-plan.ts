@@ -32,7 +32,7 @@ const PASTEL: readonly (readonly [string, string])[] = [
   ["#f3d58f", "#cfae66"],
 ];
 
-const DOWNTOWN: FrontageProfile = {
+export const DOWNTOWN: FrontageProfile = {
   lot: [28, 44],
   depth: [24, 32],
   height: [18, 40],
@@ -43,7 +43,7 @@ const DOWNTOWN: FrontageProfile = {
   colors: STEEL,
 };
 
-const MIDTOWN: FrontageProfile = {
+export const MIDTOWN: FrontageProfile = {
   lot: [22, 34],
   depth: [18, 26],
   height: [9, 20],
@@ -54,7 +54,7 @@ const MIDTOWN: FrontageProfile = {
   colors: WARM,
 };
 
-const SUBURB: FrontageProfile = {
+export const SUBURB: FrontageProfile = {
   lot: [15, 21],
   depth: [12, 16],
   height: [5, 8],
