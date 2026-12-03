@@ -301,3 +301,12 @@ describe("build", () => {
     }
   });
 });
+
+describe("page icon", () => {
+  it("links the icon in the public folder by a relative path", () => {
+    expect(html).toContain('<link rel="icon" type="image/svg+xml" href="./favicon.svg" />');
+    const icon = readFileSync(fileURLToPath(new URL("../public/favicon.svg", import.meta.url)), "utf8");
+    expect(icon.startsWith("<svg")).toBe(true);
+    expect(icon).toContain('viewBox="0 0 32 32"');
+  });
+});
