@@ -20,7 +20,13 @@ export interface ChooserNode {
   setAttribute(name: string, value: string): void;
   append(...children: ChooserNode[]): void;
   replaceChildren(...children: ChooserNode[]): void;
-  addEventListener(type: string, handler: () => void): void;
+  addEventListener(type: string, handler: (event?: ChooserEvent) => void): void;
+}
+
+/** The part of a key event the view reads. */
+export interface ChooserEvent {
+  key?: string;
+  preventDefault?(): void;
 }
 
 export interface ChooserDocument {
@@ -96,11 +102,7 @@ export function createChooserView(options: ChooserViewOptions): ChooserView {
     button.textContent = `${room.name} (${kindLabel(room.category)})`;
     button.setAttribute("data-room-id", room.id);
     button.setAttribute("aria-pressed", room.id === chosen ? "true" : "false");
-    button.addEventListener("click", () => {
-      chosen = room.id;
-      render(filterRooms(rooms, query, kindLabel));
-      onChoose(room.id);
-    });
+    button.addEventListener("click", () => choose(room.id));
     item.append(button);
     shown.push({ id: room.id, button });
     return item;
@@ -121,6 +123,13 @@ export function createChooserView(options: ChooserViewOptions): ChooserView {
     list.replaceChildren(...matches.map(optionFor));
   }
 
+  /** The visitor picked a Room, from the list or with Enter in the search field. */
+  function choose(roomId: string): void {
+    chosen = roomId;
+    render(filterRooms(rooms, query, kindLabel));
+    onChoose(roomId);
+  }
+
   function setQuery(next: string): void {
     query = next;
     const matches = filterRooms(rooms, query, kindLabel);
@@ -139,6 +148,15 @@ export function createChooserView(options: ChooserViewOptions): ChooserView {
   }
 
   input.addEventListener("input", () => setQuery(input.value ?? ""));
+  // Enter in the search field picks the first Room of the list: the only one
+  // when the text has narrowed the list that far. With no match it does nothing.
+  input.addEventListener("keydown", (event) => {
+    if (event?.key !== "Enter") return;
+    const first = filterRooms(rooms, query, kindLabel)[0];
+    if (first === undefined) return;
+    event.preventDefault?.();
+    choose(first.id);
+  });
   render(filterRooms(rooms, query, kindLabel));
 
   return {
