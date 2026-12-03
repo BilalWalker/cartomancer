@@ -112,6 +112,39 @@ export function moveGroundVertex(doc: Document, groundId: string, vertex: number
   };
 }
 
+export type GroundCornerResult =
+  | { doc: Document }
+  | { doc: Document; error: "bad-number" | "ground-needs-three-points" };
+
+/**
+ * Adds a corner at `at` (kept inside the Work_Area_Size) between corner
+ * `after` and the one that follows it. An unknown shape or corner gives the
+ * same Document.
+ */
+export function insertGroundVertex(doc: Document, groundId: string, after: number, at: Pt): GroundCornerResult {
+  if (!isFinitePoint(at)) return { doc, error: "bad-number" };
+  const ground = (doc.groundAreas ?? []).find((g) => g.id === groundId);
+  if (!ground || !Number.isInteger(after) || after < 0 || after >= ground.polygon.length) return { doc };
+  const point = clampToSize(at, doc.size);
+  return {
+    doc: replaceGround(doc, groundId, (g) => ({
+      ...g,
+      polygon: [...g.polygon.slice(0, after + 1), { x: point.x, y: point.y }, ...g.polygon.slice(after + 1)],
+    })),
+  };
+}
+
+/**
+ * Takes one corner away. A ground shape keeps at least three corners: fewer
+ * gives `ground-needs-three-points` and the same Document.
+ */
+export function removeGroundVertex(doc: Document, groundId: string, vertex: number): GroundCornerResult {
+  const ground = (doc.groundAreas ?? []).find((g) => g.id === groundId);
+  if (!ground || !Number.isInteger(vertex) || vertex < 0 || vertex >= ground.polygon.length) return { doc };
+  if (ground.polygon.length <= MIN_GROUND_POINTS) return { doc, error: "ground-needs-three-points" };
+  return { doc: replaceGround(doc, groundId, (g) => ({ ...g, polygon: g.polygon.filter((_, i) => i !== vertex) })) };
+}
+
 /**
  * Moves a whole ground shape by (dx, dy). The move is cut short so that the
  * shape stays inside the Work_Area_Size and keeps its form; a shape that

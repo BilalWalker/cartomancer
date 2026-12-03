@@ -11,8 +11,25 @@ import type { BlockedAreaKind, RoadKind } from "@kit/index.js";
 import { actionFor, WIRED_TOOLS } from "../keys.js";
 import type { KeyAction, KeyInput, ToolId } from "../keys.js";
 import { curvedSnaps } from "./curve-road.js";
-import { addGround, groundAt, isGroundColour, moveGround, moveGroundVertex } from "./ground.js";
-import { addArea, DEFAULT_AREA_KIND, isAreaKind, moveArea, moveAreaVertex, MIN_AREA_POINTS } from "./areas.js";
+import {
+  addGround,
+  groundAt,
+  insertGroundVertex,
+  isGroundColour,
+  moveGround,
+  moveGroundVertex,
+  removeGroundVertex,
+} from "./ground.js";
+import {
+  addArea,
+  DEFAULT_AREA_KIND,
+  insertAreaVertex,
+  isAreaKind,
+  moveArea,
+  moveAreaVertex,
+  MIN_AREA_POINTS,
+  removeAreaVertex,
+} from "./areas.js";
 import type { AreaErrorCode } from "./areas.js";
 import { deleteItem, moveNode } from "./edit.js";
 import { addBlock, DEFAULT_BLOCK_KIND, deleteBlock, isBlockKind, isBlockProp, moveBlock } from "./props.js";
@@ -85,7 +102,7 @@ export type Choice =
   | { gridStep: number | null }
   | { radiusWorld: number };
 
-export type CommitLabel = "road" | "move" | "delete" | "place" | "area" | "block";
+export type CommitLabel = "road" | "move" | "delete" | "place" | "area" | "block" | "corner-added" | "corner-removed";
 
 export type ToolCommand =
   | { type: "commit"; doc: Document; label: CommitLabel }
@@ -107,6 +124,8 @@ export type HintCode =
   | PlaceErrorCode
   | AreaErrorCode
   | PropErrorCode
+  /** The last three corners of a shape: none of them can be taken away. */
+  | "shape-keeps-three-corners"
   /** A Prop that is not a block was chosen for a change or a delete; it is kept as it is. */
   | "prop-kept";
 
@@ -241,6 +260,28 @@ function vertexHit(state: ToolState, p: Pt): ItemRef | null {
   return best ? { type: sel.type, id: area.id, vertex: (best as { vertex: number }).vertex } : null;
 }
 
+/**
+ * The side of the selected area or ground shape nearest to `p` within the
+ * hit radius: the shape, the corner the side starts at, and the point of the
+ * side nearest to `p`. Null when no shape is selected or no side is near.
+ */
+function edgeHit(state: ToolState, p: Pt): { ref: ItemRef; after: number; point: Pt } | null {
+  const sel = state.selection;
+  if (!sel) return null;
+  const area = shapeOf(state.doc, sel);
+  if (!area) return null;
+  let best: { after: number; point: Pt; d: number } | null = null;
+  area.polygon.forEach((a, i) => {
+    const near = projectToSegment(p, a, area.polygon[(i + 1) % area.polygon.length] as Pt);
+    if (near.distance <= state.options.radiusWorld && (!best || near.distance < best.d)) {
+      best = { after: i, point: near.point, d: near.distance };
+    }
+  });
+  if (!best) return null;
+  const found = best as { after: number; point: Pt };
+  return { ref: { type: sel.type, id: area.id }, after: found.after, point: found.point };
+}
+
 const PRIORITY: Record<ItemRef["type"], number> = { node: 0, place: 1, prop: 2, road: 3, area: 4, ground: 5 };
 
 function insidePolygon(p: Pt, poly: readonly Pt[]): boolean {
@@ -304,7 +345,7 @@ export function step(state: ToolState, event: ToolEvent): StepResult {
     case "pointerUp":
       return pointerUp(state);
     case "doubleClick":
-      return finishDrawing(state);
+      return state.tool === "select" ? addCornerAt(state, event.point) : finishDrawing(state);
     case "choose":
       return choose(state, event.choice);
     case "addPlace":
@@ -371,7 +412,14 @@ function pointerDown(state: ToolState, p: Pt): StepResult {
   if (state.tool === "area") return addDrawingPoint(state, placeSnapAt(state, p));
   if (state.tool === "block") return addBlockAt(state, placeSnapAt(state, p));
   if (state.tool !== "select") return none(state);
-  const hit = vertexHit(state, p) ?? hitTest(state.doc, p, state.options.radiusWorld);
+  const found = vertexHit(state, p) ?? hitTest(state.doc, p, state.options.radiusWorld);
+  // A press on a side of the selected shape may lie just outside it: it
+  // still means that shape, not the open ground or the ground shape under it.
+  const side = edgeHit(state, p);
+  const hit =
+    side && (found === null || (found.type === "ground" && found.vertex === undefined && found.id !== side.ref.id))
+      ? side.ref
+      : found;
   const next: ToolState = { ...state, selection: hit, cursor: p };
   const hitBlock = hit?.type === "prop" && isBlockSelection(state.doc, hit);
   // The ground lies under the whole map: the first press on a ground shape
@@ -528,6 +576,55 @@ function finishDrawing(state: ToolState): StepResult {
   return none(state);
 }
 
+/** The model commands for a corner of a blocked area or of a ground shape. */
+function cornerCommands(type: ItemRef["type"]) {
+  return type === "ground"
+    ? { insert: insertGroundVertex, remove: removeGroundVertex }
+    : { insert: insertAreaVertex, remove: removeAreaVertex };
+}
+
+function addCorner(state: ToolState, ref: ItemRef, after: number, at: Pt): StepResult {
+  const added = cornerCommands(ref.type).insert(state.doc, ref.id, after, at);
+  if ("error" in added) return none(state, [{ code: "bad-number" }]);
+  if (added.doc === state.doc) return none(state);
+  return {
+    state: { ...state, doc: added.doc, selection: { type: ref.type, id: ref.id, vertex: after + 1 } },
+    commands: [{ type: "commit", doc: added.doc, label: "corner-added" }],
+    hints: [],
+  };
+}
+
+/** A double click on a side of the selected shape adds a corner there; on a corner, or away from the sides, nothing. */
+function addCornerAt(state: ToolState, p: Pt): StepResult {
+  if (state.drag || !Number.isFinite(p.x) || !Number.isFinite(p.y) || vertexHit(state, p)) return none(state);
+  const side = edgeHit(state, p);
+  return side ? addCorner(state, side.ref, side.after, side.point) : none(state);
+}
+
+/** Insert adds a corner half way between the selected corner and the next one. */
+function insertCorner(state: ToolState): StepResult {
+  const sel = state.selection;
+  if (state.tool !== "select" || state.drag || !sel || sel.vertex === undefined) return none(state);
+  const area = shapeOf(state.doc, sel);
+  const a = area?.polygon[sel.vertex];
+  if (!area || !a) return none(state);
+  const b = area.polygon[(sel.vertex + 1) % area.polygon.length] as Pt;
+  return addCorner(state, sel, sel.vertex, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+}
+
+/** Delete with a corner selected takes that corner away; the shape keeps three. */
+function removeCorner(state: ToolState, sel: ItemRef, vertex: number): StepResult {
+  const removed = cornerCommands(sel.type).remove(state.doc, sel.id, vertex);
+  if ("error" in removed) return none(state, [{ code: "shape-keeps-three-corners" }]);
+  if (removed.doc === state.doc) return none(state);
+  const left = shapeOf(removed.doc, sel)?.polygon.length ?? 1;
+  return {
+    state: { ...state, doc: removed.doc, selection: { ...sel, vertex: Math.min(vertex, left - 1) } },
+    commands: [{ type: "commit", doc: removed.doc, label: "corner-removed" }],
+    hints: [],
+  };
+}
+
 function cancel(state: ToolState): StepResult {
   if (state.drawing.length > 0) return none({ ...state, drawing: [], pointer: null });
   if (state.drag) {
@@ -563,6 +660,8 @@ function onAction(state: ToolState, action: KeyAction): StepResult {
       return nextItem(state, action.backwards);
     case "delete":
       return deleteSelection(state);
+    case "insert":
+      return insertCorner(state);
     case "undo":
       return { state, commands: [{ type: "undo" }], hints: [] };
     case "redo":
@@ -672,6 +771,9 @@ function nextItem(state: ToolState, backwards: boolean): StepResult {
 function deleteSelection(state: ToolState): StepResult {
   const sel = state.selection;
   if (!sel || state.drag || state.drawing.length > 0) return none(state);
+  if ((sel.type === "area" || sel.type === "ground") && sel.vertex !== undefined) {
+    return removeCorner(state, sel, sel.vertex);
+  }
   if (sel.type === "prop") {
     const prop = state.doc.props.find((x) => x.id === sel.id);
     if (prop && !isBlockProp(prop)) return none(state, [{ code: "prop-kept" }]);

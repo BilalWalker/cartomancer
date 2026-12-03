@@ -159,6 +159,8 @@ const labelText: Record<CommitLabel, string> = {
   place: status.placeAdded,
   area: status.areaAdded,
   block: status.blockAdded,
+  "corner-added": status.cornerAdded,
+  "corner-removed": status.cornerRemoved,
 };
 
 /** The status line for a state. A hint wins over a message, a message over the state. */
@@ -372,7 +374,22 @@ export function mountInput(canvas: InputCanvas, deps: InputDeps): InputControlle
     const record = finishPointer(event);
     if (record === undefined || record.owned) return;
     if (state.tool === "select") {
-      feed({ type: "pointerUp", point: toWorld(local(event)) });
+      const up = local(event);
+      feed({ type: "pointerUp", point: toWorld(up) });
+      // A second tap on the same spot is a double click: on a side of the
+      // selected shape it adds a corner.
+      if (record.moved) {
+        lastTap = null;
+        return;
+      }
+      const when = event.timeStamp ?? 0;
+      if (lastTap !== null && when - lastTap.at <= DOUBLE_TAP_MS && screenGap(lastTap.screen, up) <= RADIUS_PX) {
+        lastTap = null;
+        refreshRadius();
+        feed({ type: "doubleClick", point: toWorld(up) });
+      } else {
+        lastTap = { at: when, screen: up };
+      }
       return;
     }
     if (record.moved) return;

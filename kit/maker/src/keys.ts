@@ -32,6 +32,7 @@ export type KeyAction =
   | { type: "arrow"; dx: -1 | 0 | 1; dy: -1 | 0 | 1; steps: 1 | 10 }
   | { type: "next"; backwards: boolean }
   | { type: "delete" }
+  | { type: "insert" }
   | { type: "undo" }
   | { type: "redo" }
   | { type: "zoom"; dir: "in" | "out" | "fit" }
@@ -61,6 +62,7 @@ export const KEY_TABLE: readonly KeyRow[] = [
   { combo: "Shift+Tab", action: { type: "next", backwards: true } },
   { combo: "Delete", action: { type: "delete" } },
   { combo: "Backspace", action: { type: "delete" } },
+  { combo: "Insert", action: { type: "insert" } },
   { combo: "Ctrl+Z", action: { type: "undo" } },
   { combo: "Ctrl+Y", action: { type: "redo" } },
   { combo: "Ctrl+Shift+Z", action: { type: "redo" } },

@@ -82,6 +82,36 @@ export function moveAreaVertex(doc: Document, areaId: string, vertex: number, to
 }
 
 /**
+ * Adds a corner at `at` (kept inside the Work_Area_Size) between corner
+ * `after` and the one that follows it. An unknown id or corner number gives
+ * the same Document.
+ */
+export function insertAreaVertex(doc: Document, areaId: string, after: number, at: Pt): AreaResult {
+  if (!isFinitePoint(at)) return refuse(doc, "bad-number");
+  const area = doc.blockedAreas.find((a) => a.id === areaId);
+  if (!area || !Number.isInteger(after) || after < 0 || after >= area.polygon.length) return { doc };
+  const point = clampToSize(at, doc.size);
+  return {
+    doc: replaceArea(doc, areaId, (a) => ({
+      ...a,
+      polygon: [...a.polygon.slice(0, after + 1), { x: point.x, y: point.y }, ...a.polygon.slice(after + 1)],
+    })),
+  };
+}
+
+/**
+ * Takes one corner away. An area keeps at least three corners: fewer gives
+ * `area-needs-three-points` and the same Document, as an unknown id or corner
+ * number gives the same Document.
+ */
+export function removeAreaVertex(doc: Document, areaId: string, vertex: number): AreaResult {
+  const area = doc.blockedAreas.find((a) => a.id === areaId);
+  if (!area || !Number.isInteger(vertex) || vertex < 0 || vertex >= area.polygon.length) return { doc };
+  if (area.polygon.length <= MIN_AREA_POINTS) return refuse(doc, "area-needs-three-points");
+  return { doc: replaceArea(doc, areaId, (a) => ({ ...a, polygon: a.polygon.filter((_, i) => i !== vertex) })) };
+}
+
+/**
  * Moves the whole area by (dx, dy). The move is cut short so that the area
  * stays inside the Work_Area_Size and keeps its shape; an area that does not
  * fit inside does not move.
