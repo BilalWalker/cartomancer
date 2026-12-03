@@ -55,6 +55,10 @@ test("a plain wheel over the Hero scrolls the page and leaves the camera and fol
 });
 
 test("Ctrl+wheel zooms the map, keeps the point under the pointer within 2 px and does not scroll", async ({ page }) => {
+  // The Vehicle stands still (reduced motion, Play not pressed), so the camera does not follow it
+  // between reading the state and the wheel event. With a moving Vehicle the camera travels up
+  // to 2 px a frame at the Hero's zoom, and the check would measure that travel, not the zoom.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await openHero(page);
   const at = canvasPoint(page);
   await page.mouse.move(at.x, at.y);

@@ -7,6 +7,7 @@ import type { CDPSession, Page } from "@playwright/test";
 import { contrastRatio } from "../../kit/engine/src/views/style";
 import { palette } from "../src/core/palette";
 import type { HeroProbeState, HeroTestProbe } from "../src/dom/test-probe";
+import { palette as cityPalette } from "../../apps/city-run/src/palette";
 
 // Hero framing in a real Chromium, at the two project sizes (1280 x 800, 375 x 667).
 // The page is opened with `?test`, which installs `window.__test` (src/dom/test-probe.ts).
@@ -199,12 +200,10 @@ test("vehicle row, blocks across, and the drawn vehicle where the probe says", a
 
   expect(rowMin, `vehicle row ${rowMin}..${rowMax}`).toBeGreaterThanOrEqual(0.55);
   expect(rowMax, `vehicle row ${rowMin}..${rowMax}`).toBeLessThanOrEqual(0.65);
-  if (wide) {
-    expect(blocksMin, `blocks across ${blocksMin}..${blocksMax}`).toBeGreaterThanOrEqual(3.5);
-    expect(blocksMax, `blocks across ${blocksMin}..${blocksMax}`).toBeLessThanOrEqual(4.5);
-  } else {
-    expect(blocksMin, `blocks across ${blocksMin}..${blocksMax}`).toBeGreaterThanOrEqual(2);
-  }
+  // 3 blocks across on the wide canvas, 1.4 on the phone (heroBlocksAcross), within an eighth.
+  const wanted = wide ? 3 : 1.4;
+  expect(blocksMin, `blocks across ${blocksMin}..${blocksMax}`).toBeGreaterThanOrEqual(wanted * 0.875);
+  expect(blocksMax, `blocks across ${blocksMin}..${blocksMax}`).toBeLessThanOrEqual(wanted * 1.125);
   expect(found.pixels, "vehicle-coloured pixels near the probe position").toBeGreaterThan(20);
   // The raised body is drawn a little above its ground point: allow 4 percent of the canvas.
   expect(Math.abs(found.drawnRow! - found.probeRow), JSON.stringify(found)).toBeLessThanOrEqual(0.04);
@@ -212,9 +211,19 @@ test("vehicle row, blocks across, and the drawn vehicle where the probe says", a
 });
 
 /** The City_Map ground colour (map style `ground`), the colour the kit draws past the map edge. */
-const GROUND_RGB = [0xdf, 0xe8, 0xd2] as const;
+// Beyond the streets the Hero shows the sea (the map's ground colour) or a part of the land's
+// ground picture (beach, shallows, grass). Any of those colours is painted ground.
+const hexRgb = (hex: string): [number, number, number] => [
+  parseInt(hex.slice(1, 3), 16),
+  parseInt(hex.slice(3, 5), 16),
+  parseInt(hex.slice(5, 7), 16),
+];
+const GROUND_COLOURS: [number, number, number][] = [
+  hexRgb(cityPalette.colors.ground!),
+  ...Object.values(cityPalette.ground).map(hexRgb),
+];
 
-test("a real drag past each map edge shows the ground colour in the lower canvas corners", async ({ page }, info) => {
+test("a real drag past each map edge shows painted ground (sea or land) in the lower canvas corners", async ({ page }, info) => {
   test.setTimeout(120_000);
   await openHero(page);
   const touch = info.project.name === "phone";
@@ -252,9 +261,10 @@ test("a real drag past each map edge shows the ground colour in the lower canvas
     // camera was dragged away from it (following has stopped).
     expect(s.following, `${dir.name}: dragging stops following`).toBe(false);
     for (const [name, pixel] of Object.entries(corners)) {
-      for (let k = 0; k < 3; k += 1) {
-        expect(Math.abs(pixel[k]! - GROUND_RGB[k]!), `${dir.name} ${name} channel ${k}: ${JSON.stringify(pixel)}`).toBeLessThanOrEqual(6);
-      }
+      const distance = Math.min(
+        ...GROUND_COLOURS.map((c) => Math.max(...c.map((value, k) => Math.abs(pixel[k]! - value)))),
+      );
+      expect(distance, `${dir.name} ${name} is a ground colour: ${JSON.stringify(pixel)}`).toBeLessThanOrEqual(6);
       expect(pixel[3], `${dir.name} ${name} is painted`).toBe(255);
     }
     await shot(page, `edge-${dir.name}`);

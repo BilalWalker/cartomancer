@@ -50,8 +50,10 @@ async function firstFramedDraw(page: Page): Promise<{ state: HeroProbeState; at:
 function check(page: Page, state: HeroProbeState): void {
   const wide = page.viewportSize()!.width >= 1280;
   expect(state.framed).toBe(true);
-  expect(state.blocksAcross!).toBeGreaterThanOrEqual(wide ? 3.5 : 2);
-  expect(state.blocksAcross!).toBeLessThanOrEqual(4.5);
+  // 3 blocks across on the wide canvas, 1.4 on the phone (heroBlocksAcross), within an eighth.
+  const wanted = wide ? 3 : 1.4;
+  expect(state.blocksAcross!).toBeGreaterThanOrEqual(wanted * 0.875);
+  expect(state.blocksAcross!).toBeLessThanOrEqual(wanted * 1.125);
   expect(state.vehicleRow!).toBeGreaterThanOrEqual(0.55);
   expect(state.vehicleRow!).toBeLessThanOrEqual(0.65);
 }

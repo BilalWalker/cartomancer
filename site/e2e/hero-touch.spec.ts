@@ -108,6 +108,9 @@ test("two fingers moving together move the map with the grabbed point within 2 p
 });
 
 test("two fingers moving apart zoom the map about the midpoint, inside the kit limits, and do not scroll", async ({ page }) => {
+  // The Vehicle stands still (reduced motion, Play not pressed), so the camera does not follow it
+  // between reading the state and the gesture; the check then measures the zoom alone.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await openHero(page);
   const before = await state(page);
   const ground = groundUnder(MIDDLE, before.camera!);
@@ -134,12 +137,21 @@ test("two fingers moving apart zoom the map about the midpoint, inside the kit l
 
 test("a one-finger tap on a place sets the destination within one frame", async ({ page }) => {
   await openHero(page);
-  const places = await page.evaluate(() => (window as ProbeWindow).__test!.getPlaces());
   const size = page.viewportSize()!;
-  // A place that is on the canvas above the band and clear of the controls.
-  const target = places.find(
-    (p) => p.screen !== undefined && p.screen.x > 40 && p.screen.x < size.width - 80 && p.screen.y > 120 && p.screen.y < size.height * 0.45,
-  );
+  // A place that is on the canvas above the band and clear of the controls. The phone Hero is
+  // zoomed in close, so the Zoom_Buttons' minus is pressed until one is in that area.
+  const findTarget = async () => {
+    const places = await page.evaluate(() => (window as ProbeWindow).__test!.getPlaces());
+    return places.find(
+      (p) => p.screen !== undefined && p.screen.x > 40 && p.screen.x < size.width - 80 && p.screen.y > 120 && p.screen.y < size.height * 0.45,
+    );
+  };
+  let target = await findTarget();
+  for (let presses = 0; target === undefined && presses < 8; presses += 1) {
+    await page.locator("#hero-zoom-out").click();
+    await page.waitForTimeout(120);
+    target = await findTarget();
+  }
   expect(target, "a place on the first screen").toBeDefined();
   const before = (await state(page)).routeEnd;
   await new Fingers(page).tap(target!.screen!);
