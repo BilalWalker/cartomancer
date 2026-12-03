@@ -93,3 +93,12 @@ describe("demo package scaffold", () => {
     expect(tsconfig.compilerOptions.strict).toBe(true);
   });
 });
+
+describe("demo page icon", () => {
+  it("links the icon in the public folder by a relative path", () => {
+    expect(readText("index.html")).toContain('<link rel="icon" type="image/svg+xml" href="./favicon.svg" />');
+    const icon = readText("public/favicon.svg");
+    expect(icon.startsWith("<svg")).toBe(true);
+    expect(icon).toContain('viewBox="0 0 32 32"');
+  });
+});
