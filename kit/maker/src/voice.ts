@@ -36,6 +36,7 @@ export const buttons = {
   undo: "Undo",
   redo: "Redo",
   fillBuildings: "Fill streets with buildings",
+  fillBuildingsWithin: "Fill streets inside the shape",
   clearBuildings: "Remove filled buildings",
   deleteGround: "Delete this ground shape",
   groundFront: "Bring to front",
@@ -863,6 +864,14 @@ export function tryNextClickSets(mode: "destination" | "start"): string {
 }
 
 /** What the status line says after the streets were filled. */
+/**
+ * The text of the Fill button. With a ground shape selected only the
+ * streets inside it are filled, and the button says so before it is pressed.
+ */
+export function fillButtonText(selection: { type: string } | null): string {
+  return selection?.type === "ground" ? buttons.fillBuildingsWithin : buttons.fillBuildings;
+}
+
 export function buildingsAdded(count: number): string {
   return count === 1 ? "1 building added along the streets." : `${count} buildings added along the streets.`;
 }

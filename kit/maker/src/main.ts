@@ -10,7 +10,7 @@ import type { Document, ItemRef, Pt } from "./model/types.js";
 import { applyTheme } from "./theme.js";
 import { installProbe } from "./test-probe.js";
 import type { ProbeTarget } from "./test-probe.js";
-import { buildingsAdded, buildingsAddedWithin, buildingsRemoved, status, statusViewProblem } from "./voice.js";
+import { buildingsAdded, buildingsAddedWithin, buildingsRemoved, fillButtonText, status, statusViewProblem } from "./voice.js";
 import { mountEditorView } from "./ui/editor-view.js";
 import type { EditorCanvasElement, MountedEditor } from "./ui/editor-view.js";
 import { mountDetailsPanel } from "./ui/details-panel.js";
@@ -167,7 +167,8 @@ function start(): void {
   // With a ground shape selected only the streets inside it are filled, so a
   // map can have a centre of one style and suburbs of another.
   const styleList = byId("fill-style") as HTMLSelectElement;
-  byId("btn-fill-buildings").addEventListener("click", () => {
+  const fillButton = byId("btn-fill-buildings");
+  fillButton.addEventListener("click", () => {
     const { doc: now, selection } = controller.state;
     const style = isFillStyle(styleList.value) ? styleList.value : "plain";
     const shape = selection?.type === "ground" ? (now.groundAreas ?? []).find((g) => g.id === selection.id) : undefined;
@@ -413,6 +414,7 @@ function start(): void {
   let lastDoc: Document | undefined;
   hooks.changed = (changedDoc, selection) => {
     details.show(changedDoc, selection);
+    fillButton.textContent = fillButtonText(selection);
     lineDetails.show(changedDoc, selection);
     nodeDetails.show(changedDoc, selection);
     placeDetails.show(changedDoc, selection);

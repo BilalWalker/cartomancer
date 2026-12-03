@@ -5,7 +5,7 @@ import { FILL_STYLES, FILL_STYLE_NAMES, fillBuildings, isFillStyle } from "../sr
 import { addRoadPath } from "../src/model/junction.js";
 import { documentToText, textToDocument } from "../src/model/serialize.js";
 import type { Document, SnapResult } from "../src/model/types.js";
-import { buildingsAddedWithin, fillStyleNames, pageText, status } from "../src/voice.js";
+import { buildingsAddedWithin, fillButtonText, fillStyleNames, pageText, status } from "../src/voice.js";
 import { emptyDocument } from "./generators.js";
 
 const free = (x: number, y: number): SnapResult => ({ kind: "free", point: { x, y } });
@@ -31,6 +31,14 @@ const WEST = [
   { x: 500, y: 800 },
   { x: 0, y: 800 },
 ];
+
+describe("the text of the Fill button", () => {
+  it("says when only the streets inside the selected ground shape are filled", () => {
+    expect(fillButtonText(null)).toBe("Fill streets with buildings");
+    expect(fillButtonText({ type: "road" })).toBe("Fill streets with buildings");
+    expect(fillButtonText({ type: "ground" })).toBe("Fill streets inside the shape");
+  });
+});
 
 describe("the building styles of the fill", () => {
   const doc = town();
