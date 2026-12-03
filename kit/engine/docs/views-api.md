@@ -256,7 +256,10 @@ restores the canvas `touch-action`):
   the pointer. A keyboard pan has no pointer and uses the viewport centre.
 - `zoomAt(anchor, factor)`: multiplies the zoom by `factor` (finite, above 0), keeping the world
   point under `anchor` fixed. A zoom past a limit is set to the limit and reported as a notice.
-- `fit()`: shows the whole map. `follow()`: centres on the player until the next pan.
+- `fit()`: shows the whole map, north up. `follow()`: centres on the player until the next pan.
+- `rotateBy(degrees)`: turns the map about the ground in the middle of the view; the map stays turned through pans and zooms until `fit()`.
+- `setTiltAngle(degrees)`: sets the tilt of a tilted full map, 20 to 70 degrees, keeping the ground in the middle of the view; a flat full map returns a ViewError.
+- `getView()`: the rotation, the zoom and, for a tilted full map, the tilt angle in use.
 - `select(screenPoint)`: chooses a place marker or a spot, as a click does. Returns the result
   (`selection`, `handled`, `route` or `noWayMessage`) or a `ViewError`.
 - `selectPlace(placeId)`: chooses a place by identifier, as a hit on its marker does.

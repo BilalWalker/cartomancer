@@ -206,8 +206,14 @@ export interface FullMapHandle extends MountHandle {
   pan(dx: number, dy: number, from?: Point): ViewError | undefined;
   /** Multiplies the zoom by `factor`, keeping the world point under `anchor` fixed. */
   zoomAt(anchor: Point, factor: number): ViewError | undefined;
-  /** Fits the whole map in the view. */
+  /** Fits the whole map in the view, north up. */
   fit(): ViewError | undefined;
+  /** Turns the map by `degrees` about the ground in the middle of the view. */
+  rotateBy(degrees: number): ViewError | undefined;
+  /** Sets the tilt angle of a tilted full map, 20 to 70 degrees. */
+  setTiltAngle(degrees: number): ViewError | undefined;
+  /** The rotation and, for a tilted full map, the tilt angle in use, in degrees. */
+  getView(): { rotationDegrees: number; tiltAngleDegrees?: number; zoom: number } | ViewError;
   /** Centres the view on the player and keeps following until the next pan. */
   follow(): ViewError | undefined;
   /** Selects a spot (CSS pixels) or a place marker on it, as a click would. */
@@ -1042,6 +1048,18 @@ export function mountFullMap(
     pan: (dx, dy, from) => withView("pan", (view) => change(view.pan(dx, dy, from))),
     zoomAt: (anchor, factor) => withView("zoomAt", (view) => change(view.zoomAt(anchor, factor))),
     fit: () => withView("fit", (view) => change(view.fit())),
+    rotateBy: (degrees) => withView("rotateBy", (view) => change(view.rotateBy(degrees))),
+    setTiltAngle: (degrees) => withView("setTiltAngle", (view) => change(view.setTiltAngle(degrees))),
+    getView: () =>
+      withView("getView", (view) => {
+        const camera = view.getCamera();
+        const tiltAngleDegrees = view.getTiltAngle();
+        return {
+          rotationDegrees: camera.rotationDegrees,
+          zoom: camera.zoom,
+          ...(tiltAngleDegrees === undefined ? {} : { tiltAngleDegrees }),
+        };
+      }),
     follow: () => withView("follow", (view) => change(view.follow())),
     select: (screenPoint) => withView("select", (view) => view.select(screenPoint)),
     selectPlace: (placeId) => withView("selectPlace", (view) => view.selectPlace(placeId)),

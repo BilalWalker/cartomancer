@@ -232,7 +232,7 @@ export class FullMap {
   private lastRoute: Route | undefined;
   private lastDestination: string | undefined;
   private focusedPlaceId: string | undefined;
-  private readonly tilt: TiltSettings;
+  private tilt: TiltSettings;
   /** The largest block height and the widest road of the map, for the tilted visible region. */
   private maxLift = 0;
   private widestRoad = 0;
@@ -606,6 +606,57 @@ export class FullMap {
   }
 
   /**
+   * Turns the map by `degrees` (finite; positive turns it clockwise on the
+   * screen) about the ground point in the middle of the view, which stays
+   * there. Following stops, as after a pan. `fit` puts north up again.
+   */
+  rotateBy(degrees: number): FullMapChange | ViewError {
+    if (!isFiniteNumber(degrees)) return badNumber("rotation");
+    const turned: Camera = {
+      ...this.camera,
+      rotationDegrees: (((this.camera.rotationDegrees + degrees) % 360) + 360) % 360,
+    };
+    let next = turned;
+    if (this.tilt.tilted) {
+      const middle = { x: this.camera.viewportWidth / 2, y: this.camera.viewportHeight / 2 };
+      const kept = this.tiltedAnchor(turned, middle, middle, this.camera);
+      if (isViewError(kept)) return kept;
+      next = kept;
+    }
+    this.following = false;
+    this.setCamera(next);
+    return { notices: [] };
+  }
+
+  /** The tilt angle in use, in degrees; undefined for a flat full map. */
+  getTiltAngle(): number | undefined {
+    return this.tilt.tilted ? this.tilt.tiltAngleDegrees : undefined;
+  }
+
+  /**
+   * Sets the tilt angle of a tilted full map, 20 to 70 degrees, and keeps the
+   * ground point in the middle of the view there. A flat full map, or an
+   * angle out of range, gives a ViewError and changes nothing.
+   */
+  setTiltAngle(degrees: number): FullMapChange | ViewError {
+    if (!this.tilt.tilted) return outOfRange("tilt angle", "set only on a tilted full map");
+    const tiltError = validateTilt(degrees);
+    if (tiltError) return tiltError;
+    const middle = { x: this.camera.viewportWidth / 2, y: this.camera.viewportHeight / 2 };
+    const held = unprojectTilted(middle, this.tilt.tiltAngleDegrees, this.camera);
+    const now = unprojectTilted(middle, degrees, this.camera);
+    if (isViewError(held)) return anchorError(held);
+    if (isViewError(now)) return anchorError(now);
+    this.tilt = { ...this.tilt, tiltAngleDegrees: degrees };
+    this.setCamera({
+      ...this.camera,
+      centerX: this.camera.centerX + (held.x - now.x),
+      centerY: this.camera.centerY + (held.y - now.y),
+    });
+    return { notices: [] };
+  }
+
+  /**
    * Sets the camera so that the whole extent, with a margin of 5% of the
    * viewport on every side, is inside the viewport. An empty map gives a
    * ViewError and the camera is kept.
@@ -769,7 +820,6 @@ export class FullMap {
     if (isViewError(now)) return anchorError(now);
     return {
       ...target,
-      rotationDegrees: 0,
       centerX: target.centerX + (held.x - now.x),
       centerY: target.centerY + (held.y - now.y),
     };
