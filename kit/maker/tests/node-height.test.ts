@@ -4,11 +4,13 @@
 import { describe, expect, it } from "vitest";
 import { Engine } from "@kit/index.js";
 
-import { nodeHeightOf, setNodeHeight } from "../src/model/node-height.js";
+import { innerPointsOf, nodeHeightOf, setNodeHeight, setStreetHeight } from "../src/model/node-height.js";
 import { documentToText } from "../src/model/serialize.js";
 import type { Document, ItemRef } from "../src/model/types.js";
+import { drawNodeHandles, HANDLE_HALF_PX, RAISED_FRAME_HALF_PX } from "../src/ui/editor-view.js";
 import { mountNodeDetails } from "../src/ui/node-details.js";
-import { nodeErrors, pageText, selectionText, status } from "../src/voice.js";
+import { mountStreetHeight, streetHeightOf } from "../src/ui/street-height.js";
+import { nodeErrors, pageText, selectionText, status, streetRaised } from "../src/voice.js";
 import { FakeBox, FakeField, FakeNote } from "./fake-dom.js";
 import { emptyDocument } from "./generators.js";
 
@@ -146,5 +148,85 @@ describe("the point part of the Details panel", () => {
     expect(table.nodeHeight).toBe("Height of the road at this point");
     expect(table.nodeHeightNote).toContain("0 is the ground.");
     expect(table.nodeDetails).toBe("Point");
+  });
+});
+
+describe("a whole street as a bridge", () => {
+  // A street a-b-c-d-e of four pieces, and a side road off c that is no part of it.
+  function long(): Document {
+    const xs = [100, 250, 400, 550, 700];
+    const ids = ["a", "b", "c", "d", "e"];
+    return {
+      ...emptyDocument(),
+      size: { width: 800, height: 600 },
+      nodes: [...ids.map((id, i) => ({ id, x: xs[i] as number, y: 300 })), { id: "f", x: 400, y: 500 }],
+      roads: [
+        ...[0, 1, 2, 3].map((i) => ({ id: `r${i + 1}`, fromNodeId: ids[i] as string, toNodeId: ids[i + 1] as string, width: 12, kind: "main" as const })),
+        { id: "r5", fromNodeId: "c", toNodeId: "f", width: 6, kind: "footpath" as const },
+      ],
+    };
+  }
+  const heights = (doc: Document): number[] => doc.nodes.map((n) => nodeHeightOf(doc, n.id));
+
+  it("raises the points between the ends of the street and leaves the ends", () => {
+    // c is a junction, so the street of r1 is a-b-c and the street of r4 is c-d-e.
+    expect(innerPointsOf(long(), "r1")).toEqual(["b"]);
+    const plain = { ...long(), roads: long().roads.slice(0, 4) };
+    expect(innerPointsOf(plain, "r2")).toEqual(["b", "c", "d"]);
+    const raised = setStreetHeight(plain, "r2", 14);
+    expect(raised).toMatchObject({ points: 3 });
+    expect(heights(raised.doc)).toEqual([0, 14, 14, 14, 0, 0]);
+    expect(setStreetHeight(raised.doc, "r3", 14)).toEqual({ doc: raised.doc, points: 0 });
+    expect(heights(setStreetHeight(raised.doc, "r1", 0).doc)).toEqual([0, 0, 0, 0, 0, 0]);
+  });
+
+  it("refuses a bad height and a street with no point between its ends", () => {
+    const doc = long();
+    expect(setStreetHeight(doc, "r5", 10)).toEqual({ doc, error: "no-inner-points" });
+    expect(setStreetHeight(doc, "r1", -2)).toEqual({ doc, error: "bad-height" });
+    expect(setStreetHeight(doc, "nope", 10)).toEqual({ doc, points: 0 });
+  });
+
+  it("is one History step from the Road fields, and says what is wrong", () => {
+    const plain = { ...long(), roads: long().roads.slice(0, 4) };
+    let current: Document = plain;
+    const commits: Document[] = [];
+    const field = new FakeField();
+    const statusLine = new FakeNote();
+    const panel = mountStreetHeight({ heightField: field, statusLine, getDocument: () => current, commit: (d) => ((current = d), commits.push(d)) });
+    panel.show(current, { type: "road", id: "r2" });
+    expect(field.value).toBe("0");
+    field.value = "12";
+    field.fire("change");
+    expect(commits).toHaveLength(1);
+    expect(statusLine.textContent).toBe(streetRaised(3));
+    panel.show(current, { type: "road", id: "r4" });
+    expect(field.value).toBe("12");
+    field.value = "-1";
+    field.fire("change");
+    expect(commits).toHaveLength(1);
+    expect([statusLine.textContent, field.value]).toEqual([nodeErrors["bad-height"], "12"]);
+    expect(streetRaised(1)).toContain("1 point ");
+    expect(streetHeightOf(current, "r1")).toBe(12);
+  });
+});
+
+describe("a raised point in the flat view", () => {
+  it("gets a frame round its handle; a map with no raised point strokes nothing", () => {
+    const record = () => {
+      const calls: string[] = [];
+      const canvas = new Proxy({}, { get: (_t, name) => (..._args: unknown[]) => void calls.push(String(name)) });
+      return { calls, canvas: canvas as never };
+    };
+    const camera = { x: 0, y: 0, zoom: 1, viewportWidth: 800, viewportHeight: 600 } as never;
+    const flat = record();
+    drawNodeHandles(flat.canvas, camera, bridge());
+    expect(flat.calls.filter((c) => c === "stroke")).toHaveLength(0);
+    const raised = record();
+    drawNodeHandles(raised.canvas, camera, setNodeHeight(bridge(), "b", 14).doc);
+    expect(raised.calls.filter((c) => c === "stroke")).toHaveLength(1);
+    // Three handles filled, and one frame of four sides more.
+    expect(raised.calls.filter((c) => c === "closePath")).toHaveLength(flat.calls.filter((c) => c === "closePath").length + 1);
+    expect(RAISED_FRAME_HALF_PX).toBeGreaterThan(HANDLE_HALF_PX);
   });
 });

@@ -472,6 +472,10 @@ export function drawWorkBorder(canvas: CanvasInterface, camera: Camera, size: Wo
 /** Node handles are small squares, so they show without colour as well. */
 export const HANDLE_HALF_PX = 3.5;
 
+/** The frame round the handle of a raised point: half its side and its line width, in CSS pixels. */
+export const RAISED_FRAME_HALF_PX = 7;
+export const RAISED_FRAME_WIDTH_PX = 1.5;
+
 export function drawNodeHandles(canvas: CanvasInterface, camera: Camera, doc: Document): void {
   if (doc.nodes.length === 0) return;
   canvas.save();
@@ -488,6 +492,26 @@ export function drawNodeHandles(canvas: CanvasInterface, camera: Camera, doc: Do
     canvas.closePath();
   }
   canvas.fill();
+  // A point above the ground has a frame round its square: the flat view
+  // shows no height, so this is the only sign of a raised road here.
+  const raised = doc.nodes.filter((n) => typeof n.elevation === "number" && n.elevation > 0);
+  if (raised.length > 0) {
+    canvas.setStrokeColor(palette.nodeHandle);
+    canvas.setLineWidth(RAISED_FRAME_WIDTH_PX);
+    canvas.setLineDash([]);
+    canvas.beginPath();
+    for (const node of raised) {
+      const p = project(camera, node);
+      const h = RAISED_FRAME_HALF_PX;
+      if (p.x < -h || p.y < -h || p.x > camera.viewportWidth + h || p.y > camera.viewportHeight + h) continue;
+      canvas.moveTo(p.x - h, p.y - h);
+      canvas.lineTo(p.x + h, p.y - h);
+      canvas.lineTo(p.x + h, p.y + h);
+      canvas.lineTo(p.x - h, p.y + h);
+      canvas.closePath();
+    }
+    canvas.stroke();
+  }
   canvas.restore();
 }
 

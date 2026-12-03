@@ -147,6 +147,7 @@ export const fieldLabels = {
   width: "Width",
   oneWay: "One way",
   nodeHeight: "Height of the road at this point",
+  roadBridge: "Height of the street as a bridge",
   roadLine: "Centre line along the whole street",
   roadLineColour: "Colour of the centre line",
   gridStep: "Grid step",
@@ -189,6 +190,7 @@ export const status = {
   roadReversed: "Road turned around.",
   pointRaised: "Point raised. The roads that meet here slope up to it in the tilted view.",
   pointOnGround: "The point is on the ground again.",
+  streetNoInnerPoints: "This street has no point between its two ends, so nothing was raised. Select an end point and give it a height.",
   centreLineOn: "Centre line added along the whole street.",
   centreLineOff: "Centre line removed from the whole street.",
   centreLineColour: "Centre line colour changed.",
@@ -437,6 +439,15 @@ export const nodeErrors = {
 export const nodeHeightNote =
   "0 is the ground. Raise the points of a bridge and its roads stand above the ground in the tilted view.";
 
+/** What the bridge height of a street does, under its field. */
+export const roadBridgeNote =
+  "Raises every point between the two ends of the street. The ends stay, so the road slopes up from them.";
+
+/** The status line after a street was raised or put back on the ground. */
+export function streetRaised(points: number): string {
+  return points === 1 ? "1 point of the street changed height." : `${points} points of the street changed height.`;
+}
+
 /** The name of the point fields for a screen reader. */
 export const nodeDetailsLabel = "Point";
 
@@ -664,6 +675,8 @@ export const pageText = {
   nodeHeight: fieldLabels.nodeHeight,
   nodeHeightNote: nodeHeightNote,
   nodeDetails: nodeDetailsLabel,
+  roadBridge: fieldLabels.roadBridge,
+  roadBridgeNote: roadBridgeNote,
   roadLine: fieldLabels.roadLine,
   roadLineColour: fieldLabels.roadLineColour,
   reverse: buttons.reverse,

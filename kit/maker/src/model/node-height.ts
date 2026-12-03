@@ -3,6 +3,7 @@
 // roads that meet there raised, sloping to the height of their other end.
 // Height 0 is the ground, and is kept as no field at all.
 
+import { streetOf } from "./centre-line.js";
 import type { Document } from "./types.js";
 
 export type NodeHeightResult = { doc: Document } | { doc: Document; error: "bad-height" };
@@ -27,4 +28,45 @@ export function setNodeHeight(doc: Document, nodeId: string, height: number): No
     return height === 0 ? flat : { ...flat, elevation: height };
   });
   return { doc: { ...doc, nodes } };
+}
+
+export type StreetHeightResult =
+  | { doc: Document; points: number }
+  | { doc: Document; error: "bad-height" | "no-inner-points" };
+
+/**
+ * The points of the street of `roadId` that lie between its two ends: the
+ * points where two roads of the street meet, minus the ends of the street.
+ * A street that is a ring has no ends, so all its points are inner points.
+ */
+export function innerPointsOf(doc: Document, roadId: string): string[] {
+  const street = new Set(streetOf(doc, roadId));
+  const met = new Map<string, number>();
+  for (const road of doc.roads) {
+    if (!street.has(road.id)) continue;
+    for (const id of [road.fromNodeId, road.toNodeId]) met.set(id, (met.get(id) ?? 0) + 1);
+  }
+  return doc.nodes.filter((n) => (met.get(n.id) ?? 0) >= 2).map((n) => n.id);
+}
+
+/**
+ * Raises a whole street as a bridge: every point between the two ends of
+ * the street of `roadId` gets `height`, and the ends stay as they are, so
+ * the road slopes up from them. `points` is how many points changed. A
+ * street with no point between its ends gives `no-inner-points`.
+ */
+export function setStreetHeight(doc: Document, roadId: string, height: number): StreetHeightResult {
+  if (typeof height !== "number" || !Number.isFinite(height) || height < 0) return { doc, error: "bad-height" };
+  if (!doc.roads.some((r) => r.id === roadId)) return { doc, points: 0 };
+  const inner = innerPointsOf(doc, roadId);
+  if (inner.length === 0) return { doc, error: "no-inner-points" };
+  let next = doc;
+  let points = 0;
+  for (const id of inner) {
+    const result = setNodeHeight(next, id, height);
+    if ("error" in result || result.doc === next) continue;
+    next = result.doc;
+    points += 1;
+  }
+  return { doc: next, points };
 }
