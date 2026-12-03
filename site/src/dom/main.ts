@@ -1,7 +1,4 @@
 import type { Engine, ImageLookup } from "@kit/index.js";
-import groundSvg from "../../../apps/city-run/assets/city-ground.svg?raw";
-import { CITY_PICTURE } from "../../../apps/city-run/src/ground-art.js";
-import { loadGroundPicture } from "../../../apps/city-run/src/ground-picture.js";
 import { announceThrottled } from "../core/announce-throttle.js";
 import { createHeroEngine } from "../core/hero-engine.js";
 import { hintRules } from "../core/hero-zoom.js";
@@ -188,8 +185,6 @@ const reducedMotion = mediaMatches("(prefers-reduced-motion: reduce)");
 
 applyPalette(document.documentElement);
 wireButtons(document);
-// The City Run map's ground (land, beach, lawns) is a picture; the views are mounted once it is
-// decoded, so the first frame already shows the land. Without it they draw the streets alone.
-void loadGroundPicture(groundSvg, CITY_PICTURE).then((images) => {
-  startBlockTheRoad(document, startHero(document, reducedMotion, images));
-});
+// The City Run map carries its ground (land, beach, lawns) as shapes in the map file, so the
+// views are mounted at once and the first frame already shows the land.
+startBlockTheRoad(document, startHero(document, reducedMotion, {}));

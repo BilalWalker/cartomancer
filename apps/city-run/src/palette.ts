@@ -15,7 +15,7 @@ export interface Palette {
   colors: Record<string, string>;
   lineStyles: Record<string, PaletteLineStyle>;
   hud: Record<string, string>;
-  /** Colours of the ground picture (src/ground-art.ts). They never reach the map file. */
+  /** Colours of the town's ground shapes (src/town-ground.ts). */
   ground: Record<string, string>;
 }
 
@@ -32,7 +32,7 @@ export const palette: Palette = {
     "road.footpath": "#d6cbb0",
     "road.corridor": "#dcd3e6",
     roadOutline: "#7c7566",
-    // The map's ground is the sea; the land is the ground picture.
+    // The map's ground is the sea; the land is drawn on it as ground shapes.
     ground: "#86bbd3",
     "blockedArea.mountain": "#9b9484",
     "blockedArea.water": "#8fc1d6",

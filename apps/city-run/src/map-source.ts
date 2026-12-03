@@ -1,13 +1,11 @@
 // The files and numbers of one map, fetched only when that map is shown:
-// its map text, its ground picture when it has one, and the shore.
+// its map text and the shore.
 import { TOWN } from "./map-choice.js";
 import { PLANS } from "./maps/index.js";
 import { landOutlines } from "./maps/plan.js";
 
 export interface MapSource {
   mapText: string;
-  /** The ground picture, for a map that has one: its SVG text, its reference and its size in pixels. */
-  ground?: { svg: string; picture: { ref: string; widthPx: number; heightPx: number } };
   /** The shore the car cannot leave, as a closed outline. */
   land: readonly { x: number; y: number }[];
   /** The shores of further lands the car may also drive on. */
@@ -27,15 +25,10 @@ export async function loadMapSource(id: string): Promise<MapSource> {
   const plan = PLANS.find((p) => p.id === id);
   const mapText = MAP_TEXTS[id];
   if (id === TOWN.id || plan === undefined || mapText === undefined) {
-    const [map, ground, art] = await Promise.all([
-      import("../maps/city.map.json?raw"),
-      import("../assets/city-ground.svg?raw"),
-      import("./ground-art.js"),
-    ]);
+    const [map, land] = await Promise.all([import("../maps/city.map.json?raw"), import("./land.js")]);
     return {
       mapText: map.default,
-      ground: { svg: ground.default, picture: art.CITY_PICTURE },
-      land: art.landEdge(),
+      land: land.landEdge(),
     };
   }
   const [land, ...otherLands] = landOutlines(plan).slice(0, plan.builtLands ?? 1);

@@ -348,11 +348,7 @@ export function buildProps(seed: number): PropData[] {
   return [...parts, ...buildTrees(), ...shoreTrees()];
 }
 
-/** The reference and scale of the ground picture (drawn by src/ground-art.ts). */
-export const GROUND_PICTURE = { ref: "city-ground", scale: 0.5, opacity: 1 } as const;
-
 export const layout: CityLayout = {
-  backgroundPicture: { ...GROUND_PICTURE },
   nodes: NODES,
   roads: ROADS,
   places: PLACES,

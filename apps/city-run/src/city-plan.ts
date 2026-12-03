@@ -1,6 +1,6 @@
 // The grid plan of the town and the bend that turns it into curving streets.
 // Numbers and one pure function; no layout data, so every other module of
-// the town (the layout, the land, the ground picture) can import it.
+// the town (the layout, the land, the ground shapes) can import it.
 
 export const GRID_COLUMNS = 13;
 export const GRID_ROWS = 9;

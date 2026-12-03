@@ -1,9 +1,8 @@
 // The ground of the first town as ground areas: filled shapes the kit draws
-// exactly in every view. It shows what the ground picture showed (the land
-// with its beach, lawns, paved centre, parks, small car parks and
-// pavements), but a picture is drawn in strips in a tilted view, which
-// turned every slanted edge into steps; a shape has no such steps. Later
-// shapes lie on earlier ones. Pure and deterministic: the script writes the
+// exactly in every view: the land with its beach, lawns, paved centre,
+// parks, small car parks and pavements. (This was one picture once; the kit
+// draws a picture in strips in a tilted view, which turned every slanted
+// edge into steps.) Later shapes lie on earlier ones. Pure and deterministic: the script writes the
 // map file, a test compares with it.
 import type { GroundAreaData } from "@kit/index.js";
 

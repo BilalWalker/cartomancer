@@ -9,6 +9,5 @@ import { townGroundAreas } from "./town-ground.js";
 export function cityMapText(): string {
   // The ground is drawn as shapes, not as a picture: the kit draws a picture in
   // strips in a tilted view, which turns every slanted edge into steps.
-  const { backgroundPicture: _picture, ...rest } = layout;
-  return JSON.stringify(buildMap({ ...rest, groundAreas: townGroundAreas(layout, palette) }, palette), null, 2) + "\n";
+  return JSON.stringify(buildMap({ ...layout, groundAreas: townGroundAreas(layout, palette) }, palette), null, 2) + "\n";
 }

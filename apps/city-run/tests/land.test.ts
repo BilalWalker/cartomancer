@@ -1,72 +1,19 @@
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+// The land of the first town: its shore, beach, islands, pier and shore
+// trees, and the car being stopped at the shore.
 import { describe, expect, it } from "vitest";
 import { Engine } from "@kit/index.js";
-import { GROUND_PICTURE, WORLD_HEIGHT, WORLD_WIDTH, layout } from "../src/city-layout.js";
+import { WORLD_HEIGHT, WORLD_WIDTH, layout } from "../src/city-layout.js";
 import { pointInPolygon } from "../src/driving/blocked.js";
 import { driveStep, makeDriveWorld } from "../src/driving/world-step.js";
 import type { Car } from "../src/driving/car.js";
-import {
-  GROUND_REF,
-  GROUND_SCALE,
-  ISLANDS,
-  grassEdge,
-  groundArtSvg,
-  landEdge,
-  pier,
-  smoothClosedPath,
-} from "../src/ground-art.js";
-import { shoreTrees } from "../src/land.js";
+import { ISLANDS, grassEdge, landEdge, pier, shoreTrees } from "../src/land.js";
 import { NO_CONTROLS } from "../src/input/controls.js";
 import { buildMap } from "../src/map-builder.js";
 import { palette } from "../src/palette.js";
 
-const svgPath = fileURLToPath(new URL("../assets/city-ground.svg", import.meta.url));
-const svg = groundArtSvg(layout, palette);
-
-describe("assets/city-ground.svg", () => {
-  it("equals the generator output (run `npm run make-map` when it differs)", () => {
-    expect(readFileSync(svgPath, "utf8")).toBe(svg);
-  });
-
-  it("is one svg element the size of the world over the picture scale, with the world as view box", () => {
-    expect(svg.startsWith("<svg ")).toBe(true);
-    expect(svg.trimEnd().endsWith("</svg>")).toBe(true);
-    expect(svg.match(/<svg /g)?.length).toBe(1);
-    expect(svg).toContain(`width="${WORLD_WIDTH / GROUND_SCALE}" height="${WORLD_HEIGHT / GROUND_SCALE}"`);
-    expect(svg).toContain(`viewBox="0 0 ${WORLD_WIDTH} ${WORLD_HEIGHT}"`);
-  });
-
-  it("is self-contained: no script, no link, no text, no font and no outside reference", () => {
-    for (const banned of ["<script", "<a ", "href", "<text", "font", "<image", "url(", "<style", "<foreignObject"]) {
-      expect(svg.includes(banned)).toBe(false);
-    }
-    // The only address in it is the SVG namespace.
-    expect(svg.match(/https?:\/\//g)).toEqual(["http://"]);
-  });
-
-  it("uses only colours of the palette's ground list, and no number that is not finite", () => {
-    const allowed = new Set(Object.values(palette.ground));
-    for (const colour of svg.match(/#[0-9a-fA-F]{3,8}/g) ?? []) expect(allowed.has(colour)).toBe(true);
-    expect(/NaN|Infinity|undefined/.test(svg)).toBe(false);
-  });
-
-  it("is deterministic", () => {
-    expect(groundArtSvg(layout, palette)).toBe(svg);
-  });
-});
-
 describe("the land", () => {
   const land = landEdge();
   const grass = grassEdge();
-
-  it("is the map file's background picture", () => {
-    const map = buildMap(layout, palette);
-    expect(map.backgroundPicture).toEqual({ ref: GROUND_REF, scale: GROUND_SCALE, opacity: 1 });
-    expect(GROUND_PICTURE.ref).toBe(GROUND_REF);
-    const engine = new Engine();
-    expect("errors" in engine.loadMap(JSON.stringify(map))).toBe(false);
-  });
 
   it("holds every street, place, building and tree, with the beach outside the grass", () => {
     for (const n of layout.nodes) expect(pointInPolygon(n, grass)).toBe(true);
@@ -150,13 +97,6 @@ describe("the land", () => {
     expect(deck.to.y).toBeLessThan(WORLD_HEIGHT);
   });
 
-  it("draws a closed smooth path through every point it is given", () => {
-    const d = smoothClosedPath(land);
-    expect(d.startsWith(`M${land[0]!.x} ${land[0]!.y}`)).toBe(true);
-    expect(d.endsWith("Z")).toBe(true);
-    expect(d.match(/C/g)?.length).toBe(land.length);
-    for (const p of land) expect(d).toContain(`${p.x} ${p.y}`);
-  });
 });
 
 describe("driving at the shore", () => {

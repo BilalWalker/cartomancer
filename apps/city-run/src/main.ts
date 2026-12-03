@@ -1,10 +1,7 @@
 // Entry point. With frame-loop.ts, the only file that reads the real clock
-// and the browser globals; everything else gets them injected. The one
-// exception is ground-picture.ts, which uses the browser's Image and canvas
-// classes to decode the ground picture before the page starts.
+// and the browser globals; everything else gets them injected.
 import { Engine } from "@kit/index.js";
 
-import { loadGroundPicture } from "./ground-picture.js";
 import { MAP_CHOICES, mapFromQuery, searchWithMap } from "./map-choice.js";
 import { loadMapSource } from "./map-source.js";
 import { createPage } from "./page.js";
@@ -35,12 +32,11 @@ async function start(): Promise<void> {
   const mapId = mapFromQuery(window.location.search);
   bindMapChooser(mapId);
   const source = await loadMapSource(mapId);
-  const images = source.ground === undefined ? {} : await loadGroundPicture(source.ground.svg, source.ground.picture);
   const page = createPage({
     engine: new Engine({ distanceUnitLabel: DISTANCE_UNIT_LABEL }),
     cityText: source.mapText,
     seed,
-    images,
+    images: {},
     land: source.land,
     ...(source.otherLands === undefined ? {} : { otherLands: source.otherLands }),
     ...(source.blockDetail === undefined ? {} : { blockDetail: source.blockDetail }),
