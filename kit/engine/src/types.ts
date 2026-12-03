@@ -147,6 +147,14 @@ export interface EngineOptions {
   /** Default 10, measured along the remaining route. */
   arrivalRadius: number;
   /**
+   * Default 0: a turn costs nothing and the route is the shortest (or, with
+   * road speeds, the quickest). Above 0 each turn of 30 degrees or more adds
+   * this many world units to what the route finder adds up, and a turn of
+   * 135 degrees or more (back the way one came) twice as much, so of two
+   * ways about as long the one with fewer turns is taken.
+   */
+  turnCost?: number;
+  /**
    * Default none. A text of 1 to 8 characters (no control characters)
    * written after each distance in the guidance sentence, as in
    * "Turn right in 92 m".

@@ -33,6 +33,7 @@ export class Engine {
     rerouteMargin: 15,
     rerouteDelayMs: 1000,
     arrivalRadius: 10,
+    turnCost: 0,
   };
   /** The last position fed to the engine; the start of any new route. */
   private lastPosition: Position | undefined;
@@ -127,7 +128,7 @@ export class Engine {
     } else if (!this.lastPosition) {
       return badInput("position", "is not known yet, so feed a position before setting a destination");
     } else {
-      found = findRoute(this.map, this.lastPosition, destination);
+      found = findRoute(this.map, this.lastPosition, destination, { turnCost: this.options.turnCost });
     }
 
     this.progress = 0;
@@ -181,7 +182,7 @@ export class Engine {
       (roadId) => widths.get(roadId) ?? 0,
     );
     if (!decision.requestReroute) return;
-    const found = findRoute(map, position, this.destination);
+    const found = findRoute(map, position, this.destination, { turnCost: this.options.turnCost });
     this.progress = 0;
     this.rerouteCount += 1;
     if ("parts" in found) {
@@ -302,7 +303,7 @@ export class Engine {
   }
 }
 
-const OPTION_KEYS = ["searchWindow", "rerouteMargin", "rerouteDelayMs", "arrivalRadius"] as const;
+const OPTION_KEYS = ["searchWindow", "rerouteMargin", "rerouteDelayMs", "arrivalRadius", "turnCost"] as const;
 
 function isUnitLabel(value: unknown): value is string {
   if (typeof value !== "string") return false;

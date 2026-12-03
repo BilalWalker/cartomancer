@@ -185,7 +185,7 @@ const map: EngineMap | undefined = "map" in loaded ? loaded.map : undefined;
 
 ### `EngineOptions`
 
-Tuning values: `searchWindow` (default 100), `rerouteMargin` (default 15), `rerouteDelayMs` (default 1000) and `arrivalRadius` (default 10). The text option `distanceUnitLabel` (default none) is a text of 1 to 8 characters without control characters; `getGuidanceSentence()` writes it after each distance. A value that does not fit gives an `EngineError` with the field `distanceUnitLabel` from `configure`, and changes nothing. `new Engine(options)` takes the same partial options and throws that `EngineError` instead. `configure({ distanceUnitLabel: undefined })` leaves the label as it is; once set, it can be replaced but not cleared, except by making a new `Engine`.
+Tuning values: `searchWindow` (default 100), `rerouteMargin` (default 15), `rerouteDelayMs` (default 1000), `arrivalRadius` (default 10) and `turnCost` (default 0: a turn costs nothing; above 0 every turn of 30 degrees or more adds that many world units to what the route finder adds up, and a turn of 135 degrees or more twice as much, so of two ways about as long the one with fewer turns is taken). The text option `distanceUnitLabel` (default none) is a text of 1 to 8 characters without control characters; `getGuidanceSentence()` writes it after each distance. A value that does not fit gives an `EngineError` with the field `distanceUnitLabel` from `configure`, and changes nothing. `new Engine(options)` takes the same partial options and throws that `EngineError` instead. `configure({ distanceUnitLabel: undefined })` leaves the label as it is; once set, it can be replaced but not cleared, except by making a new `Engine`.
 
 ```ts
 engine.configure({ rerouteMargin: 20 });

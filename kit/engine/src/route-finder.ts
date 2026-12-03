@@ -11,7 +11,27 @@ const SAME_POINT_TOLERANCE = 1e-9;
  * Finds a route from a start point to a destination. Returns either a route or
  * a No_Way_Result, never both.
  */
-export function findRoute(map: EngineMap, start: Point, destination: Destination): Route | NoWayResult {
+export interface RouteOptions {
+  /** What a turn adds to the way, in world units; see `EngineOptions.turnCost`. Default 0. */
+  turnCost?: number;
+}
+
+/** A turn of at least this many degrees costs `turnCost`. */
+export const TURN_DEGREES = 30;
+
+/** A turn of at least this many degrees (back the way one came) costs twice `turnCost`. */
+export const TURN_BACK_DEGREES = 135;
+
+export function findRoute(
+  map: EngineMap,
+  start: Point,
+  destination: Destination,
+  routeOptions: RouteOptions = {},
+): Route | NoWayResult {
+  const turnCost =
+    typeof routeOptions.turnCost === "number" && Number.isFinite(routeOptions.turnCost) && routeOptions.turnCost > 0
+      ? routeOptions.turnCost
+      : 0;
   let target: Point;
   if ("placeId" in destination) {
     const place = map.places.find((candidate) => candidate.id === destination.placeId);
@@ -43,7 +63,7 @@ export function findRoute(map: EngineMap, start: Point, destination: Destination
 
   const startAt = locate(nodes, roadsById, from);
   const endAt = locate(nodes, roadsById, to);
-  const parts = shortestPath(map, nodes, roadsById, startAt, endAt, {});
+  const parts = shortestPath(map, nodes, roadsById, startAt, endAt, { turnCost });
   if (parts) {
     return { parts, lengthWorldUnits: sumLengths(parts), destination };
   }
@@ -75,6 +95,8 @@ interface SearchOptions {
   ignoreOneWay?: boolean;
   /** Allow blocked roads (used only to explain a failure). */
   allowBlocked?: boolean;
+  /** What a turn costs; 0 or absent for none. */
+  turnCost?: number;
 }
 
 /** Where a snapped point sits: exactly on a node, or inside a road. */
@@ -240,6 +262,8 @@ function shortestPath(
     else if (!oneWay(road)) partial(road.id, START, END, "backward", startAt.point, endAt.point);
   }
 
+  if ((options.turnCost ?? 0) > 0) return pathCountingTurns(adjacency, startNodeId, endNodeId, options.turnCost as number);
+
   const dist = new Map<string, number>([[startNodeId, 0]]);
   const via = new Map<string, { prev: string; edge: Edge }>();
   const done = new Set<string>();
@@ -277,6 +301,106 @@ function shortestPath(
       end: { x: step.edge.target.x, y: step.edge.target.y },
     });
     at = step.prev;
+  }
+  parts.reverse();
+  return parts;
+}
+
+/** How many times `turnCost` the turn from one stretch onto the next costs: 0, 1 or 2. */
+function turnWeight(from: Edge, to: Edge): number {
+  return turnWeightOf(
+    { x: from.target.x - from.from.x, y: from.target.y - from.from.y },
+    { x: to.target.x - to.from.x, y: to.target.y - to.from.y },
+  );
+}
+
+/**
+ * How many times the turn cost a change of direction costs: 0 under
+ * `TURN_DEGREES`, 2 from `TURN_BACK_DEGREES` on, 1 between. `before` and
+ * `after` are the directions of travel, of any length; a direction of no
+ * length costs nothing.
+ */
+export function turnWeightOf(before: Point, after: Point): number {
+  const ax = before.x;
+  const ay = before.y;
+  const bx = after.x;
+  const by = after.y;
+  const la = Math.hypot(ax, ay);
+  const lb = Math.hypot(bx, by);
+  if (!(la > 0) || !(lb > 0)) return 0;
+  const cos = Math.min(1, Math.max(-1, (ax * bx + ay * by) / (la * lb)));
+  const degrees = (Math.acos(cos) * 180) / Math.PI;
+  return degrees >= TURN_BACK_DEGREES ? 2 : degrees >= TURN_DEGREES ? 1 : 0;
+}
+
+/**
+ * The same search with a cost for turns. What a turn costs depends on the
+ * stretch one arrives on, so the search walks from stretch to stretch
+ * instead of from node to node: each state is a stretch just driven.
+ */
+function pathCountingTurns(
+  adjacency: Map<string, Edge[]>,
+  startNodeId: string,
+  endNodeId: string,
+  turnCost: number,
+): RoutePart[] | undefined {
+  const edges: Edge[] = [];
+  const dist: number[] = [];
+  const before: number[] = [];
+  const indexOf = new Map<Edge, number>();
+  const idOf = (edge: Edge): number => {
+    let index = indexOf.get(edge);
+    if (index === undefined) {
+      index = edges.length;
+      edges.push(edge);
+      dist.push(Infinity);
+      before.push(-1);
+      indexOf.set(edge, index);
+    }
+    return index;
+  };
+  const done = new Set<number>();
+  const heap = new MinHeap();
+  let seq = 0;
+  for (const edge of adjacency.get(startNodeId) ?? []) {
+    const id = idOf(edge);
+    if (edge.cost < (dist[id] as number)) {
+      dist[id] = edge.cost;
+      heap.push({ dist: edge.cost, seq: seq++, node: String(id) });
+    }
+  }
+  let last = -1;
+  while (heap.size > 0) {
+    const current = heap.pop() as HeapItem;
+    const id = Number(current.node);
+    if (done.has(id)) continue;
+    done.add(id);
+    const edge = edges[id] as Edge;
+    if (edge.to === endNodeId) {
+      last = id;
+      break;
+    }
+    for (const next of adjacency.get(edge.to) ?? []) {
+      const nextId = idOf(next);
+      if (done.has(nextId)) continue;
+      const candidate = current.dist + next.cost + turnWeight(edge, next) * turnCost;
+      if (candidate < (dist[nextId] as number)) {
+        dist[nextId] = candidate;
+        before[nextId] = id;
+        heap.push({ dist: candidate, seq: seq++, node: String(nextId) });
+      }
+    }
+  }
+  if (last < 0) return undefined;
+  const parts: RoutePart[] = [];
+  for (let id = last; id >= 0; id = before[id] as number) {
+    const edge = edges[id] as Edge;
+    parts.push({
+      roadId: edge.roadId,
+      direction: edge.direction,
+      start: { x: edge.from.x, y: edge.from.y },
+      end: { x: edge.target.x, y: edge.target.y },
+    });
   }
   parts.reverse();
   return parts;
