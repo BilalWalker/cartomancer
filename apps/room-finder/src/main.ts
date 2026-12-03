@@ -18,6 +18,8 @@ import { PICTURE_HEIGHT_PX, PICTURE_WIDTH_PX } from "./map/clinic-layout.js";
 import { renderKindLegend } from "./kind-legend.js";
 import type { LegendDocument, LegendNode } from "./kind-legend.js";
 import { decodePicture } from "./picture.js";
+import { wirePlanHover } from "./plan-hover.js";
+import type { HoverCanvas } from "./plan-hover.js";
 import { clearPageError, describeMapCanvas, fillShell, showPageError } from "./page-shell.js";
 import "./styles.css";
 import { installTestProbe } from "./test-probe.js";
@@ -115,7 +117,18 @@ if (typeof document !== "undefined") {
         clear: () => clearPageError(document),
         watchResize: (callback) => new ResizeObserver(() => callback()).observe(container),
         nextFrame: (callback) => void window.requestAnimationFrame(() => callback()),
-      }).then(() => describeMapCanvas(document));
+      }).then((floorView) => {
+        describeMapCanvas(document);
+        const hover = document.getElementById("plan-hover");
+        if (hover) {
+          wirePlanHover({
+            canvas: canvas as unknown as HoverCanvas,
+            line: hover,
+            rooms: game.getRooms(),
+            placeAt: floorView.placeAt,
+          });
+        }
+      });
     }
     installTestProbe(
       window as unknown as { __roomFinder?: unknown },

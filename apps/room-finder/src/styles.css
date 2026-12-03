@@ -323,6 +323,14 @@ label {
   background: var(--page-panel);
 }
 
+/* The name of the Room under the mouse. The line keeps its height when it is
+   empty, so the legend under it does not jump. */
+#plan-hover {
+  min-height: 1.5em;
+  margin: 2px 0 0;
+  font-size: 0.875rem;
+}
+
 /* The legend is compact: one wrapping row of swatch and name pairs. */
 #kind-legend {
   margin-top: 4px;
@@ -406,8 +414,9 @@ label {
     min-height: 48px;
   }
 
-  /* The line is about the keyboard; a touch screen has no use for it. */
-  #list-keys-help {
+  /* These lines are about the keyboard and the mouse; a touch screen has no use for them. */
+  #list-keys-help,
+  #plan-hover {
     display: none;
   }
 }

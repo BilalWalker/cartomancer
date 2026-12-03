@@ -87,6 +87,7 @@ const everyLine: string[] = [
   voice.viewNotice("m"),
   voice.helpText(),
   voice.mapName(),
+  voice.hoverLine("A", "Exam room"),
   voice.mapAlternative(),
   voice.regionLabel("choosers"),
   voice.regionLabel("steps"),

@@ -327,6 +327,11 @@ export function closedPassageLabel(): string {
   return "Closed passage";
 }
 
+/** The line under the plan while the mouse is over a Room. */
+export function hoverLine(name: string, kind: string): string {
+  return `${name} (${kind}). Click to pick it.`;
+}
+
 // Map, regions and clearing.
 
 /** The accessible name of the floor plan canvas. */
@@ -419,6 +424,7 @@ export const VOICE_PHRASES: readonly string[] = [
   "Pick where you are and where you want to go",
   "on the plan, pan it.",
   "Clinic floor plan",
+  "Click to pick it.",
   "The same route is written out in the step list.",
   "Choose rooms",
   "Steps to follow",

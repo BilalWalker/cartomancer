@@ -71,6 +71,11 @@ export interface FloorView {
   handle: FullMapHandle | undefined;
   /** True when the floor plan picture was decoded. */
   pictureLoaded: boolean;
+  /**
+   * The id of the Room under a point of the canvas, in CSS pixels, or
+   * undefined over bare floor or when there is no view. Nothing is selected.
+   */
+  placeAt(x: number, y: number): string | undefined;
 }
 
 function messageOf(result: unknown): string | undefined {
@@ -107,6 +112,7 @@ export async function mountFloorView(deps: FloorViewDeps): Promise<FloorView> {
     if (!pictureLoaded) deps.show(pictureMissing());
   };
 
+  let probing = false;
   const result = mount(deps.canvas, deps.engine, {
     playerMarker: "arrow",
     minZoom: FLOOR_MIN_ZOOM,
@@ -120,12 +126,16 @@ export async function mountFloorView(deps: FloorViewDeps): Promise<FloorView> {
     },
     liveRegion: deps.liveRegion,
     images,
-    onSelect: deps.onSelect ?? (() => {}),
+    onSelect: (selection) => {
+      // `placeAt` asks the kit what a click would hit; that answer is not a choice.
+      if (probing) return;
+      deps.onSelect?.(selection);
+    },
   });
   const mountMessage = messageOf(result);
   if (mountMessage !== undefined) {
     deps.show(viewError(mountMessage));
-    return { handle: undefined, pictureLoaded };
+    return { handle: undefined, pictureLoaded, placeAt: () => undefined };
   }
   const handle = result as FullMapHandle;
 
@@ -157,5 +167,18 @@ export async function mountFloorView(deps: FloorViewDeps): Promise<FloorView> {
     }
     fitWhole(FIT_RETRY_FRAMES, false);
   });
-  return { handle, pictureLoaded };
+  // The kit's handle has no hit test of its own. Its `select` answers with
+  // what a click at the point would choose and hands that to `onSelect`; the
+  // flag keeps that hand-over from reaching the page.
+  const placeAt = (x: number, y: number): string | undefined => {
+    probing = true;
+    try {
+      const answer = handle.select({ x, y });
+      if (isViewError(answer)) return undefined;
+      return answer.selection.kind === "place" ? answer.selection.placeId : undefined;
+    } finally {
+      probing = false;
+    }
+  };
+  return { handle, pictureLoaded, placeAt };
 }
