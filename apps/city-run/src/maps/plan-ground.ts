@@ -11,6 +11,9 @@ import type { BuiltMap } from "./build-plan.js";
 import { distance, pointInPolygon, ribbon, round1, smooth, type Point2 } from "./curve.js";
 import { blobOutline, type Blob } from "./plan.js";
 
+/** How far a piece of pavement, verge or casing reaches past each end of its stretch of road. */
+const PIECE_OVERLAP = 2.5;
+
 /** A road at least this wide gets a casing where the palette has a casing colour. */
 const HIGHWAY_WIDTH = 14;
 
@@ -205,32 +208,32 @@ export function planGroundAreas(built: BuiltMap): GroundAreaData[] {
     add(`sea-bridge-${bridge.id}-shadow`, c.bridgeShadow, ribbon(bridge.span.map((p) => ({ x: p.x + far * 0.6, y: p.y + far })), bridge.width + 4));
   });
   // Pavements in built-up areas, a verge under every other road; then the highway casing.
+  // Each stretch of road gets its own four-cornered piece, a little longer than the stretch so
+  // that neighbours overlap at a bend. Many small simple shapes are much cheaper to draw every
+  // frame than one long winding strip, and the kit skips those out of view.
   const inTown = (p: Point2): boolean => plan.districts.some((d) => Math.hypot(p.x - d.x, p.y - d.y) <= d.r);
-  built.net.chains.forEach((chain, i) => {
-    const extra = chain.kind === "footpath" ? 2 : 7;
-    let run: Point2[] = [];
-    let runPaved: boolean | undefined;
-    let runs = 0;
-    const flush = (): void => {
-      if (run.length >= 2) add(`verge-${i}-${runs}`, runPaved === true ? c.sidewalk : c.verge, ribbon(run, chain.width + extra));
-      runs += 1;
-    };
-    for (let k = 1; k < chain.points.length; k += 1) {
-      const a = chain.points[k - 1] as Point2;
-      const b = chain.points[k] as Point2;
-      const paved = chain.frontage && inTown({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
-      if (runPaved !== undefined && paved !== runPaved) {
-        flush();
-        run = [];
+  const pieceUnder = (a: Point2, b: Point2, width: number): Point2[] => {
+    const length = distance(a, b);
+    const degrees = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
+    return slab(a, degrees, -PIECE_OVERLAP, length + PIECE_OVERLAP, width);
+  };
+  // All verges first, then all pavements, so each colour is one run of shapes.
+  for (const paved of [false, true]) {
+    built.net.chains.forEach((chain, i) => {
+      const extra = chain.kind === "footpath" ? 2 : 7;
+      for (let k = 1; k < chain.points.length; k += 1) {
+        const a = chain.points[k - 1] as Point2;
+        const b = chain.points[k] as Point2;
+        if ((chain.frontage && inTown({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })) !== paved) continue;
+        add(`verge-${i}-${k}`, paved ? c.sidewalk : c.verge, pieceUnder(a, b, chain.width + extra));
       }
-      if (run.length === 0) run.push(a);
-      run.push(b);
-      runPaved = paved;
-    }
-    flush();
-  });
+    });
+  }
   built.net.chains.forEach((chain, i) => {
-    if (chain.width >= HIGHWAY_WIDTH && chain.points.length >= 2) add(`casing-${i}`, c.casing, ribbon(chain.points, chain.width + 7));
+    if (chain.width < HIGHWAY_WIDTH) return;
+    for (let k = 1; k < chain.points.length; k += 1) {
+      add(`casing-${i}-${k}`, c.casing, pieceUnder(chain.points[k - 1] as Point2, chain.points[k] as Point2, chain.width + 7));
+    }
   });
   // Street trees: a small round crown at the kerb.
   built.streetTrees.forEach((tree, i) => {
