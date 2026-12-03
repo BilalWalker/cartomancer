@@ -111,9 +111,18 @@ test("a Room pressed with the keyboard keeps the focus", async ({ page }) => {
   expect(await focusedRoom()).toBe(start.id);
   expect(await focusedList()).toBe("chooser-start-list");
 
-  // The next Tab goes on from the pressed Room, not from the top of the page.
-  await page.keyboard.press("Tab");
+  // The arrow keys move inside the list, from the pressed Room.
+  await page.keyboard.press("ArrowDown");
   expect(await focusedList()).toBe("chooser-start-list");
+  expect(await focusedRoom()).toBe(all[3]!.id);
+
+  // The list is one Tab stop: the next Tab goes on from the pressed Room to
+  // the control after the list, not back to the top of the page.
+  await page.keyboard.press("Tab");
+  expect(await page.evaluate(() => document.activeElement?.id ?? "")).toBe("chooser-destination-input");
+  await page.keyboard.press("Shift+Tab");
+  expect(await focusedList()).toBe("chooser-start-list");
+  expect(await focusedRoom()).toBe(all[3]!.id);
   expect(problems.pageErrors).toEqual([]);
   expect(problems.consoleErrors).toEqual([]);
 });

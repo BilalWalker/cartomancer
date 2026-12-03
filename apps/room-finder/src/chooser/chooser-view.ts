@@ -4,7 +4,7 @@
 // Each instance keeps its own query and its own last valid choice.
 import type { PlaceData } from "@kit/index.js";
 
-import { chooserHelp, chooserLabel, kindLabel, matchCount, noMatch } from "../voice.js";
+import { chooserHelp, chooserLabel, chooserListLabel, kindLabel, matchCount, noMatch } from "../voice.js";
 import type { ChooserKind } from "../voice.js";
 import { filterRooms } from "./chooser.js";
 
@@ -93,6 +93,7 @@ export function createChooserView(options: ChooserViewOptions): ChooserView {
 
   const list = doc.createElement("ul");
   list.id = `${prefix}-list`;
+  list.setAttribute("aria-label", chooserListLabel(kind));
 
   container.append(label, help, input, message, list);
 
@@ -110,9 +111,47 @@ export function createChooserView(options: ChooserViewOptions): ChooserView {
     button.setAttribute("data-room-id", room.id);
     button.setAttribute("aria-pressed", room.id === chosen ? "true" : "false");
     button.addEventListener("click", () => choose(room.id, true));
+    button.addEventListener("keydown", (event) => moveInList(room.id, event));
     item.append(button);
     shown.push({ id: room.id, button });
     return item;
+  }
+
+  /**
+   * The list is one stop of the Tab key: only one row takes the Tab (the
+   * chosen Room when it is listed, else the first row) and the arrow keys,
+   * Home and End move between the rows. Without this a keyboard visitor had
+   * to press Tab through every Room of both lists to reach the controls
+   * under them.
+   */
+  let tabStop: string | undefined;
+
+  function setTabStop(roomId: string | undefined): void {
+    const listed = shown.some((entry) => entry.id === roomId);
+    tabStop = listed ? roomId : shown.some((entry) => entry.id === chosen) ? chosen : shown[0]?.id;
+    for (const { id, button } of shown) button.setAttribute("tabindex", id === tabStop ? "0" : "-1");
+  }
+
+  function moveInList(fromId: string, event: ChooserEvent | undefined): void {
+    const index = shown.findIndex((entry) => entry.id === fromId);
+    if (index < 0 || event?.key === undefined) return;
+    const last = shown.length - 1;
+    const next =
+      event.key === "ArrowDown"
+        ? Math.min(last, index + 1)
+        : event.key === "ArrowUp"
+          ? Math.max(0, index - 1)
+          : event.key === "Home"
+            ? 0
+            : event.key === "End"
+              ? last
+              : undefined;
+    if (next === undefined) return;
+    event.preventDefault?.();
+    const target = shown[next]!;
+    setTabStop(target.id);
+    target.button.focus?.();
+    keepInView(target.button);
   }
 
   /**
@@ -124,10 +163,12 @@ export function createChooserView(options: ChooserViewOptions): ChooserView {
     const same = matches.length === shown.length && matches.every((room, index) => shown[index]?.id === room.id);
     if (same) {
       for (const { id, button } of shown) button.setAttribute("aria-pressed", id === chosen ? "true" : "false");
+      setTabStop(shown.some((entry) => entry.id === chosen) ? chosen : tabStop);
       return;
     }
     shown = [];
     list.replaceChildren(...matches.map(optionFor));
+    setTabStop(chosen);
   }
 
   /** The visitor picked a Room, from the list or with Enter in the search field. */

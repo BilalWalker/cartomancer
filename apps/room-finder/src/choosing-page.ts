@@ -12,7 +12,7 @@ import type {
 } from "./chooser/chooser-view.js";
 import type { ChoiceOutcome, Game } from "./game.js";
 import type { GuidanceDisplay } from "./guidance-page.js";
-import { arrivedNext, clearRouteLabel, pickAnotherLabel, stepsReplaced } from "./voice.js";
+import { arrivedNext, clearRouteLabel, listKeysHelp, pickAnotherLabel, stepsReplaced } from "./voice.js";
 
 export interface ChoosingPageOptions {
   doc: ChooserDocument;
@@ -103,6 +103,10 @@ export function wireChoosing(options: ChoosingPageOptions): ChoosingPage {
     doc.getElementById?.("chooser-destination-input")?.focus?.();
   });
   clearBox.append(clearButton);
+  const keysHelp = doc.createElement("p");
+  keysHelp.id = "list-keys-help";
+  keysHelp.textContent = listKeysHelp();
+  clearBox.append(keysHelp);
   // It sits right under the arrival line; without a place for it, it is not shown.
   options.arrivalActions?.append(pickAnother);
   choosers.append(startBox, destinationBox, clearBox);

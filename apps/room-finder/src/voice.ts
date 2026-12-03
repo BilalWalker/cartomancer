@@ -71,6 +71,16 @@ export function chooserHelp(which: ChooserKind): string {
     : "Type to narrow the list, then pick the room you are looking for.";
 }
 
+/** The accessible name of the list of Rooms of a Chooser. */
+export function chooserListLabel(which: ChooserKind): string {
+  return which === "start" ? "Rooms to start from" : "Rooms to go to";
+}
+
+/** Said once under the Choosers: how the keyboard moves in a list. */
+export function listKeysHelp(): string {
+  return "In a list, the arrow keys move between rooms and Enter picks one. Tab leaves the list.";
+}
+
 export function noMatch(): string {
   return "No room matches that text. The earlier choice stands.";
 }
@@ -358,6 +368,9 @@ export const VOICE_PHRASES: readonly string[] = [
   "Type to narrow the list, then pick the room you are standing in",
   "Type to narrow the list, then pick the room you are looking for.",
   "No room matches that text.",
+  "Rooms to start from",
+  "Rooms to go to",
+  "In a list, the arrow keys move between rooms",
   "1 room matches.",
   " rooms match.",
   "No walk needed.",

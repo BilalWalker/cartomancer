@@ -221,6 +221,12 @@ label {
   grid-column: 1 / -1;
 }
 
+#list-keys-help {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  color: var(--page-text-muted);
+}
+
 #pick-another {
   margin: 0 0 8px;
 }
@@ -398,5 +404,10 @@ label {
 
   #example-routes a {
     min-height: 48px;
+  }
+
+  /* The line is about the keyboard; a touch screen has no use for it. */
+  #list-keys-help {
+    display: none;
   }
 }
