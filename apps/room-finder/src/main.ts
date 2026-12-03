@@ -26,6 +26,12 @@ if (typeof document !== "undefined") {
   applyTheme(document.documentElement);
   applyKindFills(document.documentElement);
   fillShell(document);
+  // The page icon is a file in public/, linked here because the shell page holds no <link>.
+  const icon = document.createElement("link");
+  icon.rel = "icon";
+  icon.type = "image/svg+xml";
+  icon.href = "./favicon.svg";
+  document.head.append(icon);
   const legend = document.getElementById("kind-legend");
   if (legend) renderKindLegend(document as unknown as LegendDocument, legend as unknown as LegendNode);
   const game = new Game({ mapText: clinicText });

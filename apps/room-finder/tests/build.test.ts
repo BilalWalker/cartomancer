@@ -47,6 +47,14 @@ describe("static build", () => {
     }
   });
 
+  it("copies the page icon beside index.html and links it by a relative path", () => {
+    const icon = files.find((file) => file === join(outDir, "favicon.svg"));
+    expect(icon).toBeDefined();
+    expect(readFileSync(icon ?? "", "utf8").startsWith("<svg")).toBe(true);
+    const code = files.filter((file) => file.endsWith(".js")).map((file) => readFileSync(file, "utf8")).join("\n");
+    expect(code).toContain("./favicon.svg");
+  });
+
   it("writes the floor plan picture as a file in the output", () => {
     const pictures = files.filter((file) => /clinic-floor-plan.*\.svg$/.test(file));
     expect(pictures.length).toBe(1);
