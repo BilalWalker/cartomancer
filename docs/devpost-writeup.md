@@ -22,7 +22,7 @@ Everything is static files. There is no server, no account, no real-world map da
 
 The category asks for two distinct applications from one foundation. Ours are deliberately far apart:
 
-- City Run (`apps/city-run`) is a driving game. You drive a car through a town; the game gives you places to reach, shows the way, and finds a new way when you turn off it or when a road is closed. It has four maps: an island town, a harbour city with a highway and a marina, a valley with a river and bridges, and two shores joined by a long raised bridge.
+- City Run (`apps/city-run`) is a driving game. You drive a car through a town; the game gives you places to reach, shows the way, and finds a new way when you turn off it or when a road is closed. It has four maps: an island town, a harbour city with a highway and a marina, a valley with a river and bridges, and two shores joined by a long raised bridge, with an interchange where one highway passes over the other. Every street has a name, and a route takes the highway when that is quicker.
 - Room Finder (`apps/room-finder`) is an indoor guide. You pick where you are and which room you want in a clinic, and it draws the way on the floor plan and lists the steps in metres. It works with a keyboard alone, at phone width, and meets WCAG AA contrast.
 
 They share the engine and nothing else. The engine has no word for car, mission, clinic or room; a test scans its sources for those words. What one application needed and the engine lacked went into the engine for both.
@@ -33,7 +33,7 @@ They share the engine and nothing else. The engine has no word for car, mission,
 
 The project was built spec first. `.kiro/specs/` holds eight specs, each with requirements, a design and a task list: `engine-core`, `map-views`, `kit-kiro-folder`, `city-run`, `room-finder`, `city-buildings`, `map-maker`, `landing-page`.
 
-The requirements are written as numbered acceptance rules, and the designs turn them into numbered correctness properties ("a drag keeps the grabbed ground point under the pointer", "no route is better than a wrong route"). Kiro then wrote each property as a property test with generated inputs, next to the code. That is why the engine alone has 1450 tests, and why a change in one corner that breaks a promise somewhere else shows up at once. For a map engine this mattered more than anything else: most of its faults are corner cases of geometry that nobody thinks of by hand.
+The requirements are written as numbered acceptance rules, and the designs turn them into numbered correctness properties ("a drag keeps the grabbed ground point under the pointer", "no route is better than a wrong route"). Kiro then wrote each property as a property test with generated inputs, next to the code. That is why the engine alone has more than 1500 tests (most of them from the specs, the rest added with the later work), and why a change in one corner that breaks a promise somewhere else shows up at once. For a map engine this mattered more than anything else: most of its faults are corner cases of geometry that nobody thinks of by hand.
 
 Compared with plain chat, the spec gave us three things: the order of work (engine before views before applications), a place where a decision is written down once, and task lists small enough that each task ended in a commit that built and passed.
 
@@ -61,7 +61,7 @@ We want to be exact about this.
 
 Built with Kiro, from the specs above: the engine core and its three views, the kit's `.kiro` folder, City Run with its first town, Room Finder, the raised buildings of the tilted view, the map maker up to its first complete version (roads, places, blocked areas, blocks, Try it, problems list, autosave, help), and the hero of the landing page with its build.
 
-Then the Kiro credits of the team were used up. The work after that point was done outside Kiro, by hand with another coding assistant, on top of Kiro's code and inside the same rules and tests: the three newer City Run maps and the plan system that builds them, ground shapes, raised roads and bridges, place icons and road centre lines in the engine, the orbit camera, the speed work on the tilted view, and the later tools of the maker (curved roads, filling streets with buildings, ground shapes, landmarks, block colours, bridges). The commit history shows which is which by date.
+Then the Kiro credits of the team were used up. The work after that point was done outside Kiro, by hand with another coding assistant, on top of Kiro's code and inside the same rules and tests: the three newer City Run maps and the plan system that builds them, ground shapes, raised roads and bridges, place icons and road centre lines in the engine, the orbit camera, the speed work on the tilted view, street names, walls lit by the sun and pitched roofs, flyovers, road speeds and a cost for turns in the route finder, the glide and eased zoom of the full map, the later tools of the maker (curved roads, filling streets with buildings, ground shapes, landmarks, block colours, bridges, street names and speeds), and the lower parts of the landing page. The commit history shows which is which by date.
 
 [fill in: the team's own words on what worked best with Kiro and what they would do differently]
 

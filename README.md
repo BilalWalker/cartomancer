@@ -8,10 +8,10 @@ Everything is static files. No server, no account, no real-world map data, no AI
 
 | Folder | What it is |
 | --- | --- |
-| `kit/engine/` | The engine. Loads a map file, finds routes, follows a moving player, reroutes, gives guidance as data and as plain words, and draws three views on a canvas: a minimap, a full map and a tilted view with raised buildings. |
-| `kit/maker/` | The map maker. Draw roads (straight or curved), places, blocked areas, ground shapes, blocks and ready-made landmarks; fill streets with buildings; try the map with a route; save a map file. |
+| `kit/engine/` | The engine. Loads a map file, finds the quickest way (roads may have a speed, turns may cost), follows a moving player, reroutes, gives guidance as data and as plain words, and draws three views on a canvas: a minimap, a full map and a tilted view with buildings lit by the sun, pitched roofs, raised bridges and flyovers, and street names written along the streets. The full map glides after a drag and eases its zoom. |
+| `kit/maker/` | The map maker. Draw roads (straight or curved), places, blocked areas, ground shapes, blocks and ready-made landmarks; fill streets with buildings in five styles; give a street a name, a speed, a centre line or a bridge height; try the map with a route; save a map file. |
 | `kit/demo/` | The smallest page that uses the engine. |
-| `apps/city-run/` | City Run: a driving game on four maps (an island town, a harbour city, a valley, twin shores with bridges). |
+| `apps/city-run/` | City Run: a driving game on four maps (an island town, a harbour city with a coast highway, a valley with villages, twin shores with a long bridge and an interchange where one highway passes over another). |
 | `apps/room-finder/` | Room Finder: a guide through a clinic floor plan, with step-by-step directions. |
 | `site/` | The landing page, and the build that puts the page and the three tools into one folder. |
 | `.kiro/` | Specs, steering files and hooks used to build the project. `kit/.kiro/` holds the steering files, hooks and spec template for building a new application on the kit. |
@@ -68,11 +68,11 @@ npm run test:e2e    # browser checks (needs `npx playwright install chromium` on
 
 | Folder | Unit and property tests | Browser checks |
 | --- | --- | --- |
-| `kit/engine` | 1450 | none (the engine runs in Node) |
-| `kit/maker` | 636 | 46 |
-| `apps/city-run` | 551 | 27 |
+| `kit/engine` | 1522 | none (the engine runs in Node) |
+| `kit/maker` | 650 | 47 |
+| `apps/city-run` | 575 | 27 |
 | `apps/room-finder` | 307 | 54 |
-| `site` | 238 | 51 |
+| `site` | 246 | 51 |
 
 Two property tests of the engine are known to fail now and then (about one run in six, and one in 25): `full-map-tilted-properties` Property 12 and `input-drag-from` Property 25. Both ask that the ground under the pointer stays under it while the pan limit, which keeps part of the map in view, moves the camera. They are left as they are until that is decided.
 
@@ -88,7 +88,7 @@ This writes `dist-site/`: the landing page at the root and the tools under `city
 
 ## The map file
 
-One JSON file holds a map: nodes, roads, places, blocked areas, props (buildings and blocks), optional ground shapes and an optional style. `kit/engine/docs/map-file-format.md` lists every field. A file that does not fit the format is refused with a plain message that names the problem; a map is never half loaded.
+One JSON file holds a map: nodes, roads, places, blocked areas, props (buildings and blocks), optional ground shapes and an optional style. `kit/engine/docs/map-file-format.md` lists every field. Beyond the basics a node may stand above the ground (`elevation`, for bridges), a road may have a `name`, a `speed` and a `centerLine`, a place an `icon`, and a building its own colours. A file that does not fit the format is refused with a plain message that names the problem; a map is never half loaded.
 
 ## Licence
 

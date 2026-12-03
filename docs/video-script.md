@@ -16,7 +16,7 @@ Say: "City Run is a driving game built on the kit. The engine finds the way, fol
 
 Screen: open the map, choose "Twin Shores" in the Area list, turn and tilt the camera over the long bridge.
 
-Say: "Four maps, all drawn for this project. Roads can rise, so bridges are real bridges."
+Say: "Four maps, all drawn for this project. Every street has a name. Roads can rise, so bridges are real bridges, and here one highway passes over another."
 
 ## 3. Second application: Room Finder (1:00 to 1:30)
 
@@ -28,13 +28,13 @@ Say: "Room Finder is the opposite kind of thing: an indoor guide for a clinic. S
 
 Screen: open the maker. Draw one curved road and one straight road that cross. Press "Fill streets with buildings". Choose "Landmark: park with a pond" in the Block tool and drop it. Press "Tilted" in Try it and click a destination.
 
-Say: "The maker draws the map file the engine reads. Curved roads, buildings along the streets, ground, landmarks. Try it routes on what I just drew. Save gives one JSON file."
+Say: "The maker draws the map file the engine reads. Curved roads, buildings along the streets, ground, landmarks, street names. Try it routes on what I just drew. Save gives one JSON file."
 
 ## 5. How Kiro built it (2:10 to 2:50)
 
 Screen: the repository in the editor. Open `.kiro/specs/engine-core/requirements.md`, then `design.md` at the correctness properties, then one property test.
 
-Say: "We built it spec first. Requirements became numbered properties, and Kiro wrote each property as a test with generated inputs. The engine alone has fourteen hundred and fifty tests."
+Say: "We built it spec first. Requirements became numbered properties, and Kiro wrote each property as a test with generated inputs. The engine alone has more than fifteen hundred tests."
 
 Screen: `kit/.kiro/steering/` and `kit/.kiro/templates/new-application/`.
 
