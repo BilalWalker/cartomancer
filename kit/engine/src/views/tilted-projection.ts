@@ -162,7 +162,39 @@ interface Lens {
   zoom: number;
 }
 
+/** The last lens made and what it was made from: a view asks for the same lens for every point of a frame. */
+let lastLens: Lens | undefined;
+const lastLensFrom = { zoom: NaN, viewportWidth: NaN, viewportHeight: NaN, tilt: NaN, focal: NaN as number | undefined };
+
 function makeLens(
+  camera: Camera,
+  tiltAngleDegrees: number,
+  focalDistancePx: number | undefined,
+): Lens | ViewError {
+  if (
+    lastLens !== undefined &&
+    camera.zoom === lastLensFrom.zoom &&
+    camera.viewportWidth === lastLensFrom.viewportWidth &&
+    camera.viewportHeight === lastLensFrom.viewportHeight &&
+    tiltAngleDegrees === lastLensFrom.tilt &&
+    focalDistancePx === lastLensFrom.focal &&
+    validateCamera(camera) === undefined
+  ) {
+    return lastLens;
+  }
+  const made = computeLens(camera, tiltAngleDegrees, focalDistancePx);
+  if (!isViewError(made)) {
+    lastLens = made;
+    lastLensFrom.zoom = camera.zoom;
+    lastLensFrom.viewportWidth = camera.viewportWidth;
+    lastLensFrom.viewportHeight = camera.viewportHeight;
+    lastLensFrom.tilt = tiltAngleDegrees;
+    lastLensFrom.focal = focalDistancePx;
+  }
+  return made;
+}
+
+function computeLens(
   camera: Camera,
   tiltAngleDegrees: number,
   focalDistancePx: number | undefined,

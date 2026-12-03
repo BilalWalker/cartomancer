@@ -52,8 +52,38 @@ function isFiniteNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
 }
 
+/**
+ * The camera that last passed `validateCamera`, field by field. A view checks
+ * the same camera for every point it projects, thousands of times a frame, so
+ * a camera equal to the last good one is passed without checking it again.
+ */
+const lastGood = { centerX: NaN, centerY: NaN, rotationDegrees: NaN, zoom: NaN, viewportWidth: NaN, viewportHeight: NaN };
+
 /** Returns a ViewError for the first unusable field of the camera, or undefined. */
 export function validateCamera(camera: Camera): ViewError | undefined {
+  if (
+    camera.centerX === lastGood.centerX &&
+    camera.centerY === lastGood.centerY &&
+    camera.rotationDegrees === lastGood.rotationDegrees &&
+    camera.zoom === lastGood.zoom &&
+    camera.viewportWidth === lastGood.viewportWidth &&
+    camera.viewportHeight === lastGood.viewportHeight
+  ) {
+    return undefined;
+  }
+  const error = checkCamera(camera);
+  if (error === undefined) {
+    lastGood.centerX = camera.centerX;
+    lastGood.centerY = camera.centerY;
+    lastGood.rotationDegrees = camera.rotationDegrees;
+    lastGood.zoom = camera.zoom;
+    lastGood.viewportWidth = camera.viewportWidth;
+    lastGood.viewportHeight = camera.viewportHeight;
+  }
+  return error;
+}
+
+function checkCamera(camera: Camera): ViewError | undefined {
   if (!isFiniteNumber(camera.centerX)) return badNumber("camera centre x");
   if (!isFiniteNumber(camera.centerY)) return badNumber("camera centre y");
   if (!isFiniteNumber(camera.rotationDegrees)) return badNumber("rotation");
@@ -86,9 +116,16 @@ export function createCamera(init: Partial<Camera> = {}): Camera | ViewError {
   return validateCamera(camera) ?? camera;
 }
 
+/** The parts of the last rotation asked for: every point of a frame asks for the same one. */
+let lastRotation = NaN;
+let lastParts = { cos: 1, sin: 0 };
+
 function rotationParts(rotationDegrees: number): { cos: number; sin: number } {
+  if (rotationDegrees === lastRotation) return lastParts;
   const radians = ((rotationDegrees % 360) * Math.PI) / 180;
-  return { cos: Math.cos(radians), sin: Math.sin(radians) };
+  lastParts = { cos: Math.cos(radians), sin: Math.sin(radians) };
+  lastRotation = rotationDegrees;
+  return lastParts;
 }
 
 function validatePoint(point: Point, name: string): ViewError | undefined {
