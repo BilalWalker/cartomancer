@@ -751,6 +751,11 @@ export type PageTextKey = keyof typeof pageText;
 // --- building designer -------------------------------------------------------
 
 /** The names of the ready-made designs, in the lists of the Building tool and the designer. */
+/** The tooltip of a tool's icon in the rail: its name and its key. */
+export function toolTip(name: string, key: string): string {
+  return `${name} (${key})`;
+}
+
 export const presetNames = {
   cube: "Cube",
   cuboid: "Cuboid",

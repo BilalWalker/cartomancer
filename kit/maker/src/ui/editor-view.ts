@@ -456,6 +456,40 @@ export function drawGridDots(canvas: CanvasInterface, points: readonly Pt[]): vo
   canvas.restore();
 }
 
+/**
+ * Fills the canvas outside the Work_Area_Size in the editor's grey, so the
+ * map stands on it as a sheet on a desk: one path of the viewport with the
+ * work area turned the other way round, which leaves a hole there.
+ */
+export function drawOutsideWork(canvas: CanvasInterface, camera: Camera, size: WorkAreaSize): void {
+  const work = [
+    { x: 0, y: 0 },
+    { x: size.width, y: 0 },
+    { x: size.width, y: size.height },
+    { x: 0, y: size.height },
+  ].map((c) => project(camera, c));
+  const view = [
+    { x: 0, y: 0 },
+    { x: camera.viewportWidth, y: 0 },
+    { x: camera.viewportWidth, y: camera.viewportHeight },
+    { x: 0, y: camera.viewportHeight },
+  ];
+  const turn = (ps: readonly { x: number; y: number }[]): number =>
+    ps.reduce((sum, p, i) => sum + p.x * ps[(i + 1) % ps.length]!.y - ps[(i + 1) % ps.length]!.x * p.y, 0);
+  const hole = Math.sign(turn(work)) === Math.sign(turn(view)) ? [...work].reverse() : work;
+  canvas.save();
+  canvas.setFillColor(palette.outsideMap);
+  canvas.beginPath();
+  canvas.moveTo(view[0]!.x, view[0]!.y);
+  for (const p of view.slice(1)) canvas.lineTo(p.x, p.y);
+  canvas.closePath();
+  canvas.moveTo(hole[0]!.x, hole[0]!.y);
+  for (const p of hole.slice(1)) canvas.lineTo(p.x, p.y);
+  canvas.closePath();
+  canvas.fill();
+  canvas.restore();
+}
+
 export function drawWorkBorder(canvas: CanvasInterface, camera: Camera, size: WorkAreaSize): void {
   const corners = [
     { x: 0, y: 0 },
@@ -1004,6 +1038,7 @@ export class EditorView {
 
   private drawGroundOverlays(canvas: CanvasInterface, camera: Camera): void {
     const { doc, gridStep } = this.scene;
+    drawOutsideWork(canvas, camera, doc.size);
     if (gridStep !== null) drawGridDots(canvas, gridDotPoints(camera, doc.size, gridStep));
     drawWorkBorder(canvas, camera, doc.size);
   }

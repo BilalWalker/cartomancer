@@ -10,7 +10,8 @@ import type { Document, ItemRef, Pt } from "./model/types.js";
 import { applyTheme } from "./theme.js";
 import { installProbe } from "./test-probe.js";
 import type { ProbeTarget } from "./test-probe.js";
-import { buildingsAdded, buildingsAddedWithin, buildingsRemoved, fillButtonText, status, statusViewProblem } from "./voice.js";
+import { buildingsAdded, buildingsAddedWithin, buildingsRemoved, fillButtonText, status, statusViewProblem, toolTip } from "./voice.js";
+import { TOOL_KEYS } from "./keys.js";
 import { mountEditorView } from "./ui/editor-view.js";
 import type { EditorCanvasElement, MountedEditor } from "./ui/editor-view.js";
 import { mountDetailsPanel } from "./ui/details-panel.js";
@@ -60,6 +61,11 @@ function start(): void {
   const root = document.documentElement;
   applyTheme(root);
   applyPageText(document as unknown as TextRoot);
+  // The rail shows icons only: each tool's name and key are its tooltip.
+  for (const { tool, key } of TOOL_KEYS) {
+    const button = document.getElementById(`tool-${tool}`);
+    if (button !== null) button.title = toolTip(button.textContent ?? tool, key);
+  }
   // The docked panels fold by their header.
   mountDock(
     document,

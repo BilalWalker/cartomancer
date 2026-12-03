@@ -14,8 +14,12 @@ html {
   color: var(--maker-ink);
   font-family: system-ui, "Segoe UI", sans-serif;
   font-size: 100%;
-  line-height: 1.4;
+  line-height: 1.35;
   color-scheme: dark;
+}
+
+body {
+  font-size: 0.8125rem;
 }
 
 body {
@@ -41,8 +45,6 @@ h1 {
 h2 {
   font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 h3 {
@@ -77,19 +79,19 @@ p {
 /* Buttons, fields and focus */
 
 button {
-  min-height: 2rem;
-  padding: 0.25rem 0.75rem;
+  min-height: 1.625rem;
+  padding: 0.125rem 0.625rem;
   font: inherit;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   color: var(--maker-ink);
-  background: var(--maker-panel-header);
-  border: 1px solid var(--maker-outline);
-  border-radius: 0.25rem;
+  background: var(--maker-widget);
+  border: 1px solid transparent;
+  border-radius: 0.1875rem;
   cursor: pointer;
 }
 
 button:hover:not(:disabled) {
-  border-color: var(--maker-focus);
+  background: var(--maker-widget-hover);
 }
 
 button:disabled {
@@ -110,25 +112,40 @@ button[aria-pressed="true"] {
 }
 
 input[type="text"],
-input[type="number"],
-select {
-  min-height: 2rem;
-  padding: 0.25rem 0.5rem;
+input[type="number"] {
+  min-height: 1.625rem;
+  padding: 0.125rem 0.5rem;
   font: inherit;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   color: var(--maker-ink);
   background: var(--maker-field);
-  border: 1px solid var(--maker-outline);
-  border-radius: 0.25rem;
+  border: 1px solid var(--maker-field);
+  border-radius: 0.1875rem;
+}
+
+/* A list looks like a button: a filled grey box. */
+select {
+  min-height: 1.625rem;
+  padding: 0.125rem 0.375rem;
+  font: inherit;
+  font-size: 0.8125rem;
+  color: var(--maker-ink);
+  background: var(--maker-widget);
+  border: 1px solid transparent;
+  border-radius: 0.1875rem;
+}
+
+select:hover:not(:disabled) {
+  background: var(--maker-widget-hover);
 }
 
 input[type="color"] {
   width: 3rem;
-  min-height: 2rem;
+  min-height: 1.625rem;
   padding: 0.125rem;
   background: var(--maker-field);
-  border: 1px solid var(--maker-outline);
-  border-radius: 0.25rem;
+  border: 1px solid var(--maker-field);
+  border-radius: 0.1875rem;
 }
 
 select:disabled {
@@ -142,8 +159,7 @@ input[aria-invalid="true"] {
 .field {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  font-size: 0.875rem;
+  gap: 0.1875rem;
   color: var(--maker-ink-soft);
 }
 
@@ -165,15 +181,29 @@ input[aria-invalid="true"] {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.375rem 1rem;
-  padding: 0.375rem 0.75rem;
-  background: var(--maker-panel);
-  border-bottom: 1px solid var(--maker-page);
+  gap: 0.25rem 0.75rem;
+  padding: 0.1875rem 0.5rem;
+  background: var(--maker-page);
+}
+
+/* The bar's buttons are flat until the pointer is over them, as a menu bar's. */
+#file-actions button {
+  background: transparent;
+}
+
+#file-actions button:hover:not(:disabled) {
+  background: var(--maker-widget);
+}
+
+#file-actions button[aria-pressed="true"],
+#file-actions button[aria-expanded="true"] {
+  background: var(--maker-accent);
 }
 
 #page-header h1 {
   padding-right: 0.75rem;
-  border-right: 1px solid var(--maker-outline);
+  font-size: 0.875rem;
+  border-right: 1px solid var(--maker-panel-header);
 }
 
 #file-actions {
@@ -189,9 +219,8 @@ input[aria-invalid="true"] {
   gap: 0.375rem;
   margin-left: 0.5rem;
   padding-left: 0.75rem;
-  font-size: 0.875rem;
   color: var(--maker-ink-soft);
-  border-left: 1px solid var(--maker-outline);
+  border-left: 1px solid var(--maker-panel-header);
 }
 
 #btn-undo {
@@ -282,29 +311,26 @@ input[aria-invalid="true"] {
   flex-wrap: wrap;
   gap: 0.25rem;
   padding: 0.375rem;
-  background: var(--maker-panel);
+  background: var(--maker-viewport);
   border-bottom: 1px solid var(--maker-page);
 }
 
 #toolbar button {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.125rem;
-  min-width: 3.75rem;
-  min-height: 3.25rem;
-  padding: 0.25rem;
-  font-size: 0.6875rem;
-  line-height: 1.1;
-  text-align: center;
-  background: transparent;
+  width: 2.25rem;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  min-height: 2.25rem;
+  padding: 0;
+  font-size: 0;
+  background: var(--maker-widget);
   border-color: transparent;
 }
 
 #toolbar button:hover:not(:disabled) {
-  background: var(--maker-panel-header);
-  border-color: var(--maker-outline);
+  background: var(--maker-widget-hover);
 }
 
 #toolbar button[aria-pressed="true"] {
@@ -316,8 +342,8 @@ input[aria-invalid="true"] {
 #toolbar button::before {
   content: "";
   display: block;
-  width: 1.375rem;
-  height: 1.375rem;
+  width: 1.25rem;
+  height: 1.25rem;
   background: currentcolor;
   -webkit-mask-position: center;
   mask-position: center;
@@ -368,18 +394,18 @@ input[aria-invalid="true"] {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  padding: 0.5rem;
+  gap: 2px;
+  padding: 0 0 0 2px;
   min-width: 0;
+  background: var(--maker-page);
 }
 
 #editor {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  background: var(--maker-panel);
-  border: 1px solid var(--maker-page);
-  border-radius: 0.375rem;
+  background: var(--maker-viewport);
+  border-radius: 0.25rem;
   overflow: hidden;
 }
 
@@ -387,11 +413,9 @@ input[aria-invalid="true"] {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.375rem 1rem;
-  padding: 0.375rem 0.75rem;
-  font-size: 0.875rem;
-  background: var(--maker-panel-header);
-  border-bottom: 1px solid var(--maker-page);
+  gap: 0.25rem 1rem;
+  padding: 0.25rem 0.5rem;
+  background: var(--maker-panel);
 }
 
 #tool-options {
@@ -430,6 +454,7 @@ input[aria-invalid="true"] {
   height: 60vh;
   min-height: 18rem;
   background: var(--maker-canvas-ground);
+  border-top: 1px solid var(--maker-page);
 }
 
 /* Docked panels: a header bar, then the body */
@@ -445,11 +470,10 @@ input[aria-invalid="true"] {
 #designer {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  padding: 0 0.75rem 0.75rem;
+  gap: 0.375rem;
+  padding: 0 0.625rem 0.625rem;
   background: var(--maker-panel);
-  border: 1px solid var(--maker-page);
-  border-radius: 0.375rem;
+  border-radius: 0.25rem;
 }
 
 #details > h2,
@@ -457,12 +481,11 @@ input[aria-invalid="true"] {
 #save-panel > h2,
 #try-it > h2,
 #designer > h2 {
-  margin: 0 -0.75rem;
-  padding: 0.5rem 0.75rem;
+  margin: 0 -0.625rem;
+  padding: 0.375rem 0.625rem;
   color: var(--maker-ink);
   background: var(--maker-panel-header);
-  border-bottom: 1px solid var(--maker-page);
-  border-radius: 0.375rem 0.375rem 0 0;
+  border-radius: 0.25rem 0.25rem 0 0;
 }
 
 #try-it select,
@@ -578,11 +601,10 @@ input[aria-invalid="true"] {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem 1.5rem;
-  padding: 0.25rem 0.75rem;
-  font-size: 0.8125rem;
+  padding: 0.1875rem 0.5rem;
+  font-size: 0.75rem;
   color: var(--maker-ink-soft);
-  background: var(--maker-panel);
-  border-top: 1px solid var(--maker-page);
+  background: var(--maker-page);
 }
 
 #view-tabs {
@@ -607,10 +629,11 @@ input[aria-invalid="true"] {
   #toolbar {
     flex-direction: column;
     flex-wrap: nowrap;
-    align-content: flex-start;
-    padding: 0.5rem 0.375rem;
+    align-items: center;
+    gap: 0.125rem;
+    padding: 0.375rem 0.25rem;
     border-bottom: 0;
-    border-right: 1px solid var(--maker-page);
+    border-right: 2px solid var(--maker-page);
     overflow-y: auto;
   }
 
@@ -631,7 +654,7 @@ input[aria-invalid="true"] {
     grid-column: 2;
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 2px;
     min-height: 0;
     overflow-y: auto;
   }
@@ -783,4 +806,14 @@ html[data-editing="false"] input[type="number"] {
 
 html[data-editing="false"] .dock-toggle {
   min-height: 44px;
+}
+
+/* On touch the tool icons are 44 px targets as well. */
+@media (pointer: coarse) {
+  #toolbar button {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
 }
