@@ -1,5 +1,5 @@
 // Twin Shores: two lands across a strait, drawn by hand. A highway sweeps
-// in from the south-west, meets a north-south highway in a four-leaf
+// in from the south-west, passes over a north-south highway in a four-leaf
 // interchange, crosses the strait on a long bridge and swings round the far
 // shore in one wide turn. A second road hops the strait over a small island
 // on two shorter bridges. An invented layout; data and two small helpers.
@@ -113,6 +113,8 @@ export const twinPlan: MapPlan = {
       width: HIGHWAY,
       frontage: false,
       centerLine: LINE,
+      // It passes over highway B at the hub; the leaves and ramps carry the traffic between the two.
+      over: ["hwb"],
       points: [[230, 1050], [330, 860], at(-250, 0), at(-125, 0), HUB, at(125, 0), at(250, 0), [1130, 512], [1330, 498], [1520, 482], [1760, 470], [1985, 560], [2120, 740], [2140, 960], [2035, 1150], [1830, 1232], [1645, 1182]],
     },
     // Highway B: north to south through the west shore.

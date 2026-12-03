@@ -79,8 +79,12 @@ export function describePlan(plan: MapPlan): void {
       }
     });
 
-    it("two pieces meet only at a shared node", () => {
+    it("two pieces meet only at a shared node, unless one passes over the other on a raised deck", () => {
       const crossings: string[] = [];
+      // A deck: both ends of the piece stand well above the ground. Below it: both ends on the ground.
+      const height = (n: { elevation?: number }): number => n.elevation ?? 0;
+      const deck = (s: (typeof segments)[number]): boolean => Math.min(height(s.a), height(s.b)) >= 5;
+      const onGround = (s: (typeof segments)[number]): boolean => Math.max(height(s.a), height(s.b)) === 0;
       for (let i = 0; i < segments.length; i += 1) {
         const p = segments[i]!;
         for (let j = i + 1; j < segments.length; j += 1) {
@@ -93,7 +97,9 @@ export function describePlan(plan: MapPlan): void {
           const d2 = (q.b.x - q.a.x) * (p.b.y - q.a.y) - (q.b.y - q.a.y) * (p.b.x - q.a.x);
           const d3 = (p.b.x - p.a.x) * (q.a.y - p.a.y) - (p.b.y - p.a.y) * (q.a.x - p.a.x);
           const d4 = (p.b.x - p.a.x) * (q.b.y - p.a.y) - (p.b.y - p.a.y) * (q.b.x - p.a.x);
-          if (d1 * d2 < 0 && d3 * d4 < 0) crossings.push(`${p.road.id} x ${q.road.id}`);
+          if (!(d1 * d2 < 0 && d3 * d4 < 0)) continue;
+          if ((deck(p) && onGround(q)) || (deck(q) && onGround(p))) continue;
+          crossings.push(`${p.road.id} x ${q.road.id}`);
         }
       }
       expect(crossings).toEqual([]);

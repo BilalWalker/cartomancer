@@ -41,10 +41,38 @@ describe("twin: two shores and their bridges", () => {
     // The long bridge spans more than 300 units of open water.
     const longest = Math.max(...shadows.map((d) => Math.max(...d.polygon.map((p) => p.x)) - Math.min(...d.polygon.map((p) => p.x))));
     expect(longest).toBeGreaterThan(300);
-    // Every node over the water is raised; the deck is level in the middle and no node on land is raised.
+    // Every node over the water is raised; the deck is level in the middle. On land a node is raised
+    // only where highway A climbs over highway B at the hub of the interchange.
     for (const node of wet) expect(node.elevation ?? 0, node.id).toBeGreaterThan(0);
-    for (const node of layout.nodes.filter((n) => dry(n))) expect(node.elevation, node.id).toBeUndefined();
+    for (const node of layout.nodes.filter((n) => dry(n) && n.elevation !== undefined)) {
+      expect(Math.hypot(node.x - 700, node.y - 560), node.id).toBeLessThan(200);
+      expect(node.elevation, node.id).toBeLessThanOrEqual(9);
+    }
     expect(Math.max(...layout.nodes.map((n) => n.elevation ?? 0))).toBe(14);
+  });
+
+  it("takes highway A over highway B at the hub: no shared node there, a level deck, and the leaves climb to it", () => {
+    const at = (prefix: string) => layout.nodes.filter((n) => n.id.startsWith(prefix) && Math.hypot(n.x - 700, n.y - 560) < 45);
+    // Highway A is at its full height over the hub, highway B is on the ground under it.
+    const over = at("hwa~");
+    const under = layout.nodes.filter((n) => n.id.startsWith("hwb~") && Math.hypot(n.x - 700, n.y - 560) < 120);
+    expect(over.length + layout.nodes.filter((n) => n.id.startsWith("x") && (n.elevation ?? 0) === 9).length).toBeGreaterThan(0);
+    for (const node of over) expect(node.elevation, node.id).toBe(9);
+    expect(under.length).toBeGreaterThan(0);
+    for (const node of under) expect(node.elevation, node.id).toBeUndefined();
+    // No road joins a node of highway A to a node of highway B.
+    const side = (id: string): string => (id.startsWith("hwa~") ? "a" : id.startsWith("hwb~") ? "b" : "");
+    for (const road of layout.roads) {
+      const ends = [side(road.fromNodeId), side(road.toNodeId)].sort().join("");
+      expect(ends, road.id).not.toBe("ab");
+    }
+    // Each leaf joins highway A on the deck and highway B on the ground: it climbs.
+    for (let k = 0; k < 4; k += 1) {
+      const pieces = layout.roads.filter((r) => r.id.startsWith(`leaf-${k}-`));
+      const heights = pieces.flatMap((r) => [r.fromNodeId, r.toNodeId]).map((id) => layout.nodes.find((n) => n.id === id)?.elevation ?? 0);
+      expect(Math.max(...heights), `leaf ${k}`).toBeGreaterThan(5);
+      expect(Math.min(...heights), `leaf ${k}`).toBe(0);
+    }
   });
 
   it("routes from one shore to the other, and to the island", () => {
