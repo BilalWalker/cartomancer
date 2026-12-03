@@ -15,7 +15,7 @@ Create with `new Engine(options?)`. Methods:
 - `setDestination(destination)`: a `Destination` is `{ placeId }` or `{ point: { x, y } }`. Returns a `Route`, a `NoWayResult` or an `EngineError`.
 - `clearDestination()`.
 - `feedPosition(position, timestampMs)`: a `Position` is `x`, `y`, `headingDegrees`. Follows the route and reroutes when needed.
-- `configure(options)`: a partial `EngineOptions`: `searchWindow`, `rerouteMargin`, `rerouteDelayMs`, `arrivalRadius`, `distanceUnitLabel` (text of 1 to 8 characters, written after each distance in the guidance sentence; an invalid value gives an `EngineError` naming it; `new Engine(options)` takes the same options and throws that error).
+- `configure(options)`: a partial `EngineOptions`: `searchWindow`, `rerouteMargin`, `rerouteDelayMs`, `arrivalRadius`, `turnCost` (0 by default; above 0 every turn of 30 degrees or more adds that many world units to a way's cost, so of two ways about as long the one with fewer turns is taken), `distanceUnitLabel` (text of 1 to 8 characters, written after each distance in the guidance sentence; an invalid value gives an `EngineError` naming it; `new Engine(options)` takes the same options and throws that error).
 - `getGuidance()`, `getGuidanceSentence()` (every sentence starts with a capital letter, as in "Turn right in 92 m" with the label), `getRoute()`, `getRemainingRoute()`, `getLastNoWayResult()`, `getRerouteCount()` (rises by one each time the route is replaced after the player left it; 0 after `setDestination` or `clearDestination`).
 
 ## Helpers
@@ -29,8 +29,18 @@ Create with `new Engine(options?)`. Methods:
 Each mount function takes a canvas element, an `Engine` and optional options, and returns a handle or a `ViewError`. Mount once; load maps into the engine later. The view reads the engine every animation frame, so an application only feeds positions. A canvas with a CSS width or height of 0 at mount is not an error: the view waits, draws nothing and starts when the size is 1 to 16384 each way. Any other size outside that range is a `ViewError`.
 
 - `mountMinimap(canvas, engine, options?)`: round map that turns with the player. Handle: `setZoom`, `setZoomLimits`, `resize`, `destroy`. Options `tilted` (`false` by default), `tiltAngleDegrees` (20 to 70, 35 by default) and `blockDetail` (only `shadow` is drawn) draw it tilted, heading up.
-- `mountFullMap(canvas, engine, options?)`: pan, zoom, click to set a destination. Handle: `pan`, `zoomAt`, `fit`, `follow`, `select`, `selectPlace`, `resize`, `destroy`. Options `tilted` (`false` by default), `tiltAngleDegrees` (20 to 70, 35 by default) and `blockDetail` draw the map tilted, north up.
-- `mountTiltedView(canvas, engine, options?)`: buildings as raised blocks. Handle: `setTiltAngle`, `setHeightFactor`, `resize`, `destroy`. Option `blockDetail` takes `windows`, `roofRim` and `shadow`, each `false` by default.
+- `mountFullMap(canvas, engine, options?)`: pan, zoom, click to set a destination. Handle: `pan`, `zoomAt`, `fit`, `follow`, `select`, `selectPlace`, `resize`, `destroy`. Options `tilted` (`false` by default), `tiltAngleDegrees` (20 to 70, 35 by default) and `blockDetail` draw the map tilted, north up. Option `selectAnywhere` (`false` by default) moves a selected spot far from every road to the nearest usable road instead of refusing it.
+- `mountTiltedView(canvas, engine, options?)`: buildings as raised blocks. Handle: `setTiltAngle`, `setHeightFactor`, `resize`, `destroy`.
+
+The tilted view and the tilted full map take `blockDetail`, an object of `true` or `false` values:
+
+- `windows`, `roofRim`, `shadow`: each `false` by default.
+- `outline` (`true` by default): the thin line around every wall and roof. Turn it off for a town of many blocks, and give walls and roofs different colours.
+- `roadShapes` (`false` by default): each road as one exact shape with smooth edges at any zoom.
+- `shading` (`false` by default): walls lighter towards the sun and darker away from it; only `#rgb` and `#rrggbb` colours are shaded.
+- `roofs` (`false` by default): a gabled roof on each prop of the kind `house` with four corners.
+
+Option `roadLabels` (`true` by default) of `mountTiltedView` and `mountFullMap` writes the names of named streets along them; the minimap never writes them.
 
 Options common to all: `smoothingDurationMs`, `images`, `services`, `onNotice`, `onGuidance`, `liveRegion`, `playerMarker` (`"arrow"` by default, or `"vehicle"`).
 
