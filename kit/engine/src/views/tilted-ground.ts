@@ -10,7 +10,7 @@
 // The projection is `projectTilted`.
 
 import type { BlockedAreaData, EngineMap, GroundAreaData, Position, PropData, PlaceData, Route } from "../types.js";
-import { hasElevation, roadElevationAt } from "./elevation.js";
+import { elevationAt, hasElevation, roadElevationAt } from "./elevation.js";
 import { validateCamera, worldToScreen, type Camera, type Point } from "./camera.js";
 import type { CanvasInterface } from "./canvas-interface.js";
 import { pictureRefOfKind } from "./image-lookup.js";
@@ -156,8 +156,8 @@ function clipSegment(
 }
 
 /** Projects a clipped world point; undefined when the result is not a finite point. */
-function project(frame: Frame, p: Point): Point | undefined {
-  const s = projectTilted(p, 0, frame.view.tiltAngleDegrees, frame.view.camera, frame.f);
+function project(frame: Frame, p: Point, height = 0): Point | undefined {
+  const s = projectTilted(p, height, frame.view.tiltAngleDegrees, frame.view.camera, frame.f);
   if (isViewError(s) || !Number.isFinite(s.x) || !Number.isFinite(s.y)) return undefined;
   return s;
 }
@@ -561,28 +561,34 @@ export function drawTiltedRouteLine(
 }
 
 /** The screen point of a world point inside the depth range, or undefined. */
-function projectInRange(frame: Frame, p: Point): Point | undefined {
+function projectInRange(frame: Frame, p: Point, height = 0): Point | undefined {
   const d = depthPoints(frame, [p]);
   if (d === undefined) return undefined;
   const g = d[0]!.g;
   if (g < frame.gNear || g > frame.gFar) return undefined;
-  return project(frame, p);
+  return project(frame, p, height);
 }
 
-/** Draws the destination marker at the end of the remaining route; nothing without a route. */
+/**
+ * Draws the destination marker at the end of the remaining route; nothing
+ * without a route. With the `map` the marker stands at the height of the
+ * road the route ends on, so it sits on a bridge deck, not under it.
+ */
 export function drawTiltedDestinationMarker(
   canvas: CanvasInterface,
   remaining: Route | undefined,
   style: ResolvedStyle,
   view: TiltedGroundView,
+  map?: EngineMap,
 ): Notice[] {
   if (remaining === undefined || remaining.parts.length === 0) return [];
   const frame = makeFrame(view);
   if (isViewError(frame)) return [frameNotice(frame, "The destination marker")];
   const bad = validateRoute(remaining);
   if (bad !== undefined) return [bad];
-  const end = remaining.parts[remaining.parts.length - 1]!.end;
-  const s = projectInRange(frame, end);
+  const last = remaining.parts[remaining.parts.length - 1]!;
+  const end = last.end;
+  const s = projectInRange(frame, end, map === undefined ? 0 : roadElevationAt(map, last.roadId, end));
   if (s === undefined) return [];
   canvas.setFillColor(style.destinationMarkerColor);
   canvas.setStrokeColor(style.routeLineOutlineColor);
@@ -737,12 +743,16 @@ function drawTiltedVehicle(
   return [];
 }
 
-/** Draws one round marker per place that lies inside the depth range. */
+/**
+ * Draws one round marker per place that lies inside the depth range. With
+ * the `map` a place that lies on a raised road stands at the road's height.
+ */
 export function drawTiltedPlaceMarkers(
   canvas: CanvasInterface,
   style: ResolvedStyle,
   places: readonly PlaceData[],
   view: TiltedGroundView,
+  map?: EngineMap,
 ): Notice[] {
   const frame = makeFrame(view);
   if (isViewError(frame)) return [frameNotice(frame, "The place markers")];
@@ -758,7 +768,7 @@ export function drawTiltedPlaceMarkers(
       );
       continue;
     }
-    const s = projectInRange(frame, place);
+    const s = projectInRange(frame, place, map === undefined ? 0 : elevationAt(map, place));
     if (s === undefined) continue;
     if (isPlaceIcon(place.icon)) {
       canvas.setFillColor(place.color ?? style.placeLabelTextColor);

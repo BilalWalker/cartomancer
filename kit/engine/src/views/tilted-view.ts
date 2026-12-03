@@ -434,8 +434,8 @@ export class TiltedView {
     // Shadows go on the ground before the route line and the markers, so none is darkened by one.
     drawBlockShadows(canvas, raised, view, this.style, this.blockDetail);
     notices.push(...drawTiltedRouteLine(canvas, state.remainingRoute, this.style, view, this.map));
-    notices.push(...drawTiltedDestinationMarker(canvas, state.remainingRoute, this.style, view));
-    notices.push(...drawTiltedPlaceMarkers(canvas, this.style, places, view));
+    notices.push(...drawTiltedDestinationMarker(canvas, state.remainingRoute, this.style, view, this.map));
+    notices.push(...drawTiltedPlaceMarkers(canvas, this.style, places, view, this.map));
     canvas.restore();
 
     notices.push(...drawRaisedBlocks(canvas, raised, view, this.style, { ...this.blockDetail, shadow: false }));
@@ -462,7 +462,7 @@ export class TiltedView {
         camera,
         state.destinationPlaceId,
         undefined,
-        (point) => projectTilted(point, 0, this.tiltDegrees, camera),
+        (point) => projectTilted(point, elevationAt(this.map, point), this.tiltDegrees, camera),
       ),
     );
     return notices;

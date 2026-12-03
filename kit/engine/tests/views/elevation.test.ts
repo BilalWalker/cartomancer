@@ -5,7 +5,7 @@ import { createCamera } from "../../src/views/camera.js";
 import { elevationAt, hasElevation, roadElevationAt, roadEndElevations } from "../../src/views/elevation.js";
 import { RecordingCanvas } from "../../src/views/recording-canvas.js";
 import { DEFAULT_STYLE } from "../../src/views/style.js";
-import { drawTiltedPlayerMarker, drawTiltedRouteLine } from "../../src/views/tilted-ground.js";
+import { drawTiltedDestinationMarker, drawTiltedPlaceMarkers, drawTiltedPlayerMarker, drawTiltedRouteLine } from "../../src/views/tilted-ground.js";
 import { projectTilted } from "../../src/views/tilted-projection.js";
 import { tiltedRoadPieces } from "../../src/views/tilted-roads.js";
 import { isViewError } from "../../src/views/view-errors.js";
@@ -161,5 +161,56 @@ describe("raised roads in a tilted view", () => {
     expect(shift).toBeGreaterThan(5);
     expect(Math.min(...ground) - Math.min(...raised)).toBeGreaterThan(shift * 0.8);
     expect(Math.max(...ground) - Math.max(...raised)).toBeGreaterThan(shift * 0.8);
+  });
+});
+
+describe("markers on a raised road", () => {
+  const arcAt = (rec: RecordingCanvas): { x: number; y: number } => {
+    const arc = rec.getCalls().find((c) => c.op === "arc");
+    if (arc === undefined) throw new Error("no marker was drawn");
+    return { x: arc.args[0] as number, y: arc.args[1] as number };
+  };
+  const close = (got: { x: number; y: number }, want: { x: number; y: number }): void => {
+    expect(got.x).toBeCloseTo(want.x, 6);
+    expect(got.y).toBeCloseTo(want.y, 6);
+  };
+
+  it("puts the destination marker at the height of the road the route ends on", () => {
+    const route: Route = {
+      parts: [{ roadId: "deck", direction: "forward", start: { x: 100, y: 0 }, end: { x: 180, y: 0 } }],
+      lengthWorldUnits: 80,
+      destination: { point: { x: 180, y: 0 } },
+    };
+    const draw = (map?: EngineMap) => {
+      const rec = new RecordingCanvas();
+      expect(drawTiltedDestinationMarker(rec, route, DEFAULT_STYLE, view(), map)).toEqual([]);
+      return arcAt(rec);
+    };
+    close(draw(loaded()), at(180, 0, 10));
+    // Without the map, as before: on the ground.
+    close(draw(), at(180, 0, 0));
+    // Half way up the ramp the marker is half way up.
+    const onRamp: Route = { ...route, parts: [{ roadId: "ramp", direction: "forward", start: { x: 0, y: 0 }, end: { x: 50, y: 0 } }] };
+    const rec = new RecordingCanvas();
+    drawTiltedDestinationMarker(rec, onRamp, DEFAULT_STYLE, view(), loaded());
+    close(arcAt(rec), at(50, 0, 5));
+  });
+
+  it("puts the marker of a place that lies on a raised road at the road's height, and no other", () => {
+    const place = (x: number, y: number) => ({ id: "pl", name: "P", category: "c", x, y });
+    const draw = (x: number, y: number, map?: EngineMap) => {
+      const rec = new RecordingCanvas();
+      expect(drawTiltedPlaceMarkers(rec, DEFAULT_STYLE, [place(x, y)], view(), map)).toEqual([]);
+      return arcAt(rec);
+    };
+    const map = loaded();
+    close(draw(150, 2, map), at(150, 2, 10));
+    close(draw(150, 2), at(150, 2, 0));
+    // Beside the deck (the road is 10 wide) the place is on the ground under it.
+    close(draw(150, 30, map), at(150, 30, 0));
+    // On the side road, which is on the ground.
+    close(draw(0, 40, map), at(0, 40, 0));
+    // A map with no raised point draws as before.
+    close(draw(150, 2, loaded([undefined, undefined, undefined])), at(150, 2, 0));
   });
 });

@@ -137,7 +137,7 @@ function routeOverlay(canvas: CanvasInterface, input: DrawTiltedMapLayersInput):
   mark("routeLine");
   notices.push(...drawTiltedRouteLine(canvas, remainingRoute, style, view, input.map));
   mark("destinationMarker");
-  notices.push(...drawTiltedDestinationMarker(canvas, remainingRoute, style, view));
+  notices.push(...drawTiltedDestinationMarker(canvas, remainingRoute, style, view, input.map));
   canvas.restore();
   return notices;
 }
@@ -149,12 +149,12 @@ function aboveGroup(canvas: CanvasInterface, input: DrawTiltedMapLayersInput): N
   const notices: Notice[] = [];
   canvas.save();
   mark("placeMarkers");
-  notices.push(...drawTiltedPlaceMarkers(canvas, style, places, viewOf(input)));
+  notices.push(...drawTiltedPlaceMarkers(canvas, style, places, viewOf(input), input.map));
   canvas.restore();
   mark("placeLabels");
   notices.push(
     ...drawPlaceLabels(canvas, style, places, camera, destinationPlaceId, undefined, (point) =>
-      projectTilted(point, 0, input.tiltAngleDegrees, camera),
+      projectTilted(point, elevationAt(input.map, point), input.tiltAngleDegrees, camera),
     ),
   );
   return notices;

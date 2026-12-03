@@ -4,6 +4,7 @@
 // only when its FrameGate says a frame is due. No browser code.
 
 import type { Destination, EngineError, EngineMap, NoWayResult, Position, Route } from "../types.js";
+import { elevationAt } from "./elevation.js";
 import { isNoUsableRoad, snapToRoad } from "../snapping.js";
 import type { Camera, Point } from "./camera.js";
 import { panCamera, screenToWorld, validateCamera, worldToScreen, zoomCamera } from "./camera.js";
@@ -340,7 +341,7 @@ export class FullMap {
     const markers: HitPlace[] = [];
     for (const place of this.map.places) {
       const screen = tilted
-        ? projectTilted({ x: place.x, y: place.y }, 0, this.tilt.tiltAngleDegrees, this.camera)
+        ? projectTilted({ x: place.x, y: place.y }, elevationAt(this.map, place), this.tilt.tiltAngleDegrees, this.camera)
         : worldToScreen(this.camera, { x: place.x, y: place.y });
       if (isViewError(screen)) continue;
       markers.push({ id: place.id, screenX: screen.x, screenY: screen.y });
@@ -1000,7 +1001,7 @@ export class FullMap {
     if (place === undefined) return;
     const at = { x: place.x, y: place.y };
     const screen = this.tilt.tilted
-      ? projectTilted(at, 0, this.tilt.tiltAngleDegrees, camera)
+      ? projectTilted(at, elevationAt(this.map, at), this.tilt.tiltAngleDegrees, camera)
       : worldToScreen(camera, at);
     if (isViewError(screen)) return;
     canvas.save();
