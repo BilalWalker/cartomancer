@@ -37,6 +37,9 @@ export interface BlockMesh {
   shadowColor: readonly [number, number, number, number];
 }
 
+/** With facades, the foot of a wall has this share of the wall's colour; the colour grows to the full one at the top. */
+export const WALL_FOOT_SHADE = 0.72;
+
 /** The colour used when a colour is not written as `#rgb`, `#rrggbb` or `#rrggbbaa`. */
 export const MESH_FALLBACK_COLOR: readonly [number, number, number, number] = [184, 176, 156, 255];
 
@@ -55,6 +58,11 @@ export function hexColorBytes(color: string): readonly [number, number, number, 
   }
   if (parsed.size < 4096) parsed.set(color, bytes);
   return bytes ?? undefined;
+}
+
+/** A colour with its red, green and blue times `share`; alpha kept. */
+function scaled(c: readonly [number, number, number, number], share: number): readonly [number, number, number, number] {
+  return [Math.round(c[0] * share), Math.round(c[1] * share), Math.round(c[2] * share), c[3]];
 }
 
 /**
@@ -76,6 +84,15 @@ export function buildBlockMesh(
   };
   const bytesOf = (color: string, fallback: string): readonly [number, number, number, number] =>
     hexColorBytes(color) ?? hexColorBytes(fallback) ?? MESH_FALLBACK_COLOR;
+  /** A wall from `a` to `b` up to `top`, its colour `foot` at the ground and `head` at the top. */
+  const wall = (a: Point, b: Point, bottom: number, top: number, foot: readonly [number, number, number, number], head: readonly [number, number, number, number]): void => {
+    vertex(a, bottom, foot);
+    vertex(b, bottom, foot);
+    vertex(b, top, head);
+    vertex(a, bottom, foot);
+    vertex(b, top, head);
+    vertex(a, top, head);
+  };
   /** A flat face of three or more corners, as a fan of triangles from its first corner. */
   const face = (corners: readonly (readonly [Point, number])[], c: readonly [number, number, number, number]): void => {
     for (let i = 1; i + 1 < corners.length; i++) {
@@ -104,6 +121,11 @@ export function buildBlockMesh(
       for (let i = 0; i < corners.length; i++) {
         const a = corners[i]!;
         const b = corners[(i + 1) % corners.length]!;
+        if (detail.facades === true) {
+          const head = wallBytes(i);
+          wall(a, b, 0, height, scaled(head, WALL_FOOT_SHADE), head);
+          continue;
+        }
         face(
           [
             [a, 0],
