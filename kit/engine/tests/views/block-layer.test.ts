@@ -8,7 +8,8 @@ import type { EngineMap } from "../../src/types.js";
 import { createBlockLayer, BLOCK_LAYER_MAX_SIDE, type BlockLayer, type BlockLayerFrame } from "../../src/views/block-layer.js";
 import type { BlockMesh } from "../../src/views/block-mesh.js";
 import { RecordingCanvas } from "../../src/views/recording-canvas.js";
-import { mountTiltedView } from "../../src/views/mount.js";
+import { FullMap } from "../../src/views/full-map.js";
+import { mountFullMap, mountTiltedView } from "../../src/views/mount.js";
 import { TiltedView } from "../../src/views/tilted-view.js";
 import { isViewError } from "../../src/views/view-errors.js";
 import { smallTown } from "./helpers/small-town.js";
@@ -269,6 +270,63 @@ describe("a tilted view with a block layer", () => {
 describe("the renderer option of mountTiltedView", () => {
   it("refuses a value that is neither \"canvas\" nor \"webgl\", naming the option", () => {
     const result = mountTiltedView({} as never, {} as never, { renderer: "fast" } as never);
+    expect(isViewError(result)).toBe(true);
+    expect((result as { message: string }).message).toContain("renderer");
+  });
+});
+
+describe("a tilted full map with a block layer", () => {
+  function town(): EngineMap {
+    const map = smallTown();
+    map.props.push(
+      { id: "b1", kind: "building", x: 20, y: 60, width: 14, height: 10, rotationDegrees: 0 },
+      { id: "b2", kind: "tower", x: 82, y: 82, width: 8, height: 8, rotationDegrees: 0 },
+    );
+    return map;
+  }
+  const state = { position: { x: 10, y: 0, headingDegrees: 0 }, remainingRoute: undefined };
+  const picture = { the: "picture" };
+  const fills = (canvas: RecordingCanvas): number =>
+    [canvas, ...canvas.getLayers().map((l) => l.canvas)].reduce((sum, c) => sum + c.findCalls("fill").length, 0);
+  const images = (canvas: RecordingCanvas): unknown[][] =>
+    [canvas, ...canvas.getLayers().map((l) => l.canvas)].flatMap((c) => c.findCalls("drawImage").filter((call) => call.args[0] === picture).map((call) => call.args.slice(1)));
+
+  it("draws the layer's picture in place of the 2D blocks when tilted, and never asks the layer when flat", () => {
+    const frames: BlockLayerFrame[] = [];
+    const layer: BlockLayer = { paint: (f) => (frames.push(f), picture), destroy: () => undefined };
+    const plain = FullMap.create(town(), { width: 300, height: 300, tilted: true });
+    const layered = FullMap.create(town(), { width: 300, height: 300, tilted: true });
+    if (isViewError(plain) || isViewError(layered)) throw new Error("no view");
+    layered.setBlockLayer(layer);
+    const a = new RecordingCanvas();
+    const b = new RecordingCanvas();
+    plain.draw(a, state, 0);
+    layered.draw(b, state, 0);
+    expect(frames).toHaveLength(1);
+    expect(frames[0]!.mesh().vertexCount).toBe(60);
+    expect(images(b)).toEqual([[0, 0, 300, 300]]);
+    expect(fills(b)).toBeLessThan(fills(a));
+    const flat = FullMap.create(town(), { width: 300, height: 300 });
+    if (isViewError(flat)) throw new Error(flat.message);
+    flat.setBlockLayer(layer);
+    flat.draw(new RecordingCanvas(), state, 0);
+    expect(frames).toHaveLength(1);
+  });
+
+  it("draws the blocks in 2D when the layer cannot draw", () => {
+    const failing = FullMap.create(town(), { width: 300, height: 300, tilted: true });
+    const plain = FullMap.create(town(), { width: 300, height: 300, tilted: true });
+    if (isViewError(failing) || isViewError(plain)) throw new Error("no view");
+    failing.setBlockLayer({ paint: () => undefined, destroy: () => undefined });
+    const a = new RecordingCanvas();
+    const b = new RecordingCanvas();
+    plain.draw(a, state, 0);
+    failing.draw(b, state, 0);
+    expect(fills(b)).toBe(fills(a));
+  });
+
+  it("refuses a renderer of mountFullMap that is neither \"canvas\" nor \"webgl\"", () => {
+    const result = mountFullMap({} as never, {} as never, { renderer: "fast" } as never);
     expect(isViewError(result)).toBe(true);
     expect((result as { message: string }).message).toContain("renderer");
   });

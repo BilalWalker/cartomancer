@@ -9,7 +9,9 @@
 
 import type { PropData } from "../types.js";
 import { validateCamera } from "./camera.js";
-import { blockCover, drawRaisedBlocks, type RaisedBlock, type ResolvedBlockDetail } from "./block-drawing.js";
+import { blockCover, blockDetailKey, drawRaisedBlocks, type RaisedBlock, type ResolvedBlockDetail } from "./block-drawing.js";
+import type { BlockLayer } from "./block-layer.js";
+import { buildBlockMesh } from "./block-mesh.js";
 import { blockHeightOf, RAISED_KINDS } from "./block-height.js";
 import type { CanvasInterface } from "./canvas-interface.js";
 import type { DrawMapLayersInput } from "./draw-map-layers.js";
@@ -29,14 +31,14 @@ import {
   drawTiltedRouteLine,
   type TiltedGroundView,
 } from "./tilted-ground.js";
-import { projectTilted, validateTilt } from "./tilted-projection.js";
+import { projectTilted, tiltedClipMatrix, validateTilt } from "./tilted-projection.js";
 import {
   drawTiltedBlockedRoadMarks,
   drawTiltedRoadFills,
   drawTiltedRoadOutlines,
   drawTiltedRoadShapes,
 } from "./tilted-roads.js";
-import { notice, type Notice } from "./view-errors.js";
+import { isViewError, notice, type Notice } from "./view-errors.js";
 
 /** What the tilted layers need: the flat input, plus the tilt and the block detail. */
 export interface DrawTiltedMapLayersInput extends DrawMapLayersInput {
@@ -44,6 +46,39 @@ export interface DrawTiltedMapLayersInput extends DrawMapLayersInput {
   tiltAngleDegrees: number;
   /** The detail options of the raised blocks. */
   blockDetail: ResolvedBlockDetail;
+  /**
+   * A layer that draws the raised blocks and their shadows on the graphics
+   * card (see block-layer.ts). Its picture is drawn where the blocks go;
+   * when it cannot draw, the blocks are drawn in 2D as without it.
+   */
+  blockLayer?: BlockLayer;
+  /** Changes when the blocks must be handed to the layer again for the same map (a new style). */
+  blockMeshKey?: string;
+}
+
+/** The picture of every raised block of the map from the block layer; undefined without a layer or when it cannot draw. */
+function blockPicture(canvas: CanvasInterface, input: DrawTiltedMapLayersInput): unknown {
+  const layer = input.blockLayer;
+  if (layer === undefined) return undefined;
+  const matrix = tiltedClipMatrix(input.camera, input.tiltAngleDegrees);
+  if (isViewError(matrix)) return undefined;
+  return layer.paint({
+    mesh: () => {
+      const blocks: { prop: PropData; height: number }[] = [];
+      for (const prop of input.map.props) {
+        if (!RAISED_KINDS.includes(prop.kind) || !hasUsableFootprint(prop)) continue;
+        const height = blockHeightOf(prop, {});
+        if (typeof height === "number") blocks.push({ prop, height });
+      }
+      return buildBlockMesh(blocks, input.style, input.blockDetail);
+    },
+    meshOwner: input.map,
+    meshKey: `${input.blockMeshKey ?? ""}|${blockDetailKey(input.blockDetail)}`,
+    matrix,
+    cssWidth: input.camera.viewportWidth,
+    cssHeight: input.camera.viewportHeight,
+    pixelRatio: canvas.getPixelRatio(),
+  });
 }
 
 const noMark = (): void => {};
@@ -123,8 +158,11 @@ function belowGroup(canvas: CanvasInterface, input: DrawTiltedMapLayersInput): N
   );
   mark("blockedRoadMarks");
   notices.push(...drawTiltedBlockedRoadMarks(canvas, map, visible.roadIds, view, style));
-  // Shadows, walls and roofs: after the road fills, before the route line.
-  notices.push(...drawRaisedBlocks(canvas, raised, view, style, input.blockDetail));
+  // Shadows, walls and roofs: after the road fills, before the route line. From the block layer
+  // when there is one and it can draw, else in 2D.
+  const picture = blockPicture(canvas, input);
+  if (picture === undefined) notices.push(...drawRaisedBlocks(canvas, raised, view, style, input.blockDetail));
+  else canvas.drawImage(picture, 0, 0, input.camera.viewportWidth, input.camera.viewportHeight);
   canvas.restore();
   return notices;
 }

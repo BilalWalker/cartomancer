@@ -176,6 +176,12 @@ export interface FullMapMountOptions extends BaseMountOptions {
    */
   selectAnywhere?: boolean;
   /**
+   * What draws the raised blocks of the tilted map: `"canvas"` (the
+   * default) or `"webgl"`, as for `mountTiltedView`. The flat map has no
+   * raised blocks and does not use it.
+   */
+  renderer?: "canvas" | "webgl";
+  /**
    * In the flat map (not `tilted`), draw the shadow each raised block throws
    * on the ground and the roads, longer for a taller block, so heights can
    * be told apart from straight above. Default `false`. The tilted map takes
@@ -1021,6 +1027,15 @@ export function mountFullMap(
   engine: FullMapEngine,
   options?: FullMapMountOptions,
 ): FullMapHandle | ViewError {
+  const renderer: unknown = typeof options === "object" && options !== null ? options.renderer : undefined;
+  if (renderer !== undefined && renderer !== "canvas" && renderer !== "webgl") {
+    return outOfRange("renderer", 'either "canvas" or "webgl"');
+  }
+  let blockLayer: BlockLayer | undefined;
+  if (renderer === "webgl" && options?.tilted === true) {
+    const services = resolveServices(options.services);
+    if (!isViewError(services)) blockLayer = createBlockLayer(services.createLayerCanvas);
+  }
   const core = mountView<FullMap, { min?: number; max?: number }>(
     canvas,
     engine,
@@ -1047,6 +1062,7 @@ export function mountFullMap(
           blockDetail: options?.blockDetail,
         });
         if (isViewError(view)) return view;
+        view.setBlockLayer(blockLayer);
         if (plan.min !== undefined || plan.max !== undefined) {
           const limits = view.getZoomLimits();
           const error = view.setZoomLimits(plan.min ?? limits.min, plan.max ?? limits.max);
@@ -1097,7 +1113,10 @@ export function mountFullMap(
   };
 
   return {
-    destroy: core.destroy,
+    destroy: () => {
+      core.destroy();
+      blockLayer?.destroy();
+    },
     pan: (dx, dy, from) => withView("pan", (view) => change(view.pan(dx, dy, from))),
     zoomAt: (anchor, factor) => withView("zoomAt", (view) => change(view.zoomAt(anchor, factor))),
     fit: () => withView("fit", (view) => change(view.fit())),

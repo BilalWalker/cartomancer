@@ -11,6 +11,7 @@ import { panCamera, screenToWorld, validateCamera, worldToScreen, zoomCamera } f
 import { HIT_RADIUS_PX, hitTestPlace, type HitPlace } from "./hit-test.js";
 import type { CanvasInterface } from "./canvas-interface.js";
 import { drawMapLayersCached, drawTiltedMapLayersCached, StillLayerCache } from "./still-layer-cache.js";
+import type { BlockLayer } from "./block-layer.js";
 import {
   blockDetailKey,
   resolveBlockDetail,
@@ -238,6 +239,7 @@ export class FullMap {
   private selectAnywhere = false;
   private roadLabels = true;
   private flatShadows = false;
+  private blockLayer: BlockLayer | undefined;
   private camera: Camera;
   private zoomMin = ZOOM_RANGE_MIN;
   private zoomMax = DEFAULT_FULL_MAP_ZOOM_MAX;
@@ -926,6 +928,16 @@ export class FullMap {
     this.cache.release();
   }
 
+  /**
+   * Gives the tilted map a layer that draws the raised blocks on the
+   * graphics card, or takes it away with `undefined`. The flat map does not
+   * use it. See `TiltedView.setBlockLayer`.
+   */
+  setBlockLayer(layer: BlockLayer | undefined): void {
+    this.blockLayer = layer;
+    this.styleVersion++;
+  }
+
   private paintTilted(
     canvas: CanvasInterface,
     camera: Camera,
@@ -959,6 +971,9 @@ export class FullMap {
         roadLabels: this.roadLabels,
         tiltAngleDegrees,
         blockDetail,
+        ...(this.blockLayer === undefined
+          ? {}
+          : { blockLayer: this.blockLayer, blockMeshKey: `${this.mapVersion}|${this.styleVersion}` }),
       },
       this.cache,
       {
