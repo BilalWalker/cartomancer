@@ -61,6 +61,16 @@ export const TILT_ANGLE_DEGREES = 50;
 export const BLOCK_DETAIL = { windows: true, roofRim: true, shadow: true, shading: true } as const;
 
 /**
+ * What draws the buildings of the driving view. The graphics card draws
+ * plain lit faces, so a look with windows or roof rims (the first town)
+ * stays with 2D; the plan maps, whose buildings are plain, go to the card.
+ * Where the card cannot be used the kit draws in 2D by itself.
+ */
+export function rendererFor(detail: { windows?: boolean; roofRim?: boolean }): "canvas" | "webgl" {
+  return detail.windows === true || detail.roofRim === true ? "canvas" : "webgl";
+}
+
+/**
  * The ground picture is large and a tilted view that follows the player
  * redraws it every frame, so every view of this map draws it unsmoothed.
  */
@@ -174,6 +184,7 @@ export class Views {
       heightFactors: { building: 1.2 },
       blockDetail: { ...(this.options.blockDetail ?? BLOCK_DETAIL) },
       playerMarker: "vehicle",
+      renderer: rendererFor(this.options.blockDetail ?? BLOCK_DETAIL),
       onNotice: this.onNotice,
       ...this.imageOption(),
     });
