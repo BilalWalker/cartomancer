@@ -25,6 +25,12 @@ export function mirrorMap<T extends MapFile>(map: T): T {
       rotationDegrees: negate(p.rotationDegrees),
     })),
   };
+  if (map.groundAreas !== undefined) {
+    mirrored.groundAreas = map.groundAreas.map((a) => ({
+      ...a,
+      polygon: a.polygon.map((pt) => ({ ...pt, x: negate(pt.x) })),
+    }));
+  }
   const derived = map as Partial<{
     usableRoadIds: Set<string>;
     blockedRoads: { roadId: string; blockedAreaId: string }[];

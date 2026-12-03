@@ -200,6 +200,14 @@ The supported map file format version, `1`.
 const version: FormatVersion = 1;
 ```
 
+### `GroundAreaData`
+
+A shape of the ground: `id`, `color` and a `polygon` of at least three points. Decoration only; it blocks nothing.
+
+```ts
+const sand: GroundAreaData = { id: "beach", color: "#f3dc9a", polygon: [{ x: 0, y: 0 }, { x: 9, y: 0 }, { x: 0, y: 9 }] };
+```
+
 ### `Guidance`
 
 Guidance data: `active`, `distanceLeftWorldUnits`, `nextTurn`, `distanceToTurnWorldUnits` and `arrived`.

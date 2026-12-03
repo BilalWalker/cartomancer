@@ -50,6 +50,7 @@ import {
   drawTiltedDestinationMarker,
   drawTiltedFlatProps,
   drawTiltedGround,
+  drawTiltedGroundAreas,
   drawTiltedPlaceMarkers,
   drawTiltedPlayerMarker,
   drawTiltedRouteLine,
@@ -415,6 +416,7 @@ export class TiltedView {
     // Every ground layer is drawn point by point under the identity transform.
     canvas.save();
     notices.push(...drawTiltedGround(canvas, this.style, view));
+    drawTiltedGroundAreas(canvas, this.map.groundAreas, view);
     notices.push(...drawTiltedBackgroundPicture(canvas, this.map.backgroundPicture, resolve, view));
     notices.push(...drawTiltedBlockedAreas(canvas, this.style, areas, view));
     notices.push(...drawTiltedFlatProps(canvas, this.style, flat, view));

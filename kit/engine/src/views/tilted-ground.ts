@@ -9,7 +9,7 @@
 //
 // The projection is `projectTilted`.
 
-import type { BlockedAreaData, Position, PropData, PlaceData, Route } from "../types.js";
+import type { BlockedAreaData, GroundAreaData, Position, PropData, PlaceData, Route } from "../types.js";
 import { validateCamera, worldToScreen, type Camera, type Point } from "./camera.js";
 import type { CanvasInterface } from "./canvas-interface.js";
 import { pictureRefOfKind } from "./image-lookup.js";
@@ -236,6 +236,32 @@ export function drawTiltedGround(
   tracePolygon(canvas, screen);
   canvas.fill();
   return [];
+}
+
+/**
+ * Fills each ground area clipped and projected, in its own colour, in list
+ * order, with no outline. An area that cannot be drawn is left out without a
+ * Notice: it is decoration.
+ */
+export function drawTiltedGroundAreas(
+  canvas: CanvasInterface,
+  areas: readonly GroundAreaData[] | undefined,
+  view: TiltedGroundView,
+): void {
+  if (areas === undefined || areas.length === 0) return;
+  const frame = makeFrame(view);
+  if (isViewError(frame)) return;
+  for (const area of areas) {
+    const points = area.polygon;
+    if (!Array.isArray(points) || points.length < 3) continue;
+    if (typeof area.color !== "string" || area.color === "") continue;
+    if (!points.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y))) continue;
+    const { screen } = clippedScreenPolygon(frame, points);
+    if (screen === undefined) continue;
+    tracePolygon(canvas, screen);
+    canvas.setFillColor(area.color);
+    canvas.fill();
+  }
 }
 
 /** Draws each blocked area clipped and projected, in the colour of its kind, with an outline. */

@@ -15,6 +15,7 @@ import {
   drawBlockedAreas,
   drawFlatProps,
   drawGround,
+  drawGroundAreas,
   type WorldRegion,
 } from "./layers-areas.js";
 import { drawPlaceLabels, drawPlaceMarkers } from "./layers-places.js";
@@ -101,6 +102,7 @@ function belowGroup(canvas: CanvasInterface, input: DrawMapLayersInput, region: 
   applyCameraTransform(canvas, camera);
   mark("ground");
   notices.push(...drawGround(canvas, style, region));
+  drawGroundAreas(canvas, map.groundAreas);
   mark("backgroundPicture");
   notices.push(...drawBackgroundPicture(canvas, map.backgroundPicture, resolve, region));
   mark("blockedAreas");

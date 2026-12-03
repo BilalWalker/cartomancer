@@ -343,6 +343,54 @@ export function checkProps(raw: unknown): EngineError[] {
   return errors;
 }
 
+/**
+ * Checks the optional ground areas. Absent (undefined) is accepted. When
+ * present it must be a list of objects, each with a non-empty text `id` not
+ * used twice, a non-empty text `color` and a `polygon` of three or more
+ * points with finite `x` and `y`.
+ */
+export function checkGroundAreas(raw: unknown): EngineError[] {
+  if (raw === undefined) return [];
+  if (!Array.isArray(raw)) return [wrongType("groundAreas", "a list")];
+  const errors: EngineError[] = [];
+  const seen = new Set<string>();
+  raw.forEach((entry, index) => {
+    const label = `ground area ${index}`;
+    if (!isRecord(entry)) {
+      errors.push(notAnObject("groundAreas", label));
+      return;
+    }
+    const id = entry["id"];
+    let item = label;
+    if (id === undefined) {
+      errors.push(missingField("id", label));
+    } else if (typeof id !== "string" || id === "") {
+      errors.push(wrongType("id", "a non-empty text", label));
+    } else {
+      item = `ground area "${id}"`;
+      if (seen.has(id)) errors.push(duplicateId("groundAreas", id));
+      seen.add(id);
+    }
+    const color = entry["color"];
+    if (color === undefined) {
+      errors.push(missingField("color", item));
+    } else if (typeof color !== "string" || color === "") {
+      errors.push(wrongType("color", "a non-empty text", item));
+    }
+    const polygon = entry["polygon"];
+    if (polygon === undefined) {
+      errors.push(missingField("polygon", item));
+    } else if (!Array.isArray(polygon)) {
+      errors.push(wrongType("polygon", "a list of points", item));
+    } else if (polygon.length < 3) {
+      errors.push(outOfRange("polygon", "a list of three or more points", item));
+    } else if (!polygon.every((p) => isRecord(p) && isFiniteNumber(p["x"]) && isFiniteNumber(p["y"]))) {
+      errors.push(outOfRange("polygon", "points with a finite x and y", item));
+    }
+  });
+  return errors;
+}
+
 const BACKGROUND_ITEM = "background picture";
 
 /**

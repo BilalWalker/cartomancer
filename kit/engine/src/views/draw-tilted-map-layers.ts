@@ -21,6 +21,7 @@ import {
   drawTiltedDestinationMarker,
   drawTiltedFlatProps,
   drawTiltedGround,
+  drawTiltedGroundAreas,
   drawTiltedPlaceMarkers,
   drawTiltedPlayerMarker,
   drawTiltedRouteLine,
@@ -92,6 +93,7 @@ function belowGroup(canvas: CanvasInterface, input: DrawTiltedMapLayersInput): N
   canvas.save();
   mark("ground");
   notices.push(...drawTiltedGround(canvas, style, view));
+  drawTiltedGroundAreas(canvas, map.groundAreas, view);
   mark("backgroundPicture");
   notices.push(...drawTiltedBackgroundPicture(canvas, map.backgroundPicture, resolve, view));
   mark("blockedAreas");

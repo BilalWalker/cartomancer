@@ -27,6 +27,7 @@ that lists the supported versions.
 | `places`            | list   | yes      | See Places.                            |
 | `blockedAreas`      | list   | yes      | See Blocked areas.                     |
 | `props`             | list   | yes      | See Props.                             |
+| `groundAreas`       | list   | no       | See Ground areas.                      |
 | `backgroundPicture` | object | no       | See Background picture.                |
 | `style`             | object | yes      | See Style.                             |
 
@@ -94,6 +95,21 @@ block. It is not called `height` because `width` and `height` are the
 ground footprint of the prop. When it is absent, a view uses a default
 for the kind: `building` 12, `house` 6, `tower` 24, `wall-block` 3, and
 0 for any other kind. A file without `blockHeight` keeps its meaning.
+
+## Ground areas
+
+Optional. Shapes of the ground: land, sand, a park, a pavement. Each is a
+filled polygon in its own colour, drawn on the ground colour and under the
+background picture and everything else, in list order, so a later area lies
+on an earlier one. A ground area is decoration only: it blocks no road and
+no route. In the tilted views each area is projected point by point, so its
+edge is exact at any zoom and tilt.
+
+| Field     | Type   | Required | Rule                                             |
+| --------- | ------ | -------- | ------------------------------------------------ |
+| `id`      | text   | yes      | Not empty, used once among the ground areas.     |
+| `color`   | text   | yes      | Not empty; a CSS colour such as `#e3e0d8`.       |
+| `polygon` | list   | yes      | Three or more points, each a finite `x` and `y`. |
 
 ## Background picture
 

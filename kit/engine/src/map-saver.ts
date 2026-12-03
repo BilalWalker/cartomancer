@@ -55,9 +55,21 @@ function toFile(map: EngineMap): MapFile {
       ),
     },
   };
-  if (map.backgroundPicture !== undefined) {
-    const b = map.backgroundPicture;
-    // Placed before style in the text by the order below.
+  // The optional fields are placed before style in the text by the order below.
+  const groundAreas =
+    map.groundAreas === undefined
+      ? {}
+      : {
+          groundAreas: map.groundAreas.map((g) => ({
+            id: g.id,
+            color: g.color,
+            polygon: g.polygon.map((p) => ({ x: p.x, y: p.y })),
+          })),
+        };
+  const b = map.backgroundPicture;
+  const backgroundPicture =
+    b === undefined ? {} : { backgroundPicture: { ref: b.ref, scale: b.scale, opacity: b.opacity } };
+  if (map.groundAreas !== undefined || b !== undefined) {
     return {
       formatVersion: file.formatVersion,
       nodes: file.nodes,
@@ -65,7 +77,8 @@ function toFile(map: EngineMap): MapFile {
       places: file.places,
       blockedAreas: file.blockedAreas,
       props: file.props,
-      backgroundPicture: { ref: b.ref, scale: b.scale, opacity: b.opacity },
+      ...groundAreas,
+      ...backgroundPicture,
       style: file.style,
     };
   }

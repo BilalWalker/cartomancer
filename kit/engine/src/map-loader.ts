@@ -17,6 +17,7 @@ import {
   checkPlaces,
   checkProps,
   checkRoads,
+  checkGroundAreas,
   checkStyle,
 } from "./map-loader-checks.js";
 import type { EngineError, EngineMap, LoadResult, MapFile } from "./types.js";
@@ -122,6 +123,7 @@ export function parseMap(text: string): LoadResult {
     ...checkPlaces(data["places"]),
     ...checkBlockedAreas(data["blockedAreas"]),
     ...checkProps(data["props"]),
+    ...checkGroundAreas(data["groundAreas"]),
     ...checkBackgroundPicture(data["backgroundPicture"]),
     ...checkStyle(data["style"]),
   );

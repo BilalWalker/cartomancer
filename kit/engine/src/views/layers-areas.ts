@@ -3,7 +3,7 @@
 // `zoom` converts the CSS pixel widths of the style into world units.
 // Props play no part in routes or guidance.
 
-import type { BackgroundPictureData, BlockedAreaData, PropData } from "../types.js";
+import type { BackgroundPictureData, BlockedAreaData, GroundAreaData, PropData } from "../types.js";
 import type { CanvasInterface } from "./canvas-interface.js";
 import type { LineStyle, ResolvedStyle } from "./style.js";
 import {
@@ -139,6 +139,26 @@ export function checkBackgroundPicture(
       height: found.entry.height * scale,
     },
   };
+}
+
+/**
+ * Fills each ground area in its own colour, in list order, with no outline.
+ * An area with too few points, a point that is not finite or no colour is
+ * left out without a Notice: it is decoration.
+ */
+export function drawGroundAreas(canvas: CanvasInterface, areas: readonly GroundAreaData[] | undefined): void {
+  for (const area of areas ?? []) {
+    const points = area.polygon;
+    if (!Array.isArray(points) || points.length < 3) continue;
+    if (typeof area.color !== "string" || area.color === "") continue;
+    if (!points.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y))) continue;
+    canvas.beginPath();
+    canvas.moveTo(points[0]!.x, points[0]!.y);
+    for (let i = 1; i < points.length; i++) canvas.lineTo(points[i]!.x, points[i]!.y);
+    canvas.closePath();
+    canvas.setFillColor(area.color);
+    canvas.fill();
+  }
 }
 
 /** Draws each blocked area as a filled polygon in the colour of its kind, with an outline. */

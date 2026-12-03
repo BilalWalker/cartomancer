@@ -12,6 +12,7 @@ export type { NoUsableRoadResult } from "./snapping.js";
 export type {
   BackgroundPictureData,
   BlockedAreaData,
+  GroundAreaData,
   BlockedAreaKind,
   Destination,
   EngineError,

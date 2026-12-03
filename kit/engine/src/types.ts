@@ -61,6 +61,19 @@ export interface BackgroundPictureData {
   opacity: number;
 }
 
+/**
+ * A shape of the ground: a filled polygon in its own colour, drawn on the
+ * ground colour and under everything else, in list order. It is decoration
+ * only: it blocks no road and no route, and nothing can be chosen on it.
+ */
+export interface GroundAreaData {
+  id: string;
+  /** A CSS colour, for example "#e3e0d8". */
+  color: string;
+  /** At least three points. */
+  polygon: { x: number; y: number }[];
+}
+
 export interface StyleData {
   colors: Record<string, string>;
   lineStyles: Record<string, { dash?: number[]; width: number }>;
@@ -73,6 +86,8 @@ export interface MapFile {
   places: PlaceData[];
   blockedAreas: BlockedAreaData[];
   props: PropData[];
+  /** Optional shapes of the ground (land, sand, parks), drawn in list order. */
+  groundAreas?: GroundAreaData[];
   backgroundPicture?: BackgroundPictureData;
   style: StyleData;
 }
