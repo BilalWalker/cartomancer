@@ -239,62 +239,74 @@
     {
       "id": "hwa~39",
       "x": 1183.9,
-      "y": 512.7
+      "y": 512.7,
+      "elevation": 3.7
     },
     {
       "id": "hwa~40",
       "x": 1211,
-      "y": 510.9
+      "y": 510.9,
+      "elevation": 10.6
     },
     {
       "id": "hwa~41",
       "x": 1238.1,
-      "y": 508.1
+      "y": 508.1,
+      "elevation": 14
     },
     {
       "id": "hwa~42",
       "x": 1265,
-      "y": 505
+      "y": 505,
+      "elevation": 14
     },
     {
       "id": "hwa~43",
       "x": 1291.8,
-      "y": 501.8
+      "y": 501.8,
+      "elevation": 14
     },
     {
       "id": "hwa~44",
       "x": 1318.3,
-      "y": 499
+      "y": 499,
+      "elevation": 14
     },
     {
       "id": "hwa~45",
       "x": 1345,
-      "y": 496.8
+      "y": 496.8,
+      "elevation": 14
     },
     {
       "id": "hwa~46",
       "x": 1371.3,
-      "y": 494.6
+      "y": 494.6,
+      "elevation": 14
     },
     {
       "id": "hwa~47",
       "x": 1399.8,
-      "y": 492
+      "y": 492,
+      "elevation": 14
     },
     {
       "id": "hwa~48",
       "x": 1428.2,
-      "y": 489.4
+      "y": 489.4,
+      "elevation": 14
     },
     {
       "id": "hwa~49",
       "x": 1454.3,
-      "y": 487
+      "y": 487,
+      "elevation": 10.9
     },
     {
       "id": "hwa~50",
       "x": 1481.4,
-      "y": 484.8
+      "y": 484.8,
+      "elevation": 4.1
     },
     {
       "id": "hwa~51",
@@ -1604,17 +1616,20 @@
     {
       "id": "hop~17",
       "x": 1190.2,
-      "y": 882.8
+      "y": 882.8,
+      "elevation": 4.7
     },
     {
       "id": "hop~18",
       "x": 1217.4,
-      "y": 875
+      "y": 875,
+      "elevation": 9
     },
     {
       "id": "hop~19",
       "x": 1242.4,
-      "y": 867.2
+      "y": 867.2,
+      "elevation": 4.6
     },
     {
       "id": "hop~20",
@@ -1654,32 +1669,38 @@
     {
       "id": "hop~25",
       "x": 1423.2,
-      "y": 848.6
+      "y": 848.6,
+      "elevation": 2.5
     },
     {
       "id": "hop~26",
       "x": 1448.7,
-      "y": 856.9
+      "y": 856.9,
+      "elevation": 6.9
     },
     {
       "id": "hop~27",
       "x": 1475.7,
-      "y": 866.6
+      "y": 866.6,
+      "elevation": 9
     },
     {
       "id": "hop~28",
       "x": 1503,
-      "y": 876.7
+      "y": 876.7,
+      "elevation": 9
     },
     {
       "id": "hop~29",
       "x": 1527.9,
-      "y": 886.1
+      "y": 886.1,
+      "elevation": 6.9
     },
     {
       "id": "hop~30",
       "x": 1554.4,
-      "y": 897.3
+      "y": 897.3,
+      "elevation": 2.3
     },
     {
       "id": "hop~31",
@@ -16890,314 +16911,146 @@
       "sideColor": "#2f6394"
     },
     {
-      "id": "bridge-rail-hwa-0-1-a",
+      "id": "bridge-pier-hwa-0-30-a",
       "kind": "building",
-      "x": 1170.6,
-      "y": 524.1,
-      "width": 27,
-      "height": 1.2,
-      "rotationDegrees": -1.1,
-      "blockHeight": 2.4,
-      "color": "#f4f1ea",
-      "sideColor": "#b9b4a8"
-    },
-    {
-      "id": "bridge-rail-hwa-0-1-b",
-      "kind": "building",
-      "x": 1170.2,
-      "y": 501.8,
-      "width": 27,
-      "height": 1.2,
-      "rotationDegrees": -1.1,
-      "blockHeight": 2.4,
-      "color": "#f4f1ea",
-      "sideColor": "#b9b4a8"
-    },
-    {
-      "id": "bridge-rail-hwa-0-2-a",
-      "kind": "building",
-      "x": 1198.2,
-      "y": 523,
-      "width": 27.2,
-      "height": 1.2,
+      "x": 1187.7,
+      "y": 524.5,
+      "width": 3,
+      "height": 3,
       "rotationDegrees": -3.8,
-      "blockHeight": 2.4,
+      "blockHeight": 4.4,
       "color": "#f4f1ea",
       "sideColor": "#b9b4a8"
     },
     {
-      "id": "bridge-rail-hwa-0-2-b",
+      "id": "bridge-pier-hwa-0-30-b",
       "kind": "building",
-      "x": 1196.7,
-      "y": 500.6,
-      "width": 27.2,
-      "height": 1.2,
+      "x": 1186.1,
+      "y": 500.5,
+      "width": 3,
+      "height": 3,
       "rotationDegrees": -3.8,
-      "blockHeight": 2.4,
+      "blockHeight": 4.4,
       "color": "#f4f1ea",
       "sideColor": "#b9b4a8"
     },
     {
-      "id": "bridge-rail-hwa-0-3-a",
+      "id": "bridge-pier-hwa-0-90-a",
       "kind": "building",
-      "x": 1225.7,
-      "y": 520.6,
-      "width": 27.2,
-      "height": 1.2,
-      "rotationDegrees": -5.9,
-      "blockHeight": 2.4,
-      "color": "#f4f1ea",
-      "sideColor": "#b9b4a8"
-    },
-    {
-      "id": "bridge-rail-hwa-0-3-b",
-      "kind": "building",
-      "x": 1223.4,
-      "y": 498.4,
-      "width": 27.2,
-      "height": 1.2,
-      "rotationDegrees": -5.9,
-      "blockHeight": 2.4,
-      "color": "#f4f1ea",
-      "sideColor": "#b9b4a8"
-    },
-    {
-      "id": "bridge-rail-hwa-0-4-a",
-      "kind": "building",
-      "x": 1252.8,
-      "y": 517.7,
-      "width": 27.1,
-      "height": 1.2,
+      "x": 1248,
+      "y": 519,
+      "width": 3,
+      "height": 3,
       "rotationDegrees": -6.6,
-      "blockHeight": 2.4,
+      "blockHeight": 14,
       "color": "#f4f1ea",
       "sideColor": "#b9b4a8"
     },
     {
-      "id": "bridge-rail-hwa-0-4-b",
+      "id": "bridge-pier-hwa-0-90-b",
       "kind": "building",
-      "x": 1250.3,
-      "y": 495.4,
-      "width": 27.1,
-      "height": 1.2,
+      "x": 1245.3,
+      "y": 495.2,
+      "width": 3,
+      "height": 3,
       "rotationDegrees": -6.6,
-      "blockHeight": 2.4,
+      "blockHeight": 14,
       "color": "#f4f1ea",
       "sideColor": "#b9b4a8"
     },
     {
-      "id": "bridge-rail-hwa-0-5-a",
+      "id": "bridge-pier-hwa-0-150-a",
       "kind": "building",
-      "x": 1279.7,
-      "y": 514.5,
-      "width": 27,
-      "height": 1.2,
-      "rotationDegrees": -6.8,
-      "blockHeight": 2.4,
-      "color": "#f4f1ea",
-      "sideColor": "#b9b4a8"
-    },
-    {
-      "id": "bridge-rail-hwa-0-5-b",
-      "kind": "building",
-      "x": 1277.1,
-      "y": 492.3,
-      "width": 27,
-      "height": 1.2,
-      "rotationDegrees": -6.8,
-      "blockHeight": 2.4,
-      "color": "#f4f1ea",
-      "sideColor": "#b9b4a8"
-    },
-    {
-      "id": "bridge-rail-hwa-0-6-a",
-      "kind": "building",
-      "x": 1306.2,
-      "y": 511.5,
-      "width": 26.6,
-      "height": 1.2,
+      "x": 1307.5,
+      "y": 512.2,
+      "width": 3,
+      "height": 3,
       "rotationDegrees": -6,
-      "blockHeight": 2.4,
+      "blockHeight": 14,
       "color": "#f4f1ea",
       "sideColor": "#b9b4a8"
     },
     {
-      "id": "bridge-rail-hwa-0-6-b",
+      "id": "bridge-pier-hwa-0-150-b",
       "kind": "building",
-      "x": 1303.9,
-      "y": 489.3,
-      "width": 26.6,
-      "height": 1.2,
+      "x": 1305,
+      "y": 488.3,
+      "width": 3,
+      "height": 3,
       "rotationDegrees": -6,
-      "blockHeight": 2.4,
+      "blockHeight": 14,
       "color": "#f4f1ea",
       "sideColor": "#b9b4a8"
     },
     {
-      "id": "bridge-rail-hwa-0-7-a",
+      "id": "bridge-pier-hwa-0-210-a",
       "kind": "building",
-      "x": 1332.6,
-      "y": 509.1,
-      "width": 26.8,
-      "height": 1.2,
-      "rotationDegrees": -4.7,
-      "blockHeight": 2.4,
-      "color": "#f4f1ea",
-      "sideColor": "#b9b4a8"
-    },
-    {
-      "id": "bridge-rail-hwa-0-7-b",
-      "kind": "building",
-      "x": 1330.7,
-      "y": 486.7,
-      "width": 26.8,
-      "height": 1.2,
-      "rotationDegrees": -4.7,
-      "blockHeight": 2.4,
-      "color": "#f4f1ea",
-      "sideColor": "#b9b4a8"
-    },
-    {
-      "id": "bridge-rail-hwa-0-8-a",
-      "kind": "building",
-      "x": 1359.1,
-      "y": 506.9,
-      "width": 26.4,
-      "height": 1.2,
+      "x": 1367,
+      "y": 507,
+      "width": 3,
+      "height": 3,
       "rotationDegrees": -4.8,
-      "blockHeight": 2.4,
+      "blockHeight": 14,
       "color": "#f4f1ea",
       "sideColor": "#b9b4a8"
     },
     {
-      "id": "bridge-rail-hwa-0-8-b",
+      "id": "bridge-pier-hwa-0-210-b",
       "kind": "building",
-      "x": 1357.2,
-      "y": 484.5,
-      "width": 26.4,
-      "height": 1.2,
+      "x": 1365,
+      "y": 483.1,
+      "width": 3,
+      "height": 3,
       "rotationDegrees": -4.8,
-      "blockHeight": 2.4,
+      "blockHeight": 14,
       "color": "#f4f1ea",
       "sideColor": "#b9b4a8"
     },
     {
-      "id": "bridge-rail-hwa-0-9-a",
+      "id": "bridge-pier-hwa-0-270-a",
       "kind": "building",
-      "x": 1386.6,
-      "y": 504.5,
-      "width": 28.6,
-      "height": 1.2,
+      "x": 1426.9,
+      "y": 501.6,
+      "width": 3,
+      "height": 3,
       "rotationDegrees": -5.2,
-      "blockHeight": 2.4,
+      "blockHeight": 14,
       "color": "#f4f1ea",
       "sideColor": "#b9b4a8"
     },
     {
-      "id": "bridge-rail-hwa-0-9-b",
+      "id": "bridge-pier-hwa-0-270-b",
       "kind": "building",
-      "x": 1384.5,
-      "y": 482.1,
-      "width": 28.6,
-      "height": 1.2,
+      "x": 1424.7,
+      "y": 477.7,
+      "width": 3,
+      "height": 3,
       "rotationDegrees": -5.2,
-      "blockHeight": 2.4,
+      "blockHeight": 14,
       "color": "#f4f1ea",
       "sideColor": "#b9b4a8"
     },
     {
-      "id": "bridge-rail-hwa-0-10-a",
+      "id": "bridge-pier-hwa-0-330-a",
       "kind": "building",
-      "x": 1415,
-      "y": 501.9,
-      "width": 28.5,
-      "height": 1.2,
-      "rotationDegrees": -5.2,
-      "blockHeight": 2.4,
-      "color": "#f4f1ea",
-      "sideColor": "#b9b4a8"
-    },
-    {
-      "id": "bridge-rail-hwa-0-10-b",
-      "kind": "building",
-      "x": 1413,
-      "y": 479.5,
-      "width": 28.5,
-      "height": 1.2,
-      "rotationDegrees": -5.2,
-      "blockHeight": 2.4,
-      "color": "#f4f1ea",
-      "sideColor": "#b9b4a8"
-    },
-    {
-      "id": "bridge-rail-hwa-0-11-a",
-      "kind": "building",
-      "x": 1442.3,
-      "y": 499.4,
-      "width": 26.2,
-      "height": 1.2,
-      "rotationDegrees": -5.3,
-      "blockHeight": 2.4,
-      "color": "#f4f1ea",
-      "sideColor": "#b9b4a8"
-    },
-    {
-      "id": "bridge-rail-hwa-0-11-b",
-      "kind": "building",
-      "x": 1440.2,
-      "y": 477,
-      "width": 26.2,
-      "height": 1.2,
-      "rotationDegrees": -5.3,
-      "blockHeight": 2.4,
-      "color": "#f4f1ea",
-      "sideColor": "#b9b4a8"
-    },
-    {
-      "id": "bridge-rail-hwa-0-12-a",
-      "kind": "building",
-      "x": 1468.8,
-      "y": 497.1,
-      "width": 27.2,
-      "height": 1.2,
-      "rotationDegrees": -4.6,
-      "blockHeight": 2.4,
-      "color": "#f4f1ea",
-      "sideColor": "#b9b4a8"
-    },
-    {
-      "id": "bridge-rail-hwa-0-12-b",
-      "kind": "building",
-      "x": 1466.9,
-      "y": 474.7,
-      "width": 27.2,
-      "height": 1.2,
-      "rotationDegrees": -4.6,
-      "blockHeight": 2.4,
-      "color": "#f4f1ea",
-      "sideColor": "#b9b4a8"
-    },
-    {
-      "id": "bridge-rail-hwa-0-13-a",
-      "kind": "building",
-      "x": 1496.5,
-      "y": 494.9,
-      "width": 28.7,
-      "height": 1.2,
+      "x": 1486.4,
+      "y": 496.5,
+      "width": 3,
+      "height": 3,
       "rotationDegrees": -4.2,
-      "blockHeight": 2.4,
+      "blockHeight": 3.1,
       "color": "#f4f1ea",
       "sideColor": "#b9b4a8"
     },
     {
-      "id": "bridge-rail-hwa-0-13-b",
+      "id": "bridge-pier-hwa-0-330-b",
       "kind": "building",
-      "x": 1494.9,
-      "y": 472.6,
-      "width": 28.7,
-      "height": 1.2,
+      "x": 1484.7,
+      "y": 472.5,
+      "width": 3,
+      "height": 3,
       "rotationDegrees": -4.2,
-      "blockHeight": 2.4,
+      "blockHeight": 3.1,
       "color": "#f4f1ea",
       "sideColor": "#b9b4a8"
     },
@@ -17205,11 +17058,11 @@
       "id": "bridge-tower-hwa-0-28-a",
       "kind": "building",
       "x": 1257.6,
-      "y": 521,
+      "y": 521.5,
       "width": 5,
       "height": 5,
       "rotationDegrees": -6.6,
-      "blockHeight": 38,
+      "blockHeight": 40,
       "color": "#f4f1ea",
       "sideColor": "#b9b4a8"
     },
@@ -17217,23 +17070,23 @@
       "id": "bridge-tower-hwa-0-28-b",
       "kind": "building",
       "x": 1254.1,
-      "y": 491.2,
+      "y": 490.7,
       "width": 5,
       "height": 5,
       "rotationDegrees": -6.6,
-      "blockHeight": 38,
+      "blockHeight": 40,
       "color": "#f4f1ea",
       "sideColor": "#b9b4a8"
     },
     {
       "id": "bridge-tower-hwa-0-72-a",
       "kind": "building",
-      "x": 1412.4,
-      "y": 505.9,
+      "x": 1412.5,
+      "y": 506.4,
       "width": 5,
       "height": 5,
       "rotationDegrees": -5.2,
-      "blockHeight": 38,
+      "blockHeight": 40,
       "color": "#f4f1ea",
       "sideColor": "#b9b4a8"
     },
@@ -17241,323 +17094,131 @@
       "id": "bridge-tower-hwa-0-72-b",
       "kind": "building",
       "x": 1409.7,
-      "y": 476,
+      "y": 475.5,
       "width": 5,
       "height": 5,
       "rotationDegrees": -5.2,
-      "blockHeight": 38,
+      "blockHeight": 40,
       "color": "#f4f1ea",
       "sideColor": "#b9b4a8"
     },
     {
-      "id": "bridge-rail-hop-1-1-a",
+      "id": "bridge-pier-hop-1-30-a",
       "kind": "building",
-      "x": 1177.7,
-      "y": 893.7,
-      "width": 28.8,
-      "height": 1.2,
-      "rotationDegrees": -11.4,
-      "blockHeight": 2.4,
-      "color": "#f4f1ea",
-      "sideColor": "#b9b4a8"
-    },
-    {
-      "id": "bridge-rail-hop-1-1-b",
-      "kind": "building",
-      "x": 1174.5,
-      "y": 877.6,
-      "width": 28.8,
-      "height": 1.2,
-      "rotationDegrees": -11.4,
-      "blockHeight": 2.4,
-      "color": "#f4f1ea",
-      "sideColor": "#b9b4a8"
-    },
-    {
-      "id": "bridge-rail-hop-1-2-a",
-      "kind": "building",
-      "x": 1206.1,
-      "y": 886.8,
-      "width": 28.3,
-      "height": 1.2,
+      "x": 1193.9,
+      "y": 891.1,
+      "width": 3,
+      "height": 3,
       "rotationDegrees": -16,
-      "blockHeight": 2.4,
+      "blockHeight": 5,
       "color": "#f4f1ea",
       "sideColor": "#b9b4a8"
     },
     {
-      "id": "bridge-rail-hop-1-2-b",
+      "id": "bridge-pier-hop-1-30-b",
       "kind": "building",
-      "x": 1201.5,
-      "y": 871,
-      "width": 28.3,
-      "height": 1.2,
+      "x": 1188.9,
+      "y": 873.8,
+      "width": 3,
+      "height": 3,
       "rotationDegrees": -16,
-      "blockHeight": 2.4,
-      "color": "#f4f1ea",
-      "sideColor": "#b9b4a8"
-    },
-    {
-      "id": "bridge-rail-hop-1-3-a",
-      "kind": "building",
-      "x": 1232.3,
-      "y": 878.9,
-      "width": 26.2,
-      "height": 1.2,
-      "rotationDegrees": -17.3,
-      "blockHeight": 2.4,
-      "color": "#f4f1ea",
-      "sideColor": "#b9b4a8"
-    },
-    {
-      "id": "bridge-rail-hop-1-3-b",
-      "kind": "building",
-      "x": 1227.5,
-      "y": 863.3,
-      "width": 26.2,
-      "height": 1.2,
-      "rotationDegrees": -17.3,
-      "blockHeight": 2.4,
-      "color": "#f4f1ea",
-      "sideColor": "#b9b4a8"
-    },
-    {
-      "id": "bridge-rail-hop-1-4-a",
-      "kind": "building",
-      "x": 1258,
-      "y": 871.8,
-      "width": 28,
-      "height": 1.2,
-      "rotationDegrees": -14,
-      "blockHeight": 2.4,
-      "color": "#f4f1ea",
-      "sideColor": "#b9b4a8"
-    },
-    {
-      "id": "bridge-rail-hop-1-4-b",
-      "kind": "building",
-      "x": 1254,
-      "y": 855.8,
-      "width": 28,
-      "height": 1.2,
-      "rotationDegrees": -14,
-      "blockHeight": 2.4,
+      "blockHeight": 5,
       "color": "#f4f1ea",
       "sideColor": "#b9b4a8"
     },
     {
       "id": "bridge-tower-hop-1-50-a",
       "kind": "building",
-      "x": 1219.3,
-      "y": 886.9,
+      "x": 1219.5,
+      "y": 887.4,
       "width": 5,
       "height": 5,
       "rotationDegrees": -16,
-      "blockHeight": 16,
+      "blockHeight": 21,
       "color": "#f4f1ea",
       "sideColor": "#b9b4a8"
     },
     {
       "id": "bridge-tower-hop-1-50-b",
       "kind": "building",
-      "x": 1212.7,
-      "y": 863.9,
+      "x": 1212.6,
+      "y": 863.4,
       "width": 5,
       "height": 5,
       "rotationDegrees": -16,
-      "blockHeight": 16,
+      "blockHeight": 21,
       "color": "#f4f1ea",
       "sideColor": "#b9b4a8"
     },
     {
-      "id": "bridge-rail-hop-2-1-a",
+      "id": "bridge-pier-hop-2-90-a",
       "kind": "building",
-      "x": 1407.7,
-      "y": 853.3,
-      "width": 28,
-      "height": 1.2,
-      "rotationDegrees": 13.6,
-      "blockHeight": 2.4,
-      "color": "#f4f1ea",
-      "sideColor": "#b9b4a8"
-    },
-    {
-      "id": "bridge-rail-hop-2-1-b",
-      "kind": "building",
-      "x": 1411.5,
-      "y": 837.3,
-      "width": 28,
-      "height": 1.2,
-      "rotationDegrees": 13.6,
-      "blockHeight": 2.4,
-      "color": "#f4f1ea",
-      "sideColor": "#b9b4a8"
-    },
-    {
-      "id": "bridge-rail-hop-2-2-a",
-      "kind": "building",
-      "x": 1433.4,
-      "y": 860.5,
-      "width": 26.8,
-      "height": 1.2,
-      "rotationDegrees": 18,
-      "blockHeight": 2.4,
-      "color": "#f4f1ea",
-      "sideColor": "#b9b4a8"
-    },
-    {
-      "id": "bridge-rail-hop-2-2-b",
-      "kind": "building",
-      "x": 1438.5,
-      "y": 845,
-      "width": 26.8,
-      "height": 1.2,
-      "rotationDegrees": 18,
-      "blockHeight": 2.4,
-      "color": "#f4f1ea",
-      "sideColor": "#b9b4a8"
-    },
-    {
-      "id": "bridge-rail-hop-2-3-a",
-      "kind": "building",
-      "x": 1459.4,
-      "y": 869.5,
-      "width": 28.7,
-      "height": 1.2,
-      "rotationDegrees": 19.8,
-      "blockHeight": 2.4,
-      "color": "#f4f1ea",
-      "sideColor": "#b9b4a8"
-    },
-    {
-      "id": "bridge-rail-hop-2-3-b",
-      "kind": "building",
-      "x": 1465,
-      "y": 854,
-      "width": 28.7,
-      "height": 1.2,
-      "rotationDegrees": 19.8,
-      "blockHeight": 2.4,
-      "color": "#f4f1ea",
-      "sideColor": "#b9b4a8"
-    },
-    {
-      "id": "bridge-rail-hop-2-4-a",
-      "kind": "building",
-      "x": 1486.5,
-      "y": 879.3,
-      "width": 29.1,
-      "height": 1.2,
+      "x": 1478.7,
+      "y": 877.3,
+      "width": 3,
+      "height": 3,
       "rotationDegrees": 20.3,
-      "blockHeight": 2.4,
+      "blockHeight": 9,
       "color": "#f4f1ea",
       "sideColor": "#b9b4a8"
     },
     {
-      "id": "bridge-rail-hop-2-4-b",
+      "id": "bridge-pier-hop-2-90-b",
       "kind": "building",
-      "x": 1492.2,
-      "y": 864,
-      "width": 29.1,
-      "height": 1.2,
+      "x": 1484.9,
+      "y": 860.4,
+      "width": 3,
+      "height": 3,
       "rotationDegrees": 20.3,
-      "blockHeight": 2.4,
+      "blockHeight": 9,
       "color": "#f4f1ea",
       "sideColor": "#b9b4a8"
     },
     {
-      "id": "bridge-rail-hop-2-5-a",
+      "id": "bridge-pier-hop-2-150-a",
       "kind": "building",
-      "x": 1512.6,
-      "y": 889.1,
-      "width": 26.6,
-      "height": 1.2,
-      "rotationDegrees": 20.7,
-      "blockHeight": 2.4,
-      "color": "#f4f1ea",
-      "sideColor": "#b9b4a8"
-    },
-    {
-      "id": "bridge-rail-hop-2-5-b",
-      "kind": "building",
-      "x": 1518.3,
-      "y": 873.7,
-      "width": 26.6,
-      "height": 1.2,
-      "rotationDegrees": 20.7,
-      "blockHeight": 2.4,
-      "color": "#f4f1ea",
-      "sideColor": "#b9b4a8"
-    },
-    {
-      "id": "bridge-rail-hop-2-6-a",
-      "kind": "building",
-      "x": 1538,
-      "y": 899.3,
-      "width": 28.8,
-      "height": 1.2,
+      "x": 1534.3,
+      "y": 898.6,
+      "width": 3,
+      "height": 3,
       "rotationDegrees": 22.9,
-      "blockHeight": 2.4,
+      "blockHeight": 5.2,
       "color": "#f4f1ea",
       "sideColor": "#b9b4a8"
     },
     {
-      "id": "bridge-rail-hop-2-6-b",
+      "id": "bridge-pier-hop-2-150-b",
       "kind": "building",
-      "x": 1544.3,
-      "y": 884.1,
-      "width": 28.8,
-      "height": 1.2,
+      "x": 1541.3,
+      "y": 882,
+      "width": 3,
+      "height": 3,
       "rotationDegrees": 22.9,
-      "blockHeight": 2.4,
-      "color": "#f4f1ea",
-      "sideColor": "#b9b4a8"
-    },
-    {
-      "id": "bridge-rail-hop-2-7-a",
-      "kind": "building",
-      "x": 1563.3,
-      "y": 910.1,
-      "width": 26.5,
-      "height": 1.2,
-      "rotationDegrees": 23.4,
-      "blockHeight": 2.4,
-      "color": "#f4f1ea",
-      "sideColor": "#b9b4a8"
-    },
-    {
-      "id": "bridge-rail-hop-2-7-b",
-      "kind": "building",
-      "x": 1569.8,
-      "y": 895,
-      "width": 26.5,
-      "height": 1.2,
-      "rotationDegrees": 23.4,
-      "blockHeight": 2.4,
+      "blockHeight": 5.2,
       "color": "#f4f1ea",
       "sideColor": "#b9b4a8"
     },
     {
       "id": "bridge-tower-hop-2-50-a",
       "kind": "building",
-      "x": 1484.4,
-      "y": 882.6,
+      "x": 1484.2,
+      "y": 883.1,
       "width": 5,
       "height": 5,
       "rotationDegrees": 20.3,
-      "blockHeight": 16,
+      "blockHeight": 21,
       "color": "#f4f1ea",
       "sideColor": "#b9b4a8"
     },
     {
       "id": "bridge-tower-hop-2-50-b",
       "kind": "building",
-      "x": 1492.7,
-      "y": 860.1,
+      "x": 1492.9,
+      "y": 859.6,
       "width": 5,
       "height": 5,
       "rotationDegrees": 20.3,
-      "blockHeight": 16,
+      "blockHeight": 21,
       "color": "#f4f1ea",
       "sideColor": "#b9b4a8"
     },
@@ -53019,352 +52680,116 @@
       "color": "#1c6a7c",
       "polygon": [
         {
-          "x": 1162.1,
-          "y": 533.7
+          "x": 1165.5,
+          "y": 537.2
         },
         {
-          "x": 1189.4,
-          "y": 533.2
+          "x": 1192.7,
+          "y": 536.7
         },
         {
-          "x": 1217.1,
-          "y": 531.4
+          "x": 1220.2,
+          "y": 534.9
         },
         {
-          "x": 1244.5,
-          "y": 528.5
+          "x": 1247.6,
+          "y": 532
         },
         {
-          "x": 1271.5,
-          "y": 525.4
+          "x": 1274.6,
+          "y": 528.9
         },
         {
-          "x": 1298.2,
-          "y": 522.2
-        },
-        {
-          "x": 1324.5,
-          "y": 519.4
-        },
-        {
-          "x": 1351,
-          "y": 517.3
-        },
-        {
-          "x": 1377.4,
-          "y": 515.1
-        },
-        {
-          "x": 1405.9,
-          "y": 512.4
-        },
-        {
-          "x": 1434.3,
-          "y": 509.8
-        },
-        {
-          "x": 1460.4,
-          "y": 507.5
-        },
-        {
-          "x": 1487.4,
-          "y": 505.3
-        },
-        {
-          "x": 1515.9,
-          "y": 503.2
-        },
-        {
-          "x": 1514.1,
-          "y": 478.2
-        },
-        {
-          "x": 1485.4,
-          "y": 480.3
-        },
-        {
-          "x": 1458.2,
-          "y": 482.5
-        },
-        {
-          "x": 1432.1,
-          "y": 485
-        },
-        {
-          "x": 1403.7,
-          "y": 487.6
-        },
-        {
-          "x": 1375.2,
-          "y": 490.1
-        },
-        {
-          "x": 1349,
-          "y": 492.3
-        },
-        {
-          "x": 1322.1,
-          "y": 494.6
-        },
-        {
-          "x": 1295.4,
-          "y": 497.4
-        },
-        {
-          "x": 1268.5,
-          "y": 500.6
-        },
-        {
-          "x": 1241.7,
-          "y": 503.7
-        },
-        {
-          "x": 1214.9,
-          "y": 506.4
-        },
-        {
-          "x": 1188.4,
-          "y": 508.2
-        },
-        {
-          "x": 1161.7,
-          "y": 508.7
-        }
-      ]
-    },
-    {
-      "id": "sea-bridge-hwa-0-edge",
-      "color": "#5d6b7c",
-      "polygon": [
-        {
-          "x": 1157.2,
-          "y": 527.2
-        },
-        {
-          "x": 1184.5,
-          "y": 526.7
-        },
-        {
-          "x": 1212.2,
-          "y": 524.8
-        },
-        {
-          "x": 1239.6,
-          "y": 522
-        },
-        {
-          "x": 1266.6,
-          "y": 518.9
-        },
-        {
-          "x": 1293.4,
-          "y": 515.7
-        },
-        {
-          "x": 1319.6,
-          "y": 512.9
-        },
-        {
-          "x": 1346.2,
-          "y": 510.8
-        },
-        {
-          "x": 1372.5,
-          "y": 508.5
-        },
-        {
-          "x": 1401.1,
-          "y": 505.9
-        },
-        {
-          "x": 1429.5,
-          "y": 503.3
-        },
-        {
-          "x": 1455.5,
-          "y": 500.9
-        },
-        {
-          "x": 1482.5,
-          "y": 498.8
-        },
-        {
-          "x": 1511,
-          "y": 496.7
-        },
-        {
-          "x": 1509,
-          "y": 468.7
-        },
-        {
-          "x": 1480.3,
-          "y": 470.8
-        },
-        {
-          "x": 1453.1,
-          "y": 473.1
-        },
-        {
-          "x": 1426.9,
-          "y": 475.5
-        },
-        {
-          "x": 1398.5,
-          "y": 478.1
-        },
-        {
-          "x": 1370.1,
-          "y": 480.7
-        },
-        {
-          "x": 1343.8,
-          "y": 482.8
-        },
-        {
-          "x": 1317,
-          "y": 485.1
-        },
-        {
-          "x": 1290.2,
-          "y": 487.9
-        },
-        {
-          "x": 1263.4,
-          "y": 491.1
-        },
-        {
-          "x": 1236.6,
-          "y": 494.2
-        },
-        {
-          "x": 1209.8,
-          "y": 497
-        },
-        {
-          "x": 1183.3,
-          "y": 498.7
-        },
-        {
-          "x": 1156.6,
-          "y": 499.2
-        }
-      ]
-    },
-    {
-      "id": "sea-bridge-hwa-0",
-      "color": "#eceae4",
-      "polygon": [
-        {
-          "x": 1157.1,
+          "x": 1301.3,
           "y": 525.7
         },
         {
-          "x": 1184.4,
-          "y": 525.2
+          "x": 1327.6,
+          "y": 523
         },
         {
-          "x": 1212.1,
-          "y": 523.4
+          "x": 1354.2,
+          "y": 520.8
         },
         {
-          "x": 1239.5,
-          "y": 520.5
+          "x": 1380.6,
+          "y": 518.6
         },
         {
-          "x": 1266.5,
-          "y": 517.4
+          "x": 1409.1,
+          "y": 516
         },
         {
-          "x": 1293.2,
-          "y": 514.2
+          "x": 1437.5,
+          "y": 513.4
         },
         {
-          "x": 1319.5,
-          "y": 511.4
+          "x": 1463.6,
+          "y": 511
         },
         {
-          "x": 1346,
-          "y": 509.3
+          "x": 1490.6,
+          "y": 508.8
         },
         {
-          "x": 1372.4,
-          "y": 507.1
+          "x": 1519.1,
+          "y": 506.7
         },
         {
-          "x": 1400.9,
-          "y": 504.4
+          "x": 1517.7,
+          "y": 486.7
         },
         {
-          "x": 1429.3,
-          "y": 501.8
+          "x": 1489,
+          "y": 488.8
         },
         {
-          "x": 1455.4,
-          "y": 499.5
+          "x": 1461.8,
+          "y": 491
         },
         {
-          "x": 1482.4,
-          "y": 497.3
+          "x": 1435.7,
+          "y": 493.4
         },
         {
-          "x": 1510.9,
-          "y": 495.2
+          "x": 1407.3,
+          "y": 496
         },
         {
-          "x": 1509.1,
-          "y": 470.2
+          "x": 1378.8,
+          "y": 498.6
         },
         {
-          "x": 1480.4,
-          "y": 472.3
+          "x": 1352.6,
+          "y": 500.8
         },
         {
-          "x": 1453.2,
-          "y": 474.5
+          "x": 1325.8,
+          "y": 503
         },
         {
-          "x": 1427.1,
-          "y": 477
+          "x": 1299.1,
+          "y": 505.9
         },
         {
-          "x": 1398.7,
-          "y": 479.6
+          "x": 1272.2,
+          "y": 509.1
         },
         {
-          "x": 1370.2,
-          "y": 482.1
+          "x": 1245.4,
+          "y": 512.2
         },
         {
-          "x": 1344,
-          "y": 484.3
+          "x": 1218.6,
+          "y": 514.9
         },
         {
-          "x": 1317.1,
-          "y": 486.6
+          "x": 1191.9,
+          "y": 516.7
         },
         {
-          "x": 1290.4,
-          "y": 489.4
-        },
-        {
-          "x": 1263.5,
-          "y": 492.6
-        },
-        {
-          "x": 1236.7,
-          "y": 495.7
-        },
-        {
-          "x": 1209.9,
-          "y": 498.4
-        },
-        {
-          "x": 1183.4,
-          "y": 500.2
-        },
-        {
-          "x": 1156.7,
-          "y": 500.7
+          "x": 1165.1,
+          "y": 517.2
         }
       ]
     },
@@ -53373,136 +52798,44 @@
       "color": "#1c6a7c",
       "polygon": [
         {
-          "x": 1168.9,
-          "y": 905.8
+          "x": 1168.8,
+          "y": 904.4
         },
         {
-          "x": 1197.4,
-          "y": 900
+          "x": 1197.3,
+          "y": 898.6
         },
         {
-          "x": 1225.1,
-          "y": 892.1
+          "x": 1224.8,
+          "y": 890.7
         },
         {
-          "x": 1250,
-          "y": 884.3
+          "x": 1249.7,
+          "y": 882.9
         },
         {
-          "x": 1276.9,
-          "y": 877.6
+          "x": 1276.7,
+          "y": 876.2
         },
         {
-          "x": 1272.3,
-          "y": 859.2
+          "x": 1273.3,
+          "y": 862.6
         },
         {
-          "x": 1244.8,
-          "y": 866.1
+          "x": 1245.9,
+          "y": 869.5
         },
         {
-          "x": 1219.7,
-          "y": 873.9
+          "x": 1220.8,
+          "y": 877.3
         },
         {
-          "x": 1193,
-          "y": 881.6
+          "x": 1193.9,
+          "y": 885
         },
         {
-          "x": 1165.1,
-          "y": 887.2
-        }
-      ]
-    },
-    {
-      "id": "sea-bridge-hop-1-edge",
-      "color": "#5d6b7c",
-      "polygon": [
-        {
-          "x": 1164.2,
-          "y": 899.3
-        },
-        {
-          "x": 1192.8,
-          "y": 893.5
-        },
-        {
-          "x": 1220.5,
-          "y": 885.5
-        },
-        {
-          "x": 1245.4,
-          "y": 877.8
-        },
-        {
-          "x": 1272.3,
-          "y": 871.1
-        },
-        {
-          "x": 1266.9,
-          "y": 849.7
-        },
-        {
-          "x": 1239.4,
-          "y": 856.6
-        },
-        {
-          "x": 1214.3,
-          "y": 864.5
-        },
-        {
-          "x": 1187.6,
-          "y": 872.1
-        },
-        {
-          "x": 1159.8,
-          "y": 877.7
-        }
-      ]
-    },
-    {
-      "id": "sea-bridge-hop-1",
-      "color": "#eceae4",
-      "polygon": [
-        {
-          "x": 1163.9,
-          "y": 897.8
-        },
-        {
-          "x": 1192.4,
-          "y": 892
-        },
-        {
-          "x": 1220.1,
-          "y": 884.1
-        },
-        {
-          "x": 1245,
-          "y": 876.3
-        },
-        {
-          "x": 1271.9,
-          "y": 869.6
-        },
-        {
-          "x": 1267.3,
-          "y": 851.2
-        },
-        {
-          "x": 1239.8,
-          "y": 858.1
-        },
-        {
-          "x": 1214.7,
-          "y": 865.9
-        },
-        {
-          "x": 1188,
-          "y": 873.6
-        },
-        {
-          "x": 1160.1,
-          "y": 879.2
+          "x": 1166,
+          "y": 890.6
         }
       ]
     },
@@ -53511,208 +52844,68 @@
       "color": "#1c6a7c",
       "polygon": [
         {
-          "x": 1398.8,
-          "y": 859.2
+          "x": 1399.7,
+          "y": 857.8
         },
         {
-          "x": 1425.6,
-          "y": 865.7
-        },
-        {
-          "x": 1450.6,
-          "y": 873.9
-        },
-        {
-          "x": 1477.4,
-          "y": 883.5
-        },
-        {
-          "x": 1504.7,
-          "y": 893.6
-        },
-        {
-          "x": 1529.4,
-          "y": 902.9
-        },
-        {
-          "x": 1555.7,
-          "y": 914
-        },
-        {
-          "x": 1579.9,
-          "y": 924.5
-        },
-        {
-          "x": 1587.5,
-          "y": 907.1
-        },
-        {
-          "x": 1563.1,
-          "y": 896.6
-        },
-        {
-          "x": 1536.4,
-          "y": 885.3
-        },
-        {
-          "x": 1511.3,
-          "y": 875.8
-        },
-        {
-          "x": 1484,
-          "y": 865.7
-        },
-        {
-          "x": 1456.8,
-          "y": 855.9
-        },
-        {
-          "x": 1430.8,
-          "y": 847.5
-        },
-        {
-          "x": 1403.2,
-          "y": 840.8
-        }
-      ]
-    },
-    {
-      "id": "sea-bridge-hop-2-edge",
-      "color": "#5d6b7c",
-      "polygon": [
-        {
-          "x": 1393.4,
-          "y": 852.7
-        },
-        {
-          "x": 1420.2,
-          "y": 859.2
-        },
-        {
-          "x": 1445.1,
-          "y": 867.3
-        },
-        {
-          "x": 1471.9,
-          "y": 876.9
-        },
-        {
-          "x": 1499.2,
-          "y": 887
-        },
-        {
-          "x": 1523.8,
-          "y": 896.3
-        },
-        {
-          "x": 1550.1,
-          "y": 907.4
-        },
-        {
-          "x": 1574.3,
-          "y": 917.9
-        },
-        {
-          "x": 1583.1,
-          "y": 897.7
-        },
-        {
-          "x": 1558.7,
-          "y": 887.2
-        },
-        {
-          "x": 1532,
-          "y": 875.9
-        },
-        {
-          "x": 1506.8,
-          "y": 866.4
-        },
-        {
-          "x": 1479.5,
-          "y": 856.3
-        },
-        {
-          "x": 1452.3,
-          "y": 846.5
-        },
-        {
-          "x": 1426.2,
-          "y": 838
-        },
-        {
-          "x": 1398.6,
-          "y": 831.3
-        }
-      ]
-    },
-    {
-      "id": "sea-bridge-hop-2",
-      "color": "#eceae4",
-      "polygon": [
-        {
-          "x": 1393.8,
-          "y": 851.2
-        },
-        {
-          "x": 1420.6,
-          "y": 857.7
-        },
-        {
-          "x": 1445.6,
-          "y": 865.9
-        },
-        {
-          "x": 1472.4,
-          "y": 875.5
-        },
-        {
-          "x": 1499.7,
-          "y": 885.6
-        },
-        {
-          "x": 1524.4,
-          "y": 894.9
-        },
-        {
-          "x": 1550.7,
-          "y": 906
-        },
-        {
-          "x": 1574.9,
-          "y": 916.5
-        },
-        {
-          "x": 1582.5,
-          "y": 899.1
-        },
-        {
-          "x": 1558.1,
-          "y": 888.6
-        },
-        {
-          "x": 1531.4,
-          "y": 877.3
-        },
-        {
-          "x": 1506.3,
-          "y": 867.8
-        },
-        {
-          "x": 1479,
-          "y": 857.7
+          "x": 1426.7,
+          "y": 864.3
         },
         {
           "x": 1451.8,
-          "y": 847.9
+          "y": 872.5
         },
         {
-          "x": 1425.8,
-          "y": 839.5
+          "x": 1478.7,
+          "y": 882.2
         },
         {
-          "x": 1398.2,
-          "y": 832.8
+          "x": 1506,
+          "y": 892.3
+        },
+        {
+          "x": 1530.7,
+          "y": 901.6
+        },
+        {
+          "x": 1557.1,
+          "y": 912.7
+        },
+        {
+          "x": 1581.3,
+          "y": 923.2
+        },
+        {
+          "x": 1586.9,
+          "y": 910.4
+        },
+        {
+          "x": 1562.5,
+          "y": 899.9
+        },
+        {
+          "x": 1535.9,
+          "y": 888.6
+        },
+        {
+          "x": 1510.8,
+          "y": 879.1
+        },
+        {
+          "x": 1483.5,
+          "y": 869
+        },
+        {
+          "x": 1456.4,
+          "y": 859.3
+        },
+        {
+          "x": 1430.5,
+          "y": 850.9
+        },
+        {
+          "x": 1403.1,
+          "y": 844.2
         }
       ]
     },

@@ -6,36 +6,50 @@ import { twinPlan } from "../src/maps/twin-plan.js";
 describe("bridges in the tilted views", () => {
   const built = buildPlan(twinPlan);
   const props = built.layout.props;
+  const lengthOf = (span: { x: number; y: number }[]): number =>
+    span.slice(1).reduce((sum, p, i) => sum + Math.hypot(p.x - span[i]!.x, p.y - span[i]!.y), 0);
 
-  it("gives every sea bridge a rail of low blocks along both sides", () => {
+  it("raises each deck on a ramp from both shores: 14 units on the long bridge, 9 on a short one", () => {
     expect(built.seaBridges).toHaveLength(3);
+    const nodes = new Map(built.layout.nodes.map((n) => [`${n.x},${n.y}`, n]));
     for (const bridge of built.seaBridges) {
-      const rails = props.filter((p) => p.id.startsWith(`bridge-rail-${bridge.id}-`));
-      expect(rails.length).toBeGreaterThanOrEqual(2 * (bridge.span.length - 2));
-      expect(rails.filter((p) => p.id.endsWith("-a")).length).toBe(rails.filter((p) => p.id.endsWith("-b")).length);
-      for (const rail of rails) {
-        expect(rail.blockHeight).toBeLessThan(4);
-        expect(rail.height).toBeLessThan(2);
+      const long = lengthOf(bridge.span) >= 200;
+      expect(bridge.height).toBe(long ? 14 : 9);
+      const heights = bridge.span.map((p) => nodes.get(`${p.x},${p.y}`)?.elevation ?? 0);
+      expect(heights[0]).toBe(0);
+      expect(heights[heights.length - 1]).toBe(0);
+      expect(Math.max(...heights)).toBeGreaterThan(bridge.height * 0.8);
+      // Up, then down: never a dip in the climb or a bump in the fall.
+      const peak = heights.indexOf(Math.max(...heights));
+      for (let i = 1; i <= peak; i += 1) expect(heights[i]!).toBeGreaterThanOrEqual(heights[i - 1]!);
+      for (let i = heights.length - 1; i > heights.lastIndexOf(Math.max(...heights)); i -= 1) expect(heights[i - 1]!).toBeGreaterThanOrEqual(heights[i]!);
+      // No step from one node to the next is steeper than one in three.
+      for (let i = 1; i < heights.length; i += 1) {
+        const run = Math.hypot(bridge.span[i]!.x - bridge.span[i - 1]!.x, bridge.span[i]!.y - bridge.span[i - 1]!.y);
+        expect(Math.abs(heights[i]! - heights[i - 1]!)).toBeLessThanOrEqual(run / 3 + 0.11);
       }
     }
   });
 
-  it("puts two pairs of tall towers on the long bridge and one lower pair on a short one", () => {
-    const lengths = built.seaBridges.map((b) => ({
-      id: b.id,
-      length: b.span.slice(1).reduce((sum, p, i) => sum + Math.hypot(p.x - b.span[i]!.x, p.y - b.span[i]!.y), 0),
-    }));
-    for (const { id, length } of lengths) {
-      const towers = props.filter((p) => p.id.startsWith(`bridge-tower-${id}-`));
-      if (length >= 200) {
-        expect(towers).toHaveLength(4);
-        expect(towers.every((t) => t.blockHeight === 38)).toBe(true);
-      } else {
-        expect(towers).toHaveLength(2);
-        expect(towers.every((t) => t.blockHeight === 16)).toBe(true);
+  it("stands each deck on pairs of piers no taller than the deck", () => {
+    for (const bridge of built.seaBridges) {
+      const piers = props.filter((p) => p.id.startsWith(`bridge-pier-${bridge.id}-`));
+      expect(piers.length).toBeGreaterThanOrEqual(2);
+      expect(piers.filter((p) => p.id.endsWith("-a")).length).toBe(piers.filter((p) => p.id.endsWith("-b")).length);
+      for (const pier of piers) {
+        expect(pier.blockHeight).toBeGreaterThanOrEqual(3);
+        expect(pier.blockHeight).toBeLessThanOrEqual(bridge.height);
       }
     }
-    expect(lengths.some((l) => l.length >= 200)).toBe(true);
-    expect(lengths.some((l) => l.length < 200)).toBe(true);
+    expect(props.some((p) => p.id.startsWith("bridge-rail-"))).toBe(false);
+  });
+
+  it("puts two pairs of towers above the long deck and one pair above a short one", () => {
+    for (const bridge of built.seaBridges) {
+      const towers = props.filter((p) => p.id.startsWith(`bridge-tower-${bridge.id}-`));
+      const long = lengthOf(bridge.span) >= 200;
+      expect(towers).toHaveLength(long ? 4 : 2);
+      for (const tower of towers) expect(tower.blockHeight).toBeGreaterThan(bridge.height + 5);
+    }
   });
 });

@@ -198,11 +198,11 @@ export function planGroundAreas(built: BuiltMap): GroundAreaData[] {
       add(`${landmark.id}-area-${k}`, c[area.color], area.points.map(([x, y]) => ({ x, y })));
     });
   }
-  // Bridges over the sea: a deck under each stretch of road off the land, with its shadow on the water.
+  // Bridges over the sea: the deck is drawn raised by the kit, so the ground gets only its
+  // shadow on the water, further off the higher the deck runs.
   built.seaBridges.forEach((bridge) => {
-    add(`sea-bridge-${bridge.id}-shadow`, c.bridgeShadow, ribbon(bridge.span.map((p) => ({ x: p.x + 5, y: p.y + 8 })), bridge.width + 9));
-    add(`sea-bridge-${bridge.id}-edge`, c.bridgeEdge ?? c.casing, ribbon(bridge.span, bridge.width + 12));
-    add(`sea-bridge-${bridge.id}`, c.bridge ?? c.sidewalk, ribbon(bridge.span, bridge.width + 9));
+    const far = bridge.height;
+    add(`sea-bridge-${bridge.id}-shadow`, c.bridgeShadow, ribbon(bridge.span.map((p) => ({ x: p.x + far * 0.6, y: p.y + far })), bridge.width + 4));
   });
   // Pavements in built-up areas, a verge under every other road; then the highway casing.
   const inTown = (p: Point2): boolean => plan.districts.some((d) => Math.hypot(p.x - d.x, p.y - d.y) <= d.r);

@@ -27,14 +27,19 @@ export interface BuiltMap {
   lots: Lot[];
   /** Where the street trees stand: at the kerb of the main streets. They are drawn as ground shapes. */
   streetTrees: Point2[];
-  /** The stretches of road over the sea: the road's width and the points it runs through, shore to shore. */
-  seaBridges: { id: string; width: number; span: Point2[] }[];
+  /** The stretches of road over the sea: the road's width, the points it runs through shore to shore, and how high its deck runs. */
+  seaBridges: { id: string; width: number; span: Point2[]; height: number }[];
 }
 
-/** A bridge's rails and towers stand this far outside the road's edge; a bridge this long gets two pairs of tall towers. */
-const BRIDGE_RAIL_OUT = 3.2;
-const BRIDGE_TOWER_OUT = 7;
+/** A bridge's piers and towers stand this far outside the road's edge; a bridge this long gets two pairs of tall towers. */
+const BRIDGE_PIER_OUT = 4;
+const BRIDGE_TOWER_OUT = 7.5;
 const LONG_BRIDGE = 200;
+/** How high the deck of a long and of a short bridge runs, the length of its ramp, and the gap between piers. */
+const LONG_DECK_HEIGHT = 14;
+const SHORT_DECK_HEIGHT = 9;
+const DECK_RAMP = 80;
+const BRIDGE_PIER_GAP = 60;
 
 /** The distance between two street trees along a kerb. */
 const STREET_TREE_GAP = 64;
@@ -264,8 +269,8 @@ export function buildPlan(plan: MapPlan): BuiltMap {
     });
   }
 
-  // Bridges over the sea: each stretch of road off every land, with a rail of low blocks along
-  // both sides and, on a long one, pairs of tall towers, so it stands up in the tilted views.
+  // Bridges over the sea: each stretch of road off every land rises on a ramp to a level deck
+  // (node elevations the kit's tilted views draw), on piers, with towers beside it.
   const seaBridges: BuiltMap["seaBridges"] = [];
   const bridgeProps: PropData[] = [];
   if (plan.lands.length > 0) {
@@ -273,7 +278,7 @@ export function buildPlan(plan: MapPlan): BuiltMap {
     for (const chain of net.chains) {
       let span: Point2[] = [];
       const close = (): void => {
-        if (span.length >= 2) seaBridges.push({ id: `${chain.id}-${seaBridges.length}`, width: chain.width, span });
+        if (span.length >= 2) seaBridges.push({ id: `${chain.id}-${seaBridges.length}`, width: chain.width, span, height: 0 });
         span = [];
       };
       for (let k = 1; k < chain.points.length; k += 1) {
@@ -288,31 +293,48 @@ export function buildPlan(plan: MapPlan): BuiltMap {
       }
       close();
     }
+    const nodeAt = new Map(net.nodes.map((n) => [`${n.x},${n.y}`, n]));
     for (const bridge of seaBridges) {
       const colours = { color: plan.palette.ground.bridgeRail ?? "#f4f1ea", sideColor: plan.palette.ground.bridgeRailSide ?? "#b9b4a8" };
       const length = lengthOf(bridge.span);
-      for (let k = 1; k < bridge.span.length; k += 1) {
-        const a = bridge.span[k - 1] as Point2;
-        const b = bridge.span[k] as Point2;
-        const piece = distance(a, b);
-        if (piece < 2) continue;
-        const angle = Math.atan2(b.y - a.y, b.x - a.x);
+      const long = length >= LONG_BRIDGE;
+      const top = long ? LONG_DECK_HEIGHT : SHORT_DECK_HEIGHT;
+      const ramp = Math.min(DECK_RAMP, length / 2);
+      // The deck climbs from each shore in a smooth ramp and runs level between.
+      const heightAt = (s: number): number => {
+        const t = Math.min(1, Math.max(0, Math.min(s, length - s) / ramp));
+        return round1(top * t * t * (3 - 2 * t));
+      };
+      bridge.height = top;
+      let travelled = 0;
+      for (let k = 0; k < bridge.span.length; k += 1) {
+        const p = bridge.span[k] as Point2;
+        if (k > 0) travelled += distance(bridge.span[k - 1] as Point2, p);
+        const node = nodeAt.get(`${p.x},${p.y}`);
+        const height = heightAt(travelled);
+        if (node !== undefined && height > 0) node.elevation = height;
+      }
+      // Piers beside the deck, as tall as the deck is there.
+      for (let s = BRIDGE_PIER_GAP / 2; s < length; s += BRIDGE_PIER_GAP) {
+        const height = heightAt(s);
+        if (height < 3) continue;
+        const at = pointAlong(bridge.span, s);
         for (const side of [1, -1]) {
-          const out = bridge.width / 2 + BRIDGE_RAIL_OUT;
+          const out = bridge.width / 2 + BRIDGE_PIER_OUT;
           bridgeProps.push({
-            id: `bridge-rail-${bridge.id}-${k}-${side === 1 ? "a" : "b"}`,
+            id: `bridge-pier-${bridge.id}-${Math.round(s)}-${side === 1 ? "a" : "b"}`,
             kind: "building",
-            x: round1((a.x + b.x) / 2 - Math.sin(angle) * side * out),
-            y: round1((a.y + b.y) / 2 + Math.cos(angle) * side * out),
-            width: round1(piece),
-            height: 1.2,
-            rotationDegrees: round1((angle * 180) / Math.PI),
-            blockHeight: 2.4,
+            x: round1(at.x - Math.sin(at.angle) * side * out),
+            y: round1(at.y + Math.cos(at.angle) * side * out),
+            width: 3,
+            height: 3,
+            rotationDegrees: round1((at.angle * 180) / Math.PI),
+            blockHeight: height,
             ...colours,
           });
         }
       }
-      const long = length >= LONG_BRIDGE;
+      // Towers rise above the deck: two pairs on a long bridge, one on a short one.
       for (const share of long ? [0.28, 0.72] : [0.5]) {
         const at = pointAlong(bridge.span, length * share);
         for (const side of [1, -1]) {
@@ -325,7 +347,7 @@ export function buildPlan(plan: MapPlan): BuiltMap {
             width: 5,
             height: 5,
             rotationDegrees: round1((at.angle * 180) / Math.PI),
-            blockHeight: long ? 38 : 16,
+            blockHeight: Math.min(40, heightAt(length * share) + (long ? 26 : 12)),
             ...colours,
           });
         }

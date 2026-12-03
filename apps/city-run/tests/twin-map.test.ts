@@ -35,16 +35,16 @@ describe("twin: two shores and their bridges", () => {
     expect(wet.length).toBeGreaterThan(8);
     expect(wet.every((n) => n.id.startsWith("hwa~") || n.id.startsWith("hop~"))).toBe(true);
     const areas = layout.groundAreas ?? [];
-    const decks = areas.filter((g) => /^sea-bridge-[a-z]+-\d+$/.test(g.id));
-    expect(decks).toHaveLength(3);
-    for (const deck of decks) {
-      const at = areas.indexOf(deck);
-      expect(areas[at - 1]!.id).toBe(`${deck.id}-edge`);
-      expect(areas[at - 2]!.id).toBe(`${deck.id}-shadow`);
-    }
+    const shadows = areas.filter((g) => /^sea-bridge-[a-z]+-\d+-shadow$/.test(g.id));
+    expect(shadows).toHaveLength(3);
+    expect(built.seaBridges).toHaveLength(3);
     // The long bridge spans more than 300 units of open water.
-    const longest = Math.max(...decks.map((d) => Math.max(...d.polygon.map((p) => p.x)) - Math.min(...d.polygon.map((p) => p.x))));
+    const longest = Math.max(...shadows.map((d) => Math.max(...d.polygon.map((p) => p.x)) - Math.min(...d.polygon.map((p) => p.x))));
     expect(longest).toBeGreaterThan(300);
+    // Every node over the water is raised; the deck is level in the middle and no node on land is raised.
+    for (const node of wet) expect(node.elevation ?? 0, node.id).toBeGreaterThan(0);
+    for (const node of layout.nodes.filter((n) => dry(n))) expect(node.elevation, node.id).toBeUndefined();
+    expect(Math.max(...layout.nodes.map((n) => n.elevation ?? 0))).toBe(14);
   });
 
   it("routes from one shore to the other, and to the island", () => {
