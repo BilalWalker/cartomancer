@@ -97,10 +97,22 @@ function sumLengths(parts: RoutePart[]): number {
   return total;
 }
 
+/**
+ * What a stretch of `length` of a road costs the search. A road with a
+ * `speed` counts as its length divided by the speed, so a fast road is
+ * preferred; a road without one counts as its length, unchanged.
+ */
+function costOf(road: RoadData, length: number): number {
+  const speed = road.speed;
+  return typeof speed === "number" && Number.isFinite(speed) && speed > 0 ? length / speed : length;
+}
+
 interface Edge {
   roadId: string;
   to: string;
   length: number;
+  /** What the search adds up: the length, divided by the road's speed when it has one. */
+  cost: number;
   direction: "forward" | "backward";
   from: Point;
   target: Point;
@@ -196,15 +208,18 @@ function shortestPath(
     const b = nodes.get(road.toNodeId);
     if (!a || !b) continue;
     const length = Math.hypot(b.x - a.x, b.y - a.y);
-    addEdge(road.fromNodeId, { roadId: road.id, to: road.toNodeId, length, direction: "forward", from: a, target: b });
+    const cost = costOf(road, length);
+    addEdge(road.fromNodeId, { roadId: road.id, to: road.toNodeId, length, cost, direction: "forward", from: a, target: b });
     if (!oneWay(road)) {
-      addEdge(road.toNodeId, { roadId: road.id, to: road.fromNodeId, length, direction: "backward", from: b, target: a });
+      addEdge(road.toNodeId, { roadId: road.id, to: road.fromNodeId, length, cost, direction: "backward", from: b, target: a });
     }
   }
 
   // Partial edges for points inside roads.
-  const partial = (roadId: string, from: string, to: string, direction: "forward" | "backward", p: Point, q: Point) =>
-    addEdge(from, { roadId, to, length: Math.hypot(q.x - p.x, q.y - p.y), direction, from: p, target: q });
+  const partial = (roadId: string, from: string, to: string, direction: "forward" | "backward", p: Point, q: Point) => {
+    const length = Math.hypot(q.x - p.x, q.y - p.y);
+    addEdge(from, { roadId, to, length, cost: costOf(roadsById.get(roadId) as RoadData, length), direction, from: p, target: q });
+  };
   if (startAt.kind === "inside") {
     const road = roadsById.get(startAt.roadId) as RoadData;
     const a = nodes.get(road.fromNodeId) as Point;
@@ -239,7 +254,7 @@ function shortestPath(
     if (current.node === endNodeId) break;
     for (const edge of adjacency.get(current.node) ?? []) {
       if (done.has(edge.to)) continue;
-      const candidate = current.dist + edge.length;
+      const candidate = current.dist + edge.cost;
       const known = dist.get(edge.to);
       if (known === undefined || candidate < known) {
         dist.set(edge.to, candidate);

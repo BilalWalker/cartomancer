@@ -148,6 +148,14 @@ export function checkRoads(
     if (oneWay !== undefined && typeof oneWay !== "boolean") {
       errors.push(wrongType("oneWay", "true or false", item));
     }
+    const speed = entry["speed"];
+    if (speed !== undefined) {
+      if (typeof speed !== "number") {
+        errors.push(wrongType("speed", "a number", item));
+      } else if (!isFiniteNumber(speed) || speed <= 0) {
+        errors.push(outOfRange("speed", "a finite number above 0", item));
+      }
+    }
     for (const field of ["centerLine"]) {
       const value = entry[field];
       if (value !== undefined && (typeof value !== "string" || value === "")) {

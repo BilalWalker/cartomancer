@@ -25,6 +25,14 @@ export interface RoadData {
   oneWay?: boolean;
   /** Optional: a CSS colour. A thin line in this colour is drawn along the middle of the road. */
   centerLine?: string;
+  /**
+   * Optional: how fast the road is, as a number above 0. 1 (or no field) is
+   * an ordinary road, 2 a road twice as fast. The route finder then looks
+   * for the quickest way, not the shortest: a road counts as its length
+   * divided by its speed. A map with no speed on any road is routed by
+   * length alone, as before.
+   */
+  speed?: number;
 }
 
 export interface PlaceData {
