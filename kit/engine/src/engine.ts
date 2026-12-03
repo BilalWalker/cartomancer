@@ -24,6 +24,7 @@ import type {
 export class Engine {
   private map: EngineMap | undefined;
   private notices: Notice[] = [];
+  private widthsOf: { map: EngineMap; widths: Map<string, number> } | undefined;
   private route: Route | undefined;
   private remainingRoute: Route | undefined;
   private lastNoWay: NoWayResult | undefined;
@@ -164,8 +165,10 @@ export class Engine {
     this.lastPosition = { x: value.x, y: value.y, headingDegrees: value.headingDegrees };
     if (this.route) {
       const result = advance(this.route, this.progress, this.lastPosition, this.options.searchWindow);
+      // A player who has not moved on along the route has the same remaining route: the object is
+      // kept, so a view that asks for it on every frame can see that nothing changed and draw nothing.
+      if (result.progress !== this.progress || this.remainingRoute === undefined) this.remainingRoute = result.remaining;
       this.progress = result.progress;
-      this.remainingRoute = result.remaining;
       this.rerouteIfLeft(this.map, this.lastPosition, timestampMs);
     }
     return undefined;
@@ -174,7 +177,7 @@ export class Engine {
   /** Ask the rerouter whether the player has left the route; if so, find a new route. */
   private rerouteIfLeft(map: EngineMap, position: Position, timestampMs: number): void {
     if (!this.remainingRoute || !this.destination) return;
-    const widths = new Map(map.roads.map((road) => [road.id, road.width]));
+    const widths = this.roadWidths(map);
     const decision = this.getRerouter().update(
       this.remainingRoute,
       position,
@@ -194,6 +197,12 @@ export class Engine {
       this.remainingRoute = undefined;
       this.lastNoWay = found;
     }
+  }
+
+  /** The width of every road of the map, by id; made once per map, not once per fed position. */
+  private roadWidths(map: EngineMap): Map<string, number> {
+    if (this.widthsOf?.map !== map) this.widthsOf = { map, widths: new Map(map.roads.map((road) => [road.id, road.width])) };
+    return this.widthsOf.widths;
   }
 
   /** The rerouter for the current options; rebuilt when the options change. */
