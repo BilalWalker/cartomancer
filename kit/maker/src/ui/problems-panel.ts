@@ -33,9 +33,30 @@ export interface ProblemRow {
   line: string;
 }
 
-/** The list element: it can swap all its rows at once. */
+/** The list element: it can swap all its rows at once, and take more rows after them. */
 export interface ListLike {
   replaceChildren(...rows: unknown[]): void;
+  append?(...rows: unknown[]): void;
+}
+
+/** Most rows handed to the list in one call. */
+export const ROWS_PER_CALL = 2000;
+
+/**
+ * Puts `rows` in the list in place of what it shows. A call takes each row
+ * as one argument, and a map opened from a file can have tens of thousands
+ * of Problems: more arguments than a call may take ("Maximum call stack
+ * size exceeded"). So the rows go in a few thousand at a time.
+ */
+export function showRows(list: ListLike, rows: readonly unknown[]): void {
+  if (rows.length <= ROWS_PER_CALL || list.append === undefined) {
+    list.replaceChildren(...rows);
+    return;
+  }
+  list.replaceChildren(...rows.slice(0, ROWS_PER_CALL));
+  for (let from = ROWS_PER_CALL; from < rows.length; from += ROWS_PER_CALL) {
+    list.append(...rows.slice(from, from + ROWS_PER_CALL));
+  }
 }
 
 export interface ProblemsDeps {
@@ -93,7 +114,10 @@ export function mountProblemsPanel(deps: ProblemsDeps): ProblemsPanel {
   const render = (list: readonly Problem[]): void => {
     problems = list;
     deps.body.textContent = problemCount(list.length);
-    deps.list.replaceChildren(...rowsOf(list).map((row, index) => deps.createRow(row, () => pick(list[index]!))));
+    showRows(
+      deps.list,
+      rowsOf(list).map((row, index) => deps.createRow(row, () => pick(list[index]!))),
+    );
     deps.joinButton.hidden = !hasCrossing(list);
     deps.onProblems(list);
   };
