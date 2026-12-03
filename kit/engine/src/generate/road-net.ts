@@ -22,6 +22,8 @@ export interface StreetPlan {
   frontage?: boolean;
   /** A CSS colour: the street gets a thin line in it along its middle. */
   centerLine?: string;
+  /** The name of the street: every road of it carries the name, and the views write it along the street. */
+  name?: string;
 }
 
 /** One street after the build: the positions of its nodes, in order. */
@@ -335,6 +337,7 @@ export function buildRoadNet(streets: readonly StreetPlan[]): RoadNet {
         };
         if (street.oneWay === true) road.oneWay = true;
         if (street.centerLine !== undefined) road.centerLine = street.centerLine;
+        if (street.name !== undefined && street.name !== "") road.name = street.name;
         roads.push(road);
         chain.push(here.point);
         piece += 1;
