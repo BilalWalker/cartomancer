@@ -96,6 +96,8 @@ export function createBlockLayer(
       antialias: true,
       depth: true,
       premultipliedAlpha: true,
+      // The stencil keeps two shadows that overlap from darkening the ground twice.
+      stencil: true,
       failIfMajorPerformanceCaveat: true,
     });
   } catch {
@@ -115,6 +117,9 @@ export function createBlockLayer(
   let program: WebGLProgram | null = null;
   let positionBuffer: WebGLBuffer | null = null;
   let colorBuffer: WebGLBuffer | null = null;
+  let shadowBuffer: WebGLBuffer | null = null;
+  let shadowCount = 0;
+  let shadowColor: readonly [number, number, number, number] = [0, 0, 0, 0];
   let matrixAt: WebGLUniformLocation | null = null;
   let positionAt = -1;
   let colorAt = -1;
@@ -151,9 +156,10 @@ export function createBlockLayer(
     matrixAt = context.getUniformLocation(made, "uMatrix");
     positionBuffer = context.createBuffer();
     colorBuffer = context.createBuffer();
+    shadowBuffer = context.createBuffer();
     owner = undefined;
     key = undefined;
-    return positionAt >= 0 && colorAt >= 0 && matrixAt !== null && positionBuffer !== null && colorBuffer !== null;
+    return positionAt >= 0 && colorAt >= 0 && matrixAt !== null && positionBuffer !== null && colorBuffer !== null && shadowBuffer !== null;
   };
 
   let ready = false;
@@ -197,6 +203,10 @@ export function createBlockLayer(
           context.bindBuffer(context.ARRAY_BUFFER, colorBuffer);
           context.bufferData(context.ARRAY_BUFFER, mesh.colors, context.STATIC_DRAW);
           vertexCount = mesh.vertexCount;
+          context.bindBuffer(context.ARRAY_BUFFER, shadowBuffer);
+          context.bufferData(context.ARRAY_BUFFER, mesh.shadowPositions, context.STATIC_DRAW);
+          shadowCount = mesh.shadowVertexCount;
+          shadowColor = mesh.shadowColor;
           owner = frame.meshOwner;
           key = frame.meshKey;
         }
@@ -204,14 +214,34 @@ export function createBlockLayer(
         context.viewport(0, 0, pixelWidth, pixelHeight);
         context.clearColor(0, 0, 0, 0);
         context.clearDepth(1);
-        context.clear(context.COLOR_BUFFER_BIT | context.DEPTH_BUFFER_BIT);
+        context.clearStencil(0);
+        context.clear(context.COLOR_BUFFER_BIT | context.DEPTH_BUFFER_BIT | context.STENCIL_BUFFER_BIT);
+        context.disable(context.CULL_FACE);
+        if (shadowCount > 0 || vertexCount > 0) {
+          context.useProgram(program);
+          context.uniformMatrix4fv(matrixAt, false, frame.matrix);
+        }
+        if (shadowCount > 0) {
+          // The shadows first, flat on the ground: each pixel is darkened by the first shadow
+          // that reaches it and marked, and a second shadow on a marked pixel is not drawn.
+          context.disable(context.DEPTH_TEST);
+          context.enable(context.STENCIL_TEST);
+          context.stencilFunc(context.NOTEQUAL, 1, 0xff);
+          context.stencilOp(context.KEEP, context.KEEP, context.REPLACE);
+          context.enable(context.BLEND);
+          context.blendFunc(context.ONE, context.ONE_MINUS_SRC_ALPHA);
+          context.bindBuffer(context.ARRAY_BUFFER, shadowBuffer);
+          context.enableVertexAttribArray(positionAt);
+          context.vertexAttribPointer(positionAt, 3, context.FLOAT, false, 0, 0);
+          context.disableVertexAttribArray(colorAt);
+          context.vertexAttrib4f(colorAt, shadowColor[0] / 255, shadowColor[1] / 255, shadowColor[2] / 255, shadowColor[3] / 255);
+          context.drawArrays(context.TRIANGLES, 0, shadowCount);
+          context.disable(context.STENCIL_TEST);
+        }
         if (vertexCount > 0) {
           context.enable(context.DEPTH_TEST);
           context.depthFunc(context.LEQUAL);
           context.disable(context.BLEND);
-          context.disable(context.CULL_FACE);
-          context.useProgram(program);
-          context.uniformMatrix4fv(matrixAt, false, frame.matrix);
           context.bindBuffer(context.ARRAY_BUFFER, positionBuffer);
           context.enableVertexAttribArray(positionAt);
           context.vertexAttribPointer(positionAt, 3, context.FLOAT, false, 0, 0);
@@ -231,6 +261,7 @@ export function createBlockLayer(
       try {
         context.deleteBuffer(positionBuffer);
         context.deleteBuffer(colorBuffer);
+        context.deleteBuffer(shadowBuffer);
         context.deleteProgram(program);
       } catch {
         // Nothing to free on a context that is gone.

@@ -10,6 +10,7 @@ import {
   PITCHED_ROOF_KIND,
   roofRise,
   shadeColor,
+  shadowOutline,
   wallLights,
   type ResolvedBlockDetail,
 } from "./block-drawing.js";
@@ -25,6 +26,15 @@ export interface BlockMesh {
   colors: Uint8Array;
   /** The number of vertices; three make a triangle. */
   vertexCount: number;
+  /**
+   * The shadows on the ground, when `detail.shadow` is on: three numbers a
+   * vertex as in `positions`, every height 0. All in `shadowColor`; where
+   * two overlap the ground is to be darkened once.
+   */
+  shadowPositions: Float32Array;
+  shadowVertexCount: number;
+  /** Red, green, blue, alpha as bytes. */
+  shadowColor: readonly [number, number, number, number];
 }
 
 /** The colour used when a colour is not written as `#rgb`, `#rrggbb` or `#rrggbbaa`. */
@@ -59,6 +69,7 @@ export function buildBlockMesh(
 ): BlockMesh {
   const positions: number[] = [];
   const colors: number[] = [];
+  const shadows: number[] = [];
   const vertex = (p: Point, h: number, c: readonly [number, number, number, number]): void => {
     positions.push(p.x, p.y, h);
     colors.push(c[0], c[1], c[2], c[3]);
@@ -78,6 +89,12 @@ export function buildBlockMesh(
     const corners = propFootprintCorners(block.prop);
     if (corners.length < 3 || corners.some((c) => !Number.isFinite(c.x) || !Number.isFinite(c.y))) continue;
     const height = Number.isFinite(block.height) && block.height > 0 ? block.height : 0;
+    if (detail.shadow && height > 0) {
+      const outline = shadowOutline(block.prop, height);
+      for (let i = 1; i + 1 < outline.length; i++) {
+        shadows.push(outline[0]!.x, outline[0]!.y, 0, outline[i]!.x, outline[i]!.y, 0, outline[i + 1]!.x, outline[i + 1]!.y, 0);
+      }
+    }
     const sideColor = block.prop.sideColor ?? style.raisedBlockSideColor;
     const roofColor = block.prop.color ?? style.raisedBlockTopColor;
     const lit = detail.shading === true ? wallLights(corners) : undefined;
@@ -161,5 +178,8 @@ export function buildBlockMesh(
     positions: new Float32Array(positions),
     colors: new Uint8Array(colors),
     vertexCount: positions.length / 3,
+    shadowPositions: new Float32Array(shadows),
+    shadowVertexCount: shadows.length / 3,
+    shadowColor: hexColorBytes(style.raisedBlockShadowColor) ?? [0, 0, 0, 64],
   };
 }

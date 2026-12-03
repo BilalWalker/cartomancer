@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { PropData } from "../../src/index.js";
-import { resolveBlockDetail, roofRise, shadeColor, wallLights } from "../../src/views/block-drawing.js";
+import { resolveBlockDetail, roofRise, shadeColor, SHADOW_DIRECTION, SHADOW_LENGTH_FRACTION, wallLights } from "../../src/views/block-drawing.js";
 import { buildBlockMesh, hexColorBytes, MESH_FALLBACK_COLOR } from "../../src/views/block-mesh.js";
 import { createCamera } from "../../src/views/camera.js";
 import { DEFAULT_STYLE } from "../../src/views/style.js";
@@ -163,6 +163,26 @@ describe("buildBlockMesh", () => {
     for (let v = 0; v < mesh.vertexCount; v++) heights.add(Math.round(mesh.positions[v * 3 + 2]! * 1000) / 1000);
     expect([...heights].sort((a, b) => a - b)).toEqual([0, 6, Math.round((6 + rise) * 1000) / 1000]);
     expect(buildBlockMesh([{ prop: box, height: 6 }], DEFAULT_STYLE, detail).vertexCount).toBe(30);
+  });
+
+  it("has no shadows unless the detail asks, then one outline a block, flat on the ground, reaching to the south-east", () => {
+    expect(buildBlockMesh([{ prop: box, height: 12 }], DEFAULT_STYLE, plain).shadowVertexCount).toBe(0);
+    const upright: PropData = { ...box, rotationDegrees: 0 };
+    const mesh = buildBlockMesh([{ prop: upright, height: 20 }, { prop: { ...upright, id: "c", x: 200 }, height: 0 }], DEFAULT_STYLE, resolveBlockDetail({ shadow: true }));
+    // A rectangle swept along a diagonal has six corners: four triangles. The block of no height throws none.
+    expect(mesh.shadowVertexCount).toBe(12);
+    const xs: number[] = [];
+    const ys: number[] = [];
+    for (let v = 0; v < mesh.shadowVertexCount; v++) {
+      xs.push(mesh.shadowPositions[v * 3]!);
+      ys.push(mesh.shadowPositions[v * 3 + 1]!);
+      expect(mesh.shadowPositions[v * 3 + 2]).toBe(0);
+    }
+    const reach = SHADOW_LENGTH_FRACTION * 20;
+    expect(Math.min(...xs)).toBeCloseTo(10 - 4, 4);
+    expect(Math.max(...xs)).toBeCloseTo(10 + 4 + SHADOW_DIRECTION.x * reach, 4);
+    expect(Math.max(...ys)).toBeCloseTo(20 + 3 + SHADOW_DIRECTION.y * reach, 4);
+    expect([...mesh.shadowColor]).toEqual([...hexColorBytes(DEFAULT_STYLE.raisedBlockShadowColor)!]);
   });
 
   it("draws a block of no height as its roof on the ground, and skips a footprint that is not finite", () => {

@@ -412,13 +412,13 @@ export class TiltedView {
     return Math.max(this.widestRoad, routePx / (0.5 * camera.zoom));
   }
 
-  /** Draws the raised blocks through the block layer; false when there is none or it could not draw. */
-  private paintBlockLayer(canvas: CanvasInterface, camera: Camera): boolean {
+  /** The picture of the raised blocks from the block layer; undefined when there is none or it could not draw. */
+  private renderBlockLayer(canvas: CanvasInterface, camera: Camera): unknown {
     const layer = this.blockLayer;
-    if (layer === undefined) return false;
+    if (layer === undefined) return undefined;
     const matrix = tiltedClipMatrix(camera, this.tiltDegrees);
-    if (isViewError(matrix)) return false;
-    const picture = layer.paint({
+    if (isViewError(matrix)) return undefined;
+    return layer.paint({
       // Every raised block of the map, not only those in sight: the mesh is built once and the card clips.
       mesh: () => {
         const blocks: { prop: PropData; height: number }[] = [];
@@ -436,9 +436,6 @@ export class TiltedView {
       cssHeight: this.height,
       pixelRatio: canvas.getPixelRatio(),
     });
-    if (picture === undefined) return false;
-    canvas.drawImage(picture, 0, 0, this.width, this.height);
-    return true;
   }
 
   private paint(canvas: CanvasInterface, camera: Camera, state: TiltedViewState): Notice[] {
@@ -486,15 +483,20 @@ export class TiltedView {
       notices.push(...drawTiltedRoadFills(canvas, this.map, visible.roadIds, view, this.style));
     }
     notices.push(...drawTiltedBlockedRoadMarks(canvas, this.map, visible.roadIds, view, this.style));
-    // Shadows go on the ground before the route line and the markers, so none is darkened by one.
-    drawBlockShadows(canvas, raised, view, this.style, this.blockDetail);
+    // With a block layer the graphics card draws the blocks and their shadows off the page now, and
+    // the picture is put down where the blocks go. Without one (or when it cannot draw) the
+    // shadows go on the ground here, before the route line and the markers, so none is darkened.
+    const blockPicture = this.renderBlockLayer(canvas, camera);
+    if (blockPicture === undefined) drawBlockShadows(canvas, raised, view, this.style, this.blockDetail);
     notices.push(...drawTiltedRouteLine(canvas, state.remainingRoute, this.style, view, this.map));
     notices.push(...drawTiltedDestinationMarker(canvas, state.remainingRoute, this.style, view, this.map));
     notices.push(...drawTiltedPlaceMarkers(canvas, this.style, places, view, this.map));
     canvas.restore();
 
-    if (!this.paintBlockLayer(canvas, camera)) {
+    if (blockPicture === undefined) {
       notices.push(...drawRaisedBlocks(canvas, raised, view, this.style, { ...this.blockDetail, shadow: false }));
+    } else {
+      canvas.drawImage(blockPicture, 0, 0, this.width, this.height);
     }
 
     canvas.save();

@@ -44,7 +44,8 @@ function fake(renderer = "ANGLE (Some Card Direct3D11)", options: { compileOk?: 
   const constants = {
     VERTEX_SHADER: 1, FRAGMENT_SHADER: 2, COMPILE_STATUS: 3, LINK_STATUS: 4, ARRAY_BUFFER: 5, STATIC_DRAW: 6,
     COLOR_BUFFER_BIT: 16384, DEPTH_BUFFER_BIT: 256, DEPTH_TEST: 7, LEQUAL: 8, BLEND: 9, CULL_FACE: 10,
-    FLOAT: 11, UNSIGNED_BYTE: 12, TRIANGLES: 13, RENDERER: 14,
+    FLOAT: 11, UNSIGNED_BYTE: 12, TRIANGLES: 13, RENDERER: 14, STENCIL_BUFFER_BIT: 1024, STENCIL_TEST: 15,
+    NOTEQUAL: 16, KEEP: 17, REPLACE: 18, ONE: 19, ONE_MINUS_SRC_ALPHA: 20,
   };
   const gl: Record<string, unknown> = new Proxy(constants as Record<string, unknown>, {
     get(target, name: string) {
@@ -68,7 +69,8 @@ function fake(renderer = "ANGLE (Some Card Direct3D11)", options: { compileOk?: 
   return state;
 }
 
-const mesh: BlockMesh = { positions: new Float32Array(18), colors: new Uint8Array(24), vertexCount: 6 };
+const NO_SHADOWS = { shadowPositions: new Float32Array(0), shadowVertexCount: 0, shadowColor: [0, 0, 0, 0] as const };
+const mesh: BlockMesh = { positions: new Float32Array(18), colors: new Uint8Array(24), vertexCount: 6, ...NO_SHADOWS };
 const owner = {};
 const frame = (over: Partial<BlockLayerFrame> = {}): BlockLayerFrame => ({
   mesh: () => mesh,
@@ -134,7 +136,8 @@ describe("a block layer's frame", () => {
     layer.paint(frame({ mesh: counted }));
     layer.paint(frame({ mesh: counted }));
     expect(built).toBe(1);
-    expect(names(f).filter((n) => n === "bufferData")).toHaveLength(2);
+    // Positions, colours and shadows: three buffers.
+    expect(names(f).filter((n) => n === "bufferData")).toHaveLength(3);
     layer.paint(frame({ mesh: counted, meshKey: "2" }));
     expect(built).toBe(2);
     layer.paint(frame({ mesh: counted, meshKey: "2", meshOwner: {} }));
@@ -142,9 +145,37 @@ describe("a block layer's frame", () => {
     expect(names(f).filter((n) => n === "drawArrays")).toHaveLength(4);
   });
 
+  it("draws the shadows first, each pixel darkened once, then the blocks with the depth test", () => {
+    const { f, layer } = made();
+    const shadowed: BlockMesh = {
+      ...mesh,
+      shadowPositions: new Float32Array(27),
+      shadowVertexCount: 9,
+      shadowColor: [51, 102, 153, 128],
+    };
+    layer.paint(frame({ mesh: () => shadowed }));
+    const draws = f.calls.filter((c) => c[0] === "drawArrays");
+    expect(draws).toEqual([["drawArrays", 13, 0, 9], ["drawArrays", 13, 0, 6]]);
+    const order = names(f);
+    const firstDraw = order.indexOf("drawArrays");
+    // Before the shadows: the stencil test that lets a pixel through once, and blending.
+    expect(f.calls.find((c) => c[0] === "stencilFunc")).toEqual(["stencilFunc", 16, 1, 0xff]);
+    expect(f.calls.find((c) => c[0] === "stencilOp")).toEqual(["stencilOp", 17, 17, 18]);
+    expect(order.indexOf("stencilFunc")).toBeLessThan(firstDraw);
+    expect(f.calls.find((c) => c[0] === "blendFunc")).toEqual(["blendFunc", 19, 20]);
+    // One colour for every shadow.
+    const colour = f.calls.find((c) => c[0] === "vertexAttrib4f")!;
+    expect(colour.slice(2).map((v) => Math.round((v as number) * 255))).toEqual([51, 102, 153, 128]);
+    // After them the stencil test is off again and the depth test on for the blocks.
+    const between = f.calls.slice(firstDraw + 1, order.lastIndexOf("drawArrays"));
+    expect(between).toContainEqual(["disable", 15]);
+    expect(between).toContainEqual(["enable", 7]);
+    expect(f.attributes).toMatchObject({ stencil: true });
+  });
+
   it("clears and draws nothing for an empty mesh, and keeps a large view inside the size limit", () => {
     const { f, layer } = made();
-    const empty: BlockMesh = { positions: new Float32Array(0), colors: new Uint8Array(0), vertexCount: 0 };
+    const empty: BlockMesh = { positions: new Float32Array(0), colors: new Uint8Array(0), vertexCount: 0, ...NO_SHADOWS };
     expect(layer.paint(frame({ mesh: () => empty }))).toBe(f.canvas);
     expect(names(f)).toContain("clear");
     expect(names(f)).not.toContain("drawArrays");

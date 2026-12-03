@@ -382,6 +382,19 @@ const MARK_CELL_WORLD = 4;
  * below its route line calls it first and passes the detail with `shadow`
  * false to `drawRaisedBlocks`.
  */
+/**
+ * The outline of the shadow a block throws on the ground, in map
+ * coordinates: the shape its footprint sweeps when it moves
+ * `SHADOW_LENGTH_FRACTION` times the height towards `SHADOW_DIRECTION`.
+ */
+export function shadowOutline(prop: PropData, height: number): Point[] {
+  const corners = propFootprintCorners(prop);
+  const length = SHADOW_LENGTH_FRACTION * height;
+  const dx = SHADOW_DIRECTION.x * length;
+  const dy = SHADOW_DIRECTION.y * length;
+  return convexHull([...corners, ...corners.map((c) => ({ x: c.x + dx, y: c.y + dy }))]);
+}
+
 export function drawBlockShadows(
   canvas: CanvasInterface,
   blocks: readonly RaisedBlock[],
