@@ -135,6 +135,8 @@ export const fieldLabels = {
   roadKind: "Kind of road",
   width: "Width",
   oneWay: "One way",
+  roadLine: "Centre line along the whole street",
+  roadLineColour: "Colour of the centre line",
   gridStep: "Grid step",
   mapWidth: "Map width",
   mapHeight: "Map height",
@@ -173,6 +175,9 @@ export const status = {
   crossingsJoined: "Crossings joined.",
   roadChanged: "Road changed.",
   roadReversed: "Road turned around.",
+  centreLineOn: "Centre line added along the whole street.",
+  centreLineOff: "Centre line removed from the whole street.",
+  centreLineColour: "Centre line colour changed.",
   placeAdded: "Place added.",
   placeRenamed: "Place renamed.",
   placeCategoryChanged: "Place category changed.",
@@ -242,7 +247,8 @@ export function selectionText(doc: Document, ref: ItemRef): string {
       const road = doc.roads.find((r) => r.id === ref.id);
       if (!road) return status.nothingSelected;
       const way = road.oneWay === true ? ", one way" : "";
-      return `${roadKindNames[road.kind]} ${road.id}, ${round(road.width)} wide${way}, from point ${road.fromNodeId} to point ${road.toNodeId}.`;
+      const line = typeof road.centerLine === "string" && road.centerLine !== "" ? ", with a centre line" : "";
+      return `${roadKindNames[road.kind]} ${road.id}, ${round(road.width)} wide${way}${line}, from point ${road.fromNodeId} to point ${road.toNodeId}.`;
     }
     case "place": {
       const place = doc.places.find((p) => p.id === ref.id);
@@ -627,6 +633,8 @@ export const pageText = {
   roadKind: fieldLabels.roadKind,
   width: fieldLabels.width,
   oneWay: fieldLabels.oneWay,
+  roadLine: fieldLabels.roadLine,
+  roadLineColour: fieldLabels.roadLineColour,
   reverse: buttons.reverse,
   kindMain: roadKindNames.main,
   kindSide: roadKindNames.side,

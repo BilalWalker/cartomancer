@@ -14,6 +14,7 @@ import { buildingsAdded, buildingsAddedWithin, buildingsRemoved, status, statusV
 import { mountEditorView } from "./ui/editor-view.js";
 import type { EditorCanvasElement, MountedEditor } from "./ui/editor-view.js";
 import { mountDetailsPanel } from "./ui/details-panel.js";
+import { mountLineDetails } from "./ui/line-details.js";
 import type { BoxLike, CheckLike, ChoiceFieldLike, FieldLike, FileFieldLike, NoteLike } from "./ui/dom-like.js";
 import { copyText, downloadText } from "./ui/download.js";
 import { mountGridPanel } from "./ui/grid-panel.js";
@@ -262,6 +263,13 @@ function start(): void {
     getDocument: shown,
     commit: (next) => void controller.commit(next),
   });
+  const lineDetails = mountLineDetails({
+    lineField: byId("road-line") as unknown as CheckLike,
+    colourField: byId("road-line-colour") as unknown as FieldLike,
+    statusLine,
+    getDocument: shown,
+    commit: (next) => void controller.commit(next),
+  });
   const placeDetails = mountPlaceDetails({
     form: byId("place-form") as unknown as BoxLike,
     nameField: byId("place-name") as unknown as FieldLike,
@@ -388,6 +396,7 @@ function start(): void {
   let lastDoc: Document | undefined;
   hooks.changed = (changedDoc, selection) => {
     details.show(changedDoc, selection);
+    lineDetails.show(changedDoc, selection);
     placeDetails.show(changedDoc, selection);
     areaDetails.show(changedDoc, selection);
     groundDetails.show(changedDoc, selection);
