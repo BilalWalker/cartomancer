@@ -15,6 +15,7 @@ type ProbeWindow = Window & { __cityRun?: TestProbe };
 const PATCH = 10; // half size of the compared patch, in canvas pixels
 const SEARCH = 12; // how far around the release point the patch is looked for
 const MAX_OFFSET_PX = 3;
+const REST_BEFORE_RELEASE_MS = 250; // longer than the stretch of a drag the glide reads its speed from
 
 function state(page: Page): Promise<ProbeState> {
   return page.evaluate(() => (window as ProbeWindow).__cityRun!.getState());
@@ -146,6 +147,10 @@ test("a real mouse drag on the tilted full map keeps the grabbed ground under th
   await page.mouse.down();
   await page.mouse.move(box.left + press.x + 20, box.top + press.y - 15, { steps: 5 });
   await page.mouse.move(box.left + release.x, box.top + release.y, { steps: 5 });
+  // The pointer rests before the release. Let go while still moving, the map
+  // glides on and carries the patch away; how fast the moves above arrive
+  // depends on the machine.
+  await page.waitForTimeout(REST_BEFORE_RELEASE_MS);
   await page.mouse.up();
   await waitStill(page);
 
