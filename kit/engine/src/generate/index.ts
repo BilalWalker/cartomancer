@@ -7,3 +7,5 @@ export type { RoadNet, StreetChain, StreetPlan } from "./road-net.js";
 export { buildFrontage, buildFrontageLots } from "./frontage.js";
 export type { FrontageInput, FrontageProfile, Lot } from "./frontage.js";
 export type { BuildingPart } from "./rect.js";
+export { buildBlockLots, cutIntoLots, findBlocks, insetBlock } from "./lots.js";
+export type { BlockLot, LotsInput, LotsResult } from "./lots.js";

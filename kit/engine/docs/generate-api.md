@@ -64,3 +64,27 @@ different profile for each.
 
 No building touches a road (two units are kept from every road edge) or
 another building.
+
+## Buildings in every block
+
+`buildBlockLots(input)` starts from the blocks: every piece of ground the
+streets enclose. Each block is moved in from its streets, cut into lots by
+straight cuts until every lot is small enough, and each lot gets one
+building. A block is then full from edge to edge, as a town centre is.
+Ground that no ring of streets encloses stays open, so use it with a street
+network that has rings, or beside `buildFrontage` on another part of the
+map.
+
+The input (`LotsInput`) has `nodes` and `roads` (those of a `RoadNet` or of
+a map file) in place of `chains`, the same `land`, `shoreMargin`, `keepOut`,
+`keepClear`, `profileAt` and `seed` as `FrontageInput`, and `largestBlock`:
+a block of a greater area (60000 by default) is left open. Of the profile,
+`lot` is the greatest width of a lot and `depth` its greatest depth; `split`
+is not used. A street with an end on a bridge (a node with an `elevation`)
+bounds no block, and no building stands nearer to a dead end inside a block
+than to any other street.
+
+It returns `parts` (the block props), `lots` (each lot's outline, and
+whether it is built on) and `blocks` (the outline of each block that was
+cut, moved in from its streets). The steps are exported too: `findBlocks`,
+`insetBlock` and `cutIntoLots`.
