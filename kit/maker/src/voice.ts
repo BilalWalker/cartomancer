@@ -617,6 +617,7 @@ export const pageText = {
   styleSuburb: fillStyleNames.suburb,
   styleVillage: fillStyleNames.village,
   roadCurved: "Curved road (smooth through the points)",
+  roadOver: "Bridge (passes over the roads it crosses)",
   redo: buttons.redo,
   help: buttons.help,
   helpTitle: titles.help,

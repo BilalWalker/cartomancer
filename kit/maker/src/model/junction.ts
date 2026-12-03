@@ -23,7 +23,7 @@ const clean = (v: number): number => {
  * those cases are handled through Nodes on the segment. The point must
  * lie on both segments, which guards against nearly parallel pairs.
  */
-function properCrossing(a: Pt, b: Pt, c: Pt, d: Pt): Pt | null {
+export function properCrossing(a: Pt, b: Pt, c: Pt, d: Pt): Pt | null {
   if (onSegment(a, c, d) || onSegment(b, c, d) || onSegment(c, a, b) || onSegment(d, a, b)) return null;
   const p = segmentCrossing(a, b, c, d);
   if (!p || !onSegment(p, a, b) || !onSegment(p, c, d)) return null;
@@ -96,7 +96,7 @@ function splitWithNode(doc: Document, index: number, nodeId: string): { doc: Doc
 }
 
 /** A Node at `point`: an existing one within EPS, else a split of the Road it lies on, else a new one. */
-function resolveNode(doc: Document, point: Pt, nodeId?: string): { doc: Document; nodeId: string } {
+export function resolveNode(doc: Document, point: Pt, nodeId?: string): { doc: Document; nodeId: string } {
   if (nodeId !== undefined) {
     const n = doc.nodes.find((x) => x.id === nodeId);
     if (n && distance(n, point) < EPS) return { doc, nodeId: n.id };
@@ -223,6 +223,16 @@ function drawSegment(
   return doc;
 }
 
+/** True when one of the two pieces (a-b, c-d) is a raised deck and the other lies on the ground. */
+function passesOverPair(a: NodeData, b: NodeData, c: NodeData, d: NodeData): boolean {
+  const low = (p: NodeData, q: NodeData): number => Math.min(p.elevation ?? 0, q.elevation ?? 0);
+  const high = (p: NodeData, q: NodeData): number => Math.max(p.elevation ?? 0, q.elevation ?? 0);
+  return (low(a, b) >= DECK_CLEAR && high(c, d) === 0) || (low(c, d) >= DECK_CLEAR && high(a, b) === 0);
+}
+
+/** A piece counts as a deck over another when both its ends stand at least this high. */
+export const DECK_CLEAR = 5;
+
 /** The first pair of Roads that cross without a shared Node, with the crossing point. */
 function findCrossing(doc: Document): { first: string; second: string; point: Pt } | null {
   const nodes = nodeMap(doc);
@@ -238,7 +248,8 @@ function findCrossing(doc: Document): { first: string; second: string; point: Pt
       const d = nodes.get(s.toNodeId);
       if (!c || !d) continue;
       const point = properCrossing(a, b, c, d);
-      if (point) return { first: r.id, second: s.id, point };
+      // A bridge over a road on the ground crosses it without meeting it: nothing to join.
+      if (point && !passesOverPair(a, b, c, d)) return { first: r.id, second: s.id, point };
     }
   }
   return null;
@@ -253,6 +264,8 @@ function findNodeInside(doc: Document): { roadId: string; node: NodeData } | nul
     if (!a || !b) continue;
     for (const n of doc.nodes) {
       if (n.id === r.fromNodeId || n.id === r.toNodeId) continue;
+      // A raised point stands over the road, not on it.
+      if ((n.elevation ?? 0) > 0 && (a.elevation ?? 0) === 0 && (b.elevation ?? 0) === 0) continue;
       if (distance(n, a) < EPS || distance(n, b) < EPS) continue;
       if (onSegment(n, a, b)) return { roadId: r.id, node: n };
     }

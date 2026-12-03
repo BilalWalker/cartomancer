@@ -1,6 +1,7 @@
 // The live Check: writes the Document as Map_File text, loads it into an
 // Engine that is given in, and lists what is wrong in a stable order.
 
+import { passesOver } from "./bridge-road.js";
 import { isNoUsableRoad, snapToRoad } from "@kit/index.js";
 import type { Engine, EngineError, NoWayResult, Route } from "@kit/index.js";
 import { distance, segmentCrossing } from "./geometry.js";
@@ -140,6 +141,7 @@ export function runCheck(doc: Document, makeEngine: () => CheckEngine): Problem[
     }
   }
 
+  const heightOf = new Map(doc.nodes.map((n) => [n.id, n.elevation ?? 0]));
   const ends = doc.roads.map((road) => ({ road, a: nodeAt.get(road.fromNodeId), b: nodeAt.get(road.toNodeId) }));
   for (let i = 0; i < ends.length; i++) {
     for (let j = i + 1; j < ends.length; j++) {
@@ -154,6 +156,12 @@ export function runCheck(doc: Document, makeEngine: () => CheckEngine): Problem[
       if (shares) continue;
       const at = segmentCrossing(p.a, p.b, q.a, q.b);
       if (at === null) continue;
+      // A bridge over a road on the ground is no fault: the two do not meet.
+      const heights = (road: { fromNodeId: string; toNodeId: string }) => ({
+        from: { elevation: heightOf.get(road.fromNodeId) ?? 0 },
+        to: { elevation: heightOf.get(road.toNodeId) ?? 0 },
+      });
+      if (passesOver(heights(p.road), heights(q.road))) continue;
       const [low, high] = p.road.id <= q.road.id ? [p.road.id, q.road.id] : [q.road.id, p.road.id];
       problems.push({ code: "crossing", item: { type: "road", id: low }, at, params: { otherRoadId: high } });
     }

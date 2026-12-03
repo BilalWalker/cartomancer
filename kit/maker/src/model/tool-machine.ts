@@ -38,6 +38,7 @@ import type { BlockKind, PropErrorCode } from "./props.js";
 import { distance, EPS, projectToSegment } from "./geometry.js";
 import { addLandmark, isLandmarkKind } from "./landmarks.js";
 import type { LandmarkKind } from "./landmarks.js";
+import { addBridgePath } from "./bridge-road.js";
 import { addRoadPath } from "./junction.js";
 import { addPlace, movePlace } from "./places.js";
 import type { PlaceErrorCode } from "./places.js";
@@ -79,6 +80,8 @@ export interface ToolState {
   roadWidth: number | null;
   /** True: the next road drawn through three or more points is a smooth curve. */
   roadCurved: boolean;
+  /** The Road tool draws a bridge: the new road passes over the roads it crosses instead of joining them. */
+  roadBridge: boolean;
   /** The kind the next blocked area gets. */
   areaKind: BlockedAreaKind;
   /** A colour: the Blocked area tool draws a ground shape of it instead of a blocked area. null: a blocked area. */
@@ -103,6 +106,7 @@ export type Choice =
   | { roadKind: RoadKind }
   | { roadWidth: number | null }
   | { roadCurved: boolean }
+  | { roadBridge: boolean }
   | { areaGround: string | null }
   | { areaKind: BlockedAreaKind }
   | { blockKind: BlockKind }
@@ -162,6 +166,7 @@ export function createToolState(doc: Document, options?: Partial<ToolOptions>): 
     roadKind: "side",
     roadWidth: null,
     roadCurved: false,
+    roadBridge: false,
     areaKind: DEFAULT_AREA_KIND,
     areaGround: null,
     blockKind: DEFAULT_BLOCK_KIND,
@@ -382,6 +387,7 @@ function choose(state: ToolState, choice: Choice): StepResult {
   if ("tool" in choice) return setTool(state, choice.tool);
   if ("roadKind" in choice) return none({ ...state, roadKind: choice.roadKind });
   if ("roadCurved" in choice) return none({ ...state, roadCurved: choice.roadCurved === true });
+  if ("roadBridge" in choice) return none({ ...state, roadBridge: choice.roadBridge === true });
   if ("areaGround" in choice) {
     if (choice.areaGround !== null && !isGroundColour(choice.areaGround)) return none(state);
     return none({ ...state, areaGround: choice.areaGround });
@@ -550,7 +556,7 @@ function pointerUp(state: ToolState): StepResult {
 function finishRoad(state: ToolState): StepResult {
   if (state.drawing.length < 2) return none(state, [{ code: "road-needs-two-points" }]);
   const path = state.roadCurved ? curvedSnaps(state.drawing) : state.drawing;
-  const result = addRoadPath(state.doc, path, {
+  const result = (state.roadBridge ? addBridgePath : addRoadPath)(state.doc, path, {
     kind: state.roadKind,
     ...(state.roadWidth !== null ? { width: state.roadWidth } : {}),
   });

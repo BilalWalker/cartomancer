@@ -155,6 +155,10 @@ function start(): void {
   const curvedRow = byId("road-curved-row");
   const curvedBox = byId("road-curved") as HTMLInputElement;
   curvedBox.addEventListener("change", () => controller.choose({ roadCurved: curvedBox.checked }));
+  // And a bridge: the new road passes over the roads it crosses. It shares the row of the curved
+  // choice, so the strip under the tools is no taller than it was.
+  const bridgeBox = byId("road-over") as HTMLInputElement;
+  bridgeBox.addEventListener("change", () => controller.choose({ roadBridge: bridgeBox.checked }));
   hooks.syncKinds = (toolState) => {
     kindChoosers.sync(toolState);
     const area = toolState.tool === "area";
@@ -164,6 +168,7 @@ function start(): void {
     const road = toolState.tool === "road";
     if (curvedRow.hidden === road) curvedRow.hidden = !road;
     if (curvedBox.checked !== toolState.roadCurved) curvedBox.checked = toolState.roadCurved;
+    if (bridgeBox.checked !== toolState.roadBridge) bridgeBox.checked = toolState.roadBridge;
   };
   // Fill the streets with buildings: one History step.
   // With a ground shape selected only the streets inside it are filled, so a
