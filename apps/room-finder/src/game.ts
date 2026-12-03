@@ -13,6 +13,7 @@ import { buildSteps } from "./steps/step-builder.js";
 import type { Step } from "./steps/step-builder.js";
 import {
   alreadyThere,
+  cannotStep,
   destinationSetTo,
   destinationSnapped,
   mapLoadError,
@@ -25,6 +26,7 @@ import {
   startSnapped,
   tapNotOnFloor,
   tappedSpotName,
+  turnedOnSpot,
   unknownPlace,
 } from "./voice.js";
 import type { ChooserKind } from "./voice.js";
@@ -269,11 +271,19 @@ export class Game {
     if (!this.started || map === undefined || position === undefined) return this.quiet();
     const next = stepPosition(map, position, direction, STEP_LENGTH_WORLD_UNITS);
     let leftRoom = false;
-    if (next.x !== position.x || next.y !== position.y) {
+    const moved = next.x !== position.x || next.y !== position.y;
+    if (moved) {
       leftRoom = this.startRoomId !== undefined;
       this.startRoomId = undefined;
     }
-    return this.feed(next, nowMs, leftRoom);
+    const outcome = this.feed(next, nowMs, leftRoom);
+    // A press that did not move the visitor is said in words, so it never
+    // looks like a button that does nothing. A line of the feed itself (a
+    // refused position, a new route) comes first.
+    if (moved || outcome.message !== "") return outcome;
+    const line =
+      direction === "left" || direction === "right" ? turnedOnSpot(direction) : cannotStep(direction);
+    return { ...outcome, message: line, changed: true };
   }
 
   /**

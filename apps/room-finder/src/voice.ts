@@ -210,6 +210,23 @@ export function moveHereHelp(): string {
   return "When this is on, tapping the floor plan puts you at the tapped spot.";
 }
 
+/** Said under the step buttons: what "left" and "right" do. */
+export function stepHelp(): string {
+  return "Left and right take the side corridor. Where there is none, you turn on the spot.";
+}
+
+/** A left or right press found no side corridor: the visitor turned and did not move. */
+export function turnedOnSpot(direction: "left" | "right"): string {
+  return `No corridor on your ${direction} here. You turned on the spot and did not move.`;
+}
+
+/** A forward or back press found no corridor that way: nothing changed. */
+export function cannotStep(direction: "forward" | "back"): string {
+  return direction === "forward"
+    ? "The corridor ends here. Step left or right, or step back."
+    : "No corridor behind you here. Step forward, left or right.";
+}
+
 /** The engine refused a new position; its message is kept whole. */
 export function moveProblem(message: string): string {
   return `You could not be moved. ${message}`;
@@ -364,6 +381,10 @@ export const VOICE_PHRASES: readonly string[] = [
   "Move me here",
   "puts you at the tapped spot.",
   "You could not be moved.",
+  "Left and right take the side corridor.",
+  "You turned on the spot and did not move.",
+  "The corridor ends here.",
+  "No corridor behind you here.",
   "Link to this route",
   "Copy link",
   "Link copied.",

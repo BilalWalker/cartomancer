@@ -10,6 +10,7 @@ import {
   moveHereLabel,
   positionControlLabel,
   stepButtonLabel,
+  stepHelp,
 } from "./voice.js";
 
 export interface MovingPageOptions {
@@ -68,6 +69,11 @@ export function wireMoving(options: MovingPageOptions): MovingPage {
     group.append(button);
   }
 
+  const stepHint = doc.createElement("p");
+  stepHint.id = "step-help";
+  stepHint.textContent = stepHelp();
+  group.setAttribute("aria-describedby", "step-help");
+
   const moveHere = doc.createElement("button");
   moveHere.type = "button";
   moveHere.id = "move-here";
@@ -84,6 +90,6 @@ export function wireMoving(options: MovingPageOptions): MovingPage {
   help.id = "move-here-help";
   help.textContent = moveHereHelp();
 
-  container.append(group, moveHere, help);
+  container.append(group, stepHint, moveHere, help);
   return { group, moveHere };
 }
