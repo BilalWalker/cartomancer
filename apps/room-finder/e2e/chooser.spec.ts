@@ -87,3 +87,33 @@ test("a second pick replaces the Steps and the route", async ({ page }) => {
   expect(problems.pageErrors).toEqual([]);
   expect(problems.failedRequests).toEqual([]);
 });
+
+test("a Room pressed with the keyboard keeps the focus", async ({ page }) => {
+  const problems = collectProblems(page);
+  await page.goto("/?test");
+  const all = await places(page);
+  const start = all[2]!;
+  const destination = all[5]!;
+
+  const pressed = (list: string, id: string) => page.locator(`#chooser-${list}-list button[data-room-id="${id}"]`);
+  const focusedRoom = () => page.evaluate(() => document.activeElement?.getAttribute("data-room-id") ?? "");
+  const focusedList = () => page.evaluate(() => document.activeElement?.closest("ul")?.id ?? "");
+
+  await pressed("destination", destination.id).focus();
+  await page.keyboard.press("Enter");
+  await expect(pressed("destination", destination.id)).toHaveAttribute("aria-pressed", "true");
+  expect(await focusedRoom()).toBe(destination.id);
+  expect(await focusedList()).toBe("chooser-destination-list");
+
+  await pressed("start", start.id).focus();
+  await page.keyboard.press("Space");
+  await expect(pressed("start", start.id)).toHaveAttribute("aria-pressed", "true");
+  expect(await focusedRoom()).toBe(start.id);
+  expect(await focusedList()).toBe("chooser-start-list");
+
+  // The next Tab goes on from the pressed Room, not from the top of the page.
+  await page.keyboard.press("Tab");
+  expect(await focusedList()).toBe("chooser-start-list");
+  expect(problems.pageErrors).toEqual([]);
+  expect(problems.consoleErrors).toEqual([]);
+});

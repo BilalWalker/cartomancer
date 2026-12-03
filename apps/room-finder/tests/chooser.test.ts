@@ -129,6 +129,32 @@ describe("chooser view", () => {
     expect(view.getChosen()).toBe("r2");
   });
 
+  it("keeps the same buttons when a Room is chosen, so a pressed button keeps the focus", () => {
+    const chosen: string[] = [];
+    const { buttons, view } = build("destination", chosen);
+    const before = buttons();
+    before[1]!.fire("click");
+    // The page then shows the choice in both Choosers again.
+    view.setChosen("r2");
+    const after = buttons();
+    expect(after).toHaveLength(4);
+    after.forEach((button, index) => expect(button).toBe(before[index]));
+    expect(after.map((b) => b.attributes.get("aria-pressed"))).toEqual(["false", "true", "false", "false"]);
+    view.setChosen(undefined);
+    expect(buttons().map((b) => b.attributes.get("aria-pressed"))).toEqual(["false", "false", "false", "false"]);
+    expect(buttons()[1]).toBe(before[1]);
+  });
+
+  it("makes new buttons when the search text changes the list, and marks the chosen Room", () => {
+    const { type, buttons } = build("destination", []);
+    buttons()[2]!.fire("click");
+    type("room");
+    expect(buttons().map((b) => b.attributes.get("aria-pressed"))).toEqual(["false", "true"]);
+    type("");
+    expect(buttons().map((b) => b.attributes.get("data-room-id"))).toEqual(["r1", "r2", "r3", "r4"]);
+    expect(buttons().map((b) => b.attributes.get("aria-pressed"))).toEqual(["false", "false", "true", "false"]);
+  });
+
   it("keeps the last valid choice on no match and shows the no-match line", () => {
     const chosen: string[] = [];
     const { type, buttons, view, container, liveRegion } = build("start", chosen);

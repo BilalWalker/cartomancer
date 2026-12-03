@@ -86,6 +86,9 @@ export function createChooserView(options: ChooserViewOptions): ChooserView {
   let query = "";
   let chosen: string | undefined;
 
+  /** The buttons in the list now, in order, with the Room each one is for. */
+  let shown: Array<{ id: string; button: ChooserNode }> = [];
+
   function optionFor(room: PlaceData): ChooserNode {
     const item = doc.createElement("li");
     const button = doc.createElement("button");
@@ -99,10 +102,22 @@ export function createChooserView(options: ChooserViewOptions): ChooserView {
       onChoose(room.id);
     });
     item.append(button);
+    shown.push({ id: room.id, button });
     return item;
   }
 
+  /**
+   * Shows the matching Rooms. When they are the Rooms already listed, the
+   * buttons stay and only their pressed state changes, so the button a
+   * visitor has just pressed with the keyboard keeps the focus.
+   */
   function render(matches: readonly PlaceData[]): void {
+    const same = matches.length === shown.length && matches.every((room, index) => shown[index]?.id === room.id);
+    if (same) {
+      for (const { id, button } of shown) button.setAttribute("aria-pressed", id === chosen ? "true" : "false");
+      return;
+    }
+    shown = [];
     list.replaceChildren(...matches.map(optionFor));
   }
 
