@@ -262,6 +262,14 @@
           <p id="block-error" role="alert" hidden></p>
           <button type="button" id="block-delete" data-text="deleteBlock"></button>
         </div>
+        <div id="node-form" role="group" data-label="nodeDetails" hidden>
+          <div class="field">
+            <label for="node-height" data-text="nodeHeight"></label>
+            <input type="number" id="node-height" min="0" step="any" aria-describedby="node-note node-error" />
+          </div>
+          <p id="node-note" data-text="nodeHeightNote"></p>
+          <p id="node-error" role="alert" hidden></p>
+        </div>
         <div id="place-form" role="group" data-label="placeDetails" hidden>
           <div class="field">
             <label for="place-name" data-text="placeName"></label>

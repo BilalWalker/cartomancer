@@ -135,6 +135,7 @@ export const fieldLabels = {
   roadKind: "Kind of road",
   width: "Width",
   oneWay: "One way",
+  nodeHeight: "Height of the road at this point",
   roadLine: "Centre line along the whole street",
   roadLineColour: "Colour of the centre line",
   gridStep: "Grid step",
@@ -175,6 +176,8 @@ export const status = {
   crossingsJoined: "Crossings joined.",
   roadChanged: "Road changed.",
   roadReversed: "Road turned around.",
+  pointRaised: "Point raised. The roads that meet here slope up to it in the tilted view.",
+  pointOnGround: "The point is on the ground again.",
   centreLineOn: "Centre line added along the whole street.",
   centreLineOff: "Centre line removed from the whole street.",
   centreLineColour: "Centre line colour changed.",
@@ -241,7 +244,8 @@ export function selectionText(doc: Document, ref: ItemRef): string {
       if (!node) return status.nothingSelected;
       const roads = doc.roads.filter((r) => r.fromNodeId === node.id || r.toNodeId === node.id).length;
       const joined = roads === 0 ? "No road meets here." : roads === 1 ? "1 road meets here." : `${roads} roads meet here.`;
-      return `Point ${node.id} at ${round(node.x)}, ${round(node.y)}. ${joined}`;
+      const raised = typeof node.elevation === "number" && node.elevation > 0 ? `, ${round(node.elevation)} above the ground` : "";
+      return `Point ${node.id} at ${round(node.x)}, ${round(node.y)}${raised}. ${joined}`;
     }
     case "road": {
       const road = doc.roads.find((r) => r.id === ref.id);
@@ -411,6 +415,18 @@ export const editErrors: Record<EditErrorCode, string> = {
 export function editError(code: EditErrorCode): string {
   return editErrors[code];
 }
+
+/** What is wrong with the height of a point, in plain words. The old value is kept. */
+export const nodeErrors = {
+  "bad-height": "The height must be a number, 0 or more. The old value is kept.",
+} as const;
+
+/** What the height of a point does, under its field. */
+export const nodeHeightNote =
+  "0 is the ground. Raise the points of a bridge and its roads stand above the ground in the tilted view.";
+
+/** The name of the point fields for a screen reader. */
+export const nodeDetailsLabel = "Point";
 
 /** What is wrong with a Place's name or category, in plain words. */
 export const placeErrors: Record<PlaceErrorCode, string> = {
@@ -633,6 +649,9 @@ export const pageText = {
   roadKind: fieldLabels.roadKind,
   width: fieldLabels.width,
   oneWay: fieldLabels.oneWay,
+  nodeHeight: fieldLabels.nodeHeight,
+  nodeHeightNote: nodeHeightNote,
+  nodeDetails: nodeDetailsLabel,
   roadLine: fieldLabels.roadLine,
   roadLineColour: fieldLabels.roadLineColour,
   reverse: buttons.reverse,
