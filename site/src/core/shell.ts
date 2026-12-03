@@ -136,7 +136,7 @@ export function renderShell(voice: PageVoice): string {
     `<section id="${THREE_VIEWS_ID}"></section>`,
     `<section id="${MAPS_ID}">`,
     `<h2>${escapeHtml(voice.mapsHeading())}</h2>`,
-    `<ul class="card-grid">${maps}</ul>`,
+    `<ul class="card-grid card-grid-maps">${maps}</ul>`,
     `</section>`,
     `<section id="${CARDS_ID}">`,
     `<h2>${escapeHtml(voice.cardsHeading())}</h2>`,

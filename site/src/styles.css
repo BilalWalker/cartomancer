@@ -368,3 +368,30 @@ main > section:not(.hero) {
     column-gap: 32px;
   }
 }
+
+/* The five map cards: two across leave the fifth alone, so it stands in
+   the middle of its row; from 768 px two large cards above three. */
+@media (min-width: 600px) {
+  .card-grid-maps > .card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc((100% - 20px) / 2);
+  }
+}
+
+@media (min-width: 768px) {
+  .card-grid-maps {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .card-grid-maps > .card,
+  .card-grid-maps > .card:last-child:nth-child(odd) {
+    grid-column: span 2;
+    justify-self: stretch;
+    width: auto;
+  }
+
+  .card-grid-maps > .card:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
+}

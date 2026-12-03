@@ -159,6 +159,15 @@ describe("page shell", () => {
     expect(css).toMatch(/@media \(min-width: 600px\) \{\s*\.card-grid \{\s*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
   });
 
+  it("leaves no map card alone on its row: the fifth in the middle at two across, two above three from 768 px", () => {
+    expect(page).toContain(`<ul class="card-grid card-grid-maps">`);
+    expect(css).toMatch(/@media \(min-width: 600px\) \{\s*\.card-grid-maps > \.card:last-child:nth-child\(odd\) \{\s*grid-column: 1 \/ -1;\s*justify-self: center;/);
+    expect(css).toMatch(/@media \(min-width: 768px\) \{\s*\.card-grid-maps \{\s*grid-template-columns: repeat\(6, minmax\(0, 1fr\)\)/);
+    expect(css).toMatch(/\.card-grid-maps > \.card:nth-child\(-n \+ 2\) \{\s*grid-column: span 3;/);
+    // The tools keep their own grid.
+    expect(page).toContain(`<ul class="card-grid card-grid-three">`);
+  });
+
   it("has the landmarks, with the skip link first", () => {
     const tags = sequence(page);
     expect(tags.indexOf("<a>")).toBeLessThan(tags.indexOf("<header>"));
