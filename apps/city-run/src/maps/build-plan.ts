@@ -13,6 +13,19 @@ import { blobOutline, closedSmooth, landOutlines, toPoints, type Blob, type Dist
 import { planGroundAreas } from "./plan-ground.js";
 import { buildRoadNet, type RoadNet } from "./road-net.js";
 
+/** A road at least this wide is a highway. */
+export const HIGHWAY_ROAD_WIDTH = 14;
+
+/**
+ * The speed of a road of a map plan, as the kit's route finder counts it
+ * (1 is a back street): highway 2, main street 1.4, footpath 0.5.
+ */
+export function roadSpeed(kind: string, width: number): number {
+  if (kind === "footpath") return 0.5;
+  if (kind !== "main") return 1;
+  return width >= HIGHWAY_ROAD_WIDTH ? 2 : 1.4;
+}
+
 export interface BuiltMap {
   plan: MapPlan;
   layout: CityLayout;
@@ -141,6 +154,12 @@ function riverBands(line: readonly Point2[], width: number, bridges: readonly { 
 export function buildPlan(plan: MapPlan): BuiltMap {
   // Every street has a name: its own from the plan, or the next of the list.
   const net = buildRoadNet(withStreetNames(plan.streets, plan.seed));
+  // How fast each road is, for the route finder: a way along the highway or a main street is
+  // taken even when it is somewhat longer than the back streets, and a footpath only when needed.
+  for (const road of net.roads) {
+    const speed = roadSpeed(road.kind, road.width);
+    if (speed !== 1) road.speed = speed;
+  }
   const lands: Point2[][] = landOutlines(plan);
   /** The lands that carry buildings and trees. */
   const builtLands = lands.slice(0, plan.builtLands ?? 1);

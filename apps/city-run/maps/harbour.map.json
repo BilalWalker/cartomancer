@@ -4910,7 +4910,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-1",
@@ -4919,7 +4920,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-2",
@@ -4928,7 +4930,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-3",
@@ -4937,7 +4940,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-4",
@@ -4946,7 +4950,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-5",
@@ -4955,7 +4960,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-6",
@@ -4964,7 +4970,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-7",
@@ -4973,7 +4980,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-8",
@@ -4982,7 +4990,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-9",
@@ -4991,7 +5000,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-10",
@@ -5000,7 +5010,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-11",
@@ -5009,7 +5020,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-12",
@@ -5018,7 +5030,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-13",
@@ -5027,7 +5040,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-14",
@@ -5036,7 +5050,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-15",
@@ -5045,7 +5060,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-16",
@@ -5054,7 +5070,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-17",
@@ -5063,7 +5080,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-18",
@@ -5072,7 +5090,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-19",
@@ -5081,7 +5100,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-20",
@@ -5090,7 +5110,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-21",
@@ -5099,7 +5120,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-22",
@@ -5108,7 +5130,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-23",
@@ -5117,7 +5140,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-24",
@@ -5126,7 +5150,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-25",
@@ -5135,7 +5160,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-26",
@@ -5144,7 +5170,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-27",
@@ -5153,7 +5180,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-28",
@@ -5162,7 +5190,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-29",
@@ -5171,7 +5200,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-30",
@@ -5180,7 +5210,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-31",
@@ -5189,7 +5220,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-32",
@@ -5198,7 +5230,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-33",
@@ -5207,7 +5240,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-34",
@@ -5216,7 +5250,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-35",
@@ -5225,7 +5260,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-36",
@@ -5234,7 +5270,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-37",
@@ -5243,7 +5280,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-38",
@@ -5252,7 +5290,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-39",
@@ -5261,7 +5300,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-40",
@@ -5270,7 +5310,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-41",
@@ -5279,7 +5320,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-42",
@@ -5288,7 +5330,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-43",
@@ -5297,7 +5340,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-44",
@@ -5306,7 +5350,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-45",
@@ -5315,7 +5360,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-46",
@@ -5324,7 +5370,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-47",
@@ -5333,7 +5380,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-48",
@@ -5342,7 +5390,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-49",
@@ -5351,7 +5400,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-50",
@@ -5360,7 +5410,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-51",
@@ -5369,7 +5420,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-52",
@@ -5378,7 +5430,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-53",
@@ -5387,7 +5440,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-54",
@@ -5396,7 +5450,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-55",
@@ -5405,7 +5460,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-56",
@@ -5414,7 +5470,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-57",
@@ -5423,7 +5480,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-58",
@@ -5432,7 +5490,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-59",
@@ -5441,7 +5500,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-60",
@@ -5450,7 +5510,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-61",
@@ -5459,7 +5520,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-62",
@@ -5468,7 +5530,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-63",
@@ -5477,7 +5540,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-64",
@@ -5486,7 +5550,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-65",
@@ -5495,7 +5560,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-66",
@@ -5504,7 +5570,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-67",
@@ -5513,7 +5580,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-68",
@@ -5522,7 +5590,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-69",
@@ -5531,7 +5600,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-70",
@@ -5540,7 +5610,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-71",
@@ -5549,7 +5620,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-72",
@@ -5558,7 +5630,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-73",
@@ -5567,7 +5640,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-74",
@@ -5576,7 +5650,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-75",
@@ -5585,7 +5660,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-76",
@@ -5594,7 +5670,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-77",
@@ -5603,7 +5680,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-78",
@@ -5612,7 +5690,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-79",
@@ -5621,7 +5700,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-80",
@@ -5630,7 +5710,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-81",
@@ -5639,7 +5720,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "hw-82",
@@ -5648,7 +5730,8 @@
       "width": 16,
       "kind": "main",
       "centerLine": "#f2b84b",
-      "name": "Coast Highway"
+      "name": "Coast Highway",
+      "speed": 2
     },
     {
       "id": "spine-0",
@@ -5656,7 +5739,8 @@
       "toNodeId": "spine~1",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-1",
@@ -5664,7 +5748,8 @@
       "toNodeId": "x17",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-2",
@@ -5672,7 +5757,8 @@
       "toNodeId": "spine~2",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-3",
@@ -5680,7 +5766,8 @@
       "toNodeId": "spine~3",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-4",
@@ -5688,7 +5775,8 @@
       "toNodeId": "spine~4",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-5",
@@ -5696,7 +5784,8 @@
       "toNodeId": "spine~5",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-6",
@@ -5704,7 +5793,8 @@
       "toNodeId": "spine~6",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-7",
@@ -5712,7 +5802,8 @@
       "toNodeId": "spine~7",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-8",
@@ -5720,7 +5811,8 @@
       "toNodeId": "spine~8",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-9",
@@ -5728,7 +5820,8 @@
       "toNodeId": "spine~9",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-10",
@@ -5736,7 +5829,8 @@
       "toNodeId": "x18",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-11",
@@ -5744,7 +5838,8 @@
       "toNodeId": "spine~10",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-12",
@@ -5752,7 +5847,8 @@
       "toNodeId": "spine~11",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-13",
@@ -5760,7 +5856,8 @@
       "toNodeId": "spine~12",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-14",
@@ -5768,7 +5865,8 @@
       "toNodeId": "spine~13",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-15",
@@ -5776,7 +5874,8 @@
       "toNodeId": "x19",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-16",
@@ -5784,7 +5883,8 @@
       "toNodeId": "spine~14",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-17",
@@ -5792,7 +5892,8 @@
       "toNodeId": "spine~15",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-18",
@@ -5800,7 +5901,8 @@
       "toNodeId": "spine~16",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-19",
@@ -5808,7 +5910,8 @@
       "toNodeId": "x20",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-20",
@@ -5816,7 +5919,8 @@
       "toNodeId": "spine~17",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-21",
@@ -5824,7 +5928,8 @@
       "toNodeId": "spine~18",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-22",
@@ -5832,7 +5937,8 @@
       "toNodeId": "spine~19",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-23",
@@ -5840,7 +5946,8 @@
       "toNodeId": "spine~20",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-24",
@@ -5848,7 +5955,8 @@
       "toNodeId": "spine~21",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-25",
@@ -5856,7 +5964,8 @@
       "toNodeId": "x21",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-26",
@@ -5864,7 +5973,8 @@
       "toNodeId": "spine~22",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-27",
@@ -5872,7 +5982,8 @@
       "toNodeId": "spine~23",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-28",
@@ -5880,7 +5991,8 @@
       "toNodeId": "spine~24",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-29",
@@ -5888,7 +6000,8 @@
       "toNodeId": "spine~25",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-30",
@@ -5896,7 +6009,8 @@
       "toNodeId": "spine~26",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-31",
@@ -5904,7 +6018,8 @@
       "toNodeId": "x22",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-32",
@@ -5912,7 +6027,8 @@
       "toNodeId": "spine~27",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-33",
@@ -5920,7 +6036,8 @@
       "toNodeId": "spine~28",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-34",
@@ -5928,7 +6045,8 @@
       "toNodeId": "spine~29",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-35",
@@ -5936,7 +6054,8 @@
       "toNodeId": "x23",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-36",
@@ -5944,7 +6063,8 @@
       "toNodeId": "spine~30",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-37",
@@ -5952,7 +6072,8 @@
       "toNodeId": "spine~31",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-38",
@@ -5960,7 +6081,8 @@
       "toNodeId": "x24",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-39",
@@ -5968,7 +6090,8 @@
       "toNodeId": "spine~32",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-40",
@@ -5976,7 +6099,8 @@
       "toNodeId": "spine~33",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-41",
@@ -5984,7 +6108,8 @@
       "toNodeId": "spine~34",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-42",
@@ -5992,7 +6117,8 @@
       "toNodeId": "spine~35",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-43",
@@ -6000,7 +6126,8 @@
       "toNodeId": "x25",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-44",
@@ -6008,7 +6135,8 @@
       "toNodeId": "spine~36",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-45",
@@ -6016,7 +6144,8 @@
       "toNodeId": "spine~37",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-46",
@@ -6024,7 +6153,8 @@
       "toNodeId": "spine~38",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-47",
@@ -6032,7 +6162,8 @@
       "toNodeId": "x26",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-48",
@@ -6040,7 +6171,8 @@
       "toNodeId": "spine~39",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-49",
@@ -6048,7 +6180,8 @@
       "toNodeId": "spine~40",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-50",
@@ -6056,7 +6189,8 @@
       "toNodeId": "spine~41",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-51",
@@ -6064,7 +6198,8 @@
       "toNodeId": "spine~42",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-52",
@@ -6072,7 +6207,8 @@
       "toNodeId": "spine~43",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-53",
@@ -6080,7 +6216,8 @@
       "toNodeId": "x27",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-54",
@@ -6088,7 +6225,8 @@
       "toNodeId": "spine~44",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-55",
@@ -6096,7 +6234,8 @@
       "toNodeId": "spine~45",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-56",
@@ -6104,7 +6243,8 @@
       "toNodeId": "spine~46",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-57",
@@ -6112,7 +6252,8 @@
       "toNodeId": "spine~47",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "spine-58",
@@ -6120,7 +6261,8 @@
       "toNodeId": "x16",
       "width": 10,
       "kind": "main",
-      "name": "Rowan Avenue"
+      "name": "Rowan Avenue",
+      "speed": 1.4
     },
     {
       "id": "bay-0",
@@ -6128,7 +6270,8 @@
       "toNodeId": "bay~1",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-1",
@@ -6136,7 +6279,8 @@
       "toNodeId": "bay~2",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-2",
@@ -6144,7 +6288,8 @@
       "toNodeId": "bay~3",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-3",
@@ -6152,7 +6297,8 @@
       "toNodeId": "bay~4",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-4",
@@ -6160,7 +6306,8 @@
       "toNodeId": "bay~5",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-5",
@@ -6168,7 +6315,8 @@
       "toNodeId": "x29",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-6",
@@ -6176,7 +6324,8 @@
       "toNodeId": "bay~6",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-7",
@@ -6184,7 +6333,8 @@
       "toNodeId": "x30",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-8",
@@ -6192,7 +6342,8 @@
       "toNodeId": "bay~7",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-9",
@@ -6200,7 +6351,8 @@
       "toNodeId": "x31",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-10",
@@ -6208,7 +6360,8 @@
       "toNodeId": "bay~8",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-11",
@@ -6216,7 +6369,8 @@
       "toNodeId": "bay~9",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-12",
@@ -6224,7 +6378,8 @@
       "toNodeId": "bay~10",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-13",
@@ -6232,7 +6387,8 @@
       "toNodeId": "bay~11",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-14",
@@ -6240,7 +6396,8 @@
       "toNodeId": "x32",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-15",
@@ -6248,7 +6405,8 @@
       "toNodeId": "bay~12",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-16",
@@ -6256,7 +6414,8 @@
       "toNodeId": "bay~13",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-17",
@@ -6264,7 +6423,8 @@
       "toNodeId": "bay~14",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-18",
@@ -6272,7 +6432,8 @@
       "toNodeId": "bay~15",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-19",
@@ -6280,7 +6441,8 @@
       "toNodeId": "x33",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-20",
@@ -6288,7 +6450,8 @@
       "toNodeId": "bay~16",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-21",
@@ -6296,7 +6459,8 @@
       "toNodeId": "bay~17",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-22",
@@ -6304,7 +6468,8 @@
       "toNodeId": "x34",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-23",
@@ -6312,7 +6477,8 @@
       "toNodeId": "bay~18",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-24",
@@ -6320,7 +6486,8 @@
       "toNodeId": "bay~19",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-25",
@@ -6328,7 +6495,8 @@
       "toNodeId": "bay~20",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-26",
@@ -6336,7 +6504,8 @@
       "toNodeId": "x35",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-27",
@@ -6344,7 +6513,8 @@
       "toNodeId": "bay~21",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-28",
@@ -6352,7 +6522,8 @@
       "toNodeId": "bay~22",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-29",
@@ -6360,7 +6531,8 @@
       "toNodeId": "bay~23",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-30",
@@ -6368,7 +6540,8 @@
       "toNodeId": "bay~24",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-31",
@@ -6376,7 +6549,8 @@
       "toNodeId": "bay~25",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-32",
@@ -6384,7 +6558,8 @@
       "toNodeId": "bay~26",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-33",
@@ -6392,7 +6567,8 @@
       "toNodeId": "x36",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-34",
@@ -6400,7 +6576,8 @@
       "toNodeId": "bay~27",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-35",
@@ -6408,7 +6585,8 @@
       "toNodeId": "bay~28",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-36",
@@ -6416,7 +6594,8 @@
       "toNodeId": "bay~29",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-37",
@@ -6424,7 +6603,8 @@
       "toNodeId": "x37",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-38",
@@ -6432,7 +6612,8 @@
       "toNodeId": "bay~30",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-39",
@@ -6440,7 +6621,8 @@
       "toNodeId": "bay~31",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-40",
@@ -6448,7 +6630,8 @@
       "toNodeId": "bay~32",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-41",
@@ -6456,7 +6639,8 @@
       "toNodeId": "x38",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-42",
@@ -6464,7 +6648,8 @@
       "toNodeId": "x39",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-43",
@@ -6472,7 +6657,8 @@
       "toNodeId": "bay~33",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-44",
@@ -6480,7 +6666,8 @@
       "toNodeId": "x40",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-45",
@@ -6488,7 +6675,8 @@
       "toNodeId": "bay~34",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-46",
@@ -6496,7 +6684,8 @@
       "toNodeId": "x41",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-47",
@@ -6504,7 +6693,8 @@
       "toNodeId": "bay~35",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-48",
@@ -6512,7 +6702,8 @@
       "toNodeId": "bay~36",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-49",
@@ -6520,7 +6711,8 @@
       "toNodeId": "bay~37",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-50",
@@ -6528,7 +6720,8 @@
       "toNodeId": "x42",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-51",
@@ -6536,7 +6729,8 @@
       "toNodeId": "x43",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-52",
@@ -6544,7 +6738,8 @@
       "toNodeId": "bay~38",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-53",
@@ -6552,7 +6747,8 @@
       "toNodeId": "bay~39",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-54",
@@ -6560,7 +6756,8 @@
       "toNodeId": "bay~40",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-55",
@@ -6568,7 +6765,8 @@
       "toNodeId": "bay~41",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-56",
@@ -6576,7 +6774,8 @@
       "toNodeId": "bay~42",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-57",
@@ -6584,7 +6783,8 @@
       "toNodeId": "x44",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-58",
@@ -6592,7 +6792,8 @@
       "toNodeId": "bay~43",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-59",
@@ -6600,7 +6801,8 @@
       "toNodeId": "bay~44",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-60",
@@ -6608,7 +6810,8 @@
       "toNodeId": "bay~45",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-61",
@@ -6616,7 +6819,8 @@
       "toNodeId": "bay~46",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-62",
@@ -6624,7 +6828,8 @@
       "toNodeId": "bay~47",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-63",
@@ -6632,7 +6837,8 @@
       "toNodeId": "x45",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-64",
@@ -6640,7 +6846,8 @@
       "toNodeId": "bay~48",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-65",
@@ -6648,7 +6855,8 @@
       "toNodeId": "bay~49",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-66",
@@ -6656,7 +6864,8 @@
       "toNodeId": "bay~50",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-67",
@@ -6664,7 +6873,8 @@
       "toNodeId": "bay~51",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "bay-68",
@@ -6672,7 +6882,8 @@
       "toNodeId": "x46",
       "width": 10,
       "kind": "main",
-      "name": "Heron Road"
+      "name": "Heron Road",
+      "speed": 1.4
     },
     {
       "id": "mid-0",
@@ -6680,7 +6891,8 @@
       "toNodeId": "mid~1",
       "width": 10,
       "kind": "main",
-      "name": "Hazel Avenue"
+      "name": "Hazel Avenue",
+      "speed": 1.4
     },
     {
       "id": "mid-1",
@@ -6688,7 +6900,8 @@
       "toNodeId": "mid~2",
       "width": 10,
       "kind": "main",
-      "name": "Hazel Avenue"
+      "name": "Hazel Avenue",
+      "speed": 1.4
     },
     {
       "id": "mid-2",
@@ -6696,7 +6909,8 @@
       "toNodeId": "mid~3",
       "width": 10,
       "kind": "main",
-      "name": "Hazel Avenue"
+      "name": "Hazel Avenue",
+      "speed": 1.4
     },
     {
       "id": "mid-3",
@@ -6704,7 +6918,8 @@
       "toNodeId": "x47",
       "width": 10,
       "kind": "main",
-      "name": "Hazel Avenue"
+      "name": "Hazel Avenue",
+      "speed": 1.4
     },
     {
       "id": "mid-4",
@@ -6712,7 +6927,8 @@
       "toNodeId": "mid~4",
       "width": 10,
       "kind": "main",
-      "name": "Hazel Avenue"
+      "name": "Hazel Avenue",
+      "speed": 1.4
     },
     {
       "id": "mid-5",
@@ -6720,7 +6936,8 @@
       "toNodeId": "mid~5",
       "width": 10,
       "kind": "main",
-      "name": "Hazel Avenue"
+      "name": "Hazel Avenue",
+      "speed": 1.4
     },
     {
       "id": "mid-6",
@@ -6728,7 +6945,8 @@
       "toNodeId": "mid~6",
       "width": 10,
       "kind": "main",
-      "name": "Hazel Avenue"
+      "name": "Hazel Avenue",
+      "speed": 1.4
     },
     {
       "id": "mid-7",
@@ -6736,7 +6954,8 @@
       "toNodeId": "x48",
       "width": 10,
       "kind": "main",
-      "name": "Hazel Avenue"
+      "name": "Hazel Avenue",
+      "speed": 1.4
     },
     {
       "id": "mid-8",
@@ -6744,7 +6963,8 @@
       "toNodeId": "mid~7",
       "width": 10,
       "kind": "main",
-      "name": "Hazel Avenue"
+      "name": "Hazel Avenue",
+      "speed": 1.4
     },
     {
       "id": "mid-9",
@@ -6752,7 +6972,8 @@
       "toNodeId": "mid~8",
       "width": 10,
       "kind": "main",
-      "name": "Hazel Avenue"
+      "name": "Hazel Avenue",
+      "speed": 1.4
     },
     {
       "id": "mid-10",
@@ -6760,7 +6981,8 @@
       "toNodeId": "mid~9",
       "width": 10,
       "kind": "main",
-      "name": "Hazel Avenue"
+      "name": "Hazel Avenue",
+      "speed": 1.4
     },
     {
       "id": "mid-11",
@@ -6768,7 +6990,8 @@
       "toNodeId": "x49",
       "width": 10,
       "kind": "main",
-      "name": "Hazel Avenue"
+      "name": "Hazel Avenue",
+      "speed": 1.4
     },
     {
       "id": "mid-12",
@@ -6776,7 +6999,8 @@
       "toNodeId": "mid~10",
       "width": 10,
       "kind": "main",
-      "name": "Hazel Avenue"
+      "name": "Hazel Avenue",
+      "speed": 1.4
     },
     {
       "id": "mid-13",
@@ -6784,7 +7008,8 @@
       "toNodeId": "mid~11",
       "width": 10,
       "kind": "main",
-      "name": "Hazel Avenue"
+      "name": "Hazel Avenue",
+      "speed": 1.4
     },
     {
       "id": "mid-14",
@@ -6792,7 +7017,8 @@
       "toNodeId": "mid~12",
       "width": 10,
       "kind": "main",
-      "name": "Hazel Avenue"
+      "name": "Hazel Avenue",
+      "speed": 1.4
     },
     {
       "id": "mid-15",
@@ -6800,7 +7026,8 @@
       "toNodeId": "x22",
       "width": 10,
       "kind": "main",
-      "name": "Hazel Avenue"
+      "name": "Hazel Avenue",
+      "speed": 1.4
     },
     {
       "id": "mid-16",
@@ -6808,7 +7035,8 @@
       "toNodeId": "mid~13",
       "width": 10,
       "kind": "main",
-      "name": "Hazel Avenue"
+      "name": "Hazel Avenue",
+      "speed": 1.4
     },
     {
       "id": "mid-17",
@@ -6816,7 +7044,8 @@
       "toNodeId": "mid~14",
       "width": 10,
       "kind": "main",
-      "name": "Hazel Avenue"
+      "name": "Hazel Avenue",
+      "speed": 1.4
     },
     {
       "id": "mid-18",
@@ -6824,7 +7053,8 @@
       "toNodeId": "mid~15",
       "width": 10,
       "kind": "main",
-      "name": "Hazel Avenue"
+      "name": "Hazel Avenue",
+      "speed": 1.4
     },
     {
       "id": "mid-19",
@@ -6832,7 +7062,8 @@
       "toNodeId": "mid~16",
       "width": 10,
       "kind": "main",
-      "name": "Hazel Avenue"
+      "name": "Hazel Avenue",
+      "speed": 1.4
     },
     {
       "id": "mid-20",
@@ -6840,7 +7071,8 @@
       "toNodeId": "mid~17",
       "width": 10,
       "kind": "main",
-      "name": "Hazel Avenue"
+      "name": "Hazel Avenue",
+      "speed": 1.4
     },
     {
       "id": "mid-21",
@@ -6848,7 +7080,8 @@
       "toNodeId": "mid~18",
       "width": 10,
       "kind": "main",
-      "name": "Hazel Avenue"
+      "name": "Hazel Avenue",
+      "speed": 1.4
     },
     {
       "id": "mid-22",
@@ -6856,7 +7089,8 @@
       "toNodeId": "x50",
       "width": 10,
       "kind": "main",
-      "name": "Hazel Avenue"
+      "name": "Hazel Avenue",
+      "speed": 1.4
     },
     {
       "id": "mid-23",
@@ -6864,7 +7098,8 @@
       "toNodeId": "mid~19",
       "width": 10,
       "kind": "main",
-      "name": "Hazel Avenue"
+      "name": "Hazel Avenue",
+      "speed": 1.4
     },
     {
       "id": "mid-24",
@@ -6872,7 +7107,8 @@
       "toNodeId": "mid~20",
       "width": 10,
       "kind": "main",
-      "name": "Hazel Avenue"
+      "name": "Hazel Avenue",
+      "speed": 1.4
     },
     {
       "id": "mid-25",
@@ -6880,7 +7116,8 @@
       "toNodeId": "mid~21",
       "width": 10,
       "kind": "main",
-      "name": "Hazel Avenue"
+      "name": "Hazel Avenue",
+      "speed": 1.4
     },
     {
       "id": "mid-26",
@@ -6888,7 +7125,8 @@
       "toNodeId": "mid~22",
       "width": 10,
       "kind": "main",
-      "name": "Hazel Avenue"
+      "name": "Hazel Avenue",
+      "speed": 1.4
     },
     {
       "id": "mid-27",
@@ -6896,7 +7134,8 @@
       "toNodeId": "mid~23",
       "width": 10,
       "kind": "main",
-      "name": "Hazel Avenue"
+      "name": "Hazel Avenue",
+      "speed": 1.4
     },
     {
       "id": "mid-28",
@@ -6904,7 +7143,8 @@
       "toNodeId": "mid~24",
       "width": 10,
       "kind": "main",
-      "name": "Hazel Avenue"
+      "name": "Hazel Avenue",
+      "speed": 1.4
     },
     {
       "id": "mid-29",
@@ -6912,7 +7152,8 @@
       "toNodeId": "x36",
       "width": 10,
       "kind": "main",
-      "name": "Hazel Avenue"
+      "name": "Hazel Avenue",
+      "speed": 1.4
     },
     {
       "id": "west-0",
@@ -6920,7 +7161,8 @@
       "toNodeId": "west~1",
       "width": 10,
       "kind": "main",
-      "name": "Beacon Road"
+      "name": "Beacon Road",
+      "speed": 1.4
     },
     {
       "id": "west-1",
@@ -6928,7 +7170,8 @@
       "toNodeId": "west~2",
       "width": 10,
       "kind": "main",
-      "name": "Beacon Road"
+      "name": "Beacon Road",
+      "speed": 1.4
     },
     {
       "id": "west-2",
@@ -6936,7 +7179,8 @@
       "toNodeId": "west~3",
       "width": 10,
       "kind": "main",
-      "name": "Beacon Road"
+      "name": "Beacon Road",
+      "speed": 1.4
     },
     {
       "id": "west-3",
@@ -6944,7 +7188,8 @@
       "toNodeId": "west~4",
       "width": 10,
       "kind": "main",
-      "name": "Beacon Road"
+      "name": "Beacon Road",
+      "speed": 1.4
     },
     {
       "id": "west-4",
@@ -6952,7 +7197,8 @@
       "toNodeId": "west~5",
       "width": 10,
       "kind": "main",
-      "name": "Beacon Road"
+      "name": "Beacon Road",
+      "speed": 1.4
     },
     {
       "id": "west-5",
@@ -6960,7 +7206,8 @@
       "toNodeId": "west~6",
       "width": 10,
       "kind": "main",
-      "name": "Beacon Road"
+      "name": "Beacon Road",
+      "speed": 1.4
     },
     {
       "id": "west-6",
@@ -6968,7 +7215,8 @@
       "toNodeId": "west~7",
       "width": 10,
       "kind": "main",
-      "name": "Beacon Road"
+      "name": "Beacon Road",
+      "speed": 1.4
     },
     {
       "id": "west-7",
@@ -6976,7 +7224,8 @@
       "toNodeId": "x51",
       "width": 10,
       "kind": "main",
-      "name": "Beacon Road"
+      "name": "Beacon Road",
+      "speed": 1.4
     },
     {
       "id": "west-8",
@@ -6984,7 +7233,8 @@
       "toNodeId": "west~8",
       "width": 10,
       "kind": "main",
-      "name": "Beacon Road"
+      "name": "Beacon Road",
+      "speed": 1.4
     },
     {
       "id": "west-9",
@@ -6992,7 +7242,8 @@
       "toNodeId": "west~9",
       "width": 10,
       "kind": "main",
-      "name": "Beacon Road"
+      "name": "Beacon Road",
+      "speed": 1.4
     },
     {
       "id": "west-10",
@@ -7000,7 +7251,8 @@
       "toNodeId": "west~10",
       "width": 10,
       "kind": "main",
-      "name": "Beacon Road"
+      "name": "Beacon Road",
+      "speed": 1.4
     },
     {
       "id": "west-11",
@@ -7008,7 +7260,8 @@
       "toNodeId": "west~11",
       "width": 10,
       "kind": "main",
-      "name": "Beacon Road"
+      "name": "Beacon Road",
+      "speed": 1.4
     },
     {
       "id": "west-12",
@@ -7016,7 +7269,8 @@
       "toNodeId": "west~12",
       "width": 10,
       "kind": "main",
-      "name": "Beacon Road"
+      "name": "Beacon Road",
+      "speed": 1.4
     },
     {
       "id": "west-13",
@@ -7024,7 +7278,8 @@
       "toNodeId": "west~13",
       "width": 10,
       "kind": "main",
-      "name": "Beacon Road"
+      "name": "Beacon Road",
+      "speed": 1.4
     },
     {
       "id": "west-14",
@@ -7032,7 +7287,8 @@
       "toNodeId": "west~14",
       "width": 10,
       "kind": "main",
-      "name": "Beacon Road"
+      "name": "Beacon Road",
+      "speed": 1.4
     },
     {
       "id": "west-15",
@@ -7040,7 +7296,8 @@
       "toNodeId": "west~15",
       "width": 10,
       "kind": "main",
-      "name": "Beacon Road"
+      "name": "Beacon Road",
+      "speed": 1.4
     },
     {
       "id": "west-16",
@@ -7048,7 +7305,8 @@
       "toNodeId": "x18",
       "width": 10,
       "kind": "main",
-      "name": "Beacon Road"
+      "name": "Beacon Road",
+      "speed": 1.4
     },
     {
       "id": "west-17",
@@ -7056,7 +7314,8 @@
       "toNodeId": "west~16",
       "width": 10,
       "kind": "main",
-      "name": "Beacon Road"
+      "name": "Beacon Road",
+      "speed": 1.4
     },
     {
       "id": "west-18",
@@ -7064,7 +7323,8 @@
       "toNodeId": "west~17",
       "width": 10,
       "kind": "main",
-      "name": "Beacon Road"
+      "name": "Beacon Road",
+      "speed": 1.4
     },
     {
       "id": "west-19",
@@ -7072,7 +7332,8 @@
       "toNodeId": "west~18",
       "width": 10,
       "kind": "main",
-      "name": "Beacon Road"
+      "name": "Beacon Road",
+      "speed": 1.4
     },
     {
       "id": "west-20",
@@ -7080,7 +7341,8 @@
       "toNodeId": "west~19",
       "width": 10,
       "kind": "main",
-      "name": "Beacon Road"
+      "name": "Beacon Road",
+      "speed": 1.4
     },
     {
       "id": "west-21",
@@ -7088,7 +7350,8 @@
       "toNodeId": "west~20",
       "width": 10,
       "kind": "main",
-      "name": "Beacon Road"
+      "name": "Beacon Road",
+      "speed": 1.4
     },
     {
       "id": "west-22",
@@ -7096,7 +7359,8 @@
       "toNodeId": "west~21",
       "width": 10,
       "kind": "main",
-      "name": "Beacon Road"
+      "name": "Beacon Road",
+      "speed": 1.4
     },
     {
       "id": "west-23",
@@ -7104,7 +7368,8 @@
       "toNodeId": "west~22",
       "width": 10,
       "kind": "main",
-      "name": "Beacon Road"
+      "name": "Beacon Road",
+      "speed": 1.4
     },
     {
       "id": "west-24",
@@ -7112,7 +7377,8 @@
       "toNodeId": "x52",
       "width": 10,
       "kind": "main",
-      "name": "Beacon Road"
+      "name": "Beacon Road",
+      "speed": 1.4
     },
     {
       "id": "west-25",
@@ -7120,7 +7386,8 @@
       "toNodeId": "west~23",
       "width": 10,
       "kind": "main",
-      "name": "Beacon Road"
+      "name": "Beacon Road",
+      "speed": 1.4
     },
     {
       "id": "west-26",
@@ -7128,7 +7395,8 @@
       "toNodeId": "x53",
       "width": 10,
       "kind": "main",
-      "name": "Beacon Road"
+      "name": "Beacon Road",
+      "speed": 1.4
     },
     {
       "id": "west-27",
@@ -7136,7 +7404,8 @@
       "toNodeId": "west~24",
       "width": 10,
       "kind": "main",
-      "name": "Beacon Road"
+      "name": "Beacon Road",
+      "speed": 1.4
     },
     {
       "id": "west-28",
@@ -7144,7 +7413,8 @@
       "toNodeId": "west~25",
       "width": 10,
       "kind": "main",
-      "name": "Beacon Road"
+      "name": "Beacon Road",
+      "speed": 1.4
     },
     {
       "id": "west-29",
@@ -7152,7 +7422,8 @@
       "toNodeId": "west~26",
       "width": 10,
       "kind": "main",
-      "name": "Beacon Road"
+      "name": "Beacon Road",
+      "speed": 1.4
     },
     {
       "id": "west-30",
@@ -7160,7 +7431,8 @@
       "toNodeId": "west~27",
       "width": 10,
       "kind": "main",
-      "name": "Beacon Road"
+      "name": "Beacon Road",
+      "speed": 1.4
     },
     {
       "id": "west-31",
@@ -7168,7 +7440,8 @@
       "toNodeId": "west~28",
       "width": 10,
       "kind": "main",
-      "name": "Beacon Road"
+      "name": "Beacon Road",
+      "speed": 1.4
     },
     {
       "id": "west-32",
@@ -7176,7 +7449,8 @@
       "toNodeId": "west~29",
       "width": 10,
       "kind": "main",
-      "name": "Beacon Road"
+      "name": "Beacon Road",
+      "speed": 1.4
     },
     {
       "id": "west-33",
@@ -7184,7 +7458,8 @@
       "toNodeId": "west~30",
       "width": 10,
       "kind": "main",
-      "name": "Beacon Road"
+      "name": "Beacon Road",
+      "speed": 1.4
     },
     {
       "id": "west-34",
@@ -7192,7 +7467,8 @@
       "toNodeId": "x54",
       "width": 10,
       "kind": "main",
-      "name": "Beacon Road"
+      "name": "Beacon Road",
+      "speed": 1.4
     },
     {
       "id": "east-0",
@@ -7200,7 +7476,8 @@
       "toNodeId": "east~1",
       "width": 10,
       "kind": "main",
-      "name": "Linden Avenue"
+      "name": "Linden Avenue",
+      "speed": 1.4
     },
     {
       "id": "east-1",
@@ -7208,7 +7485,8 @@
       "toNodeId": "east~2",
       "width": 10,
       "kind": "main",
-      "name": "Linden Avenue"
+      "name": "Linden Avenue",
+      "speed": 1.4
     },
     {
       "id": "east-2",
@@ -7216,7 +7494,8 @@
       "toNodeId": "east~3",
       "width": 10,
       "kind": "main",
-      "name": "Linden Avenue"
+      "name": "Linden Avenue",
+      "speed": 1.4
     },
     {
       "id": "east-3",
@@ -7224,7 +7503,8 @@
       "toNodeId": "east~4",
       "width": 10,
       "kind": "main",
-      "name": "Linden Avenue"
+      "name": "Linden Avenue",
+      "speed": 1.4
     },
     {
       "id": "east-4",
@@ -7232,7 +7512,8 @@
       "toNodeId": "east~5",
       "width": 10,
       "kind": "main",
-      "name": "Linden Avenue"
+      "name": "Linden Avenue",
+      "speed": 1.4
     },
     {
       "id": "east-5",
@@ -7240,7 +7521,8 @@
       "toNodeId": "east~6",
       "width": 10,
       "kind": "main",
-      "name": "Linden Avenue"
+      "name": "Linden Avenue",
+      "speed": 1.4
     },
     {
       "id": "east-6",
@@ -7248,7 +7530,8 @@
       "toNodeId": "x55",
       "width": 10,
       "kind": "main",
-      "name": "Linden Avenue"
+      "name": "Linden Avenue",
+      "speed": 1.4
     },
     {
       "id": "east-7",
@@ -7256,7 +7539,8 @@
       "toNodeId": "east~7",
       "width": 10,
       "kind": "main",
-      "name": "Linden Avenue"
+      "name": "Linden Avenue",
+      "speed": 1.4
     },
     {
       "id": "east-8",
@@ -7264,7 +7548,8 @@
       "toNodeId": "east~8",
       "width": 10,
       "kind": "main",
-      "name": "Linden Avenue"
+      "name": "Linden Avenue",
+      "speed": 1.4
     },
     {
       "id": "east-9",
@@ -7272,7 +7557,8 @@
       "toNodeId": "x56",
       "width": 10,
       "kind": "main",
-      "name": "Linden Avenue"
+      "name": "Linden Avenue",
+      "speed": 1.4
     },
     {
       "id": "east-10",
@@ -7280,7 +7566,8 @@
       "toNodeId": "east~9",
       "width": 10,
       "kind": "main",
-      "name": "Linden Avenue"
+      "name": "Linden Avenue",
+      "speed": 1.4
     },
     {
       "id": "east-11",
@@ -7288,7 +7575,8 @@
       "toNodeId": "east~10",
       "width": 10,
       "kind": "main",
-      "name": "Linden Avenue"
+      "name": "Linden Avenue",
+      "speed": 1.4
     },
     {
       "id": "east-12",
@@ -7296,7 +7584,8 @@
       "toNodeId": "x27",
       "width": 10,
       "kind": "main",
-      "name": "Linden Avenue"
+      "name": "Linden Avenue",
+      "speed": 1.4
     },
     {
       "id": "east-13",
@@ -7304,7 +7593,8 @@
       "toNodeId": "east~11",
       "width": 10,
       "kind": "main",
-      "name": "Linden Avenue"
+      "name": "Linden Avenue",
+      "speed": 1.4
     },
     {
       "id": "east-14",
@@ -7312,7 +7602,8 @@
       "toNodeId": "east~12",
       "width": 10,
       "kind": "main",
-      "name": "Linden Avenue"
+      "name": "Linden Avenue",
+      "speed": 1.4
     },
     {
       "id": "east-15",
@@ -7320,7 +7611,8 @@
       "toNodeId": "east~13",
       "width": 10,
       "kind": "main",
-      "name": "Linden Avenue"
+      "name": "Linden Avenue",
+      "speed": 1.4
     },
     {
       "id": "east-16",
@@ -7328,7 +7620,8 @@
       "toNodeId": "east~14",
       "width": 10,
       "kind": "main",
-      "name": "Linden Avenue"
+      "name": "Linden Avenue",
+      "speed": 1.4
     },
     {
       "id": "east-17",
@@ -7336,7 +7629,8 @@
       "toNodeId": "x57",
       "width": 10,
       "kind": "main",
-      "name": "Linden Avenue"
+      "name": "Linden Avenue",
+      "speed": 1.4
     },
     {
       "id": "east-18",
@@ -7344,7 +7638,8 @@
       "toNodeId": "east~15",
       "width": 10,
       "kind": "main",
-      "name": "Linden Avenue"
+      "name": "Linden Avenue",
+      "speed": 1.4
     },
     {
       "id": "east-19",
@@ -7352,7 +7647,8 @@
       "toNodeId": "east~16",
       "width": 10,
       "kind": "main",
-      "name": "Linden Avenue"
+      "name": "Linden Avenue",
+      "speed": 1.4
     },
     {
       "id": "east-20",
@@ -7360,7 +7656,8 @@
       "toNodeId": "east~17",
       "width": 10,
       "kind": "main",
-      "name": "Linden Avenue"
+      "name": "Linden Avenue",
+      "speed": 1.4
     },
     {
       "id": "east-21",
@@ -7368,7 +7665,8 @@
       "toNodeId": "east~18",
       "width": 10,
       "kind": "main",
-      "name": "Linden Avenue"
+      "name": "Linden Avenue",
+      "speed": 1.4
     },
     {
       "id": "east-22",
@@ -7376,7 +7674,8 @@
       "toNodeId": "x43",
       "width": 10,
       "kind": "main",
-      "name": "Linden Avenue"
+      "name": "Linden Avenue",
+      "speed": 1.4
     },
     {
       "id": "north-0",
@@ -7384,7 +7683,8 @@
       "toNodeId": "north~1",
       "width": 10,
       "kind": "main",
-      "name": "Pebble Road"
+      "name": "Pebble Road",
+      "speed": 1.4
     },
     {
       "id": "north-1",
@@ -7392,7 +7692,8 @@
       "toNodeId": "north~2",
       "width": 10,
       "kind": "main",
-      "name": "Pebble Road"
+      "name": "Pebble Road",
+      "speed": 1.4
     },
     {
       "id": "north-2",
@@ -7400,7 +7701,8 @@
       "toNodeId": "north~3",
       "width": 10,
       "kind": "main",
-      "name": "Pebble Road"
+      "name": "Pebble Road",
+      "speed": 1.4
     },
     {
       "id": "north-3",
@@ -7408,7 +7710,8 @@
       "toNodeId": "north~4",
       "width": 10,
       "kind": "main",
-      "name": "Pebble Road"
+      "name": "Pebble Road",
+      "speed": 1.4
     },
     {
       "id": "north-4",
@@ -7416,7 +7719,8 @@
       "toNodeId": "north~5",
       "width": 10,
       "kind": "main",
-      "name": "Pebble Road"
+      "name": "Pebble Road",
+      "speed": 1.4
     },
     {
       "id": "north-5",
@@ -7424,7 +7728,8 @@
       "toNodeId": "north~6",
       "width": 10,
       "kind": "main",
-      "name": "Pebble Road"
+      "name": "Pebble Road",
+      "speed": 1.4
     },
     {
       "id": "north-6",
@@ -7432,7 +7737,8 @@
       "toNodeId": "north~7",
       "width": 10,
       "kind": "main",
-      "name": "Pebble Road"
+      "name": "Pebble Road",
+      "speed": 1.4
     },
     {
       "id": "north-7",
@@ -7440,7 +7746,8 @@
       "toNodeId": "x58",
       "width": 10,
       "kind": "main",
-      "name": "Pebble Road"
+      "name": "Pebble Road",
+      "speed": 1.4
     },
     {
       "id": "north-8",
@@ -7448,7 +7755,8 @@
       "toNodeId": "north~8",
       "width": 10,
       "kind": "main",
-      "name": "Pebble Road"
+      "name": "Pebble Road",
+      "speed": 1.4
     },
     {
       "id": "north-9",
@@ -7456,7 +7764,8 @@
       "toNodeId": "north~9",
       "width": 10,
       "kind": "main",
-      "name": "Pebble Road"
+      "name": "Pebble Road",
+      "speed": 1.4
     },
     {
       "id": "north-10",
@@ -7464,7 +7773,8 @@
       "toNodeId": "north~10",
       "width": 10,
       "kind": "main",
-      "name": "Pebble Road"
+      "name": "Pebble Road",
+      "speed": 1.4
     },
     {
       "id": "north-11",
@@ -7472,7 +7782,8 @@
       "toNodeId": "north~11",
       "width": 10,
       "kind": "main",
-      "name": "Pebble Road"
+      "name": "Pebble Road",
+      "speed": 1.4
     },
     {
       "id": "north-12",
@@ -7480,7 +7791,8 @@
       "toNodeId": "north~12",
       "width": 10,
       "kind": "main",
-      "name": "Pebble Road"
+      "name": "Pebble Road",
+      "speed": 1.4
     },
     {
       "id": "north-13",
@@ -7488,7 +7800,8 @@
       "toNodeId": "north~13",
       "width": 10,
       "kind": "main",
-      "name": "Pebble Road"
+      "name": "Pebble Road",
+      "speed": 1.4
     },
     {
       "id": "north-14",
@@ -7496,7 +7809,8 @@
       "toNodeId": "north~14",
       "width": 10,
       "kind": "main",
-      "name": "Pebble Road"
+      "name": "Pebble Road",
+      "speed": 1.4
     },
     {
       "id": "north-15",
@@ -7504,7 +7818,8 @@
       "toNodeId": "north~15",
       "width": 10,
       "kind": "main",
-      "name": "Pebble Road"
+      "name": "Pebble Road",
+      "speed": 1.4
     },
     {
       "id": "north-16",
@@ -7512,7 +7827,8 @@
       "toNodeId": "x59",
       "width": 10,
       "kind": "main",
-      "name": "Pebble Road"
+      "name": "Pebble Road",
+      "speed": 1.4
     },
     {
       "id": "north-17",
@@ -7520,7 +7836,8 @@
       "toNodeId": "north~16",
       "width": 10,
       "kind": "main",
-      "name": "Pebble Road"
+      "name": "Pebble Road",
+      "speed": 1.4
     },
     {
       "id": "north-18",
@@ -7528,7 +7845,8 @@
       "toNodeId": "north~17",
       "width": 10,
       "kind": "main",
-      "name": "Pebble Road"
+      "name": "Pebble Road",
+      "speed": 1.4
     },
     {
       "id": "north-19",
@@ -7536,7 +7854,8 @@
       "toNodeId": "north~18",
       "width": 10,
       "kind": "main",
-      "name": "Pebble Road"
+      "name": "Pebble Road",
+      "speed": 1.4
     },
     {
       "id": "north-20",
@@ -7544,7 +7863,8 @@
       "toNodeId": "north~19",
       "width": 10,
       "kind": "main",
-      "name": "Pebble Road"
+      "name": "Pebble Road",
+      "speed": 1.4
     },
     {
       "id": "north-21",
@@ -7552,7 +7872,8 @@
       "toNodeId": "north~20",
       "width": 10,
       "kind": "main",
-      "name": "Pebble Road"
+      "name": "Pebble Road",
+      "speed": 1.4
     },
     {
       "id": "north-22",
@@ -7560,7 +7881,8 @@
       "toNodeId": "x60",
       "width": 10,
       "kind": "main",
-      "name": "Pebble Road"
+      "name": "Pebble Road",
+      "speed": 1.4
     },
     {
       "id": "north-23",
@@ -7568,7 +7890,8 @@
       "toNodeId": "north~21",
       "width": 10,
       "kind": "main",
-      "name": "Pebble Road"
+      "name": "Pebble Road",
+      "speed": 1.4
     },
     {
       "id": "north-24",
@@ -7576,7 +7899,8 @@
       "toNodeId": "north~22",
       "width": 10,
       "kind": "main",
-      "name": "Pebble Road"
+      "name": "Pebble Road",
+      "speed": 1.4
     },
     {
       "id": "north-25",
@@ -7584,7 +7908,8 @@
       "toNodeId": "north~23",
       "width": 10,
       "kind": "main",
-      "name": "Pebble Road"
+      "name": "Pebble Road",
+      "speed": 1.4
     },
     {
       "id": "north-26",
@@ -7592,7 +7917,8 @@
       "toNodeId": "north~24",
       "width": 10,
       "kind": "main",
-      "name": "Pebble Road"
+      "name": "Pebble Road",
+      "speed": 1.4
     },
     {
       "id": "north-27",
@@ -7600,7 +7926,8 @@
       "toNodeId": "north~25",
       "width": 10,
       "kind": "main",
-      "name": "Pebble Road"
+      "name": "Pebble Road",
+      "speed": 1.4
     },
     {
       "id": "north-28",
@@ -7608,7 +7935,8 @@
       "toNodeId": "north~26",
       "width": 10,
       "kind": "main",
-      "name": "Pebble Road"
+      "name": "Pebble Road",
+      "speed": 1.4
     },
     {
       "id": "north-29",
@@ -7616,7 +7944,8 @@
       "toNodeId": "north~27",
       "width": 10,
       "kind": "main",
-      "name": "Pebble Road"
+      "name": "Pebble Road",
+      "speed": 1.4
     },
     {
       "id": "north-30",
@@ -7624,7 +7953,8 @@
       "toNodeId": "north~28",
       "width": 10,
       "kind": "main",
-      "name": "Pebble Road"
+      "name": "Pebble Road",
+      "speed": 1.4
     },
     {
       "id": "north-31",
@@ -7632,7 +7962,8 @@
       "toNodeId": "x7",
       "width": 10,
       "kind": "main",
-      "name": "Pebble Road"
+      "name": "Pebble Road",
+      "speed": 1.4
     },
     {
       "id": "head-0",
@@ -7640,7 +7971,8 @@
       "toNodeId": "head~1",
       "width": 10,
       "kind": "main",
-      "name": "Aspen Avenue"
+      "name": "Aspen Avenue",
+      "speed": 1.4
     },
     {
       "id": "head-1",
@@ -7648,7 +7980,8 @@
       "toNodeId": "head~2",
       "width": 10,
       "kind": "main",
-      "name": "Aspen Avenue"
+      "name": "Aspen Avenue",
+      "speed": 1.4
     },
     {
       "id": "head-2",
@@ -7656,7 +7989,8 @@
       "toNodeId": "head~3",
       "width": 10,
       "kind": "main",
-      "name": "Aspen Avenue"
+      "name": "Aspen Avenue",
+      "speed": 1.4
     },
     {
       "id": "head-3",
@@ -7664,7 +7998,8 @@
       "toNodeId": "head~4",
       "width": 10,
       "kind": "main",
-      "name": "Aspen Avenue"
+      "name": "Aspen Avenue",
+      "speed": 1.4
     },
     {
       "id": "head-4",
@@ -7672,7 +8007,8 @@
       "toNodeId": "head~5",
       "width": 10,
       "kind": "main",
-      "name": "Aspen Avenue"
+      "name": "Aspen Avenue",
+      "speed": 1.4
     },
     {
       "id": "head-5",
@@ -7680,7 +8016,8 @@
       "toNodeId": "x61",
       "width": 10,
       "kind": "main",
-      "name": "Aspen Avenue"
+      "name": "Aspen Avenue",
+      "speed": 1.4
     },
     {
       "id": "head-6",
@@ -7688,7 +8025,8 @@
       "toNodeId": "head~6",
       "width": 10,
       "kind": "main",
-      "name": "Aspen Avenue"
+      "name": "Aspen Avenue",
+      "speed": 1.4
     },
     {
       "id": "head-7",
@@ -7696,7 +8034,8 @@
       "toNodeId": "head~7",
       "width": 10,
       "kind": "main",
-      "name": "Aspen Avenue"
+      "name": "Aspen Avenue",
+      "speed": 1.4
     },
     {
       "id": "head-8",
@@ -7704,7 +8043,8 @@
       "toNodeId": "head~8",
       "width": 10,
       "kind": "main",
-      "name": "Aspen Avenue"
+      "name": "Aspen Avenue",
+      "speed": 1.4
     },
     {
       "id": "head-9",
@@ -7712,7 +8052,8 @@
       "toNodeId": "head~9",
       "width": 10,
       "kind": "main",
-      "name": "Aspen Avenue"
+      "name": "Aspen Avenue",
+      "speed": 1.4
     },
     {
       "id": "head-10",
@@ -7720,7 +8061,8 @@
       "toNodeId": "head~10",
       "width": 10,
       "kind": "main",
-      "name": "Aspen Avenue"
+      "name": "Aspen Avenue",
+      "speed": 1.4
     },
     {
       "id": "head-11",
@@ -7728,7 +8070,8 @@
       "toNodeId": "head~11",
       "width": 10,
       "kind": "main",
-      "name": "Aspen Avenue"
+      "name": "Aspen Avenue",
+      "speed": 1.4
     },
     {
       "id": "head-12",
@@ -7736,7 +8079,8 @@
       "toNodeId": "head~12",
       "width": 10,
       "kind": "main",
-      "name": "Aspen Avenue"
+      "name": "Aspen Avenue",
+      "speed": 1.4
     },
     {
       "id": "head-13",
@@ -7744,7 +8088,8 @@
       "toNodeId": "x62",
       "width": 10,
       "kind": "main",
-      "name": "Aspen Avenue"
+      "name": "Aspen Avenue",
+      "speed": 1.4
     },
     {
       "id": "head-14",
@@ -7752,7 +8097,8 @@
       "toNodeId": "head~13",
       "width": 10,
       "kind": "main",
-      "name": "Aspen Avenue"
+      "name": "Aspen Avenue",
+      "speed": 1.4
     },
     {
       "id": "head-15",
@@ -7760,7 +8106,8 @@
       "toNodeId": "head~14",
       "width": 10,
       "kind": "main",
-      "name": "Aspen Avenue"
+      "name": "Aspen Avenue",
+      "speed": 1.4
     },
     {
       "id": "head-16",
@@ -7768,7 +8115,8 @@
       "toNodeId": "head~15",
       "width": 10,
       "kind": "main",
-      "name": "Aspen Avenue"
+      "name": "Aspen Avenue",
+      "speed": 1.4
     },
     {
       "id": "head-17",
@@ -7776,7 +8124,8 @@
       "toNodeId": "head~16",
       "width": 10,
       "kind": "main",
-      "name": "Aspen Avenue"
+      "name": "Aspen Avenue",
+      "speed": 1.4
     },
     {
       "id": "head-18",
@@ -7784,7 +8133,8 @@
       "toNodeId": "head~17",
       "width": 10,
       "kind": "main",
-      "name": "Aspen Avenue"
+      "name": "Aspen Avenue",
+      "speed": 1.4
     },
     {
       "id": "head-19",
@@ -7792,7 +8142,8 @@
       "toNodeId": "head~18",
       "width": 10,
       "kind": "main",
-      "name": "Aspen Avenue"
+      "name": "Aspen Avenue",
+      "speed": 1.4
     },
     {
       "id": "head-20",
@@ -7800,7 +8151,8 @@
       "toNodeId": "head~19",
       "width": 10,
       "kind": "main",
-      "name": "Aspen Avenue"
+      "name": "Aspen Avenue",
+      "speed": 1.4
     },
     {
       "id": "head-21",
@@ -7808,7 +8160,8 @@
       "toNodeId": "head~20",
       "width": 10,
       "kind": "main",
-      "name": "Aspen Avenue"
+      "name": "Aspen Avenue",
+      "speed": 1.4
     },
     {
       "id": "head-22",
@@ -7816,7 +8169,8 @@
       "toNodeId": "head~21",
       "width": 10,
       "kind": "main",
-      "name": "Aspen Avenue"
+      "name": "Aspen Avenue",
+      "speed": 1.4
     },
     {
       "id": "head-23",
@@ -7824,7 +8178,8 @@
       "toNodeId": "x63",
       "width": 10,
       "kind": "main",
-      "name": "Aspen Avenue"
+      "name": "Aspen Avenue",
+      "speed": 1.4
     },
     {
       "id": "head-24",
@@ -7832,7 +8187,8 @@
       "toNodeId": "head~22",
       "width": 10,
       "kind": "main",
-      "name": "Aspen Avenue"
+      "name": "Aspen Avenue",
+      "speed": 1.4
     },
     {
       "id": "head-25",
@@ -7840,7 +8196,8 @@
       "toNodeId": "head~23",
       "width": 10,
       "kind": "main",
-      "name": "Aspen Avenue"
+      "name": "Aspen Avenue",
+      "speed": 1.4
     },
     {
       "id": "head-26",
@@ -7848,7 +8205,8 @@
       "toNodeId": "head~24",
       "width": 10,
       "kind": "main",
-      "name": "Aspen Avenue"
+      "name": "Aspen Avenue",
+      "speed": 1.4
     },
     {
       "id": "head-27",
@@ -7856,7 +8214,8 @@
       "toNodeId": "head~25",
       "width": 10,
       "kind": "main",
-      "name": "Aspen Avenue"
+      "name": "Aspen Avenue",
+      "speed": 1.4
     },
     {
       "id": "head-28",
@@ -7864,7 +8223,8 @@
       "toNodeId": "head~26",
       "width": 10,
       "kind": "main",
-      "name": "Aspen Avenue"
+      "name": "Aspen Avenue",
+      "speed": 1.4
     },
     {
       "id": "head-29",
@@ -7872,7 +8232,8 @@
       "toNodeId": "x64",
       "width": 10,
       "kind": "main",
-      "name": "Aspen Avenue"
+      "name": "Aspen Avenue",
+      "speed": 1.4
     },
     {
       "id": "head-30",
@@ -7880,7 +8241,8 @@
       "toNodeId": "head~27",
       "width": 10,
       "kind": "main",
-      "name": "Aspen Avenue"
+      "name": "Aspen Avenue",
+      "speed": 1.4
     },
     {
       "id": "head-31",
@@ -7888,7 +8250,8 @@
       "toNodeId": "head~28",
       "width": 10,
       "kind": "main",
-      "name": "Aspen Avenue"
+      "name": "Aspen Avenue",
+      "speed": 1.4
     },
     {
       "id": "head-32",
@@ -7896,7 +8259,8 @@
       "toNodeId": "head~29",
       "width": 10,
       "kind": "main",
-      "name": "Aspen Avenue"
+      "name": "Aspen Avenue",
+      "speed": 1.4
     },
     {
       "id": "head-33",
@@ -7904,7 +8268,8 @@
       "toNodeId": "head~30",
       "width": 10,
       "kind": "main",
-      "name": "Aspen Avenue"
+      "name": "Aspen Avenue",
+      "speed": 1.4
     },
     {
       "id": "head-34",
@@ -7912,7 +8277,8 @@
       "toNodeId": "head~31",
       "width": 10,
       "kind": "main",
-      "name": "Aspen Avenue"
+      "name": "Aspen Avenue",
+      "speed": 1.4
     },
     {
       "id": "head-35",
@@ -7920,7 +8286,8 @@
       "toNodeId": "head~32",
       "width": 10,
       "kind": "main",
-      "name": "Aspen Avenue"
+      "name": "Aspen Avenue",
+      "speed": 1.4
     },
     {
       "id": "head-36",
@@ -7928,7 +8295,8 @@
       "toNodeId": "x15",
       "width": 10,
       "kind": "main",
-      "name": "Aspen Avenue"
+      "name": "Aspen Avenue",
+      "speed": 1.4
     },
     {
       "id": "s1-0",
@@ -10208,7 +10576,8 @@
       "toNodeId": "diag~1",
       "width": 10,
       "kind": "main",
-      "name": "Mooring Road"
+      "name": "Mooring Road",
+      "speed": 1.4
     },
     {
       "id": "diag-1",
@@ -10216,7 +10585,8 @@
       "toNodeId": "diag~2",
       "width": 10,
       "kind": "main",
-      "name": "Mooring Road"
+      "name": "Mooring Road",
+      "speed": 1.4
     },
     {
       "id": "diag-2",
@@ -10224,7 +10594,8 @@
       "toNodeId": "diag~3",
       "width": 10,
       "kind": "main",
-      "name": "Mooring Road"
+      "name": "Mooring Road",
+      "speed": 1.4
     },
     {
       "id": "diag-3",
@@ -10232,7 +10603,8 @@
       "toNodeId": "diag~4",
       "width": 10,
       "kind": "main",
-      "name": "Mooring Road"
+      "name": "Mooring Road",
+      "speed": 1.4
     },
     {
       "id": "diag-4",
@@ -10240,7 +10612,8 @@
       "toNodeId": "diag~5",
       "width": 10,
       "kind": "main",
-      "name": "Mooring Road"
+      "name": "Mooring Road",
+      "speed": 1.4
     },
     {
       "id": "diag-5",
@@ -10248,7 +10621,8 @@
       "toNodeId": "x73",
       "width": 10,
       "kind": "main",
-      "name": "Mooring Road"
+      "name": "Mooring Road",
+      "speed": 1.4
     },
     {
       "id": "diag-6",
@@ -10256,7 +10630,8 @@
       "toNodeId": "diag~6",
       "width": 10,
       "kind": "main",
-      "name": "Mooring Road"
+      "name": "Mooring Road",
+      "speed": 1.4
     },
     {
       "id": "diag-7",
@@ -10264,7 +10639,8 @@
       "toNodeId": "diag~7",
       "width": 10,
       "kind": "main",
-      "name": "Mooring Road"
+      "name": "Mooring Road",
+      "speed": 1.4
     },
     {
       "id": "diag-8",
@@ -10272,7 +10648,8 @@
       "toNodeId": "diag~8",
       "width": 10,
       "kind": "main",
-      "name": "Mooring Road"
+      "name": "Mooring Road",
+      "speed": 1.4
     },
     {
       "id": "diag-9",
@@ -10280,7 +10657,8 @@
       "toNodeId": "diag~9",
       "width": 10,
       "kind": "main",
-      "name": "Mooring Road"
+      "name": "Mooring Road",
+      "speed": 1.4
     },
     {
       "id": "diag-10",
@@ -10288,7 +10666,8 @@
       "toNodeId": "diag~10",
       "width": 10,
       "kind": "main",
-      "name": "Mooring Road"
+      "name": "Mooring Road",
+      "speed": 1.4
     },
     {
       "id": "diag-11",
@@ -10296,7 +10675,8 @@
       "toNodeId": "diag~11",
       "width": 10,
       "kind": "main",
-      "name": "Mooring Road"
+      "name": "Mooring Road",
+      "speed": 1.4
     },
     {
       "id": "diag-12",
@@ -10304,7 +10684,8 @@
       "toNodeId": "x22",
       "width": 10,
       "kind": "main",
-      "name": "Mooring Road"
+      "name": "Mooring Road",
+      "speed": 1.4
     },
     {
       "id": "diag-13",
@@ -10312,7 +10693,8 @@
       "toNodeId": "diag~12",
       "width": 10,
       "kind": "main",
-      "name": "Mooring Road"
+      "name": "Mooring Road",
+      "speed": 1.4
     },
     {
       "id": "diag-14",
@@ -10320,7 +10702,8 @@
       "toNodeId": "diag~13",
       "width": 10,
       "kind": "main",
-      "name": "Mooring Road"
+      "name": "Mooring Road",
+      "speed": 1.4
     },
     {
       "id": "diag-15",
@@ -10328,7 +10711,8 @@
       "toNodeId": "diag~14",
       "width": 10,
       "kind": "main",
-      "name": "Mooring Road"
+      "name": "Mooring Road",
+      "speed": 1.4
     },
     {
       "id": "diag-16",
@@ -10336,7 +10720,8 @@
       "toNodeId": "diag~15",
       "width": 10,
       "kind": "main",
-      "name": "Mooring Road"
+      "name": "Mooring Road",
+      "speed": 1.4
     },
     {
       "id": "diag-17",
@@ -10344,7 +10729,8 @@
       "toNodeId": "diag~16",
       "width": 10,
       "kind": "main",
-      "name": "Mooring Road"
+      "name": "Mooring Road",
+      "speed": 1.4
     },
     {
       "id": "diag-18",
@@ -10352,7 +10738,8 @@
       "toNodeId": "diag~17",
       "width": 10,
       "kind": "main",
-      "name": "Mooring Road"
+      "name": "Mooring Road",
+      "speed": 1.4
     },
     {
       "id": "diag-19",
@@ -10360,7 +10747,8 @@
       "toNodeId": "diag~18",
       "width": 10,
       "kind": "main",
-      "name": "Mooring Road"
+      "name": "Mooring Road",
+      "speed": 1.4
     },
     {
       "id": "diag-20",
@@ -10368,7 +10756,8 @@
       "toNodeId": "diag~19",
       "width": 10,
       "kind": "main",
-      "name": "Mooring Road"
+      "name": "Mooring Road",
+      "speed": 1.4
     },
     {
       "id": "diag-21",
@@ -10376,7 +10765,8 @@
       "toNodeId": "x81",
       "width": 10,
       "kind": "main",
-      "name": "Mooring Road"
+      "name": "Mooring Road",
+      "speed": 1.4
     },
     {
       "id": "diag-22",
@@ -10384,7 +10774,8 @@
       "toNodeId": "diag~20",
       "width": 10,
       "kind": "main",
-      "name": "Mooring Road"
+      "name": "Mooring Road",
+      "speed": 1.4
     },
     {
       "id": "diag-23",
@@ -10392,7 +10783,8 @@
       "toNodeId": "diag~21",
       "width": 10,
       "kind": "main",
-      "name": "Mooring Road"
+      "name": "Mooring Road",
+      "speed": 1.4
     },
     {
       "id": "diag-24",
@@ -10400,7 +10792,8 @@
       "toNodeId": "diag~22",
       "width": 10,
       "kind": "main",
-      "name": "Mooring Road"
+      "name": "Mooring Road",
+      "speed": 1.4
     },
     {
       "id": "diag-25",
@@ -10408,7 +10801,8 @@
       "toNodeId": "diag~23",
       "width": 10,
       "kind": "main",
-      "name": "Mooring Road"
+      "name": "Mooring Road",
+      "speed": 1.4
     },
     {
       "id": "diag-26",
@@ -10416,7 +10810,8 @@
       "toNodeId": "diag~24",
       "width": 10,
       "kind": "main",
-      "name": "Mooring Road"
+      "name": "Mooring Road",
+      "speed": 1.4
     },
     {
       "id": "diag-27",
@@ -10424,7 +10819,8 @@
       "toNodeId": "diag~25",
       "width": 10,
       "kind": "main",
-      "name": "Mooring Road"
+      "name": "Mooring Road",
+      "speed": 1.4
     },
     {
       "id": "diag-28",
@@ -10432,7 +10828,8 @@
       "toNodeId": "x91",
       "width": 10,
       "kind": "main",
-      "name": "Mooring Road"
+      "name": "Mooring Road",
+      "speed": 1.4
     },
     {
       "id": "diag-29",
@@ -10440,7 +10837,8 @@
       "toNodeId": "x39",
       "width": 10,
       "kind": "main",
-      "name": "Mooring Road"
+      "name": "Mooring Road",
+      "speed": 1.4
     },
     {
       "id": "s0-0",
@@ -13184,7 +13582,8 @@
       "toNodeId": "prom~1",
       "width": 4,
       "kind": "footpath",
-      "name": "Harbour Promenade"
+      "name": "Harbour Promenade",
+      "speed": 0.5
     },
     {
       "id": "prom-1",
@@ -13192,7 +13591,8 @@
       "toNodeId": "prom~2",
       "width": 4,
       "kind": "footpath",
-      "name": "Harbour Promenade"
+      "name": "Harbour Promenade",
+      "speed": 0.5
     },
     {
       "id": "prom-2",
@@ -13200,7 +13600,8 @@
       "toNodeId": "prom~3",
       "width": 4,
       "kind": "footpath",
-      "name": "Harbour Promenade"
+      "name": "Harbour Promenade",
+      "speed": 0.5
     },
     {
       "id": "prom-3",
@@ -13208,7 +13609,8 @@
       "toNodeId": "prom~4",
       "width": 4,
       "kind": "footpath",
-      "name": "Harbour Promenade"
+      "name": "Harbour Promenade",
+      "speed": 0.5
     },
     {
       "id": "prom-4",
@@ -13216,7 +13618,8 @@
       "toNodeId": "prom~5",
       "width": 4,
       "kind": "footpath",
-      "name": "Harbour Promenade"
+      "name": "Harbour Promenade",
+      "speed": 0.5
     },
     {
       "id": "prom-5",
@@ -13224,7 +13627,8 @@
       "toNodeId": "prom~6",
       "width": 4,
       "kind": "footpath",
-      "name": "Harbour Promenade"
+      "name": "Harbour Promenade",
+      "speed": 0.5
     },
     {
       "id": "prom-6",
@@ -13232,7 +13636,8 @@
       "toNodeId": "prom~7",
       "width": 4,
       "kind": "footpath",
-      "name": "Harbour Promenade"
+      "name": "Harbour Promenade",
+      "speed": 0.5
     },
     {
       "id": "prom-7",
@@ -13240,7 +13645,8 @@
       "toNodeId": "prom~8",
       "width": 4,
       "kind": "footpath",
-      "name": "Harbour Promenade"
+      "name": "Harbour Promenade",
+      "speed": 0.5
     },
     {
       "id": "prom-8",
@@ -13248,7 +13654,8 @@
       "toNodeId": "prom~9",
       "width": 4,
       "kind": "footpath",
-      "name": "Harbour Promenade"
+      "name": "Harbour Promenade",
+      "speed": 0.5
     },
     {
       "id": "prom-9",
@@ -13256,7 +13663,8 @@
       "toNodeId": "prom~10",
       "width": 4,
       "kind": "footpath",
-      "name": "Harbour Promenade"
+      "name": "Harbour Promenade",
+      "speed": 0.5
     },
     {
       "id": "prom-10",
@@ -13264,7 +13672,8 @@
       "toNodeId": "prom~11",
       "width": 4,
       "kind": "footpath",
-      "name": "Harbour Promenade"
+      "name": "Harbour Promenade",
+      "speed": 0.5
     },
     {
       "id": "prom-11",
@@ -13272,7 +13681,8 @@
       "toNodeId": "prom~12",
       "width": 4,
       "kind": "footpath",
-      "name": "Harbour Promenade"
+      "name": "Harbour Promenade",
+      "speed": 0.5
     },
     {
       "id": "prom-12",
@@ -13280,7 +13690,8 @@
       "toNodeId": "prom~13",
       "width": 4,
       "kind": "footpath",
-      "name": "Harbour Promenade"
+      "name": "Harbour Promenade",
+      "speed": 0.5
     },
     {
       "id": "prom-13",
@@ -13288,7 +13699,8 @@
       "toNodeId": "prom~14",
       "width": 4,
       "kind": "footpath",
-      "name": "Harbour Promenade"
+      "name": "Harbour Promenade",
+      "speed": 0.5
     },
     {
       "id": "prom-14",
@@ -13296,7 +13708,8 @@
       "toNodeId": "prom~15",
       "width": 4,
       "kind": "footpath",
-      "name": "Harbour Promenade"
+      "name": "Harbour Promenade",
+      "speed": 0.5
     },
     {
       "id": "prom-15",
@@ -13304,7 +13717,8 @@
       "toNodeId": "x106",
       "width": 4,
       "kind": "footpath",
-      "name": "Harbour Promenade"
+      "name": "Harbour Promenade",
+      "speed": 0.5
     },
     {
       "id": "prom-16",
@@ -13312,7 +13726,8 @@
       "toNodeId": "prom~16",
       "width": 4,
       "kind": "footpath",
-      "name": "Harbour Promenade"
+      "name": "Harbour Promenade",
+      "speed": 0.5
     },
     {
       "id": "prom-17",
@@ -13320,7 +13735,8 @@
       "toNodeId": "prom~17",
       "width": 4,
       "kind": "footpath",
-      "name": "Harbour Promenade"
+      "name": "Harbour Promenade",
+      "speed": 0.5
     },
     {
       "id": "prom-18",
@@ -13328,7 +13744,8 @@
       "toNodeId": "prom~18",
       "width": 4,
       "kind": "footpath",
-      "name": "Harbour Promenade"
+      "name": "Harbour Promenade",
+      "speed": 0.5
     },
     {
       "id": "prom-19",
@@ -13336,7 +13753,8 @@
       "toNodeId": "prom~19",
       "width": 4,
       "kind": "footpath",
-      "name": "Harbour Promenade"
+      "name": "Harbour Promenade",
+      "speed": 0.5
     },
     {
       "id": "prom-20",
@@ -13344,7 +13762,8 @@
       "toNodeId": "prom~20",
       "width": 4,
       "kind": "footpath",
-      "name": "Harbour Promenade"
+      "name": "Harbour Promenade",
+      "speed": 0.5
     },
     {
       "id": "prom-21",
@@ -13352,7 +13771,8 @@
       "toNodeId": "prom~21",
       "width": 4,
       "kind": "footpath",
-      "name": "Harbour Promenade"
+      "name": "Harbour Promenade",
+      "speed": 0.5
     },
     {
       "id": "prom-22",
@@ -13360,7 +13780,8 @@
       "toNodeId": "prom~22",
       "width": 4,
       "kind": "footpath",
-      "name": "Harbour Promenade"
+      "name": "Harbour Promenade",
+      "speed": 0.5
     },
     {
       "id": "prom-23",
@@ -13368,7 +13789,8 @@
       "toNodeId": "x42",
       "width": 4,
       "kind": "footpath",
-      "name": "Harbour Promenade"
+      "name": "Harbour Promenade",
+      "speed": 0.5
     },
     {
       "id": "light-0",
@@ -13376,7 +13798,8 @@
       "toNodeId": "light~2",
       "width": 4,
       "kind": "footpath",
-      "name": "Aspen Path"
+      "name": "Aspen Path",
+      "speed": 0.5
     },
     {
       "id": "light-1",
@@ -13384,7 +13807,8 @@
       "toNodeId": "light~3",
       "width": 4,
       "kind": "footpath",
-      "name": "Aspen Path"
+      "name": "Aspen Path",
+      "speed": 0.5
     },
     {
       "id": "light-2",
@@ -13392,7 +13816,8 @@
       "toNodeId": "light~4",
       "width": 4,
       "kind": "footpath",
-      "name": "Aspen Path"
+      "name": "Aspen Path",
+      "speed": 0.5
     },
     {
       "id": "light-3",
@@ -13400,7 +13825,8 @@
       "toNodeId": "light~5",
       "width": 4,
       "kind": "footpath",
-      "name": "Aspen Path"
+      "name": "Aspen Path",
+      "speed": 0.5
     },
     {
       "id": "light-4",
@@ -13408,7 +13834,8 @@
       "toNodeId": "light~6",
       "width": 4,
       "kind": "footpath",
-      "name": "Aspen Path"
+      "name": "Aspen Path",
+      "speed": 0.5
     },
     {
       "id": "light-5",
@@ -13416,7 +13843,8 @@
       "toNodeId": "light~1",
       "width": 4,
       "kind": "footpath",
-      "name": "Aspen Path"
+      "name": "Aspen Path",
+      "speed": 0.5
     }
   ],
   "places": [
