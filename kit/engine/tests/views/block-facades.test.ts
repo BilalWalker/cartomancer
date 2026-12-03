@@ -11,6 +11,9 @@ import {
   PARAPET_HEIGHT,
   ROOFTOP_BOX_HEIGHT,
   ROOFTOP_MIN_HEIGHT,
+  setbackOf,
+  SETBACK_MIN_HEIGHT,
+  SETBACK_MIN_SIDE,
   hexColorBytes,
   WALL_FOOT_SHADE,
   PANE_HEAD,
@@ -120,6 +123,33 @@ describe("the facades option", () => {
     const plainHouse = buildBlockMesh([{ prop: { ...big, kind: "house" }, height: 20 }], DEFAULT_STYLE, resolveBlockDetail({ roofs: true }));
     const houseTop = Math.max(...vertices(house).map((v) => v.h));
     expect(houseTop).toBeCloseTo(Math.max(...vertices(plainHouse).map((v) => v.h)), 5);
+  });
+
+  it("steps a tall, wide block in at a whole floor, with a lower roof and rim round the narrower top", () => {
+    const tower: PropData = { ...box, id: "t", width: 20, height: 14 };
+    const corners = propFootprintCorners(tower);
+    expect(setbackOf(corners, SETBACK_MIN_HEIGHT - 1)).toBeUndefined();
+    expect(setbackOf(propFootprintCorners({ ...tower, height: SETBACK_MIN_SIDE - 1 }), 40)).toBeUndefined();
+    const step = setbackOf(corners, 30)!;
+    expect(step.at % FACADE_FLOOR).toBe(0);
+    expect(step.at).toBeGreaterThan(0);
+    expect(step.at).toBeLessThan(30 - FACADE_FLOOR + 1e-9);
+    // The top is inside the footprint on every side.
+    const xs = corners.map((c) => c.x);
+    const ys = corners.map((c) => c.y);
+    for (const c of step.corners) {
+      expect(c.x).toBeGreaterThan(Math.min(...xs));
+      expect(c.x).toBeLessThan(Math.max(...xs));
+      expect(c.y).toBeGreaterThan(Math.min(...ys));
+      expect(c.y).toBeLessThan(Math.max(...ys));
+    }
+    const all = vertices(buildBlockMesh([{ prop: tower, height: 30 }], DEFAULT_STYLE, resolveBlockDetail({ facades: true })));
+    // The lower roof's rim, and the top's walls reaching the full height.
+    expect(all.some((v) => Math.abs(v.h - (step.at + PARAPET_HEIGHT)) < 1e-4)).toBe(true);
+    expect(all.some((v) => Math.abs(v.h - 30) < 1e-4)).toBe(true);
+    // A house with a pitched roof keeps its footprint whatever its height.
+    const house = vertices(buildBlockMesh([{ prop: { ...tower, kind: "house" }, height: 30 }], DEFAULT_STYLE, resolveBlockDetail({ facades: true, roofs: true })));
+    expect(house.some((v) => Math.abs(v.h - (step.at + PARAPET_HEIGHT)) < 1e-4)).toBe(false);
   });
 
   it("keeps a lightened colour within a byte", () => {

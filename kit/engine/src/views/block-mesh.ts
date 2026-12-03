@@ -72,6 +72,18 @@ export const ROOFTOP_BOX_SHARE = 0.24;
 /** The grey a rooftop box's colour is mixed from, with half of it and half the roof's colour. */
 export const ROOFTOP_GREY: readonly [number, number, number] = [205, 205, 200];
 
+/**
+ * With facades, a block at least `SETBACK_MIN_HEIGHT` high whose shorter side is at least
+ * `SETBACK_MIN_SIDE` (not a house with a pitched roof) is narrower at the top: above
+ * `SETBACK_SHARE` of its height, on a whole floor, it steps in by `SETBACK_INSET_SHARE` of the
+ * shorter side (at least `SETBACK_INSET_MIN`).
+ */
+export const SETBACK_MIN_HEIGHT = 24;
+export const SETBACK_MIN_SIDE = 10;
+export const SETBACK_SHARE = 0.6;
+export const SETBACK_INSET_SHARE = 0.16;
+export const SETBACK_INSET_MIN = 1.2;
+
 /** The colour used when a colour is not written as `#rgb`, `#rrggbb` or `#rrggbbaa`. */
 export const MESH_FALLBACK_COLOR: readonly [number, number, number, number] = [184, 176, 156, 255];
 
@@ -90,6 +102,30 @@ export function hexColorBytes(color: string): readonly [number, number, number, 
   }
   if (parsed.size < 4096) parsed.set(color, bytes);
   return bytes ?? undefined;
+}
+
+/** The four corners of a rectangle each moved in by `width` along both of its sides. */
+function insetRectangle(corners: readonly Point[], width: number): Point[] {
+  const unit = (from: Point, to: Point): Point => {
+    const l = Math.hypot(to.x - from.x, to.y - from.y);
+    return { x: (to.x - from.x) / l, y: (to.y - from.y) / l };
+  };
+  return corners.map((c, i) => {
+    const next = unit(c, corners[(i + 1) % 4]!);
+    const back = unit(c, corners[(i + 3) % 4]!);
+    return { x: c.x + (next.x + back.x) * width, y: c.y + (next.y + back.y) * width };
+  });
+}
+
+/** Where a tall block steps in, and the corners of its narrower top; undefined for a block that keeps its footprint. */
+export function setbackOf(corners: readonly Point[], height: number): { at: number; corners: Point[] } | undefined {
+  if (corners.length !== 4 || !(height >= SETBACK_MIN_HEIGHT)) return undefined;
+  const side = (i: number): number => Math.hypot(corners[(i + 1) % 4]!.x - corners[i]!.x, corners[(i + 1) % 4]!.y - corners[i]!.y);
+  const shorter = Math.min(side(0), side(1));
+  if (!(shorter >= SETBACK_MIN_SIDE)) return undefined;
+  const at = Math.max(2 * FACADE_FLOOR, Math.floor((height * SETBACK_SHARE) / FACADE_FLOOR) * FACADE_FLOOR);
+  if (at >= height - FACADE_FLOOR) return undefined;
+  return { at, corners: insetRectangle(corners, Math.max(SETBACK_INSET_MIN, shorter * SETBACK_INSET_SHARE)) };
 }
 
 /** A colour with its red, green and blue times `share`, at most 255 each; alpha kept. */
@@ -127,14 +163,21 @@ export function buildBlockMesh(
     vertex(a, top, head);
   };
   /**
-   * The glass panes of a wall from `a` to `b` of a block `height` high: one row a
-   * whole floor, panes spread evenly along the wall, a little out from it.
+   * The glass panes of a wall from `a` to `b` that stands from `bottom` to `top`: one
+   * row on each whole floor (floors counted from the ground), panes spread evenly
+   * along the wall, a little out from it.
    */
-  const panesOn = (a: Point, b: Point, height: number, wallColor: readonly [number, number, number, number], outward: number): void => {
+  const panesOn = (
+    a: Point,
+    b: Point,
+    bottom: number,
+    top: number,
+    wallColor: readonly [number, number, number, number],
+    outward: number,
+  ): void => {
     const length = Math.hypot(b.x - a.x, b.y - a.y);
     const count = Math.floor((length - PANE_GAP) / (PANE_WIDTH + PANE_GAP));
-    const floors = Math.floor(height / FACADE_FLOOR);
-    if (count < 1 || floors < 1) return;
+    if (count < 1) return;
     const ux = (b.x - a.x) / length;
     const uy = (b.y - a.y) / length;
     // Out of the footprint: the wall's direction turned a quarter, on the side `outward` says.
@@ -149,10 +192,10 @@ export function buildBlockMesh(
     ];
     const low = glass(1);
     const high = glass(1.25);
-    for (let f = 0; f < floors; f++) {
+    for (let f = Math.ceil(bottom / FACADE_FLOOR - 1e-9); ; f++) {
       const sill = f * FACADE_FLOOR + PANE_SILL;
       const head = f * FACADE_FLOOR + PANE_HEAD;
-      if (head > height - 0.4) break;
+      if (head > top - 0.4) break;
       for (let k = 0; k < count; k++) {
         const from = margin + k * (PANE_WIDTH + PANE_GAP);
         const to = from + PANE_WIDTH;
@@ -173,6 +216,7 @@ export function buildBlockMesh(
     height: number,
     roof: readonly [number, number, number, number],
     wallBytes: (i: number) => readonly [number, number, number, number],
+    boxes: boolean,
   ): void => {
     const side = (i: number): number => Math.hypot(corners[(i + 1) % 4]!.x - corners[i]!.x, corners[(i + 1) % 4]!.y - corners[i]!.y);
     const shorter = Math.min(side(0), side(1));
@@ -183,12 +227,7 @@ export function buildBlockMesh(
       const l = Math.hypot(to.x - from.x, to.y - from.y);
       return { x: (to.x - from.x) / l, y: (to.y - from.y) / l };
     };
-    // Each corner moved in along both of its sides.
-    const inner = corners.map((c, i) => {
-      const next = unit(c, corners[(i + 1) % 4]!);
-      const back = unit(c, corners[(i + 3) % 4]!);
-      return { x: c.x + (next.x + back.x) * width, y: c.y + (next.y + back.y) * width };
-    });
+    const inner = insetRectangle(corners, width);
     const top = height + PARAPET_HEIGHT;
     const rimTop = scaled(roof, 1.12);
     const rimIn = scaled(roof, 0.78);
@@ -207,7 +246,7 @@ export function buildBlockMesh(
         rimTop,
       );
     }
-    if (height < ROOFTOP_MIN_HEIGHT || shorter * longer < ROOFTOP_MIN_AREA) return;
+    if (!boxes || height < ROOFTOP_MIN_HEIGHT || shorter * longer < ROOFTOP_MIN_AREA) return;
     const grey: readonly [number, number, number, number] = [
       Math.round((ROOFTOP_GREY[0] + roof[0]) / 2),
       Math.round((ROOFTOP_GREY[1] + roof[1]) / 2),
@@ -277,14 +316,19 @@ export function buildBlockMesh(
       area += p.x * q.y - q.x * p.y;
     }
     const outward = area >= 0 ? 1 : -1;
+    const setback = detail.facades === true && !(detail.roofs === true && block.prop.kind === PITCHED_ROOF_KIND)
+      ? setbackOf(corners, height)
+      : undefined;
+    // With a setback the walls of the footprint stop where the narrower top begins.
+    const bodyTop = setback?.at ?? height;
     if (height > 0) {
       for (let i = 0; i < corners.length; i++) {
         const a = corners[i]!;
         const b = corners[(i + 1) % corners.length]!;
         if (detail.facades === true) {
           const head = wallBytes(i);
-          wall(a, b, 0, height, scaled(head, WALL_FOOT_SHADE), head);
-          panesOn(a, b, height, head, outward);
+          wall(a, b, 0, bodyTop, scaled(head, WALL_FOOT_SHADE), head);
+          panesOn(a, b, 0, bodyTop, head, outward);
           continue;
         }
         face(
@@ -353,12 +397,32 @@ export function buildBlockMesh(
       continue;
     }
     const roofBytes = bytesOf(roofColor, style.raisedBlockTopColor);
+    if (setback !== undefined) {
+      // The lower roof round the narrower top, with its rim, then the top itself.
+      face(
+        corners.map((c): readonly [Point, number] => [c, bodyTop]),
+        roofBytes,
+      );
+      roofDetail(block.prop, corners, bodyTop, roofBytes, wallBytes, false);
+      const upper = setback.corners;
+      for (let i = 0; i < 4; i++) {
+        const head = wallBytes(i);
+        wall(upper[i]!, upper[(i + 1) % 4]!, bodyTop, height, scaled(head, 0.9), head);
+        panesOn(upper[i]!, upper[(i + 1) % 4]!, bodyTop, height, head, outward);
+      }
+      face(
+        upper.map((c): readonly [Point, number] => [c, height]),
+        roofBytes,
+      );
+      roofDetail(block.prop, upper, height, roofBytes, wallBytes, true);
+      continue;
+    }
     face(
       corners.map((c): readonly [Point, number] => [c, height]),
       roofBytes,
     );
     if (detail.facades === true && height >= FACADE_FLOOR && corners.length === 4) {
-      roofDetail(block.prop, corners, height, roofBytes, wallBytes);
+      roofDetail(block.prop, corners, height, roofBytes, wallBytes, true);
     }
   }
   return {
