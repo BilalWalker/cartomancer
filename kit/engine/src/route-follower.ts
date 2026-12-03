@@ -13,6 +13,10 @@ export interface AdvanceResult {
   remaining: Route;
   /** Distance along the original route; never smaller than the progress given. */
   progress: number;
+  /** How far `position` is from the point the route was trimmed to; Infinity when nothing was left to search. */
+  distance: number;
+  /** The road in use at that point; undefined when nothing was left to search. */
+  roadId: string | undefined;
 }
 
 function partLength(part: RoutePart): number {
@@ -94,7 +98,7 @@ export function advance(
 
   if (bestIndex < 0 || bestPoint === undefined) {
     // Empty route, or progress lies beyond the route: nothing left.
-    return { remaining: { ...route, parts: [], lengthWorldUnits: 0 }, progress: from };
+    return { remaining: { ...route, parts: [], lengthWorldUnits: 0 }, progress: from, distance: Infinity, roadId: undefined };
   }
 
   const parts: RoutePart[] = [];
@@ -112,5 +116,7 @@ export function advance(
   return {
     remaining: { ...route, parts, lengthWorldUnits: remainingLength },
     progress: bestProgress,
+    distance: bestDistance,
+    roadId: route.parts[bestIndex]?.roadId,
   };
 }

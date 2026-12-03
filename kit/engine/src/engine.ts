@@ -8,6 +8,7 @@ import { Rerouter } from "./rerouter.js";
 import { findRoute } from "./route-finder.js";
 import { isNoUsableRoad, snapToRoad } from "./snapping.js";
 import { advance, DEFAULT_SEARCH_WINDOW, offRouteDistance } from "./route-follower.js";
+import type { AdvanceResult } from "./route-follower.js";
 import type {
   Destination,
   EngineError,
@@ -79,7 +80,7 @@ export class Engine {
       this.rerouter = undefined;
       this.destination = undefined;
       this.rerouteCount = 0;
-    }
+      }
     return result;
   }
 
@@ -167,7 +168,7 @@ export class Engine {
 
     this.lastPosition = { x: value.x, y: value.y, headingDegrees: value.headingDegrees };
     if (this.route) {
-      const result = advance(this.route, this.progress, this.lastPosition, this.options.searchWindow);
+      const result = this.follow(this.map, this.route, this.lastPosition);
       // A player who has not moved on along the route has the same remaining route: the object is
       // kept, so a view that asks for it on every frame can see that nothing changed and draw nothing.
       if (result.progress !== this.progress || this.remainingRoute === undefined) this.remainingRoute = result.remaining;
@@ -175,6 +176,28 @@ export class Engine {
       this.rerouteIfLeft(this.map, this.lastPosition, timestampMs);
     }
     return undefined;
+  }
+
+  /**
+   * Where the player is along the route. The follower looks only a short
+   * range ahead of the progress, so that a route passing the same spot
+   * twice is followed in order. A player who cuts across to a later part of
+   * the route (over a hairpin, or through a block the route goes round) is
+   * then beyond the margin of everything in that range while standing on
+   * the route further on. The rerouter measures against the whole route
+   * left and sees nothing wrong, so the progress would stay behind for
+   * good and the player could never arrive. When the range holds nothing
+   * within the margin and the rest of the route does, the progress moves
+   * on to that point.
+   */
+  private follow(map: EngineMap, route: Route, position: Position): AdvanceResult {
+    const near = advance(route, this.progress, position, this.options.searchWindow);
+    const widths = this.roadWidths(map);
+    const beyondMargin = (result: AdvanceResult): boolean =>
+      result.distance - (result.roadId === undefined ? 0 : (widths.get(result.roadId) ?? 0)) / 2 > this.options.rerouteMargin;
+    if (!beyondMargin(near)) return near;
+    const whole = advance(route, this.progress, position, Infinity);
+    return beyondMargin(whole) ? near : whole;
   }
 
   /** Ask the rerouter whether the player has left the route; if so, find a new route. */

@@ -404,16 +404,34 @@ describe("Engine.feedPosition", () => {
   });
 
   it("uses a caller-supplied search window", () => {
-    const wide = engineAt(joinedMapText(), 0, 0);
-    wide.setDestination({ point: { x: 100, y: 3 } });
-    wide.feedPosition(at(80, 0), 10);
-    expect(wide.getRemainingRoute()?.lengthWorldUnits).toBeCloseTo(20);
+    // One way, shaped like a U with its legs 12 apart: along y 0 to (300, 0), down, and back along y 12.
+    const uText = JSON.stringify({
+      formatVersion: 1,
+      nodes: [
+        { id: "a", x: 0, y: 0 },
+        { id: "b", x: 300, y: 0 },
+        { id: "c", x: 300, y: 12 },
+        { id: "d", x: 0, y: 12 },
+      ],
+      roads: [road("r1", "a", "b"), road("r2", "b", "c"), road("r3", "c", "d")],
+      places: [{ id: "p1", name: "Bank", category: "shop", x: 0, y: 12 }],
+      blockedAreas: [],
+      props: [],
+      style: { colors: {}, lineStyles: {} },
+    });
+    // The player is on the first leg, a little nearer the last leg than the first.
+    const narrow = engineAt(uText, 0, 0);
+    narrow.setDestination({ placeId: "p1" });
+    narrow.feedPosition(at(50, 7), 10);
+    // The last leg is 512 further along the route, beyond the search window of 100: the first leg is followed.
+    expect(narrow.getRemainingRoute()?.lengthWorldUnits).toBeCloseTo(562);
 
-    const narrow = engineAt(joinedMapText(), 0, 0);
-    expect(narrow.configure({ searchWindow: 10 })).toBeUndefined();
-    narrow.setDestination({ point: { x: 100, y: 3 } });
-    narrow.feedPosition(at(80, 0), 10);
-    expect(narrow.getRemainingRoute()?.lengthWorldUnits).toBeCloseTo(90);
+    const wide = engineAt(uText, 0, 0);
+    expect(wide.configure({ searchWindow: 1000 })).toBeUndefined();
+    wide.setDestination({ placeId: "p1" });
+    wide.feedPosition(at(50, 7), 10);
+    // A window that holds the whole route takes the nearest point of all of it: on the last leg.
+    expect(wide.getRemainingRoute()?.lengthWorldUnits).toBeCloseTo(50);
   });
 
   it("stores the position for a later destination without a route", () => {
