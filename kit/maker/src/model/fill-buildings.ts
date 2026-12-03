@@ -8,16 +8,52 @@ import { buildFrontage } from "@kit/index.js";
 import type { FrontageProfile, StreetChain } from "@kit/index.js";
 import type { Document, PropData, Pt, RoadData } from "./types.js";
 
-/** The buildings a street gets: lots of mixed width, low to middling height, small gaps. */
-export const FILL_PROFILE: FrontageProfile = {
-  lot: [16, 26],
-  depth: [14, 20],
-  height: [6, 18],
-  gap: [4, 9],
-  setback: 3,
-  skip: 0.1,
-  split: 0.25,
-};
+/** Roof and wall colours a style chooses from, one pair for each building. */
+type Colours = readonly (readonly [string, string])[];
+
+const STEEL: Colours = [
+  ["#8fb0cf", "#6588aa"],
+  ["#a9c3da", "#7f9dba"],
+  ["#7397bd", "#547799"],
+  ["#f29a6b", "#cf6f45"],
+];
+const WARM: Colours = [
+  ["#f29a6b", "#cf6f45"],
+  ["#f3c98b", "#cfa262"],
+  ["#e9866a", "#c2634a"],
+  ["#a9c3da", "#7f9dba"],
+];
+const PASTEL: Colours = [
+  ["#f6e3c5", "#d2b98f"],
+  ["#f2b79a", "#cc8d70"],
+  ["#c5d9ae", "#9bb382"],
+  ["#f3d58f", "#cfae66"],
+];
+
+/**
+ * The building styles the fill offers. "plain" is the first style the maker
+ * had: mixed lots in the map's own block colour. The others carry colours:
+ * a tall, dense centre; a town of middling height; low houses with gardens
+ * between them; and a few small houses far apart.
+ */
+export const FILL_STYLES = {
+  plain: { lot: [16, 26], depth: [14, 20], height: [6, 18], gap: [4, 9], setback: 3, skip: 0.1, split: 0.25 },
+  centre: { lot: [28, 44], depth: [24, 32], height: [18, 40], gap: [3, 6], setback: 3, skip: 0.05, split: 0.5, colors: STEEL },
+  town: { lot: [22, 34], depth: [18, 26], height: [9, 20], gap: [4, 9], setback: 3, skip: 0.14, split: 0.3, colors: WARM },
+  suburb: { lot: [15, 21], depth: [12, 16], height: [5, 8], gap: [10, 20], setback: 5, skip: 0.22, split: 0, houses: true, colors: PASTEL },
+  village: { lot: [15, 22], depth: [12, 17], height: [5, 9], gap: [16, 34], setback: 4, skip: 0.3, split: 0, houses: true, colors: PASTEL },
+} as const satisfies Record<string, FrontageProfile>;
+
+export type FillStyle = keyof typeof FILL_STYLES;
+
+export const FILL_STYLE_NAMES = Object.keys(FILL_STYLES) as FillStyle[];
+
+export function isFillStyle(value: unknown): value is FillStyle {
+  return typeof value === "string" && Object.prototype.hasOwnProperty.call(FILL_STYLES, value);
+}
+
+/** The style used when none is asked for. */
+export const FILL_PROFILE: FrontageProfile = FILL_STYLES.plain;
 
 /** No building stands nearer the edge of the map than this. */
 const EDGE_MARGIN = 6;
@@ -92,11 +128,28 @@ export function streetChains(doc: Document): StreetChain[] {
   return chains;
 }
 
+function inside(p: Pt, poly: readonly Pt[]): boolean {
+  let hit = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i] as Pt;
+    const b = poly[j] as Pt;
+    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) hit = !hit;
+  }
+  return hit;
+}
+
 /**
- * Adds buildings along the streets. Returns the same Document, and 0, when
- * no lot is free (or the map has no street a building may face).
+ * Adds buildings of a style along the streets. With `within`, a closed
+ * outline, only along the stretches of street inside it, so a map can have a
+ * centre of one style and suburbs of another. Returns the same Document, and
+ * 0, when no lot is free (or the map has no street a building may face).
  */
-export function fillBuildings(doc: Document): { doc: Document; buildings: number } {
+export function fillBuildings(
+  doc: Document,
+  style: FillStyle = "plain",
+  within?: readonly Pt[],
+): { doc: Document; buildings: number } {
+  const profile: FrontageProfile = FILL_STYLES[style];
   const chains = streetChains(doc);
   if (!chains.some((c) => c.frontage)) return { doc, buildings: 0 };
   const { width, height } = doc.size;
@@ -116,7 +169,7 @@ export function fillBuildings(doc: Document): { doc: Document; buildings: number
     // Blocked areas, and every block or building already on the map.
     keepOut: [...doc.blockedAreas.map((a) => a.polygon), ...doc.props.filter((p) => p.width > 0 && p.height > 0).map(corners)],
     keepClear: doc.places.map((p) => ({ x: p.x, y: p.y, r: PLACE_CLEAR })),
-    profileAt: () => FILL_PROFILE,
+    profileAt: (x, y) => (within === undefined || inside({ x, y }, within) ? profile : undefined),
     seed: base,
   });
   if (parts.length === 0) return { doc, buildings: 0 };

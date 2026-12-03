@@ -83,6 +83,14 @@ export const placeIconNames = {
   star: "Star",
 } as const;
 
+export const fillStyleNames = {
+  plain: "Plain",
+  centre: "City centre",
+  town: "Town",
+  suburb: "Suburb",
+  village: "Village",
+} as const;
+
 export const groundNames = {
   grass: "Ground: grass",
   park: "Ground: park lawn",
@@ -163,6 +171,7 @@ export const status = {
   placeCategoryChanged: "Place category changed.",
   placeIconChanged: "Place icon changed.",
   buildingsNone: "No free lot along the streets, so no building was added.",
+  buildingsNoneWithin: "No free lot along the streets inside the selected ground shape, so no building was added.",
   placeColorChanged: "Place colour changed.",
   placeAddCancelled: "No place was added.",
   areaAdded: "Blocked area added.",
@@ -514,6 +523,12 @@ export const pageText = {
   save: buttons.save,
   undo: buttons.undo,
   fillBuildings: buttons.fillBuildings,
+  fillStyle: "Buildings",
+  stylePlain: fillStyleNames.plain,
+  styleCentre: fillStyleNames.centre,
+  styleTown: fillStyleNames.town,
+  styleSuburb: fillStyleNames.suburb,
+  styleVillage: fillStyleNames.village,
   roadCurved: "Curved road (smooth through the points)",
   redo: buttons.redo,
   help: buttons.help,
@@ -787,4 +802,11 @@ export function tryNextClickSets(mode: "destination" | "start"): string {
 /** What the status line says after the streets were filled. */
 export function buildingsAdded(count: number): string {
   return count === 1 ? "1 building added along the streets." : `${count} buildings added along the streets.`;
+}
+
+/** What the status line says after buildings were filled inside the selected ground shape. */
+export function buildingsAddedWithin(count: number): string {
+  return count === 1
+    ? "1 building added inside the selected ground shape."
+    : `${count} buildings added inside the selected ground shape.`;
 }
