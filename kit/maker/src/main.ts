@@ -133,7 +133,17 @@ function start(): void {
     choose: (choice) => controller.choose(choice),
     focusCanvas: () => canvas.focus(),
   });
-  hooks.syncKinds = (toolState) => kindChoosers.sync(toolState);
+  // The Road tool's own choice: a curved road. Shown only while the tool is active.
+  const curvedRow = byId("road-curved-row");
+  const curvedBox = byId("road-curved") as HTMLInputElement;
+  curvedBox.addEventListener("change", () => controller.choose({ roadCurved: curvedBox.checked }));
+  hooks.syncKinds = (toolState) => {
+    kindChoosers.sync(toolState);
+    const road = toolState.tool === "road";
+    if (curvedRow.hidden === road) curvedRow.hidden = !road;
+    if (curvedBox.checked !== toolState.roadCurved) curvedBox.checked = toolState.roadCurved;
+  };
+
   const makeEngine = (): Engine => new Engine();
   // A map taken from the Autosave is not saved to a file, so it counts as changed.
   const saved = new SavedMark(opened.kind === "restored" ? blankDocument(DEFAULT_SIZE) : doc);

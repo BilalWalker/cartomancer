@@ -492,6 +492,7 @@ export const pageText = {
   open: buttons.open,
   save: buttons.save,
   undo: buttons.undo,
+  roadCurved: "Curved road (smooth through the points)",
   redo: buttons.redo,
   help: buttons.help,
   helpTitle: titles.help,

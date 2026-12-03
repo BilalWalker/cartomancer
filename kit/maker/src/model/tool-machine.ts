@@ -10,6 +10,7 @@
 import type { BlockedAreaKind, RoadKind } from "@kit/index.js";
 import { actionFor, WIRED_TOOLS } from "../keys.js";
 import type { KeyAction, KeyInput, ToolId } from "../keys.js";
+import { curvedSnaps } from "./curve-road.js";
 import { addArea, DEFAULT_AREA_KIND, isAreaKind, moveArea, moveAreaVertex, MIN_AREA_POINTS } from "./areas.js";
 import type { AreaErrorCode } from "./areas.js";
 import { deleteItem, moveNode } from "./edit.js";
@@ -55,6 +56,8 @@ export interface ToolState {
   roadKind: RoadKind;
   /** null: the default width of the kind. */
   roadWidth: number | null;
+  /** True: the next road drawn through three or more points is a smooth curve. */
+  roadCurved: boolean;
   /** The kind the next blocked area gets. */
   areaKind: BlockedAreaKind;
   /** The kind the next block gets. */
@@ -72,6 +75,7 @@ export type Choice =
   | { tool: ToolId }
   | { roadKind: RoadKind }
   | { roadWidth: number | null }
+  | { roadCurved: boolean }
   | { areaKind: BlockedAreaKind }
   | { blockKind: BlockKind }
   | { gridStep: number | null }
@@ -125,6 +129,7 @@ export function createToolState(doc: Document, options?: Partial<ToolOptions>): 
     cursor: { x: doc.size.width / 2, y: doc.size.height / 2 },
     roadKind: "side",
     roadWidth: null,
+    roadCurved: false,
     areaKind: DEFAULT_AREA_KIND,
     blockKind: DEFAULT_BLOCK_KIND,
   };
@@ -298,6 +303,7 @@ export function step(state: ToolState, event: ToolEvent): StepResult {
 function choose(state: ToolState, choice: Choice): StepResult {
   if ("tool" in choice) return setTool(state, choice.tool);
   if ("roadKind" in choice) return none({ ...state, roadKind: choice.roadKind });
+  if ("roadCurved" in choice) return none({ ...state, roadCurved: choice.roadCurved === true });
   if ("areaKind" in choice) {
     if (!isAreaKind(choice.areaKind)) return none(state);
     return none({ ...state, areaKind: choice.areaKind });
@@ -437,7 +443,8 @@ function pointerUp(state: ToolState): StepResult {
 
 function finishRoad(state: ToolState): StepResult {
   if (state.drawing.length < 2) return none(state, [{ code: "road-needs-two-points" }]);
-  const result = addRoadPath(state.doc, state.drawing, {
+  const path = state.roadCurved ? curvedSnaps(state.drawing) : state.drawing;
+  const result = addRoadPath(state.doc, path, {
     kind: state.roadKind,
     ...(state.roadWidth !== null ? { width: state.roadWidth } : {}),
   });
