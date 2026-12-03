@@ -4,7 +4,7 @@ A map engine for the browser. Give it a map file and it finds routes, follows a 
 
 Everything is static files. The kit needs no server, no account, no AI model at run time and no real-world map data. The engine has no runtime dependency, and its logic runs in Node, so it is tested without a browser.
 
-This folder holds the engine and a demo page. A map maker and example applications are not part of the kit yet.
+This folder holds the engine, a demo page and the map maker (`maker/`). The two example applications are in the apps folder at the repository root.
 
 ## Install
 
