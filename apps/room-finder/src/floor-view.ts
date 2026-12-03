@@ -40,6 +40,11 @@ export interface FloorViewDeps {
   loadPicture: () => Promise<ImageEntry>;
   /** Plain text for the page (notices and errors). */
   show: (text: string) => void;
+  /**
+   * Plain text for the quiet status line: a note of the view that is not an
+   * error (a zoom limit, for example). Without it a note goes to `show`.
+   */
+  note?: (text: string) => void;
   /** Calls the callback whenever the canvas container changes size. */
   watchResize: (callback: () => void) => void;
   /**
@@ -110,7 +115,8 @@ export async function mountFloorView(deps: FloorViewDeps): Promise<FloorView> {
       // A canvas without a size is a view that waits, not an error for the
       // visitor; the note would also stay on the page after the size returns.
       if (!sized()) return;
-      showNote(viewNotice(notice.message));
+      if (deps.note !== undefined) deps.note(viewNotice(notice.message));
+      else showNote(viewNotice(notice.message));
     },
     liveRegion: deps.liveRegion,
     images,

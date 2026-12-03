@@ -101,6 +101,9 @@ if (typeof document !== "undefined") {
         liveRegion: document.getElementById("view-live-region") as HTMLElement,
         loadPicture: () => decodePicture(floorPlanUrl, PICTURE_WIDTH_PX, PICTURE_HEIGHT_PX),
         show: (text) => showPageError(document, text),
+        // A note of the view is not an error: it goes to the status line,
+        // where the next line of the page replaces it.
+        note: (text) => void (liveRegion.textContent = text),
         hasSize: () => canvas.clientWidth > 0 && canvas.clientHeight > 0,
         clear: () => clearPageError(document),
         watchResize: (callback) => new ResizeObserver(() => callback()).observe(container),
