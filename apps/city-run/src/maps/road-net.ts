@@ -20,6 +20,8 @@ export interface StreetPlan {
   oneWay?: boolean;
   /** False for a street no building may face (a highway, a bridge, a trail). */
   frontage?: boolean;
+  /** A CSS colour: the street gets a thin line in it along its middle. */
+  centerLine?: string;
 }
 
 /** One street after the build: the positions of its nodes, in order. */
@@ -313,6 +315,7 @@ export function buildRoadNet(streets: readonly StreetPlan[]): RoadNet {
           kind: street.kind,
         };
         if (street.oneWay === true) road.oneWay = true;
+        if (street.centerLine !== undefined) road.centerLine = street.centerLine;
         roads.push(road);
         chain.push(here.point);
         piece += 1;

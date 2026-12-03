@@ -16,6 +16,9 @@ export interface BuildingPart {
   height: number;
   rotationDegrees: number;
   blockHeight: number;
+  /** The roof colour and the wall colour, where the map gives its buildings their own. */
+  color?: string;
+  sideColor?: string;
 }
 
 export interface BuildingSite {

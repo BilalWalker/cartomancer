@@ -11,6 +11,26 @@ const MAIN = 10;
 const SIDE = 7;
 const PATH = 4;
 
+/** Roof and wall colours by district. */
+const STEEL: readonly (readonly [string, string])[] = [
+  ["#8fb0cf", "#6588aa"],
+  ["#a9c3da", "#7f9dba"],
+  ["#7397bd", "#547799"],
+  ["#f29a6b", "#cf6f45"],
+];
+const WARM: readonly (readonly [string, string])[] = [
+  ["#f29a6b", "#cf6f45"],
+  ["#f3c98b", "#cfa262"],
+  ["#e9866a", "#c2634a"],
+  ["#a9c3da", "#7f9dba"],
+];
+const PASTEL: readonly (readonly [string, string])[] = [
+  ["#f6e3c5", "#d2b98f"],
+  ["#f2b79a", "#cc8d70"],
+  ["#c5d9ae", "#9bb382"],
+  ["#f3d58f", "#cfae66"],
+];
+
 const DOWNTOWN: FrontageProfile = {
   lot: [28, 44],
   depth: [24, 32],
@@ -19,6 +39,7 @@ const DOWNTOWN: FrontageProfile = {
   setback: 3,
   skip: 0.05,
   split: 0.5,
+  colors: STEEL,
 };
 
 const MIDTOWN: FrontageProfile = {
@@ -29,6 +50,7 @@ const MIDTOWN: FrontageProfile = {
   setback: 3,
   skip: 0.14,
   split: 0.3,
+  colors: WARM,
 };
 
 const SUBURB: FrontageProfile = {
@@ -40,6 +62,7 @@ const SUBURB: FrontageProfile = {
   skip: 0.22,
   split: 0,
   houses: true,
+  colors: PASTEL,
 };
 
 /** The ground colours every plan's picture needs besides the first town's. */
@@ -150,7 +173,7 @@ export const harbourPlan: MapPlan = {
   ],
   streets: [
     // The highway: in from the west shore, round the north of the centre, down to the marina.
-    { id: "hw", kind: "main", width: HIGHWAY, frontage: false, points: [[300, 900], [370, 640], [620, 440], [1000, 370], [1380, 410], [1680, 530], [1830, 720], [1770, 900]] },
+    { id: "hw", kind: "main", width: HIGHWAY, frontage: false, centerLine: "#f2b84b", points: [[300, 900], [370, 640], [620, 440], [1000, 370], [1380, 410], [1680, 530], [1830, 720], [1770, 900]] },
     // Main streets.
     { id: "spine", kind: "main", width: MAIN, points: [[300, 900], [520, 870], [800, 810], [1110, 770], [1400, 790], [1640, 850], [1770, 900]] },
     { id: "bay", kind: "main", width: MAIN, points: [[440, 1230], [640, 1330], [900, 1320], [1050, 1220], [1210, 1120], [1420, 1070], [1600, 1100], [1740, 1190], [1850, 1310], [1940, 1390]] },

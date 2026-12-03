@@ -26,6 +26,8 @@ export interface FrontageProfile {
   split: number;
   /** True where the buildings are houses. */
   houses?: boolean;
+  /** Roof and wall colours to choose from, one pair for each building. None: the map style's colours. */
+  colors?: readonly (readonly [string, string])[];
 }
 
 export interface FrontageInput {
@@ -224,6 +226,7 @@ export function buildFrontage(input: FrontageInput): BuildingPart[] {
         const share = 0.42 + rng() * 0.2;
         const lower = Math.max(MIN_HEIGHT, round1(tall * (0.4 + rng() * 0.3)));
         const acrossWidth = rng() < 0.5;
+        const pick = rng();
         if (s + width > length - 2 || !fits(lot)) {
           s += RETRY_STEP;
           continue;
@@ -257,6 +260,13 @@ export function buildFrontage(input: FrontageInput): BuildingPart[] {
           }
         } else {
           made.push({ ...lot, kind: kindOf(tall), blockHeight: tall });
+        }
+        const pair = profile.colors?.[Math.floor(pick * profile.colors.length)];
+        if (pair !== undefined) {
+          for (const part of made) {
+            part.color = pair[0];
+            part.sideColor = pair[1];
+          }
         }
         const [minX, minY, maxX, maxY] = boundsOf(partCorners(lot));
         placed.add(minX, minY, maxX, maxY, lot);

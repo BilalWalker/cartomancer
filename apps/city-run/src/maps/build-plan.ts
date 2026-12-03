@@ -25,6 +25,20 @@ export interface BuiltMap {
   hills: Point2[][];
 }
 
+/** The marker colour of each place category; the category is also the name of its kit icon. */
+export const PLACE_COLORS: Readonly<Record<string, string>> = {
+  depot: "#2f3e46",
+  food: "#d9703a",
+  shop: "#3b78c4",
+  park: "#3b9457",
+  civic: "#7557b0",
+};
+
+function markerOf(place: PlaceData): { icon?: string; color?: string } {
+  const color = PLACE_COLORS[place.category];
+  return color === undefined ? {} : { icon: place.category, color };
+}
+
 /**
  * Moves a place to the side of the nearest street or trail. A road no
  * building may face (a highway, a pass road) takes no place either.
@@ -40,7 +54,7 @@ function toRoadside(place: PlaceData, net: RoadNet): PlaceData {
       if (best === undefined || d < best.d) best = { d, a, b, width: chain.width };
     }
   }
-  if (best === undefined) return { ...place };
+  if (best === undefined) return { ...place, ...markerOf(place) };
   const dx = best.b.x - best.a.x;
   const dy = best.b.y - best.a.y;
   const len = Math.hypot(dx, dy) || 1;
@@ -48,7 +62,7 @@ function toRoadside(place: PlaceData, net: RoadNet): PlaceData {
   const foot = { x: best.a.x + dx * t, y: best.a.y + dy * t };
   const side = (place.x - foot.x) * -dy + (place.y - foot.y) * dx >= 0 ? 1 : -1;
   const out = best.width / 2 + 9;
-  return { ...place, x: round1(foot.x + ((-dy * side) / len) * out), y: round1(foot.y + ((dx * side) / len) * out) };
+  return { ...place, ...markerOf(place), x: round1(foot.x + ((-dy * side) / len) * out), y: round1(foot.y + ((dx * side) / len) * out) };
 }
 
 /** Where a river meets the roads, as distances along the river with the road's width and direction. */

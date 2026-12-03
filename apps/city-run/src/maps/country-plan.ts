@@ -20,6 +20,11 @@ const VILLAGE: FrontageProfile = {
   skip: 0.15,
   split: 0.1,
   houses: true,
+  colors: [
+    ["#f6e3c5", "#d2b98f"],
+    ["#f2b79a", "#cc8d70"],
+    ["#e9866a", "#c2634a"],
+  ],
 };
 
 const MARKET: FrontageProfile = {
@@ -30,6 +35,10 @@ const MARKET: FrontageProfile = {
   setback: 3,
   skip: 0.08,
   split: 0.3,
+  colors: [
+    ["#f29a6b", "#cf6f45"],
+    ["#f3c98b", "#cfa262"],
+  ],
 };
 
 const GRASS = "#cfe3b0";
@@ -92,7 +101,7 @@ export const countryPlan: MapPlan = {
   lands: [],
   streets: [
     // The valley road, west to east through Millbrook and Highmoor.
-    { id: "valley", kind: "main", width: MAIN, points: [[60, 950], [300, 930], [560, 860], [800, 760], [1000, 700], [1200, 690], [1450, 640], [1700, 620], [1950, 560], [2140, 500]] },
+    { id: "valley", kind: "main", width: MAIN, centerLine: "#f2b84b", points: [[60, 950], [300, 930], [560, 860], [800, 760], [1000, 700], [1200, 690], [1450, 640], [1700, 620], [1950, 560], [2140, 500]] },
     // South from Millbrook to Lakeside.
     { id: "south", kind: "main", width: MAIN, points: [[1000, 700], [960, 900], [1000, 1100], [1100, 1260], [1180, 1380]] },
     // Lanes.
