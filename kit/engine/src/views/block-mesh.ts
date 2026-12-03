@@ -40,6 +40,24 @@ export interface BlockMesh {
 /** With facades, the foot of a wall has this share of the wall's colour; the colour grows to the full one at the top. */
 export const WALL_FOOT_SHADE = 0.72;
 
+/** With facades, a row of glass panes on each floor of this many world units (the 2D marks use the same). */
+export const FACADE_FLOOR = 4;
+
+/** With facades, a pane is this wide, with a gap of `PANE_GAP` to the next; a wall shorter than one pane and two margins gets none. */
+export const PANE_WIDTH = 2.2;
+export const PANE_GAP = 1.4;
+
+/** With facades, the panes of a floor reach from this height above the floor to `PANE_HEAD`. */
+export const PANE_SILL = 1.1;
+export const PANE_HEAD = 3.1;
+
+/** With facades, a pane stands this far out from its wall, so the card draws it in front of the wall. */
+export const PANE_OUT = 0.08;
+
+/** The colour of glass that a pane's colour is mixed from, with `GLASS_SHARE` of it and the rest the wall's colour. */
+export const GLASS_COLOR: readonly [number, number, number] = [44, 58, 78];
+export const GLASS_SHARE = 0.62;
+
 /** The colour used when a colour is not written as `#rgb`, `#rrggbb` or `#rrggbbaa`. */
 export const MESH_FALLBACK_COLOR: readonly [number, number, number, number] = [184, 176, 156, 255];
 
@@ -93,6 +111,42 @@ export function buildBlockMesh(
     vertex(b, top, head);
     vertex(a, top, head);
   };
+  /**
+   * The glass panes of a wall from `a` to `b` of a block `height` high: one row a
+   * whole floor, panes spread evenly along the wall, a little out from it.
+   */
+  const panesOn = (a: Point, b: Point, height: number, wallColor: readonly [number, number, number, number], outward: number): void => {
+    const length = Math.hypot(b.x - a.x, b.y - a.y);
+    const count = Math.floor((length - PANE_GAP) / (PANE_WIDTH + PANE_GAP));
+    const floors = Math.floor(height / FACADE_FLOOR);
+    if (count < 1 || floors < 1) return;
+    const ux = (b.x - a.x) / length;
+    const uy = (b.y - a.y) / length;
+    // Out of the footprint: the wall's direction turned a quarter, on the side `outward` says.
+    const ox = outward * uy * PANE_OUT;
+    const oy = -outward * ux * PANE_OUT;
+    const margin = (length - count * PANE_WIDTH - (count - 1) * PANE_GAP) / 2;
+    const glass = (share: number): readonly [number, number, number, number] => [
+      Math.round((GLASS_COLOR[0] * GLASS_SHARE + wallColor[0] * (1 - GLASS_SHARE)) * share),
+      Math.round((GLASS_COLOR[1] * GLASS_SHARE + wallColor[1] * (1 - GLASS_SHARE)) * share),
+      Math.round((GLASS_COLOR[2] * GLASS_SHARE + wallColor[2] * (1 - GLASS_SHARE)) * share),
+      wallColor[3],
+    ];
+    const low = glass(1);
+    const high = glass(1.25);
+    for (let f = 0; f < floors; f++) {
+      const sill = f * FACADE_FLOOR + PANE_SILL;
+      const head = f * FACADE_FLOOR + PANE_HEAD;
+      if (head > height - 0.4) break;
+      for (let k = 0; k < count; k++) {
+        const from = margin + k * (PANE_WIDTH + PANE_GAP);
+        const to = from + PANE_WIDTH;
+        const p = { x: a.x + ux * from + ox, y: a.y + uy * from + oy };
+        const q = { x: a.x + ux * to + ox, y: a.y + uy * to + oy };
+        wall(p, q, sill, head, low, high);
+      }
+    }
+  };
   /** A flat face of three or more corners, as a fan of triangles from its first corner. */
   const face = (corners: readonly (readonly [Point, number])[], c: readonly [number, number, number, number]): void => {
     for (let i = 1; i + 1 < corners.length; i++) {
@@ -117,6 +171,14 @@ export function buildBlockMesh(
     const lit = detail.shading === true ? wallLights(corners) : undefined;
     const wallBytes = (i: number): readonly [number, number, number, number] =>
       bytesOf(lit === undefined ? sideColor : shadeColor(sideColor, lit[i]!), style.raisedBlockSideColor);
+    // Which way is out of the footprint: +1 when its corners run anticlockwise in map coordinates.
+    let area = 0;
+    for (let i = 0; i < corners.length; i++) {
+      const p = corners[i]!;
+      const q = corners[(i + 1) % corners.length]!;
+      area += p.x * q.y - q.x * p.y;
+    }
+    const outward = area >= 0 ? 1 : -1;
     if (height > 0) {
       for (let i = 0; i < corners.length; i++) {
         const a = corners[i]!;
@@ -124,6 +186,7 @@ export function buildBlockMesh(
         if (detail.facades === true) {
           const head = wallBytes(i);
           wall(a, b, 0, height, scaled(head, WALL_FOOT_SHADE), head);
+          panesOn(a, b, height, head, outward);
           continue;
         }
         face(

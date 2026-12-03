@@ -64,7 +64,8 @@ export interface BlockDetailOptions {
   /**
    * Facades for the graphics card drawing (option `renderer` "webgl"). Off
    * by default. `true` gives each block more than plain faces: walls darker
-   * towards the ground. Canvas 2D drawing does not use it, so a machine
+   * towards the ground, and a row of glass panes on each floor of each wall
+   * long enough for one. Canvas 2D drawing does not use it, so a machine
    * without a graphics card draws no more than before.
    */
   facades?: boolean;
