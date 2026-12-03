@@ -565,7 +565,17 @@ interface ViewSpec<V extends CoreView, P> {
   /** Builds the View for the map and the CSS size of the canvas. Touches nothing on the canvas. */
   build(map: EngineMap, width: number, height: number, plan: P): V | ViewError;
   /** Registers listeners of this View; returns the function that removes them. */
-  bind?(view: V, hooks: { report(notice: Notice): void; announce(text: string): void }): () => void;
+  bind?(
+    view: V,
+    hooks: {
+      report(notice: Notice): void;
+      announce(text: string): void;
+      /** The frame service of the mount, for motion that runs on after an input. */
+      frames: { request(callback: (timestampMs: number) => void): number; cancel(handle: number): void };
+      /** True while the user asks for less motion. */
+      reducedMotion(): boolean;
+    },
+  ): () => void;
   /** Extra check of the canvas, run with the other canvas checks. */
   checkCanvas?(canvas: unknown): ViewError | undefined;
 }
@@ -680,6 +690,11 @@ function mountView<V extends CoreView, P>(
     announce: (text: string): void => {
       if (!isDestroyed) live?.announce(text);
     },
+    frames: {
+      request: (callback: (timestampMs: number) => void): number => services.requestFrame(callback),
+      cancel: (handle: number): void => services.cancelFrame(handle),
+    },
+    reducedMotion: (): boolean => motion?.matches === true,
   };
 
   const applyMotion = (): void => {
@@ -1014,6 +1029,8 @@ export function mountFullMap(
       },
       bind(view, hooks) {
         return bindInput(canvas, view, {
+          frames: hooks.frames,
+          reducedMotion: hooks.reducedMotion,
           onChange: (change) => {
             if (isViewError(change)) {
               hooks.report({ message: change.message });
