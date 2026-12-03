@@ -98,7 +98,7 @@ export function createChooserView(options: ChooserViewOptions): ChooserView {
     button.setAttribute("aria-pressed", room.id === chosen ? "true" : "false");
     button.addEventListener("click", () => {
       chosen = room.id;
-      render(filterRooms(rooms, query));
+      render(filterRooms(rooms, query, kindLabel));
       onChoose(room.id);
     });
     item.append(button);
@@ -123,7 +123,7 @@ export function createChooserView(options: ChooserViewOptions): ChooserView {
 
   function setQuery(next: string): void {
     query = next;
-    const matches = filterRooms(rooms, query);
+    const matches = filterRooms(rooms, query, kindLabel);
     if (matches.length === 0) {
       // The list is empty; the last valid choice is kept and not re-sent.
       message.textContent = noMatch();
@@ -139,7 +139,7 @@ export function createChooserView(options: ChooserViewOptions): ChooserView {
   }
 
   input.addEventListener("input", () => setQuery(input.value ?? ""));
-  render(filterRooms(rooms, query));
+  render(filterRooms(rooms, query, kindLabel));
 
   return {
     setQuery,
@@ -147,7 +147,7 @@ export function createChooserView(options: ChooserViewOptions): ChooserView {
     getChosen: () => chosen,
     setChosen(roomId) {
       chosen = roomId;
-      render(filterRooms(rooms, query));
+      render(filterRooms(rooms, query, kindLabel));
     },
   };
 }

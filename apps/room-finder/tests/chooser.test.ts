@@ -121,6 +121,14 @@ describe("chooser view", () => {
     expect(liveRegion.textContent).toBe(voice.matchCount(1));
   });
 
+  it("finds Rooms by a word of the kind name written after them", () => {
+    const { type, buttons, liveRegion } = build("destination", []);
+    expect(buttons()[1]!.textContent).toBe("Front Desk (Service point)");
+    type("point");
+    expect(buttons().map((b) => b.attributes.get("data-room-id"))).toEqual(["r2"]);
+    expect(liveRegion.textContent).toBe(voice.matchCount(1));
+  });
+
   it("calls onChoose with the Room id when a button is clicked", () => {
     const chosen: string[] = [];
     const { buttons, view } = build("destination", chosen);
