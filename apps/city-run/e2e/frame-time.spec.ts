@@ -3,6 +3,7 @@ import { dirname } from "node:path";
 
 import { expect, test } from "@playwright/test";
 
+import { MAP_CHOICES, TOWN } from "../src/map-choice";
 import type { TestProbe } from "../src/test-probe";
 import { collectProblems } from "./helpers";
 
@@ -31,11 +32,14 @@ function summarise(gaps: number[]) {
 
 // This is a measurement, not a gate: there is no speed threshold. Headless
 // Chromium uses software rendering, so the numbers depend on the machine.
-test("frame time over ten seconds of autopilot driving", async ({ page, browser }, testInfo) => {
+// One measurement for every map the chooser offers.
+for (const map of MAP_CHOICES) {
+const title = map.id === TOWN.id ? "frame time over ten seconds of autopilot driving" : `frame time over ten seconds of autopilot driving, ${map.name}`;
+test(title, async ({ page, browser }, testInfo) => {
   test.setTimeout(60_000);
   const problems = collectProblems(page);
 
-  await page.goto("/?test&seed=1");
+  await page.goto(`/?test&seed=1&map=${map.id}`);
   await page.waitForFunction(() => (window as ProbeWindow).__cityRun !== undefined);
   await expect
     .poll(async () => page.evaluate(() => (window as ProbeWindow).__cityRun!.getState().phase), {
@@ -86,15 +90,17 @@ test("frame time over ten seconds of autopilot driving", async ({ page, browser 
   } catch {
     all = {};
   }
-  all[testInfo.project.name] = entry;
+  const key = map.id === TOWN.id ? testInfo.project.name : `${testInfo.project.name} ${map.id}`;
+  all[key] = entry;
   mkdirSync(dirname(RESULT_FILE), { recursive: true });
   writeFileSync(RESULT_FILE, `${JSON.stringify(all, null, 2)}\n`);
 
   console.log(
-    `frame-time ${testInfo.project.name}: count=${summary.count} median=${summary.medianMs.toFixed(2)} ms ` +
+    `frame-time ${key}: count=${summary.count} median=${summary.medianMs.toFixed(2)} ms ` +
       `p95=${summary.p95Ms.toFixed(2)} ms max=${summary.maxMs.toFixed(2)} ms mean=${summary.meanMs.toFixed(2)} ms`,
   );
 
   expect(problems.consoleErrors).toEqual([]);
   expect(problems.pageErrors).toEqual([]);
 });
+}
