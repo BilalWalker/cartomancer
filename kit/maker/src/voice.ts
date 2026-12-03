@@ -169,9 +169,9 @@ export const fieldLabels = {
 
 export const toolHints: Record<ToolId, string> = {
   select: "Click to select. Drag to move. Delete removes.",
-  road: "Click to add points. Enter finishes. Escape cancels.",
+  road: "Click to add points. Click the last point again, double click, press Enter or pick another tool to finish. Escape cancels.",
   place: "Click where the place is, then name it. Space uses the cursor.",
-  area: "Click each corner. Enter or a double click finishes. Escape cancels.",
+  area: "Click each corner. Click the last corner again, double click, press Enter or pick another tool to finish. Escape cancels.",
   block: "Click to drop a block or a landmark. Set a block's size under Details.",
   building: "Click to put down one building in the style of the Buildings list, turned to the nearest road.",
   picture: "Choose a picture to trace over.",

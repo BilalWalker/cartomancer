@@ -8,7 +8,7 @@ test("the hint for the active tool sits just under the canvas", async ({ page })
   expect(select).not.toBe("");
 
   await page.click("#tool-road");
-  await expect(hint).toHaveText("Click to add points. Enter finishes. Escape cancels.");
+  await expect(hint).toHaveText("Click to add points. Click the last point again, double click, press Enter or pick another tool to finish. Escape cancels.");
 
   const canvasBox = (await page.locator("#editor-canvas").boundingBox())!;
   const hintBox = (await hint.boundingBox())!;

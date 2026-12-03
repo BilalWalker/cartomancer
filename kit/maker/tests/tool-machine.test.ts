@@ -70,7 +70,28 @@ describe("road tool", () => {
     const r = run(roadState(), [down(100, 100), down(300, 100), down(300, 100), dbl(300, 100)]);
     expect(commits(r)).toHaveLength(1);
     expect(r.state.doc.roads).toHaveLength(1);
-    expect(r.hints).toContain("doubled-point");
+    // The second click on the last point finished it; the double click after it says nothing.
+    expect(r.hints).toEqual([]);
+  });
+
+  it("a second click on the last point finishes the road", () => {
+    const r = run(roadState(), [down(100, 100), down(300, 100), down(300, 100)]);
+    expect(commits(r)).toHaveLength(1);
+    expect(r.state.doc.roads).toHaveLength(1);
+    expect(r.state.drawing).toEqual([]);
+    expect(r.state.tool).toBe("road");
+  });
+
+  it("picking another tool finishes the road instead of throwing it away", () => {
+    const r = run(roadState(), [down(100, 100), down(300, 100), down(300, 300), key("p")]);
+    expect(commits(r)).toHaveLength(1);
+    expect(r.state.doc.roads.length).toBeGreaterThan(0);
+    expect(r.state.tool).toBe("place");
+    expect(r.state.drawing).toEqual([]);
+    // A single point is not a road: switching drops it and commits nothing.
+    const one = run(roadState(), [down(100, 100), key("p")]);
+    expect(commits(one)).toHaveLength(0);
+    expect(one.state.doc.roads).toHaveLength(0);
   });
 
   it("Enter with one point says a road needs two points", () => {

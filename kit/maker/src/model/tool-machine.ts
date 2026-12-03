@@ -389,7 +389,10 @@ export function step(state: ToolState, event: ToolEvent): StepResult {
     case "pointerUp":
       return pointerUp(state);
     case "doubleClick":
-      return state.tool === "select" ? addCornerAt(state, event.point) : finishDrawing(state);
+      if (state.tool === "select") return addCornerAt(state, event.point);
+      // The click before a double click already finished the drawing: nothing is left to say.
+      if (state.drawing.length === 0) return none(state);
+      return finishDrawing(state);
     case "choose":
       return choose(state, event.choice);
     case "addPlace":
@@ -444,13 +447,28 @@ function choose(state: ToolState, choice: Choice): StepResult {
 
 function setTool(state: ToolState, tool: ToolId): StepResult {
   if (!WIRED_TOOLS.includes(tool) || state.drag) return none(state);
+  // A road or an area being drawn is finished, not thrown away, when the user picks a tool:
+  // picking the next tool is how many people end a drawing.
+  if (canFinish(state)) {
+    const done = finishDrawing(state);
+    return { ...done, state: { ...done.state, tool, drawing: [], pointer: null } };
+  }
   return none({ ...state, tool, drawing: [], pointer: null });
+}
+
+/** True when the drawing in progress has enough points to make a road (two) or an area (three). */
+function canFinish(state: ToolState): boolean {
+  if (state.tool === "road") return state.drawing.length >= 2;
+  if (state.tool === "area") return state.drawing.length >= 3;
+  return false;
 }
 
 function addDrawingPoint(state: ToolState, snap: SnapResult): StepResult {
   const last = state.drawing[state.drawing.length - 1];
   const next = { ...state, cursor: snap.point, pointer: snap };
   if (last && distance(last.point, snap.point) < EPS) {
+    // A second click on the last point finishes the drawing, as a double click does.
+    if (canFinish(state)) return finishDrawing(next);
     return none(next, [{ code: "doubled-point", at: snap.point }]);
   }
   return none({ ...next, drawing: [...state.drawing, snap] });

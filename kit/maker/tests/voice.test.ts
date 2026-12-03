@@ -38,7 +38,7 @@ describe("voice", () => {
     }
     const texts = WIRED_TOOLS.map((tool) => voice.toolHints[tool]);
     expect(new Set(texts).size).toBe(texts.length);
-    expect(voice.toolHints.road).toBe("Click to add points. Enter finishes. Escape cancels.");
+    expect(voice.toolHints.road).toBe("Click to add points. Click the last point again, double click, press Enter or pick another tool to finish. Escape cancels.");
   });
 
   it("has a sentence for every Problem code", () => {
