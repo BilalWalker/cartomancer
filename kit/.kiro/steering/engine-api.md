@@ -40,6 +40,8 @@ The tilted view and the tilted full map take `blockDetail`, an object of `true` 
 - `shading` (`false` by default): walls lighter towards the sun and darker away from it; only `#rgb` and `#rrggbb` colours are shaded.
 - `roofs` (`false` by default): a gabled roof on each prop of the kind `house` with four corners.
 
+Option `renderer` of `mountTiltedView` (`"canvas"` by default): `"webgl"` draws the raised blocks on the graphics card, for maps with thousands of buildings; the blocks are then plain lit faces (no `windows`, `roofRim` or `outline`), and where WebGL cannot be used the view draws them in 2D by itself. Option `flatShadows` of `mountFullMap` (`false` by default) draws the shadows of the raised blocks in the flat map.
+
 Option `roadLabels` (`true` by default) of `mountTiltedView` and `mountFullMap` writes the names of named streets along them; the minimap never writes them.
 
 Options common to all: `smoothingDurationMs`, `images`, `services`, `onNotice`, `onGuidance`, `liveRegion`, `playerMarker` (`"arrow"` by default, or `"vehicle"`).

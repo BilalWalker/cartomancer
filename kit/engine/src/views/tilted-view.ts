@@ -72,7 +72,10 @@ import {
   projectTilted,
   tiltedVisibleRegion,
   validateTilt,
+  tiltedClipMatrix,
 } from "./tilted-projection.js";
+import type { BlockLayer } from "./block-layer.js";
+import { buildBlockMesh } from "./block-mesh.js";
 import { badSize, isViewError, notice, type Notice, type ViewError } from "./view-errors.js";
 import { buildSpatialIndex, computeVisibleSet, type SpatialIndex } from "./visible-set.js";
 
@@ -139,6 +142,7 @@ export class TiltedView {
   private zoom: number;
   private tiltDegrees = DEFAULT_TILT_DEGREES;
   private heightFactors: Record<string, number> = {};
+  private blockLayer: BlockLayer | undefined;
   private widestRoad: number;
   private smoothingDurationMs: number;
   private reducedMotion: boolean;
@@ -247,6 +251,18 @@ export class TiltedView {
     this.tiltDegrees = degrees;
     this.styleVersion++;
     return undefined;
+  }
+
+  /**
+   * Gives the View a layer that draws the raised blocks on the graphics card
+   * (see block-layer.ts), or takes it away with `undefined`. With a layer the
+   * blocks are plain lit faces: `windows`, `roofRim` and `outline` of the
+   * block detail are not drawn. Whenever the layer cannot draw, the blocks
+   * are drawn in 2D as without it.
+   */
+  setBlockLayer(layer: BlockLayer | undefined): void {
+    this.blockLayer = layer;
+    this.styleVersion++;
   }
 
   /** Sets the height factor of a kind, 0 to 100 (default 1). A value out of range is refused and the old factor is kept. */
@@ -396,6 +412,35 @@ export class TiltedView {
     return Math.max(this.widestRoad, routePx / (0.5 * camera.zoom));
   }
 
+  /** Draws the raised blocks through the block layer; false when there is none or it could not draw. */
+  private paintBlockLayer(canvas: CanvasInterface, camera: Camera): boolean {
+    const layer = this.blockLayer;
+    if (layer === undefined) return false;
+    const matrix = tiltedClipMatrix(camera, this.tiltDegrees);
+    if (isViewError(matrix)) return false;
+    const picture = layer.paint({
+      // Every raised block of the map, not only those in sight: the mesh is built once and the card clips.
+      mesh: () => {
+        const blocks: { prop: PropData; height: number }[] = [];
+        for (const prop of this.map.props) {
+          if (!RAISED_KINDS.includes(prop.kind) || !hasUsableFootprint(prop)) continue;
+          const h = blockHeightOf(prop, this.heightFactors);
+          if (typeof h === "number") blocks.push({ prop, height: h });
+        }
+        return buildBlockMesh(blocks, this.style, this.blockDetail);
+      },
+      meshOwner: this.map,
+      meshKey: `${this.mapVersion}|${this.styleVersion}`,
+      matrix,
+      cssWidth: this.width,
+      cssHeight: this.height,
+      pixelRatio: canvas.getPixelRatio(),
+    });
+    if (picture === undefined) return false;
+    canvas.drawImage(picture, 0, 0, this.width, this.height);
+    return true;
+  }
+
   private paint(canvas: CanvasInterface, camera: Camera, state: TiltedViewState): Notice[] {
     const lift = largestBlockHeight(this.map.props, this.heightFactors);
     const region = tiltedVisibleRegion(camera, this.tiltDegrees, lift, this.regionMargin(camera));
@@ -448,7 +493,9 @@ export class TiltedView {
     notices.push(...drawTiltedPlaceMarkers(canvas, this.style, places, view, this.map));
     canvas.restore();
 
-    notices.push(...drawRaisedBlocks(canvas, raised, view, this.style, { ...this.blockDetail, shadow: false }));
+    if (!this.paintBlockLayer(canvas, camera)) {
+      notices.push(...drawRaisedBlocks(canvas, raised, view, this.style, { ...this.blockDetail, shadow: false }));
+    }
 
     canvas.save();
     notices.push(

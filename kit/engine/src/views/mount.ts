@@ -8,6 +8,7 @@
 // register side effects (observer, listeners, the first frame request).
 // Every Mount_Function runs through the same core (`mountView`).
 
+import { createBlockLayer, type BlockLayer } from "./block-layer.js";
 import {
   createLiveRegion,
   describeCanvas,
@@ -197,6 +198,16 @@ export interface TiltedViewMountOptions extends BaseMountOptions {
   heightFactors?: Record<string, number>;
   /** Detail of the raised blocks: `windows`, `roofRim` and `shadow`, each false by default. */
   blockDetail?: BlockDetailOptions;
+  /**
+   * What draws the raised blocks. `"canvas"` (the default) draws them in 2D
+   * with everything else. `"webgl"` draws them on the graphics card, which
+   * holds many thousand blocks at the display's rate; the blocks are then
+   * plain lit faces (`windows`, `roofRim` and `outline` of `blockDetail` are
+   * not drawn, and a colour not written as hex takes the style's). Where
+   * WebGL cannot be had, or its context is lost, the blocks are drawn in 2D
+   * as with `"canvas"`: nothing is asked of the application.
+   */
+  renderer?: "canvas" | "webgl";
 }
 
 /** What every Mount_Function returns when it succeeds. */
@@ -1121,6 +1132,15 @@ export function mountTiltedView(
   engine: MinimapEngine,
   options?: TiltedViewMountOptions,
 ): TiltedViewHandle | ViewError {
+  const renderer: unknown = typeof options === "object" && options !== null ? options.renderer : undefined;
+  if (renderer !== undefined && renderer !== "canvas" && renderer !== "webgl") {
+    return outOfRange("renderer", 'either "canvas" or "webgl"');
+  }
+  let blockLayer: BlockLayer | undefined;
+  if (renderer === "webgl") {
+    const services = resolveServices(options?.services);
+    if (!isViewError(services)) blockLayer = createBlockLayer(services.createLayerCanvas);
+  }
   const core = mountView<TiltedView, { tilt?: number; factors: Array<[string, number]> }>(
     canvas,
     engine,
@@ -1149,14 +1169,21 @@ export function mountTiltedView(
           const factorError = view.setHeightFactor(kind, factor);
           if (factorError) return factorError;
         }
+        view.setBlockLayer(blockLayer);
         return view;
       },
     },
   );
-  if (isViewError(core)) return core;
+  if (isViewError(core)) {
+    blockLayer?.destroy();
+    return core;
+  }
   const { getView, isDestroyed } = core;
   return {
-    destroy: core.destroy,
+    destroy: () => {
+      core.destroy();
+      blockLayer?.destroy();
+    },
     setTiltAngle: (degrees) => {
       if (isDestroyed()) return destroyed();
       const view = getView();
