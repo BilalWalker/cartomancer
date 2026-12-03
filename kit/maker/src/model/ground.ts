@@ -1,6 +1,7 @@
 // Ground shapes: filled shapes of the ground (grass, sand, water, a square)
 // that the kit draws under everything else. They are decoration: they block
-// no road. A later shape lies on an earlier one. Pure: every command gives a
+// no road. A later shape lies on an earlier one. A shape is moved whole, or
+// reshaped one corner at a time. Pure: every command gives a
 // new Document and leaves the old one as it was.
 
 import { clampToSize } from "./snap.js";
@@ -82,6 +83,53 @@ export function deleteGround(doc: Document, groundId: string): GroundResult {
   if (kept.length > 0) return { doc: { ...doc, groundAreas: kept } };
   const { groundAreas: _gone, ...rest } = doc;
   return { doc: rest };
+}
+
+/** What a move gives: a new Document, the same one when nothing moved, or a refusal. */
+export type GroundMoveResult = { doc: Document } | { doc: Document; error: "bad-number" };
+
+function replaceGround(doc: Document, groundId: string, change: (g: GroundAreaData) => GroundAreaData): Document {
+  return { ...doc, groundAreas: (doc.groundAreas ?? []).map((g) => (g.id === groundId ? change(g) : g)) };
+}
+
+/**
+ * Moves one corner of a ground shape to `to`, kept inside the Work_Area_Size.
+ * An unknown shape or corner, or the place the corner already has, gives the
+ * same Document.
+ */
+export function moveGroundVertex(doc: Document, groundId: string, vertex: number, to: Pt): GroundMoveResult {
+  if (!isFinitePoint(to)) return { doc, error: "bad-number" };
+  const ground = (doc.groundAreas ?? []).find((g) => g.id === groundId);
+  if (!ground || !Number.isInteger(vertex) || vertex < 0 || vertex >= ground.polygon.length) return { doc };
+  const point = clampToSize(to, doc.size);
+  const old = ground.polygon[vertex] as Pt;
+  if (old.x === point.x && old.y === point.y) return { doc };
+  return {
+    doc: replaceGround(doc, groundId, (g) => ({
+      ...g,
+      polygon: g.polygon.map((p, i) => (i === vertex ? { x: point.x, y: point.y } : p)),
+    })),
+  };
+}
+
+/**
+ * Moves a whole ground shape by (dx, dy). The move is cut short so that the
+ * shape stays inside the Work_Area_Size and keeps its form; a shape that
+ * fills the map from edge to edge does not move that way.
+ */
+export function moveGround(doc: Document, groundId: string, dx: number, dy: number): GroundMoveResult {
+  if (!Number.isFinite(dx) || !Number.isFinite(dy)) return { doc, error: "bad-number" };
+  const ground = (doc.groundAreas ?? []).find((g) => g.id === groundId);
+  if (!ground) return { doc };
+  const xs = ground.polygon.map((p) => p.x);
+  const ys = ground.polygon.map((p) => p.y);
+  const limit = (d: number, lo: number, hi: number): number => (lo <= hi ? Math.min(Math.max(d, lo), hi) : 0);
+  const mx = limit(dx, -Math.min(...xs), doc.size.width - Math.max(...xs));
+  const my = limit(dy, -Math.min(...ys), doc.size.height - Math.max(...ys));
+  if (mx === 0 && my === 0) return { doc };
+  return {
+    doc: replaceGround(doc, groundId, (g) => ({ ...g, polygon: g.polygon.map((p) => ({ x: p.x + mx, y: p.y + my })) })),
+  };
 }
 
 function inside(p: Pt, poly: readonly Pt[]): boolean {

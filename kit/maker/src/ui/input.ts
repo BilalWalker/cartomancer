@@ -336,10 +336,14 @@ export function mountInput(canvas: InputCanvas, deps: InputDeps): InputControlle
       return;
     }
     const world = toWorld(screen);
-    const onEmptyGround = hitTest(state.doc, world, state.options.radiusWorld) === null;
+    const hit = hitTest(state.doc, world, state.options.radiusWorld);
+    feed({ type: "pointerDown", point: world });
+    // A press that takes hold of nothing pans: open ground, and a ground
+    // shape too (the ground may cover the whole map) unless the press took
+    // hold of the selected shape or one of its corners.
+    const onEmptyGround = state.drag === null && (hit === null || hit.type === "ground");
     editor.setPrimaryDragPans(onEmptyGround);
     record.owned = onEmptyGround;
-    feed({ type: "pointerDown", point: world });
     if (state.drag) canvas.setPointerCapture(event.pointerId);
   };
 

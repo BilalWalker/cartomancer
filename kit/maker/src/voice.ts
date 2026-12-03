@@ -245,6 +245,7 @@ export function selectionText(doc: Document, ref: ItemRef): string {
     case "ground": {
       const ground = (doc.groundAreas ?? []).find((g) => g.id === ref.id);
       if (!ground) return status.nothingSelected;
+      if (ref.vertex !== undefined) return `Corner ${ref.vertex + 1} of ground shape ${ground.id}.`;
       return `Ground shape ${ground.id}, ${ground.polygon.length} corners. It blocks nothing.`;
     }
     case "prop": {

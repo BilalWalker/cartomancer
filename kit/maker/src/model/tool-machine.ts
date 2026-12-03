@@ -11,7 +11,7 @@ import type { BlockedAreaKind, RoadKind } from "@kit/index.js";
 import { actionFor, WIRED_TOOLS } from "../keys.js";
 import type { KeyAction, KeyInput, ToolId } from "../keys.js";
 import { curvedSnaps } from "./curve-road.js";
-import { addGround, groundAt, isGroundColour } from "./ground.js";
+import { addGround, groundAt, isGroundColour, moveGround, moveGroundVertex } from "./ground.js";
 import { addArea, DEFAULT_AREA_KIND, isAreaKind, moveArea, moveAreaVertex, MIN_AREA_POINTS } from "./areas.js";
 import type { AreaErrorCode } from "./areas.js";
 import { deleteItem, moveNode } from "./edit.js";
@@ -220,18 +220,25 @@ function addPlaceFromPage(state: ToolState, at: Pt, name: string, category: stri
 
 // --- hit test for Select -----------------------------------------------
 
-/** The nearest corner handle of the selected area within the hit radius, or null. */
+/** The blocked area or ground shape a selection names, or undefined. */
+function shapeOf(doc: Document, ref: ItemRef): { id: string; polygon: readonly Pt[] } | undefined {
+  if (ref.type === "area") return doc.blockedAreas.find((a) => a.id === ref.id);
+  if (ref.type === "ground") return (doc.groundAreas ?? []).find((g) => g.id === ref.id);
+  return undefined;
+}
+
+/** The nearest corner handle of the selected area or ground shape within the hit radius, or null. */
 function vertexHit(state: ToolState, p: Pt): ItemRef | null {
   const sel = state.selection;
-  if (!sel || sel.type !== "area") return null;
-  const area = state.doc.blockedAreas.find((a) => a.id === sel.id);
+  if (!sel) return null;
+  const area = shapeOf(state.doc, sel);
   if (!area) return null;
   let best: { vertex: number; d: number } | null = null;
   area.polygon.forEach((v, i) => {
     const d = distance(p, v);
     if (d <= state.options.radiusWorld && (!best || d < best.d)) best = { vertex: i, d };
   });
-  return best ? { type: "area", id: area.id, vertex: (best as { vertex: number }).vertex } : null;
+  return best ? { type: sel.type, id: area.id, vertex: (best as { vertex: number }).vertex } : null;
 }
 
 const PRIORITY: Record<ItemRef["type"], number> = { node: 0, place: 1, prop: 2, road: 3, area: 4, ground: 5 };
@@ -367,7 +374,13 @@ function pointerDown(state: ToolState, p: Pt): StepResult {
   const hit = vertexHit(state, p) ?? hitTest(state.doc, p, state.options.radiusWorld);
   const next: ToolState = { ...state, selection: hit, cursor: p };
   const hitBlock = hit?.type === "prop" && isBlockSelection(state.doc, hit);
-  if (hit && (hit.type === "node" || hit.type === "place" || hit.type === "area" || hitBlock)) {
+  // The ground lies under the whole map: the first press on a ground shape
+  // only selects it. A press on a corner of the selected shape, or on the
+  // selected shape itself, takes hold of it.
+  const sel = state.selection;
+  const heldGround =
+    hit?.type === "ground" && (hit.vertex !== undefined || (sel?.type === "ground" && sel.id === hit.id));
+  if (hit && (hit.type === "node" || hit.type === "place" || hit.type === "area" || hitBlock || heldGround)) {
     return none({ ...next, drag: { item: hit, start: p, startDoc: state.doc, moved: false } });
   }
   return none(next);
@@ -383,7 +396,7 @@ function pointerMove(state: ToolState, p: Pt): StepResult {
   if (!drag) return none(state);
   if (drag.item.type === "place") return dragPlace(state, drag, p);
   if (drag.item.type === "prop") return dragBlock(state, drag, p);
-  if (drag.item.type === "area") return dragArea(state, drag, p);
+  if (drag.item.type === "area" || drag.item.type === "ground") return dragArea(state, drag, p);
   // Snap to the other Nodes and Roads, not to the Node being moved.
   const others: Document = {
     ...drag.startDoc,
@@ -426,17 +439,22 @@ function dragBlock(state: ToolState, drag: DragState, p: Pt): StepResult {
   };
 }
 
-/** A corner (item has a `vertex`) follows the pointer; without one the whole area moves by the pointer's travel. */
+/**
+ * A corner (item has a `vertex`) follows the pointer; without one the whole
+ * area moves by the pointer's travel. A ground shape is moved the same way.
+ */
 function dragArea(state: ToolState, drag: DragState, p: Pt): StepResult {
   const item = drag.item;
+  const moveCorner = item.type === "ground" ? moveGroundVertex : moveAreaVertex;
+  const moveWhole = item.type === "ground" ? moveGround : moveArea;
   let moved;
   if (item.vertex !== undefined) {
     const target = placeSnapAt({ ...state, doc: drag.startDoc }, p);
-    moved = moveAreaVertex(drag.startDoc, item.id, item.vertex, target.point);
+    moved = moveCorner(drag.startDoc, item.id, item.vertex, target.point);
   } else {
     const grid = state.options.gridStep;
     const snapDelta = (d: number): number => (grid !== null ? Math.round(d / grid) * grid : d);
-    moved = moveArea(drag.startDoc, item.id, snapDelta(p.x - drag.start.x), snapDelta(p.y - drag.start.y));
+    moved = moveWhole(drag.startDoc, item.id, snapDelta(p.x - drag.start.x), snapDelta(p.y - drag.start.y));
   }
   if ("error" in moved) return none(state, [{ code: moved.error }]);
   return {
@@ -569,7 +587,7 @@ function arrow(state: ToolState, a: Extract<KeyAction, { type: "arrow" }>): Step
   }
   const sel = state.selection;
   if (!sel) return { state, commands: [{ type: "pan", dx: a.dx * d, dy: a.dy * d }], hints: [] };
-  if (sel.type === "area") return arrowArea(state, sel, a.dx * d, a.dy * d);
+  if (sel.type === "area" || sel.type === "ground") return arrowArea(state, sel, a.dx * d, a.dy * d);
   if (sel.type === "prop") return arrowBlock(state, sel, a.dx * d, a.dy * d);
   if (sel.type !== "node" && sel.type !== "place") return none(state);
   const item = sel.type === "node" ? state.doc.nodes.find((n) => n.id === sel.id) : state.doc.places.find((n) => n.id === sel.id);
@@ -600,15 +618,17 @@ function arrowBlock(state: ToolState, sel: ItemRef, dx: number, dy: number): Ste
 }
 
 function arrowArea(state: ToolState, sel: ItemRef, dx: number, dy: number): StepResult {
-  const area = state.doc.blockedAreas.find((x) => x.id === sel.id);
+  const area = shapeOf(state.doc, sel);
   if (!area) return none(state);
+  const moveCorner = sel.type === "ground" ? moveGroundVertex : moveAreaVertex;
+  const moveWhole = sel.type === "ground" ? moveGround : moveArea;
   const corner = sel.vertex !== undefined ? area.polygon[sel.vertex] : undefined;
   const moved =
     sel.vertex !== undefined
       ? corner
-        ? moveAreaVertex(state.doc, area.id, sel.vertex, { x: corner.x + dx, y: corner.y + dy })
+        ? moveCorner(state.doc, area.id, sel.vertex, { x: corner.x + dx, y: corner.y + dy })
         : { doc: state.doc }
-      : moveArea(state.doc, area.id, dx, dy);
+      : moveWhole(state.doc, area.id, dx, dy);
   if ("error" in moved) return none(state, [{ code: moved.error }]);
   if (moved.doc === state.doc) return none(state);
   return {
@@ -619,16 +639,18 @@ function arrowArea(state: ToolState, sel: ItemRef, dx: number, dy: number): Step
 }
 
 /**
- * The items Tab visits. When a blocked area (or one of its corners) is
- * selected, its corners follow it in the list, so Tab reaches each corner.
+ * The items Tab visits. When a blocked area or a ground shape (or one of its
+ * corners) is selected, its corners follow it in the list, so Tab reaches
+ * each corner.
  */
 export function tabList(doc: Document, selection: ItemRef | null): ItemRef[] {
   const items = itemsOf(doc);
-  if (selection === null || selection.type !== "area") return items;
-  const area = doc.blockedAreas.find((a) => a.id === selection.id);
+  if (selection === null) return items;
+  const area = shapeOf(doc, selection);
   if (!area) return items;
-  const at = items.findIndex((r) => r.type === "area" && r.id === area.id);
-  const corners = area.polygon.map((_, vertex): ItemRef => ({ type: "area", id: area.id, vertex }));
+  const kind = selection.type;
+  const at = items.findIndex((r) => r.type === kind && r.id === area.id);
+  const corners = area.polygon.map((_, vertex): ItemRef => ({ type: kind, id: area.id, vertex }));
   return [...items.slice(0, at + 1), ...corners, ...items.slice(at + 1)];
 }
 

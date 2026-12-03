@@ -399,7 +399,10 @@ export function selectionOutline(doc: Document, ref: ItemRef): SelectionOutline 
     }
     case "ground": {
       const ground = (doc.groundAreas ?? []).find((g) => g.id === ref.id);
-      return ground ? { kind: "polygon", points: ground.polygon.map((p) => ({ x: p.x, y: p.y })) } : null;
+      if (!ground) return null;
+      const vertex = ref.vertex !== undefined ? ground.polygon[ref.vertex] : undefined;
+      if (vertex) return { kind: "point", at: { x: vertex.x, y: vertex.y }, vertex: true };
+      return { kind: "polygon", points: ground.polygon.map((p) => ({ x: p.x, y: p.y })) };
     }
     case "prop": {
       const prop = doc.props.find((p) => p.id === ref.id);
@@ -488,10 +491,13 @@ export function drawNodeHandles(canvas: CanvasInterface, camera: Camera, doc: Do
   canvas.restore();
 }
 
-/** Corner handles of the selected blocked area: small squares, so they show without colour as well. */
+/** Corner handles of the selected blocked area or ground shape: small squares, so they show without colour as well. */
 export function drawAreaHandles(canvas: CanvasInterface, camera: Camera, doc: Document, selection: ItemRef | null): void {
-  if (selection === null || selection.type !== "area") return;
-  const area = doc.blockedAreas.find((a) => a.id === selection.id);
+  if (selection === null || (selection.type !== "area" && selection.type !== "ground")) return;
+  const area =
+    selection.type === "area"
+      ? doc.blockedAreas.find((a) => a.id === selection.id)
+      : (doc.groundAreas ?? []).find((g) => g.id === selection.id);
   if (!area) return;
   canvas.save();
   canvas.setFillColor(palette.blue);
