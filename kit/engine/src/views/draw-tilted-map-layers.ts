@@ -155,8 +155,13 @@ function aboveGroup(canvas: CanvasInterface, input: DrawTiltedMapLayersInput): N
   mark("placeLabels");
   if (input.roadLabels === true) {
     notices.push(
-      ...drawRoadLabels(canvas, map, style, camera, (point) =>
-        projectTilted(point, elevationAt(input.map, point), input.tiltAngleDegrees, camera),
+      ...drawRoadLabels(
+        canvas,
+        map,
+        style,
+        camera,
+        (point, height) => projectTilted(point, height, input.tiltAngleDegrees, camera),
+        { roadIds: visible.roadIds },
       ),
     );
   }

@@ -456,8 +456,13 @@ export class TiltedView {
     canvas.restore();
 
     notices.push(
-      ...drawRoadLabels(canvas, this.map, this.style, camera, (point) =>
-        projectTilted(point, elevationAt(this.map, point), this.tiltDegrees, camera),
+      ...drawRoadLabels(
+        canvas,
+        this.map,
+        this.style,
+        camera,
+        (point, height) => projectTilted(point, height, this.tiltDegrees, camera),
+        { roadIds: visible.roadIds, moving: true },
       ),
     );
     notices.push(

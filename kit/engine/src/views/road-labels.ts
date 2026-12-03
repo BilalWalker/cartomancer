@@ -37,11 +37,21 @@ export const ROAD_LABEL_MAX = 60;
 /** How see-through the text is, so that it reads as part of the ground. */
 export const ROAD_LABEL_ALPHA = 0.78;
 
-/** One street: its name, its widest road, and its points in order. */
+/** The most names a view draws that follows a moving player, where every frame is drawn anew. */
+export const ROAD_LABEL_MAX_MOVING = 14;
+
+/** One street: its name, its widest road, its points in order, each with the height of the road there. */
 export interface NamedStreet {
   name: string;
   width: number;
-  points: Point[];
+  points: StreetPoint[];
+  /** The ids of the roads of the street; absent for a street made by hand in a test. */
+  roadIds?: string[];
+}
+
+/** A point of a street: where it is on the map and how high the road stands there (0 or absent on the ground). */
+export interface StreetPoint extends Point {
+  height?: number;
 }
 
 /** One placed name: where its middle is on the screen, and its turn in radians (always upright). */
@@ -87,6 +97,7 @@ export function namedStreets(map: EngineMap): NamedStreet[] {
     const walk = (first: (typeof roads)[number]): void => {
       used.add(first.id);
       const ids = [first.fromNodeId, first.toNodeId];
+      const roadIds = [first.id];
       let width = first.width;
       for (const forward of [true, false]) {
         let road = first;
@@ -97,6 +108,7 @@ export function namedStreets(map: EngineMap): NamedStreet[] {
           const next = here[0] === road ? here[1] : here[0];
           if (next === undefined || used.has(next.id)) break;
           used.add(next.id);
+          roadIds.push(next.id);
           width = Math.max(width, next.width);
           const far = next.fromNodeId === end ? next.toNodeId : next.fromNodeId;
           if (forward) ids.push(far);
@@ -104,12 +116,14 @@ export function namedStreets(map: EngineMap): NamedStreet[] {
           road = next;
         }
       }
-      const points: Point[] = [];
+      const points: StreetPoint[] = [];
       for (const id of ids) {
         const node = nodes.get(id);
-        if (node !== undefined && Number.isFinite(node.x) && Number.isFinite(node.y)) points.push({ x: node.x, y: node.y });
+        if (node === undefined || !Number.isFinite(node.x) || !Number.isFinite(node.y)) continue;
+        const raised = typeof node.elevation === "number" && Number.isFinite(node.elevation) && node.elevation > 0;
+        points.push(raised ? { x: node.x, y: node.y, height: node.elevation as number } : { x: node.x, y: node.y });
       }
-      if (points.length >= 2) streets.push({ name, width, points });
+      if (points.length >= 2) streets.push({ name, width, points, roadIds });
     };
     // Start at the loose ends, so a street is walked from one end to the other.
     for (const road of roads) {
@@ -136,26 +150,28 @@ function along(line: readonly Point[], sums: readonly number[], at: number): Poi
 }
 
 /**
- * Where the street names go on the screen. `project` takes a map point to
- * the screen (or says why not); `measure` gives the width of a name in CSS
- * pixels. Pure: the same inputs give the same labels.
+ * Where the street names go on the screen. `project` takes a map point (and
+ * the height of the road there) to the screen, or says why not; `measure`
+ * gives the width of a name in CSS pixels; at most `most` names are placed.
+ * Pure: the same inputs give the same labels.
  */
 export function placeRoadLabels(
   streets: readonly NamedStreet[],
-  project: (point: Point) => Point | ViewError,
+  project: (point: Point, height: number) => Point | ViewError,
   viewport: { width: number; height: number },
   measure: (name: string) => number,
   fontPx: number = ROAD_LABEL_FONT_PX,
+  most: number = ROAD_LABEL_MAX,
 ): RoadLabel[] {
   const labels: RoadLabel[] = [];
   const discs: { x: number; y: number; r: number }[] = [];
   const radius = fontPx * 0.75;
   for (const street of streets) {
-    if (labels.length >= ROAD_LABEL_MAX) break;
+    if (labels.length >= most) break;
     // The stretches of the street that can be put on the screen.
     const runs: Point[][] = [[]];
     for (const point of street.points) {
-      const s = project(point);
+      const s = project(point, point.height ?? 0);
       if (isViewError(s) || !Number.isFinite(s.x) || !Number.isFinite(s.y)) {
         if ((runs[runs.length - 1] as Point[]).length > 0) runs.push([]);
         continue;
@@ -183,7 +199,7 @@ export function placeRoadLabels(
       }
       const placedAt: number[] = [];
       for (const at of spots) {
-        if (labels.length >= ROAD_LABEL_MAX) break;
+        if (labels.length >= most) break;
         if (placedAt.some((p) => Math.abs(p - at) < ROAD_LABEL_REPEAT_PX)) continue;
         const from = along(line, sums, at - width / 2);
         const to = along(line, sums, at + width / 2);
@@ -214,31 +230,71 @@ export function placeRoadLabels(
   return labels;
 }
 
+export interface RoadLabelOptions {
+  /** Only streets with a road in this set are looked at: the roads a view found to be in sight. */
+  roadIds?: ReadonlySet<string>;
+  /**
+   * The view follows a moving player and draws every frame anew: fewer names
+   * (`ROAD_LABEL_MAX_MOVING`) and a lighter edge, to keep the frame short.
+   */
+  moving?: boolean;
+}
+
+/** The width of each name in the label font, measured once per canvas and name. */
+const measured = new WeakMap<object, Map<string, number>>();
+
 /**
  * Writes the street names of the map: each in the place label text colour
  * over a soft edge in the place label background colour, so it reads on any
- * road. `project` defaults to the flat camera. Draws nothing, and measures
- * nothing, for a map with no named road.
+ * road. Draws nothing, and measures nothing, for a map with no named road.
  */
 export function drawRoadLabels(
   canvas: CanvasInterface,
   map: EngineMap,
   style: ResolvedStyle,
   camera: Camera,
-  project: (point: Point) => Point | ViewError,
+  project: (point: Point, height: number) => Point | ViewError,
+  options: RoadLabelOptions = {},
 ): Notice[] {
-  const streets = namedStreets(map);
+  const all = namedStreets(map);
+  if (all.length === 0) return [];
+  const inSight = options.roadIds;
+  const streets = inSight === undefined ? all : all.filter((s) => s.roadIds === undefined || s.roadIds.some((id) => inSight.has(id)));
   if (streets.length === 0) return [];
   const font = `${ROAD_LABEL_FONT_PX}px sans-serif`;
-  const widths = new Map<string, number>();
+  let widths = measured.get(canvas);
+  if (widths === undefined) {
+    widths = new Map<string, number>();
+    measured.set(canvas, widths);
+  }
+  const known = widths;
   const measure = (name: string): number => {
-    const known = widths.get(name);
-    if (known !== undefined) return known;
-    const width = canvas.measureText(name, font).width;
-    widths.set(name, width);
-    return width;
+    const width = known.get(name);
+    if (width !== undefined) return width;
+    const fresh = canvas.measureText(name, font).width;
+    known.set(name, fresh);
+    return fresh;
   };
-  const labels = placeRoadLabels(streets, project, { width: camera.viewportWidth, height: camera.viewportHeight }, measure);
+  const labels = placeRoadLabels(
+    streets,
+    project,
+    { width: camera.viewportWidth, height: camera.viewportHeight },
+    measure,
+    ROAD_LABEL_FONT_PX,
+    options.moving === true ? ROAD_LABEL_MAX_MOVING : ROAD_LABEL_MAX,
+  );
+  const edge: ReadonlyArray<readonly [number, number]> =
+    options.moving === true
+      ? [
+          [-1, -1],
+          [1, 1],
+        ]
+      : [
+          [-1, 0],
+          [1, 0],
+          [0, -1],
+          [0, 1],
+        ];
   if (labels.length === 0) return [];
   canvas.save();
   canvas.setLineDash([]);
@@ -248,14 +304,7 @@ export function drawRoadLabels(
     canvas.rotate(label.angle);
     canvas.setGlobalAlpha(ROAD_LABEL_ALPHA);
     canvas.setFillColor(style.placeLabelBackgroundColor);
-    for (const [dx, dy] of [
-      [-1, 0],
-      [1, 0],
-      [0, -1],
-      [0, 1],
-    ] as const) {
-      canvas.drawText(label.name, dx, dy, font, "center");
-    }
+    for (const [dx, dy] of edge) canvas.drawText(label.name, dx, dy, font, "center");
     canvas.setFillColor(style.placeLabelTextColor);
     canvas.drawText(label.name, 0, 0, font, "center");
     canvas.restore();

@@ -207,3 +207,53 @@ describe("drawing street names", () => {
     expect(rec.getCalls()).toEqual([]);
   });
 });
+
+describe("street names in a view that follows a moving player", () => {
+  function camera() {
+    const made = createCamera({ centerX: 150, centerY: 60, zoom: 2, rotationDegrees: 0, viewportWidth: 800, viewportHeight: 600 });
+    if (isViewError(made)) throw new Error(made.message);
+    return made;
+  }
+
+  it("draws a lighter edge: three texts a name instead of five", () => {
+    const rec = new RecordingCanvas();
+    const cam = camera();
+    drawRoadLabels(rec, loaded(), DEFAULT_STYLE, cam, (p) => worldToScreen(cam, p), { moving: true });
+    const names = rec.findCalls("drawText").map((c) => c.args[0]);
+    expect(names.filter((n) => n === "Mill Road")).toHaveLength(3);
+  });
+
+  it("looks only at the streets with a road in sight", () => {
+    const cam = camera();
+    const draw = (roadIds: string[]) => {
+      const rec = new RecordingCanvas();
+      drawRoadLabels(rec, loaded(), DEFAULT_STYLE, cam, (p) => worldToScreen(cam, p), { roadIds: new Set(roadIds) });
+      return [...new Set(rec.findCalls("drawText").map((c) => c.args[0]))];
+    };
+    expect(draw(["q1"])).toEqual(["Quay Lane"]);
+    expect(draw(["m3"])).toEqual(["Mill Road"]);
+    expect(draw(["plain"])).toEqual([]);
+  });
+
+  it("places no more names than it is told", () => {
+    const many: NamedStreet[] = Array.from({ length: 12 }, (_, i) => ({
+      name: `Street ${i}`,
+      width: 8,
+      points: [
+        { x: 50, y: 40 + i * 45 },
+        { x: 750, y: 40 + i * 45 },
+      ],
+    }));
+    expect(placeRoadLabels(many, flat, VIEW, wide, 11, 5)).toHaveLength(5);
+    expect(placeRoadLabels(many, flat, VIEW, wide).length).toBe(12);
+  });
+
+  it("gives the projection the height of the road at each point of a raised street", () => {
+    const raised = loaded(file().replace('{"id":"c","x":200,"y":0}', '{"id":"c","x":200,"y":0,"elevation":12}'));
+    const mill = namedStreets(raised).find((s) => s.name === "Mill Road")!;
+    expect(mill.points.map((p) => p.height ?? 0).sort((a, b) => a - b)).toEqual([0, 0, 0, 12]);
+    const heights: number[] = [];
+    placeRoadLabels([mill], (p, h) => (heights.push(h), p), VIEW, wide);
+    expect(heights).toContain(12);
+  });
+});

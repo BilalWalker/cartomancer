@@ -148,7 +148,9 @@ function aboveGroup(canvas: CanvasInterface, input: DrawMapLayersInput): Notice[
   canvas.restore();
   mark("placeLabels");
   if (input.roadLabels === true) {
-    notices.push(...drawRoadLabels(canvas, map, style, camera, (point) => worldToScreen(camera, point)));
+    notices.push(
+      ...drawRoadLabels(canvas, map, style, camera, (point) => worldToScreen(camera, point), { roadIds: visible.roadIds }),
+    );
   }
   notices.push(...drawPlaceLabels(canvas, style, places, camera, destinationPlaceId));
   return notices;
