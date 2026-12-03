@@ -6,7 +6,9 @@
 // The world layers draw under the camera transform. Place labels draw in
 // screen coordinates (CSS pixels), so they are drawn outside that transform.
 
-import type { EngineMap, Position, Route } from "../types.js";
+import type { EngineMap, Position, PropData, Route } from "../types.js";
+import { drawFlatBlockShadows } from "./block-drawing.js";
+import { blockHeightOf, RAISED_KINDS } from "./block-height.js";
 import { validateCamera, worldToScreen, type Camera } from "./camera.js";
 import type { CanvasInterface } from "./canvas-interface.js";
 import { createPictureResolver, type ImageLookup } from "./image-lookup.js";
@@ -67,6 +69,33 @@ export interface DrawMapLayersInput {
   onLayer?: (layer: LayerName) => void;
   /** Write the names of named streets along them. Off by default (a minimap is too small for them). */
   roadLabels?: boolean;
+  /**
+   * Draw the shadow each raised block (a building, house, tower or wall
+   * block) throws on the ground and the roads, and the blocks themselves
+   * after the roads so each stands on the shadows. Off by default.
+   */
+  blockShadows?: boolean;
+}
+
+/** The visible props in two lists: the raised blocks with a usable footprint and height, and the rest. */
+function splitRaised(props: readonly PropData[]): { raised: { prop: PropData; height: number }[]; rest: PropData[] } {
+  const raised: { prop: PropData; height: number }[] = [];
+  const rest: PropData[] = [];
+  for (const prop of props) {
+    const usable =
+      RAISED_KINDS.includes(prop.kind) &&
+      Number.isFinite(prop.x) &&
+      Number.isFinite(prop.y) &&
+      Number.isFinite(prop.width) &&
+      prop.width > 0 &&
+      Number.isFinite(prop.height) &&
+      prop.height > 0 &&
+      Number.isFinite(prop.rotationDegrees);
+    const height = usable ? blockHeightOf(prop, {}) : undefined;
+    if (typeof height === "number" && height > 0) raised.push({ prop, height });
+    else rest.push(prop);
+  }
+  return { raised, rest };
 }
 
 function applyCameraTransform(canvas: CanvasInterface, camera: Camera): void {
@@ -111,13 +140,28 @@ function belowGroup(canvas: CanvasInterface, input: DrawMapLayersInput, region: 
   mark("blockedAreas");
   notices.push(...drawBlockedAreas(canvas, style, areas, camera.zoom));
   mark("flatProps");
-  notices.push(...drawFlatProps(canvas, style, props, camera.zoom, resolve));
+  // With shadows the raised blocks wait until the roads are drawn: a shadow falls on a road, and a
+  // block stands on the shadows.
+  const split = input.blockShadows === true ? splitRaised(props) : undefined;
+  notices.push(...drawFlatProps(canvas, style, split === undefined ? props : split.rest, camera.zoom, resolve));
   mark("roadOutlines");
   notices.push(...drawRoadOutlines(canvas, map, visible.roadIds, camera, style));
   mark("roadFills");
   notices.push(...drawRoadFills(canvas, map, visible.roadIds, camera, style));
   mark("blockedRoadMarks");
   notices.push(...drawBlockedRoadMarks(canvas, map, visible.roadIds, camera, style));
+  if (split !== undefined && split.raised.length > 0) {
+    drawFlatBlockShadows(canvas, style, split.raised);
+    notices.push(
+      ...drawFlatProps(
+        canvas,
+        style,
+        split.raised.map((block) => block.prop),
+        camera.zoom,
+        resolve,
+      ),
+    );
+  }
   canvas.restore();
   return notices;
 }

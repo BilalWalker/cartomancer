@@ -174,6 +174,13 @@ export interface FullMapMountOptions extends BaseMountOptions {
    * point on a usable road instead of being refused. Default `false`.
    */
   selectAnywhere?: boolean;
+  /**
+   * In the flat map (not `tilted`), draw the shadow each raised block throws
+   * on the ground and the roads, longer for a taller block, so heights can
+   * be told apart from straight above. Default `false`. The tilted map takes
+   * its shadows from `blockDetail.shadow`.
+   */
+  flatShadows?: boolean;
   /** Draw the map tilted, north up, with raised blocks. Default `false`. */
   tilted?: boolean;
   /** Tilt angle in degrees, 20 to 70. Default 35. Read only when `tilted` is `true`. */
@@ -1018,6 +1025,7 @@ export function mountFullMap(
           engine,
           onSelect: options?.onSelect,
           selectAnywhere: options?.selectAnywhere === true,
+          flatShadows: options?.flatShadows === true,
           roadLabels: options?.roadLabels,
           width,
           height,

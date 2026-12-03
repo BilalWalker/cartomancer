@@ -111,6 +111,13 @@ export interface FullMapOptions {
    */
   selectAnywhere?: boolean;
   /**
+   * In the flat map (not `tilted`), draw the shadow each raised block throws
+   * on the ground and the roads, longer for a taller block, so heights can
+   * be told apart from straight above. Default `false`. The tilted map takes
+   * its shadows from `blockDetail.shadow`.
+   */
+  flatShadows?: boolean;
+  /**
    * Write the names of named streets along them. Default `true`. `false`
    * leaves them out, for a page that must keep every frame as short as it can.
    */
@@ -230,6 +237,7 @@ export class FullMap {
   private onSelect: ((selection: FullMapSelection) => void) | undefined;
   private selectAnywhere = false;
   private roadLabels = true;
+  private flatShadows = false;
   private camera: Camera;
   private zoomMin = ZOOM_RANGE_MIN;
   private zoomMax = DEFAULT_FULL_MAP_ZOOM_MAX;
@@ -319,6 +327,7 @@ export class FullMap {
     view.onSelect = options.onSelect;
     view.selectAnywhere = options.selectAnywhere === true;
     view.roadLabels = options.roadLabels !== false;
+    view.flatShadows = options.flatShadows === true;
     return view;
   }
 
@@ -988,6 +997,7 @@ export class FullMap {
         images: this.images,
         playerMarker: this.playerMarker,
         roadLabels: this.roadLabels,
+        blockShadows: this.flatShadows,
       },
       this.cache,
       {

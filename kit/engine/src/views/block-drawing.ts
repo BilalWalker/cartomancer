@@ -414,6 +414,42 @@ export function drawBlockShadows(
 }
 
 /**
+ * The shadows of raised blocks in a flat view, seen from straight above: for
+ * each block the shape its footprint sweeps when it moves
+ * `SHADOW_LENGTH_FRACTION` times the block height towards `SHADOW_DIRECTION`,
+ * in map coordinates (the caller has set the camera transform). All shadows
+ * are one path and one fill in `raisedBlockShadowColor`, so two shadows that
+ * overlap are not darker than one. A taller block throws a longer shadow,
+ * which is what tells the heights apart from above.
+ */
+export function drawFlatBlockShadows(
+  canvas: CanvasInterface,
+  style: ResolvedStyle,
+  blocks: readonly { prop: PropData; height: number }[],
+): void {
+  let begun = false;
+  for (const block of blocks) {
+    if (!(block.height > 0)) continue;
+    const corners = propFootprintCorners(block.prop);
+    const length = SHADOW_LENGTH_FRACTION * block.height;
+    const dx = SHADOW_DIRECTION.x * length;
+    const dy = SHADOW_DIRECTION.y * length;
+    const swept = convexHull([...corners, ...corners.map((c) => ({ x: c.x + dx, y: c.y + dy }))]);
+    if (swept.length < 3) continue;
+    if (!begun) {
+      canvas.setFillColor(style.raisedBlockShadowColor);
+      canvas.beginPath();
+      begun = true;
+    }
+    // Every outline runs the same way round (convexHull's), so the one fill is the union of them all.
+    canvas.moveTo(swept[0]!.x, swept[0]!.y);
+    for (let i = 1; i < swept.length; i++) canvas.lineTo(swept[i]!.x, swept[i]!.y);
+    canvas.closePath();
+  }
+  if (begun) canvas.fill();
+}
+
+/**
  * Draws the rows of marks on side face `i` (from corner `i` to corner `i+1`):
  * one row per whole floor, each row one filled path of small rectangles. The
  * rectangles are placed by interpolation between the four projected corners
