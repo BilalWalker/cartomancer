@@ -36,6 +36,8 @@ import { deleteItem, moveNode } from "./edit.js";
 import { addBlock, DEFAULT_BLOCK_KIND, deleteBlock, isBlockKind, isBlockProp, moveBlock } from "./props.js";
 import type { BlockKind, PropErrorCode } from "./props.js";
 import { distance, EPS, projectToSegment } from "./geometry.js";
+import { addDesignedBuilding, checkDesign } from "./designs.js";
+import type { BuildingDesign } from "./designs.js";
 import { addStyledBuilding, isFillStyle } from "./fill-buildings.js";
 import type { FillStyle } from "./fill-buildings.js";
 import { addLandmark, isLandmarkKind } from "./landmarks.js";
@@ -96,6 +98,8 @@ export interface ToolState {
   blockLandmark: LandmarkKind | null;
   /** The style of the building the Building tool puts down: the one chosen in the Buildings list. */
   buildingStyle: FillStyle;
+  /** A design the Building tool puts down instead of a building of `buildingStyle`; null: the style. */
+  buildingDesign: BuildingDesign | null;
 }
 
 export type ToolEvent =
@@ -117,6 +121,7 @@ export type Choice =
   | { blockLandmark: LandmarkKind | null }
   | { groundCarries: boolean }
   | { buildingStyle: FillStyle }
+  | { buildingDesign: BuildingDesign | null }
   | { gridStep: number | null }
   | { radiusWorld: number };
 
@@ -178,6 +183,7 @@ export function createToolState(doc: Document, options?: Partial<ToolOptions>): 
     blockLandmark: null,
     groundCarries: false,
     buildingStyle: "plain",
+    buildingDesign: null,
   };
 }
 
@@ -259,7 +265,10 @@ function addBlockAt(state: ToolState, snap: SnapResult): StepResult {
 
 function addBuildingAt(state: ToolState, snap: SnapResult): StepResult {
   const next = { ...state, cursor: snap.point, pointer: snap };
-  const result = addStyledBuilding(state.doc, state.buildingStyle, snap.point);
+  const result =
+    state.buildingDesign === null
+      ? addStyledBuilding(state.doc, state.buildingStyle, snap.point)
+      : addDesignedBuilding(state.doc, state.buildingDesign, snap.point);
   const prop = result.prop;
   if (!prop) return none(next);
   return {
@@ -418,6 +427,11 @@ function choose(state: ToolState, choice: Choice): StepResult {
     return none({ ...state, areaKind: choice.areaKind });
   }
   if ("groundCarries" in choice) return none({ ...state, groundCarries: choice.groundCarries === true });
+  if ("buildingDesign" in choice) {
+    if (choice.buildingDesign === null) return none({ ...state, buildingDesign: null });
+    const checked = checkDesign(choice.buildingDesign);
+    return checked === undefined ? none(state) : none({ ...state, buildingDesign: checked });
+  }
   if ("buildingStyle" in choice) {
     if (!isFillStyle(choice.buildingStyle)) return none(state);
     return none({ ...state, buildingStyle: choice.buildingStyle });

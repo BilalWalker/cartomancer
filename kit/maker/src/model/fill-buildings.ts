@@ -228,6 +228,32 @@ export function addStyledBuilding(doc: Document, style: FillStyle, at: Pt): { do
     x: Math.min(Math.max(at.x, 0), doc.size.width),
     y: Math.min(Math.max(at.y, 0), doc.size.height),
   };
+  const rotationDegrees = roadTurnAt(doc, p);
+  const prop: PropData = {
+    id,
+    kind: profile.houses === true ? "house" : "building",
+    x: p.x,
+    y: p.y,
+    width: pick(profile.lot, 0),
+    height: pick(profile.depth, 8),
+    rotationDegrees,
+    blockHeight: pick(profile.height, 16),
+  };
+  const colours = profile.colors;
+  if (colours !== undefined && colours.length > 0) {
+    const [roof, walls] = colours[hash % colours.length]!;
+    prop.color = roof;
+    prop.sideColor = walls;
+  }
+  return { doc: { ...doc, props: [...doc.props, prop], counters }, prop };
+}
+
+/**
+ * The turn in degrees of the nearest road within `FACE_ROAD_WITHIN` of a
+ * point, so that a building put down there lines up with it; 0 when no road
+ * is that near.
+ */
+export function roadTurnAt(doc: Document, p: Pt): number {
   const nodes = new Map(doc.nodes.map((n) => [n.id, n]));
   let nearest = FACE_ROAD_WITHIN;
   let rotationDegrees = 0;
@@ -246,21 +272,5 @@ export function addStyledBuilding(doc: Document, style: FillStyle, at: Pt): { do
       rotationDegrees = Math.round(((Math.atan2(dy, dx) * 180) / Math.PI) * 10) / 10;
     }
   }
-  const prop: PropData = {
-    id,
-    kind: profile.houses === true ? "house" : "building",
-    x: p.x,
-    y: p.y,
-    width: pick(profile.lot, 0),
-    height: pick(profile.depth, 8),
-    rotationDegrees,
-    blockHeight: pick(profile.height, 16),
-  };
-  const colours = profile.colors;
-  if (colours !== undefined && colours.length > 0) {
-    const [roof, walls] = colours[hash % colours.length]!;
-    prop.color = roof;
-    prop.sideColor = walls;
-  }
-  return { doc: { ...doc, props: [...doc.props, prop], counters }, prop };
+  return rotationDegrees;
 }
