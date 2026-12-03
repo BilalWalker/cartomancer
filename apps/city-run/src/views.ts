@@ -58,6 +58,9 @@ export const TILT_ANGLE_DEGREES = 50;
  * roof rim and ground shadows. The minimap stays flat (see the decision
  * in .work/minimap-decision.md), so it gets neither `tilted` nor detail.
  */
+/** Following the player from straight above, the map is this many times nearer than fitted to the whole city. */
+export const FLAT_FOLLOW_ZOOM = 3;
+
 export const BLOCK_DETAIL = { windows: true, roofRim: true, shadow: true, shading: true } as const;
 
 /**
@@ -151,6 +154,8 @@ export class Views {
   private fullMapCanvas: HTMLCanvasElement | undefined;
   /** What the open full map shows; set by followPlayer and showWholeCity. */
   private fullMapMode: "follow" | "whole" = "follow";
+  /** True: the full map is drawn from straight above, with the shadows of the buildings. */
+  private fullMapFlat = false;
   private staticDone = false;
 
   constructor(options: ViewsOptions) {
@@ -215,7 +220,9 @@ export class Views {
       onSelect,
       // A marker can be put anywhere: a spot off the roads goes to the nearest road.
       selectAnywhere: true,
-      tilted: true,
+      // From straight above the buildings are flat shapes, and their shadows tell their heights.
+      tilted: !this.fullMapFlat,
+      flatShadows: this.fullMapFlat,
       tiltAngleDegrees: TILT_ANGLE_DEGREES,
       blockDetail: { ...(this.options.blockDetail ?? BLOCK_DETAIL) },
       playerMarker: "vehicle",
@@ -250,14 +257,16 @@ export class Views {
     const position = engine.getPosition();
     if (map === undefined || position === undefined) return;
     const rect = canvas.getBoundingClientRect();
-    const factor = openingZoomFactor({
+    const factor = this.fullMapFlat
+      ? FLAT_FOLLOW_ZOOM
+      : openingZoomFactor({
       viewportWidth: rect.width,
       viewportHeight: rect.height,
       extent: extentOfMap(map),
       centre: { x: position.x, y: position.y },
       tiltAngleDegrees: TILT_ANGLE_DEGREES,
-      liftWorldUnits: tallestBlock(map),
-    });
+          liftWorldUnits: tallestBlock(map),
+        });
     // From the fit, so the factor applies to the zoom it was worked out for, however often this runs.
     const fitted = handle.fit();
     if (fitted !== undefined) {
@@ -286,6 +295,7 @@ export class Views {
    * kept inside the kit's 20 to 70 degrees. Does nothing while it is closed.
    */
   tiltFullMap(degrees: number): void {
+    if (this.fullMapFlat) return;
     const handle = this.fullMap;
     if (handle === undefined || typeof handle.getView !== "function" || typeof handle.setTiltAngle !== "function") return;
     const view = handle.getView();
@@ -294,6 +304,27 @@ export class Views {
     if (wanted === view.tiltAngleDegrees) return;
     const failed = handle.setTiltAngle(wanted);
     if (failed !== undefined) this.options.hud.showNotice(viewNotice(failed.message));
+  }
+
+  /**
+   * Changes the full map between tilted and from straight above, and
+   * returns true when it is now from above. An open map is mounted again
+   * the other way and keeps showing the whole city or following the player.
+   */
+  toggleFullMapFlat(): boolean {
+    this.fullMapFlat = !this.fullMapFlat;
+    const canvas = this.fullMapCanvas;
+    if (this.fullMap !== undefined && canvas !== undefined) {
+      const mode = this.fullMapMode;
+      this.closeFullMap();
+      if (this.openFullMap(canvas as HTMLCanvasElement) && mode === "whole") this.showWholeCity();
+    }
+    return this.fullMapFlat;
+  }
+
+  /** True while the full map is drawn from straight above. */
+  isFullMapFlat(): boolean {
+    return this.fullMapFlat;
   }
 
   /** The kit fits a tilted map again on every resize; in follow mode the opening zoom is put back. */

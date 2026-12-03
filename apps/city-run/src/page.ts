@@ -152,6 +152,10 @@ function wireGame(shared: Shared): Running {
       isOpen: () => mapOverlay.isOpen(),
       turn: (degrees) => views.turnFullMap(degrees),
       tilt: (degrees) => views.tiltFullMap(degrees),
+      flat: () => {
+        const flat = views.toggleFullMapFlat();
+        (doc.getElementById("map-flat") as { setAttribute?(name: string, value: string): void } | null)?.setAttribute?.("aria-pressed", String(flat));
+      },
     }),
   );
   unbinders.push(bindResize(shared, views));

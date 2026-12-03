@@ -1,5 +1,6 @@
 // Turning and tilting the full map: four buttons in the overlay, the keys
-// Q and E (turn) and Page Up and Page Down (tilt), and a drag with the
+// Q and E (turn) and Page Up and Page Down (tilt), a fifth button and the
+// key V for the map from straight above, and a drag with the
 // right mouse button on the map (sideways turns, up and down tilts).
 // It only asks; the views decide what a turn or a tilt does. No clock.
 
@@ -19,6 +20,8 @@ export interface MapCameraDeps {
   isOpen(): boolean;
   turn(degrees: number): void;
   tilt(degrees: number): void;
+  /** Changes between the tilted map and the map from straight above. Left out: there is no such choice. */
+  flat?(): void;
 }
 
 export const MAP_CAMERA_IDS = {
@@ -26,6 +29,7 @@ export const MAP_CAMERA_IDS = {
   turnRight: "map-turn-right",
   tiltMore: "map-tilt-more",
   tiltLess: "map-tilt-less",
+  flat: "map-flat",
 } as const;
 
 /** One press of a button or key turns the map this far, or tilts it this far. */
@@ -66,6 +70,7 @@ export function bindMapCamera(deps: MapCameraDeps): () => void {
     [MAP_CAMERA_IDS.turnRight, () => deps.turn(TURN_STEP_DEGREES)],
     [MAP_CAMERA_IDS.tiltMore, () => deps.tilt(TILT_STEP_DEGREES)],
     [MAP_CAMERA_IDS.tiltLess, () => deps.tilt(-TILT_STEP_DEGREES)],
+    [MAP_CAMERA_IDS.flat, () => deps.flat?.()],
   ];
   for (const [id, run] of presses) on(deps.find(id), "click", (() => act(run)) as (event: never) => void);
 
@@ -74,6 +79,7 @@ export function bindMapCamera(deps: MapCameraDeps): () => void {
     KeyE: () => deps.turn(TURN_STEP_DEGREES),
     PageUp: () => deps.tilt(TILT_STEP_DEGREES),
     PageDown: () => deps.tilt(-TILT_STEP_DEGREES),
+    KeyV: () => deps.flat?.(),
   };
   on(deps.win, "keydown", ((event: KeyLike) => {
     const run = keys[event.code];
