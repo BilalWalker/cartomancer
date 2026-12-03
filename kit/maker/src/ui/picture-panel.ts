@@ -106,7 +106,11 @@ export function mountPicturePanel(deps: PicturePanelDeps): PicturePanel {
     deps.message.hidden = false;
   }
 
+  /** Counts the files chosen: a file whose reading ends after a later one was chosen is dropped. */
+  let chosen = 0;
+
   async function read(file: PictureFileLike): Promise<void> {
+    const mine = ++chosen;
     if (!PICTURE_FILE_TYPES.includes(file.type)) {
       said = say.notAPicture;
       render();
@@ -116,10 +120,13 @@ export function mountPicturePanel(deps: PicturePanelDeps): PicturePanel {
     try {
       loaded = await deps.loadPicture(file);
     } catch {
+      if (mine !== chosen) return;
       said = say.notRead;
       render();
       return;
     }
+    // A large picture is read slowly: the file chosen last is the picture, not the one read last.
+    if (mine !== chosen) return;
     if (!(loaded.width > 0) || !(loaded.height > 0)) {
       said = say.notRead;
       render();
