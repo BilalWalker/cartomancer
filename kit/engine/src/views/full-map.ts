@@ -68,9 +68,6 @@ export const FIT_MARGIN_FRACTION = 0.05;
 /** The part of the map extent, per direction, that panning keeps in view. */
 export const PAN_KEEP_FRACTION = 0.2;
 
-/** Halvings used to find the last zoom step that keeps the pointer's ground point inside the pan limit. */
-const ZOOM_SEARCH_STEPS = 40;
-
 /** Smallest extent, in world units, used for fitting and for the pan limit. */
 export const MIN_EXTENT_UNITS = 1;
 
@@ -583,27 +580,6 @@ export class FullMap {
       const zoomed = this.tiltedAnchor({ ...this.camera, zoom: limited }, anchor, anchor, this.camera);
       if (isViewError(zoomed)) return zoomed;
       next = zoomed;
-      // The pan limit keeps part of the map in view. With the pointer on open
-      // ground beyond the map, zooming in about it would push the map out, and
-      // the limit would then slide the ground under the pointer. The zoom stops
-      // instead at the last step that needs no slide, so the point stays put.
-      if (!this.following && !this.withinPanLimit(zoomed) && this.withinPanLimit(this.camera)) {
-        let fits = this.camera.zoom;
-        let over = limited;
-        let best: Camera = this.camera;
-        for (let i = 0; i < ZOOM_SEARCH_STEPS; i++) {
-          const middle = (fits + over) / 2;
-          const tried = this.tiltedAnchor({ ...this.camera, zoom: middle }, anchor, anchor, this.camera);
-          if (!isViewError(tried) && this.withinPanLimit(tried)) {
-            fits = middle;
-            best = tried;
-          } else {
-            over = middle;
-          }
-        }
-        next = best;
-        notices.push(notice("The map would leave the view, so it is not zoomed further at this spot."));
-      }
       if (limited !== wanted) {
         notices.push(
           notice(
@@ -898,12 +874,6 @@ export class FullMap {
     const raw = this.rawFitZoom();
     this.zoomMax = DEFAULT_FULL_MAP_ZOOM_MAX;
     this.zoomMin = raw === undefined ? ZOOM_RANGE_MIN : clamp(Math.min(raw, this.zoomMax), ZOOM_RANGE_MIN, ZOOM_RANGE_MAX);
-  }
-
-  /** True when the pan limit would leave the camera where it is. */
-  private withinPanLimit(camera: Camera): boolean {
-    const kept = this.clampPan(camera);
-    return kept.centerX === camera.centerX && kept.centerY === camera.centerY;
   }
 
   /** Moves the centre so that 20% of the extent width and height stay in the viewport. */

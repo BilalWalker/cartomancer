@@ -91,32 +91,6 @@ describe("Property 12: north stays up and the camera anchor is preserved under t
     );
   });
 
-  it("stops the zoom, with a notice, where the pan limit would slide the ground under the pointer", () => {
-    // Found by the property above: a low tilt, a tall narrow view, the pointer
-    // on open ground below the map. Zooming in there pushes the map out of view.
-    const view = make(20, 240, 556);
-    const before = view.getCamera();
-    const anchor = screenPoint(0, 1, 240, 556);
-    const ground = unprojectTilted(anchor, 20, before);
-    if (isViewError(ground)) throw new Error(ground.message);
-    const result = view.zoomAt(anchor, 1.6);
-    if (isViewError(result)) throw new Error(result.message);
-    const after = view.getCamera();
-    expect(after.zoom).toBeGreaterThan(before.zoom);
-    expect(after.zoom).toBeLessThan(before.zoom * 1.6);
-    expect(result.notices.map((n) => n.message)).toEqual(["The map would leave the view, so it is not zoomed further at this spot."]);
-    const s = projectTilted(ground, 0, 20, after);
-    if (isViewError(s)) throw new Error(s.message);
-    expect(Math.abs(s.x - anchor.x)).toBeLessThan(TOLERANCE_PX);
-    expect(Math.abs(s.y - anchor.y)).toBeLessThan(TOLERANCE_PX);
-    // In the middle of the map the same zoom goes all the way, without a notice.
-    const free = make(20, 240, 556);
-    const whole = free.zoomAt(screenPoint(0.5, 0.1, 240, 556), 1.6);
-    if (isViewError(whole)) throw new Error(whole.message);
-    expect(whole.notices).toEqual([]);
-    expect(free.getCamera().zoom).toBeCloseTo(before.zoom * 1.6, 9);
-  });
-
   it("refuses a pointer above the horizon and leaves the camera unchanged", () => {
     fc.assert(
       fc.property(tiltArb, sizeArb, fc.double({ min: -2000, max: -1000, noNaN: true }), (tilt, size, y) => {
