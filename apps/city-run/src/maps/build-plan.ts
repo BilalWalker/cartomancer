@@ -52,6 +52,38 @@ export interface BuiltMap {
 export const FARMYARD_SIZE: readonly [number, number] = [44, 30];
 export const FARMYARD_GAP = 6;
 
+/** A building at least this high, with a shorter side of at least `TOWER_MIN_SIDE`, may become a shaped tower. */
+export const TOWER_MIN_HEIGHT = 26;
+export const TOWER_MIN_SIDE = 14;
+
+/**
+ * Gives some tall buildings a shape, chosen by a hash of the id so the map is
+ * the same every build: about a third step back twice as they rise, a sixth
+ * end in a spire, a fifth are a slim tower on a wide low podium; the rest
+ * stay one block. The total height stays near the building's own.
+ */
+export function shapeTowers(buildings: PropData[]): void {
+  for (const b of buildings) {
+    const h = b.blockHeight ?? 0;
+    const side = Math.min(b.width, b.height);
+    if (h < TOWER_MIN_HEIGHT || side < TOWER_MIN_SIDE) continue;
+    let hash = 2166136261;
+    for (let k = 0; k < b.id.length; k++) hash = Math.imul(hash ^ b.id.charCodeAt(k), 16777619) >>> 0;
+    const pick = (hash % 100) / 100;
+    const r = (v: number): number => Math.round(v * 10) / 10;
+    if (pick < 0.35) {
+      b.blockHeight = r(h * 0.5);
+      b.shape = { tiers: [{ inset: r(side * 0.12), height: r(h * 0.3) }, { inset: r(side * 0.1), height: r(h * 0.25) }] };
+    } else if (pick < 0.5) {
+      b.blockHeight = r(h * 0.72);
+      b.shape = { tiers: [{ inset: r(side * 0.24), height: r(h * 0.22) }], roof: "spire", spireHeight: r(h * 0.7) };
+    } else if (pick < 0.7) {
+      b.blockHeight = r(Math.max(6, h * 0.22));
+      b.shape = { tiers: [{ inset: r(side * 0.24), height: r(h * 0.9) }] };
+    }
+  }
+}
+
 /** A bridge's piers and towers stand this far outside the road's edge; a bridge this long gets two pairs of tall towers. */
 const BRIDGE_PIER_OUT = 4;
 const BRIDGE_TOWER_OUT = 7.5;
@@ -207,6 +239,7 @@ export function buildPlan(plan: MapPlan): BuiltMap {
     plan.fill === "blocks"
       ? { parts: buildBlockLots({ ...site, nodes: net.nodes, roads: net.roads }).parts, lots: [] as Lot[] }
       : buildFrontageLots({ ...site, chains: net.chains });
+  if (plan.towers === true) shapeTowers(buildings);
 
   // Trees: scattered in the woods and parks, clear of every road.
   const rng = createRng(plan.seed + 7);

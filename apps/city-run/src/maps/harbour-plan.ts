@@ -154,6 +154,7 @@ export const harbourPlan: MapPlan = {
   seed: 11,
   palette: harbourPalette,
   beach: 14,
+  towers: true,
   blockDetail: { windows: false, roofRim: false, shadow: true, outline: false, roadShapes: true, shading: true, roofs: true, facades: true, trees: true, hills: true },
   beaches: [
     { id: "bay-beach", x: 1290, y: 1165, r: 85 },

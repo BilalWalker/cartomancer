@@ -78,6 +78,7 @@ export const twinPlan: MapPlan = {
   },
   beach: 14,
   builtLands: 3,
+  towers: true,
   blockDetail: { windows: false, roofRim: false, shadow: true, outline: false, roadShapes: true, shading: true, roofs: true, facades: true, trees: true, hills: true },
   lands: [
     // The west shore: the old city.

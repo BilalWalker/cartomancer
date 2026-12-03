@@ -98,6 +98,12 @@ export interface MapPlan {
    */
   openTrees?: { spacing: number; gaps: number; lone: number };
   /**
+   * Shaped towers: true turns some tall buildings (see `TOWER_MIN_HEIGHT`)
+   * into stepped towers, towers with a spire, or a tower on a podium. Absent:
+   * every building stays one block.
+   */
+  towers?: boolean;
+  /**
    * What grows in the fields: field i takes crop i modulo the list. Each names
    * the palette's ground colour of the field and, optionally, the one of rows
    * that run along the field's longer side. Absent: the fields alternate the
