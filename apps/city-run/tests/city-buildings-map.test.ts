@@ -11,7 +11,8 @@ import { cityMapText } from "../src/city-map-text.js";
 import { buildMap } from "../src/map-builder.js";
 import { palette } from "../src/palette.js";
 
-const PROP_FIELDS = new Set(["id", "kind", "x", "y", "width", "height", "rotationDegrees", "blockHeight"]);
+// The prop fields of the map file format, with the two colour fields a building may carry.
+const PROP_FIELDS = new Set(["id", "kind", "x", "y", "width", "height", "rotationDegrees", "blockHeight", "color", "sideColor"]);
 
 const writtenText = readFileSync(
   fileURLToPath(new URL("../maps/city.map.json", import.meta.url)),

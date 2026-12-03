@@ -9966,7 +9966,9 @@
       "width": 48,
       "height": 20,
       "rotationDegrees": 5.2,
-      "blockHeight": 9.3
+      "blockHeight": 9.3,
+      "color": "#e3b98f",
+      "sideColor": "#b98a63"
     },
     {
       "id": "building-0-0-1",
@@ -9976,7 +9978,9 @@
       "width": 15,
       "height": 28,
       "rotationDegrees": 5.2,
-      "blockHeight": 18.7
+      "blockHeight": 18.7,
+      "color": "#e3b98f",
+      "sideColor": "#b98a63"
     },
     {
       "id": "building-0-0-2",
@@ -9986,7 +9990,9 @@
       "width": 15,
       "height": 28,
       "rotationDegrees": 5.2,
-      "blockHeight": 19
+      "blockHeight": 19,
+      "color": "#e3b98f",
+      "sideColor": "#b98a63"
     },
     {
       "id": "building-1-0-0",
@@ -9996,7 +10002,9 @@
       "width": 24,
       "height": 20,
       "rotationDegrees": 89,
-      "blockHeight": 9.2
+      "blockHeight": 9.2,
+      "color": "#f1ddb8",
+      "sideColor": "#cbb387"
     },
     {
       "id": "building-2-0-0",
@@ -10006,7 +10014,9 @@
       "width": 48,
       "height": 21,
       "rotationDegrees": -9.1,
-      "blockHeight": 6.6
+      "blockHeight": 6.6,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-2-0-1",
@@ -10016,7 +10026,9 @@
       "width": 15,
       "height": 27,
       "rotationDegrees": -9.1,
-      "blockHeight": 25
+      "blockHeight": 25,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-2-0-2",
@@ -10026,7 +10038,9 @@
       "width": 15,
       "height": 27,
       "rotationDegrees": -9.1,
-      "blockHeight": 24.1
+      "blockHeight": 24.1,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-3-0-0",
@@ -10036,7 +10050,9 @@
       "width": 40,
       "height": 34,
       "rotationDegrees": 78.7,
-      "blockHeight": 15.7
+      "blockHeight": 15.7,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-4-0-0",
@@ -10046,7 +10062,9 @@
       "width": 48,
       "height": 22,
       "rotationDegrees": -7,
-      "blockHeight": 7
+      "blockHeight": 7,
+      "color": "#b4c9dc",
+      "sideColor": "#8aa5bf"
     },
     {
       "id": "building-4-0-1",
@@ -10056,7 +10074,9 @@
       "width": 15,
       "height": 26,
       "rotationDegrees": -7,
-      "blockHeight": 15.9
+      "blockHeight": 15.9,
+      "color": "#b4c9dc",
+      "sideColor": "#8aa5bf"
     },
     {
       "id": "building-4-0-2",
@@ -10066,7 +10086,9 @@
       "width": 15,
       "height": 26,
       "rotationDegrees": -7,
-      "blockHeight": 15.4
+      "blockHeight": 15.4,
+      "color": "#b4c9dc",
+      "sideColor": "#8aa5bf"
     },
     {
       "id": "building-5-0-0",
@@ -10076,7 +10098,9 @@
       "width": 48,
       "height": 19,
       "rotationDegrees": 92.2,
-      "blockHeight": 8.6
+      "blockHeight": 8.6,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-5-0-1",
@@ -10086,7 +10110,9 @@
       "width": 17,
       "height": 29,
       "rotationDegrees": 92.2,
-      "blockHeight": 20.7
+      "blockHeight": 20.7,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-5-0-2",
@@ -10096,7 +10122,9 @@
       "width": 17,
       "height": 29,
       "rotationDegrees": 92.2,
-      "blockHeight": 19.5
+      "blockHeight": 19.5,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-6-0-0",
@@ -10106,7 +10134,9 @@
       "width": 24,
       "height": 20,
       "rotationDegrees": 12.3,
-      "blockHeight": 7.3
+      "blockHeight": 7.3,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-7-0-0",
@@ -10116,7 +10146,9 @@
       "width": 48,
       "height": 25,
       "rotationDegrees": 104.3,
-      "blockHeight": 6.7
+      "blockHeight": 6.7,
+      "color": "#eda57b",
+      "sideColor": "#c77c54"
     },
     {
       "id": "building-7-0-1",
@@ -10126,7 +10158,9 @@
       "width": 17,
       "height": 23,
       "rotationDegrees": 104.3,
-      "blockHeight": 22.7
+      "blockHeight": 22.7,
+      "color": "#eda57b",
+      "sideColor": "#c77c54"
     },
     {
       "id": "building-8-0-0",
@@ -10136,7 +10170,9 @@
       "width": 16,
       "height": 46,
       "rotationDegrees": 6.2,
-      "blockHeight": 5.7
+      "blockHeight": 5.7,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-8-0-1",
@@ -10146,7 +10182,9 @@
       "width": 16,
       "height": 38,
       "rotationDegrees": 6.2,
-      "blockHeight": 12.7
+      "blockHeight": 12.7,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-8-0-2",
@@ -10156,7 +10194,9 @@
       "width": 16,
       "height": 30,
       "rotationDegrees": 6.2,
-      "blockHeight": 17.9
+      "blockHeight": 17.9,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-9-0-0",
@@ -10166,7 +10206,9 @@
       "width": 12,
       "height": 46,
       "rotationDegrees": 86.4,
-      "blockHeight": 5.4
+      "blockHeight": 5.4,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-9-0-1",
@@ -10176,7 +10218,9 @@
       "width": 12,
       "height": 40,
       "rotationDegrees": 86.4,
-      "blockHeight": 11.6
+      "blockHeight": 11.6,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-9-0-2",
@@ -10186,7 +10230,9 @@
       "width": 12,
       "height": 34,
       "rotationDegrees": 86.4,
-      "blockHeight": 18.4
+      "blockHeight": 18.4,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-9-0-3",
@@ -10196,7 +10242,9 @@
       "width": 12,
       "height": 28,
       "rotationDegrees": 86.4,
-      "blockHeight": 25
+      "blockHeight": 25,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-0-1-0",
@@ -10206,7 +10254,9 @@
       "width": 48,
       "height": 20,
       "rotationDegrees": 91.3,
-      "blockHeight": 7
+      "blockHeight": 7,
+      "color": "#c3d4ab",
+      "sideColor": "#99ad7f"
     },
     {
       "id": "building-0-1-1",
@@ -10216,7 +10266,9 @@
       "width": 21,
       "height": 18,
       "rotationDegrees": 91.3,
-      "blockHeight": 23.2
+      "blockHeight": 23.2,
+      "color": "#c3d4ab",
+      "sideColor": "#99ad7f"
     },
     {
       "id": "building-1-1-0",
@@ -10226,7 +10278,9 @@
       "width": 48,
       "height": 20,
       "rotationDegrees": -1.2,
-      "blockHeight": 10.8
+      "blockHeight": 10.8,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-1-1-1",
@@ -10236,7 +10290,9 @@
       "width": 17,
       "height": 28,
       "rotationDegrees": -1.2,
-      "blockHeight": 26.9
+      "blockHeight": 26.9,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-1-1-2",
@@ -10246,7 +10302,9 @@
       "width": 17,
       "height": 28,
       "rotationDegrees": -1.2,
-      "blockHeight": 30.3
+      "blockHeight": 30.3,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-2-1-0",
@@ -10256,7 +10314,9 @@
       "width": 48,
       "height": 23,
       "rotationDegrees": 85.6,
-      "blockHeight": 6.6
+      "blockHeight": 6.6,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-2-1-1",
@@ -10266,7 +10326,9 @@
       "width": 17,
       "height": 21,
       "rotationDegrees": 85.6,
-      "blockHeight": 25.9
+      "blockHeight": 25.9,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-3-1-0",
@@ -10276,7 +10338,9 @@
       "width": 48,
       "height": 16,
       "rotationDegrees": -7.2,
-      "blockHeight": 8.4
+      "blockHeight": 8.4,
+      "color": "#eda57b",
+      "sideColor": "#c77c54"
     },
     {
       "id": "building-3-1-1",
@@ -10286,7 +10350,9 @@
       "width": 17,
       "height": 32,
       "rotationDegrees": -7.2,
-      "blockHeight": 18.8
+      "blockHeight": 18.8,
+      "color": "#eda57b",
+      "sideColor": "#c77c54"
     },
     {
       "id": "building-3-1-2",
@@ -10296,7 +10362,9 @@
       "width": 17,
       "height": 32,
       "rotationDegrees": -7.2,
-      "blockHeight": 26.9
+      "blockHeight": 26.9,
+      "color": "#eda57b",
+      "sideColor": "#c77c54"
     },
     {
       "id": "building-4-1-0",
@@ -10306,7 +10374,9 @@
       "width": 24,
       "height": 20,
       "rotationDegrees": 82.5,
-      "blockHeight": 9.6
+      "blockHeight": 9.6,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-5-1-0",
@@ -10316,7 +10386,9 @@
       "width": 48,
       "height": 25,
       "rotationDegrees": -1.6,
-      "blockHeight": 9.5
+      "blockHeight": 9.5,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-5-1-1",
@@ -10326,7 +10398,9 @@
       "width": 17,
       "height": 17,
       "rotationDegrees": -1.6,
-      "blockHeight": 36.9
+      "blockHeight": 36.9,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-6-1-0",
@@ -10336,7 +10410,9 @@
       "width": 48,
       "height": 20,
       "rotationDegrees": 97.8,
-      "blockHeight": 9.8
+      "blockHeight": 9.8,
+      "color": "#b4c9dc",
+      "sideColor": "#8aa5bf"
     },
     {
       "id": "building-6-1-1",
@@ -10346,7 +10422,9 @@
       "width": 16,
       "height": 22,
       "rotationDegrees": 97.8,
-      "blockHeight": 37.4
+      "blockHeight": 37.4,
+      "color": "#b4c9dc",
+      "sideColor": "#8aa5bf"
     },
     {
       "id": "building-7-1-0",
@@ -10356,7 +10434,9 @@
       "width": 40,
       "height": 34,
       "rotationDegrees": 12.6,
-      "blockHeight": 21.4
+      "blockHeight": 21.4,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-8-1-0",
@@ -10366,7 +10446,9 @@
       "width": 40,
       "height": 34,
       "rotationDegrees": 99.1,
-      "blockHeight": 17.2
+      "blockHeight": 17.2,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-9-1-0",
@@ -10376,7 +10458,9 @@
       "width": 48,
       "height": 26,
       "rotationDegrees": 0.3,
-      "blockHeight": 6.3
+      "blockHeight": 6.3,
+      "color": "#eda57b",
+      "sideColor": "#c77c54"
     },
     {
       "id": "building-9-1-1",
@@ -10386,7 +10470,9 @@
       "width": 18,
       "height": 22,
       "rotationDegrees": 0.3,
-      "blockHeight": 15
+      "blockHeight": 15,
+      "color": "#eda57b",
+      "sideColor": "#c77c54"
     },
     {
       "id": "building-0-2-0",
@@ -10396,7 +10482,9 @@
       "width": 48,
       "height": 25,
       "rotationDegrees": -3,
-      "blockHeight": 8.8
+      "blockHeight": 8.8,
+      "color": "#e89b78",
+      "sideColor": "#c06f4e"
     },
     {
       "id": "building-0-2-1",
@@ -10406,7 +10494,9 @@
       "width": 17,
       "height": 19,
       "rotationDegrees": -3,
-      "blockHeight": 35.6
+      "blockHeight": 35.6,
+      "color": "#e89b78",
+      "sideColor": "#c06f4e"
     },
     {
       "id": "building-1-2-0",
@@ -10416,7 +10506,9 @@
       "width": 48,
       "height": 25,
       "rotationDegrees": 85.4,
-      "blockHeight": 11.4
+      "blockHeight": 11.4,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-1-2-1",
@@ -10426,7 +10518,9 @@
       "width": 19,
       "height": 23,
       "rotationDegrees": 85.4,
-      "blockHeight": 26.1
+      "blockHeight": 26.1,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-2-2-0",
@@ -10436,7 +10530,9 @@
       "width": 12,
       "height": 46,
       "rotationDegrees": -4.4,
-      "blockHeight": 8.6
+      "blockHeight": 8.6,
+      "color": "#b4c9dc",
+      "sideColor": "#8aa5bf"
     },
     {
       "id": "building-2-2-1",
@@ -10446,7 +10542,9 @@
       "width": 12,
       "height": 40,
       "rotationDegrees": -4.4,
-      "blockHeight": 14.9
+      "blockHeight": 14.9,
+      "color": "#b4c9dc",
+      "sideColor": "#8aa5bf"
     },
     {
       "id": "building-2-2-2",
@@ -10456,7 +10554,9 @@
       "width": 12,
       "height": 34,
       "rotationDegrees": -4.4,
-      "blockHeight": 20.5
+      "blockHeight": 20.5,
+      "color": "#b4c9dc",
+      "sideColor": "#8aa5bf"
     },
     {
       "id": "building-2-2-3",
@@ -10466,7 +10566,9 @@
       "width": 12,
       "height": 28,
       "rotationDegrees": -4.4,
-      "blockHeight": 27.1
+      "blockHeight": 27.1,
+      "color": "#b4c9dc",
+      "sideColor": "#8aa5bf"
     },
     {
       "id": "building-3-2-0",
@@ -10476,7 +10578,9 @@
       "width": 40,
       "height": 34,
       "rotationDegrees": 86.1,
-      "blockHeight": 14.3
+      "blockHeight": 14.3,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-4-2-0",
@@ -10486,7 +10590,9 @@
       "width": 48,
       "height": 20,
       "rotationDegrees": -3.7,
-      "blockHeight": 9.5
+      "blockHeight": 9.5,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-4-2-1",
@@ -10496,7 +10602,9 @@
       "width": 14,
       "height": 28,
       "rotationDegrees": -3.7,
-      "blockHeight": 22.2
+      "blockHeight": 22.2,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-4-2-2",
@@ -10506,7 +10614,9 @@
       "width": 14,
       "height": 28,
       "rotationDegrees": -3.7,
-      "blockHeight": 19.6
+      "blockHeight": 19.6,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-5-2-0",
@@ -10516,7 +10626,9 @@
       "width": 48,
       "height": 25,
       "rotationDegrees": 88.7,
-      "blockHeight": 13.8
+      "blockHeight": 13.8,
+      "color": "#eda57b",
+      "sideColor": "#c77c54"
     },
     {
       "id": "building-5-2-1",
@@ -10526,7 +10638,9 @@
       "width": 19,
       "height": 23,
       "rotationDegrees": 88.7,
-      "blockHeight": 30.4
+      "blockHeight": 30.4,
+      "color": "#eda57b",
+      "sideColor": "#c77c54"
     },
     {
       "id": "building-6-2-0",
@@ -10536,7 +10650,9 @@
       "width": 48,
       "height": 23,
       "rotationDegrees": 3.4,
-      "blockHeight": 6.5
+      "blockHeight": 6.5,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-6-2-1",
@@ -10546,7 +10662,9 @@
       "width": 21,
       "height": 24,
       "rotationDegrees": 3.4,
-      "blockHeight": 33.3
+      "blockHeight": 33.3,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-7-2-0",
@@ -10556,7 +10674,9 @@
       "width": 16,
       "height": 46,
       "rotationDegrees": 97.8,
-      "blockHeight": 8.4
+      "blockHeight": 8.4,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-7-2-1",
@@ -10566,7 +10686,9 @@
       "width": 16,
       "height": 38,
       "rotationDegrees": 97.8,
-      "blockHeight": 15.9
+      "blockHeight": 15.9,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-7-2-2",
@@ -10576,7 +10698,9 @@
       "width": 16,
       "height": 30,
       "rotationDegrees": 97.8,
-      "blockHeight": 22.1
+      "blockHeight": 22.1,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-8-2-0",
@@ -10586,7 +10710,9 @@
       "width": 48,
       "height": 24,
       "rotationDegrees": 8.8,
-      "blockHeight": 8.7
+      "blockHeight": 8.7,
+      "color": "#b4c9dc",
+      "sideColor": "#8aa5bf"
     },
     {
       "id": "building-8-2-1",
@@ -10596,7 +10722,9 @@
       "width": 19,
       "height": 21,
       "rotationDegrees": 8.8,
-      "blockHeight": 33.6
+      "blockHeight": 33.6,
+      "color": "#b4c9dc",
+      "sideColor": "#8aa5bf"
     },
     {
       "id": "building-9-2-0",
@@ -10606,7 +10734,9 @@
       "width": 16,
       "height": 46,
       "rotationDegrees": 94.2,
-      "blockHeight": 6.4
+      "blockHeight": 6.4,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-9-2-1",
@@ -10616,7 +10746,9 @@
       "width": 16,
       "height": 38,
       "rotationDegrees": 94.2,
-      "blockHeight": 13.9
+      "blockHeight": 13.9,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-9-2-2",
@@ -10626,7 +10758,9 @@
       "width": 16,
       "height": 30,
       "rotationDegrees": 94.2,
-      "blockHeight": 20.6
+      "blockHeight": 20.6,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-10-2-0",
@@ -10636,7 +10770,9 @@
       "width": 40,
       "height": 34,
       "rotationDegrees": -6.1,
-      "blockHeight": 16.4
+      "blockHeight": 16.4,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-11-2-0",
@@ -10646,7 +10782,9 @@
       "width": 48,
       "height": 18,
       "rotationDegrees": 77.1,
-      "blockHeight": 10
+      "blockHeight": 10,
+      "color": "#f1ddb8",
+      "sideColor": "#cbb387"
     },
     {
       "id": "building-11-2-1",
@@ -10656,7 +10794,9 @@
       "width": 16,
       "height": 30,
       "rotationDegrees": 77.1,
-      "blockHeight": 24.3
+      "blockHeight": 24.3,
+      "color": "#f1ddb8",
+      "sideColor": "#cbb387"
     },
     {
       "id": "building-11-2-2",
@@ -10666,7 +10806,9 @@
       "width": 16,
       "height": 30,
       "rotationDegrees": 77.1,
-      "blockHeight": 22.4
+      "blockHeight": 22.4,
+      "color": "#f1ddb8",
+      "sideColor": "#cbb387"
     },
     {
       "id": "building-0-3-0",
@@ -10676,7 +10818,9 @@
       "width": 40,
       "height": 34,
       "rotationDegrees": 87,
-      "blockHeight": 12.6
+      "blockHeight": 12.6,
+      "color": "#ecc98a",
+      "sideColor": "#c7a062"
     },
     {
       "id": "building-2-3-0",
@@ -10686,7 +10830,9 @@
       "width": 48,
       "height": 26,
       "rotationDegrees": 81.7,
-      "blockHeight": 8.3
+      "blockHeight": 8.3,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-2-3-1",
@@ -10696,7 +10842,9 @@
       "width": 20,
       "height": 21,
       "rotationDegrees": 81.7,
-      "blockHeight": 31.3
+      "blockHeight": 31.3,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-3-3-0",
@@ -10706,7 +10854,9 @@
       "width": 12,
       "height": 46,
       "rotationDegrees": -4.4,
-      "blockHeight": 8.6
+      "blockHeight": 8.6,
+      "color": "#b4c9dc",
+      "sideColor": "#8aa5bf"
     },
     {
       "id": "building-3-3-1",
@@ -10716,7 +10866,9 @@
       "width": 12,
       "height": 40,
       "rotationDegrees": -4.4,
-      "blockHeight": 16.5
+      "blockHeight": 16.5,
+      "color": "#b4c9dc",
+      "sideColor": "#8aa5bf"
     },
     {
       "id": "building-3-3-2",
@@ -10726,7 +10878,9 @@
       "width": 12,
       "height": 34,
       "rotationDegrees": -4.4,
-      "blockHeight": 24.1
+      "blockHeight": 24.1,
+      "color": "#b4c9dc",
+      "sideColor": "#8aa5bf"
     },
     {
       "id": "building-3-3-3",
@@ -10736,7 +10890,9 @@
       "width": 12,
       "height": 28,
       "rotationDegrees": -4.4,
-      "blockHeight": 31.5
+      "blockHeight": 31.5,
+      "color": "#b4c9dc",
+      "sideColor": "#8aa5bf"
     },
     {
       "id": "building-4-3-0",
@@ -10746,7 +10902,9 @@
       "width": 48,
       "height": 27,
       "rotationDegrees": 90.6,
-      "blockHeight": 11
+      "blockHeight": 11,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-4-3-1",
@@ -10756,7 +10914,9 @@
       "width": 22,
       "height": 21,
       "rotationDegrees": 90.6,
-      "blockHeight": 19.1
+      "blockHeight": 19.1,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-5-3-0",
@@ -10766,7 +10926,9 @@
       "width": 48,
       "height": 22,
       "rotationDegrees": 2.8,
-      "blockHeight": 9.1
+      "blockHeight": 9.1,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-5-3-1",
@@ -10776,7 +10938,9 @@
       "width": 16,
       "height": 26,
       "rotationDegrees": 2.8,
-      "blockHeight": 25.9
+      "blockHeight": 25.9,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-6-3-0",
@@ -10786,7 +10950,9 @@
       "width": 24,
       "height": 20,
       "rotationDegrees": 93.4,
-      "blockHeight": 9.2
+      "blockHeight": 9.2,
+      "color": "#eda57b",
+      "sideColor": "#c77c54"
     },
     {
       "id": "building-7-3-0",
@@ -10796,7 +10962,9 @@
       "width": 40,
       "height": 34,
       "rotationDegrees": 4.3,
-      "blockHeight": 16.3
+      "blockHeight": 16.3,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-8-3-0",
@@ -10806,7 +10974,9 @@
       "width": 48,
       "height": 22,
       "rotationDegrees": 95.7,
-      "blockHeight": 8.8
+      "blockHeight": 8.8,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-8-3-1",
@@ -10816,7 +10986,9 @@
       "width": 16,
       "height": 26,
       "rotationDegrees": 95.7,
-      "blockHeight": 25.7
+      "blockHeight": 25.7,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-9-3-0",
@@ -10826,7 +10998,9 @@
       "width": 16,
       "height": 46,
       "rotationDegrees": 3.8,
-      "blockHeight": 5.2
+      "blockHeight": 5.2,
+      "color": "#b4c9dc",
+      "sideColor": "#8aa5bf"
     },
     {
       "id": "building-9-3-1",
@@ -10836,7 +11010,9 @@
       "width": 16,
       "height": 38,
       "rotationDegrees": 3.8,
-      "blockHeight": 11.4
+      "blockHeight": 11.4,
+      "color": "#b4c9dc",
+      "sideColor": "#8aa5bf"
     },
     {
       "id": "building-9-3-2",
@@ -10846,7 +11022,9 @@
       "width": 16,
       "height": 30,
       "rotationDegrees": 3.8,
-      "blockHeight": 18.9
+      "blockHeight": 18.9,
+      "color": "#b4c9dc",
+      "sideColor": "#8aa5bf"
     },
     {
       "id": "building-10-3-0",
@@ -10856,7 +11034,9 @@
       "width": 48,
       "height": 20,
       "rotationDegrees": 87.9,
-      "blockHeight": 10.3
+      "blockHeight": 10.3,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-10-3-1",
@@ -10866,7 +11046,9 @@
       "width": 14,
       "height": 28,
       "rotationDegrees": 87.9,
-      "blockHeight": 23.6
+      "blockHeight": 23.6,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-10-3-2",
@@ -10876,7 +11058,9 @@
       "width": 14,
       "height": 28,
       "rotationDegrees": 87.9,
-      "blockHeight": 23.3
+      "blockHeight": 23.3,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-11-3-0",
@@ -10886,7 +11070,9 @@
       "width": 48,
       "height": 21,
       "rotationDegrees": -7.7,
-      "blockHeight": 11.8
+      "blockHeight": 11.8,
+      "color": "#c3d4ab",
+      "sideColor": "#99ad7f"
     },
     {
       "id": "building-11-3-1",
@@ -10896,7 +11082,9 @@
       "width": 16,
       "height": 20,
       "rotationDegrees": -7.7,
-      "blockHeight": 28
+      "blockHeight": 28,
+      "color": "#c3d4ab",
+      "sideColor": "#99ad7f"
     },
     {
       "id": "building-0-4-0",
@@ -10906,7 +11094,9 @@
       "width": 48,
       "height": 18,
       "rotationDegrees": 0.8,
-      "blockHeight": 9.7
+      "blockHeight": 9.7,
+      "color": "#e3b98f",
+      "sideColor": "#b98a63"
     },
     {
       "id": "building-0-4-1",
@@ -10916,7 +11106,9 @@
       "width": 14,
       "height": 30,
       "rotationDegrees": 0.8,
-      "blockHeight": 19.4
+      "blockHeight": 19.4,
+      "color": "#e3b98f",
+      "sideColor": "#b98a63"
     },
     {
       "id": "building-0-4-2",
@@ -10926,7 +11118,9 @@
       "width": 14,
       "height": 30,
       "rotationDegrees": 0.8,
-      "blockHeight": 21
+      "blockHeight": 21,
+      "color": "#e3b98f",
+      "sideColor": "#b98a63"
     },
     {
       "id": "building-2-4-0",
@@ -10936,7 +11130,9 @@
       "width": 12,
       "height": 46,
       "rotationDegrees": -13.4,
-      "blockHeight": 5.5
+      "blockHeight": 5.5,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-2-4-1",
@@ -10946,7 +11142,9 @@
       "width": 12,
       "height": 40,
       "rotationDegrees": -13.4,
-      "blockHeight": 11.1
+      "blockHeight": 11.1,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-2-4-2",
@@ -10956,7 +11154,9 @@
       "width": 12,
       "height": 34,
       "rotationDegrees": -13.4,
-      "blockHeight": 17.7
+      "blockHeight": 17.7,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-2-4-3",
@@ -10966,7 +11166,9 @@
       "width": 12,
       "height": 28,
       "rotationDegrees": -13.4,
-      "blockHeight": 24.4
+      "blockHeight": 24.4,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-3-4-0",
@@ -10976,7 +11178,9 @@
       "width": 40,
       "height": 34,
       "rotationDegrees": 81.6,
-      "blockHeight": 23.5
+      "blockHeight": 23.5,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-4-4-0",
@@ -10986,7 +11190,9 @@
       "width": 48,
       "height": 22,
       "rotationDegrees": 0.6,
-      "blockHeight": 11.5
+      "blockHeight": 11.5,
+      "color": "#b4c9dc",
+      "sideColor": "#8aa5bf"
     },
     {
       "id": "building-4-4-1",
@@ -10996,7 +11202,9 @@
       "width": 14,
       "height": 26,
       "rotationDegrees": 0.6,
-      "blockHeight": 29.6
+      "blockHeight": 29.6,
+      "color": "#b4c9dc",
+      "sideColor": "#8aa5bf"
     },
     {
       "id": "building-4-4-2",
@@ -11006,7 +11214,9 @@
       "width": 14,
       "height": 26,
       "rotationDegrees": 0.6,
-      "blockHeight": 25.3
+      "blockHeight": 25.3,
+      "color": "#b4c9dc",
+      "sideColor": "#8aa5bf"
     },
     {
       "id": "building-5-4-0",
@@ -11016,7 +11226,9 @@
       "width": 40,
       "height": 34,
       "rotationDegrees": 96.3,
-      "blockHeight": 12.5
+      "blockHeight": 12.5,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-6-4-0",
@@ -11026,7 +11238,9 @@
       "width": 24,
       "height": 20,
       "rotationDegrees": 7.2,
-      "blockHeight": 8.7
+      "blockHeight": 8.7,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-7-4-0",
@@ -11036,7 +11250,9 @@
       "width": 24,
       "height": 20,
       "rotationDegrees": 95.1,
-      "blockHeight": 6.4
+      "blockHeight": 6.4,
+      "color": "#eda57b",
+      "sideColor": "#c77c54"
     },
     {
       "id": "building-8-4-0",
@@ -11046,7 +11262,9 @@
       "width": 24,
       "height": 20,
       "rotationDegrees": 1.6,
-      "blockHeight": 7.5
+      "blockHeight": 7.5,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-9-4-0",
@@ -11056,7 +11274,9 @@
       "width": 24,
       "height": 20,
       "rotationDegrees": 89.4,
-      "blockHeight": 6.9
+      "blockHeight": 6.9,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-10-4-0",
@@ -11066,7 +11286,9 @@
       "width": 48,
       "height": 25,
       "rotationDegrees": -1.9,
-      "blockHeight": 11.9
+      "blockHeight": 11.9,
+      "color": "#b4c9dc",
+      "sideColor": "#8aa5bf"
     },
     {
       "id": "building-10-4-1",
@@ -11076,7 +11298,9 @@
       "width": 18,
       "height": 23,
       "rotationDegrees": -1.9,
-      "blockHeight": 29.5
+      "blockHeight": 29.5,
+      "color": "#b4c9dc",
+      "sideColor": "#8aa5bf"
     },
     {
       "id": "building-11-4-0",
@@ -11086,7 +11310,9 @@
       "width": 24,
       "height": 20,
       "rotationDegrees": 85.8,
-      "blockHeight": 7
+      "blockHeight": 7,
+      "color": "#c3d4ab",
+      "sideColor": "#99ad7f"
     },
     {
       "id": "building-0-5-0",
@@ -11096,7 +11322,9 @@
       "width": 40,
       "height": 34,
       "rotationDegrees": 94.7,
-      "blockHeight": 15.2
+      "blockHeight": 15.2,
+      "color": "#e89b78",
+      "sideColor": "#c06f4e"
     },
     {
       "id": "building-1-5-0",
@@ -11106,7 +11334,9 @@
       "width": 16,
       "height": 46,
       "rotationDegrees": -5.9,
-      "blockHeight": 7.5
+      "blockHeight": 7.5,
+      "color": "#c3d4ab",
+      "sideColor": "#99ad7f"
     },
     {
       "id": "building-1-5-1",
@@ -11116,7 +11346,9 @@
       "width": 16,
       "height": 38,
       "rotationDegrees": -5.9,
-      "blockHeight": 13.3
+      "blockHeight": 13.3,
+      "color": "#c3d4ab",
+      "sideColor": "#99ad7f"
     },
     {
       "id": "building-1-5-2",
@@ -11126,7 +11358,9 @@
       "width": 16,
       "height": 30,
       "rotationDegrees": -5.9,
-      "blockHeight": 21.2
+      "blockHeight": 21.2,
+      "color": "#c3d4ab",
+      "sideColor": "#99ad7f"
     },
     {
       "id": "building-2-5-0",
@@ -11136,7 +11370,9 @@
       "width": 24,
       "height": 20,
       "rotationDegrees": 76.1,
-      "blockHeight": 9
+      "blockHeight": 9,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-3-5-0",
@@ -11146,7 +11382,9 @@
       "width": 48,
       "height": 19,
       "rotationDegrees": -11.7,
-      "blockHeight": 10.5
+      "blockHeight": 10.5,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-3-5-1",
@@ -11156,7 +11394,9 @@
       "width": 16,
       "height": 29,
       "rotationDegrees": -11.7,
-      "blockHeight": 26.6
+      "blockHeight": 26.6,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-3-5-2",
@@ -11166,7 +11406,9 @@
       "width": 16,
       "height": 29,
       "rotationDegrees": -11.7,
-      "blockHeight": 28.1
+      "blockHeight": 28.1,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-4-5-0",
@@ -11176,7 +11418,9 @@
       "width": 40,
       "height": 34,
       "rotationDegrees": 86.9,
-      "blockHeight": 12.2
+      "blockHeight": 12.2,
+      "color": "#b4c9dc",
+      "sideColor": "#8aa5bf"
     },
     {
       "id": "building-5-5-0",
@@ -11186,7 +11430,9 @@
       "width": 48,
       "height": 21,
       "rotationDegrees": 6.4,
-      "blockHeight": 11.4
+      "blockHeight": 11.4,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-5-5-1",
@@ -11196,7 +11442,9 @@
       "width": 16,
       "height": 27,
       "rotationDegrees": 6.4,
-      "blockHeight": 24.5
+      "blockHeight": 24.5,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-6-5-0",
@@ -11206,7 +11454,9 @@
       "width": 48,
       "height": 22,
       "rotationDegrees": 102.3,
-      "blockHeight": 13.8
+      "blockHeight": 13.8,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-6-5-1",
@@ -11216,7 +11466,9 @@
       "width": 17,
       "height": 26,
       "rotationDegrees": 102.3,
-      "blockHeight": 34.5
+      "blockHeight": 34.5,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-7-5-0",
@@ -11226,7 +11478,9 @@
       "width": 16,
       "height": 46,
       "rotationDegrees": 10.1,
-      "blockHeight": 7.6
+      "blockHeight": 7.6,
+      "color": "#eda57b",
+      "sideColor": "#c77c54"
     },
     {
       "id": "building-7-5-1",
@@ -11236,7 +11490,9 @@
       "width": 16,
       "height": 38,
       "rotationDegrees": 10.1,
-      "blockHeight": 14.4
+      "blockHeight": 14.4,
+      "color": "#eda57b",
+      "sideColor": "#c77c54"
     },
     {
       "id": "building-7-5-2",
@@ -11246,7 +11502,9 @@
       "width": 16,
       "height": 30,
       "rotationDegrees": 10.1,
-      "blockHeight": 20.5
+      "blockHeight": 20.5,
+      "color": "#eda57b",
+      "sideColor": "#c77c54"
     },
     {
       "id": "building-8-5-0",
@@ -11256,7 +11514,9 @@
       "width": 40,
       "height": 34,
       "rotationDegrees": 91.8,
-      "blockHeight": 23
+      "blockHeight": 23,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-9-5-0",
@@ -11266,7 +11526,9 @@
       "width": 48,
       "height": 27,
       "rotationDegrees": -4.3,
-      "blockHeight": 10.6
+      "blockHeight": 10.6,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-9-5-1",
@@ -11276,7 +11538,9 @@
       "width": 23,
       "height": 21,
       "rotationDegrees": -4.3,
-      "blockHeight": 28.6
+      "blockHeight": 28.6,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-10-5-0",
@@ -11286,7 +11550,9 @@
       "width": 40,
       "height": 34,
       "rotationDegrees": 84,
-      "blockHeight": 18.7
+      "blockHeight": 18.7,
+      "color": "#b4c9dc",
+      "sideColor": "#8aa5bf"
     },
     {
       "id": "building-11-5-0",
@@ -11296,7 +11562,9 @@
       "width": 24,
       "height": 20,
       "rotationDegrees": -5.1,
-      "blockHeight": 8.4
+      "blockHeight": 8.4,
+      "color": "#e89b78",
+      "sideColor": "#c06f4e"
     },
     {
       "id": "building-0-6-0",
@@ -11306,7 +11574,9 @@
       "width": 48,
       "height": 23,
       "rotationDegrees": 5.6,
-      "blockHeight": 11.4
+      "blockHeight": 11.4,
+      "color": "#ecc98a",
+      "sideColor": "#c7a062"
     },
     {
       "id": "building-0-6-1",
@@ -11316,7 +11586,9 @@
       "width": 20,
       "height": 20,
       "rotationDegrees": 5.6,
-      "blockHeight": 39.1
+      "blockHeight": 39.1,
+      "color": "#ecc98a",
+      "sideColor": "#c7a062"
     },
     {
       "id": "building-1-6-0",
@@ -11326,7 +11598,9 @@
       "width": 48,
       "height": 18,
       "rotationDegrees": 88.7,
-      "blockHeight": 9.1
+      "blockHeight": 9.1,
+      "color": "#e89b78",
+      "sideColor": "#c06f4e"
     },
     {
       "id": "building-1-6-1",
@@ -11336,7 +11610,9 @@
       "width": 16,
       "height": 30,
       "rotationDegrees": 88.7,
-      "blockHeight": 28.8
+      "blockHeight": 28.8,
+      "color": "#e89b78",
+      "sideColor": "#c06f4e"
     },
     {
       "id": "building-1-6-2",
@@ -11346,7 +11622,9 @@
       "width": 16,
       "height": 30,
       "rotationDegrees": 88.7,
-      "blockHeight": 20.9
+      "blockHeight": 20.9,
+      "color": "#e89b78",
+      "sideColor": "#c06f4e"
     },
     {
       "id": "building-2-6-0",
@@ -11356,7 +11634,9 @@
       "width": 12,
       "height": 46,
       "rotationDegrees": -9,
-      "blockHeight": 8.9
+      "blockHeight": 8.9,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-2-6-1",
@@ -11366,7 +11646,9 @@
       "width": 12,
       "height": 40,
       "rotationDegrees": -9,
-      "blockHeight": 13.9
+      "blockHeight": 13.9,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-2-6-2",
@@ -11376,7 +11658,9 @@
       "width": 12,
       "height": 34,
       "rotationDegrees": -9,
-      "blockHeight": 21.1
+      "blockHeight": 21.1,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-2-6-3",
@@ -11386,7 +11670,9 @@
       "width": 12,
       "height": 28,
       "rotationDegrees": -9,
-      "blockHeight": 26.2
+      "blockHeight": 26.2,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-3-6-0",
@@ -11396,7 +11682,9 @@
       "width": 48,
       "height": 17,
       "rotationDegrees": 78.9,
-      "blockHeight": 6.1
+      "blockHeight": 6.1,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-3-6-1",
@@ -11406,7 +11694,9 @@
       "width": 16,
       "height": 31,
       "rotationDegrees": 78.9,
-      "blockHeight": 21.9
+      "blockHeight": 21.9,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-3-6-2",
@@ -11416,7 +11706,9 @@
       "width": 16,
       "height": 31,
       "rotationDegrees": 78.9,
-      "blockHeight": 22
+      "blockHeight": 22,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-4-6-0",
@@ -11426,7 +11718,9 @@
       "width": 24,
       "height": 20,
       "rotationDegrees": -6.9,
-      "blockHeight": 6.3
+      "blockHeight": 6.3,
+      "color": "#b4c9dc",
+      "sideColor": "#8aa5bf"
     },
     {
       "id": "building-5-6-0",
@@ -11436,7 +11730,9 @@
       "width": 48,
       "height": 23,
       "rotationDegrees": 93,
-      "blockHeight": 11.5
+      "blockHeight": 11.5,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-5-6-1",
@@ -11446,7 +11742,9 @@
       "width": 19,
       "height": 19,
       "rotationDegrees": 93,
-      "blockHeight": 32.2
+      "blockHeight": 32.2,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-6-6-0",
@@ -11456,7 +11754,9 @@
       "width": 12,
       "height": 46,
       "rotationDegrees": 12.9,
-      "blockHeight": 5.5
+      "blockHeight": 5.5,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-6-6-1",
@@ -11466,7 +11766,9 @@
       "width": 12,
       "height": 40,
       "rotationDegrees": 12.9,
-      "blockHeight": 10.5
+      "blockHeight": 10.5,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-6-6-2",
@@ -11476,7 +11778,9 @@
       "width": 12,
       "height": 34,
       "rotationDegrees": 12.9,
-      "blockHeight": 18
+      "blockHeight": 18,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-6-6-3",
@@ -11486,7 +11790,9 @@
       "width": 12,
       "height": 28,
       "rotationDegrees": 12.9,
-      "blockHeight": 24.8
+      "blockHeight": 24.8,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-7-6-0",
@@ -11496,7 +11802,9 @@
       "width": 24,
       "height": 20,
       "rotationDegrees": 103.2,
-      "blockHeight": 7.7
+      "blockHeight": 7.7,
+      "color": "#eda57b",
+      "sideColor": "#c77c54"
     },
     {
       "id": "building-8-6-0",
@@ -11506,7 +11814,9 @@
       "width": 48,
       "height": 27,
       "rotationDegrees": 5.6,
-      "blockHeight": 11.3
+      "blockHeight": 11.3,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-8-6-1",
@@ -11516,7 +11826,9 @@
       "width": 20,
       "height": 21,
       "rotationDegrees": 5.6,
-      "blockHeight": 26
+      "blockHeight": 26,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-9-6-0",
@@ -11526,7 +11838,9 @@
       "width": 48,
       "height": 17,
       "rotationDegrees": 86.3,
-      "blockHeight": 9.9
+      "blockHeight": 9.9,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-9-6-1",
@@ -11536,7 +11850,9 @@
       "width": 15,
       "height": 31,
       "rotationDegrees": 86.3,
-      "blockHeight": 24.1
+      "blockHeight": 24.1,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-9-6-2",
@@ -11546,7 +11862,9 @@
       "width": 15,
       "height": 31,
       "rotationDegrees": 86.3,
-      "blockHeight": 21.3
+      "blockHeight": 21.3,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-10-6-0",
@@ -11556,7 +11874,9 @@
       "width": 12,
       "height": 46,
       "rotationDegrees": -10.2,
-      "blockHeight": 8.1
+      "blockHeight": 8.1,
+      "color": "#f1ddb8",
+      "sideColor": "#cbb387"
     },
     {
       "id": "building-10-6-1",
@@ -11566,7 +11886,9 @@
       "width": 12,
       "height": 40,
       "rotationDegrees": -10.2,
-      "blockHeight": 13.5
+      "blockHeight": 13.5,
+      "color": "#f1ddb8",
+      "sideColor": "#cbb387"
     },
     {
       "id": "building-10-6-2",
@@ -11576,7 +11898,9 @@
       "width": 12,
       "height": 34,
       "rotationDegrees": -10.2,
-      "blockHeight": 19.2
+      "blockHeight": 19.2,
+      "color": "#f1ddb8",
+      "sideColor": "#cbb387"
     },
     {
       "id": "building-10-6-3",
@@ -11586,7 +11910,9 @@
       "width": 12,
       "height": 28,
       "rotationDegrees": -10.2,
-      "blockHeight": 27
+      "blockHeight": 27,
+      "color": "#f1ddb8",
+      "sideColor": "#cbb387"
     },
     {
       "id": "building-11-6-0",
@@ -11596,7 +11922,9 @@
       "width": 48,
       "height": 23,
       "rotationDegrees": 79.7,
-      "blockHeight": 9.4
+      "blockHeight": 9.4,
+      "color": "#ecc98a",
+      "sideColor": "#c7a062"
     },
     {
       "id": "building-11-6-1",
@@ -11606,7 +11934,9 @@
       "width": 20,
       "height": 20,
       "rotationDegrees": 79.7,
-      "blockHeight": 25.4
+      "blockHeight": 25.4,
+      "color": "#ecc98a",
+      "sideColor": "#c7a062"
     },
     {
       "id": "building-0-7-0",
@@ -11616,7 +11946,9 @@
       "width": 24,
       "height": 20,
       "rotationDegrees": 91.9,
-      "blockHeight": 9.6
+      "blockHeight": 9.6,
+      "color": "#f1ddb8",
+      "sideColor": "#cbb387"
     },
     {
       "id": "building-1-7-0",
@@ -11626,7 +11958,9 @@
       "width": 48,
       "height": 23,
       "rotationDegrees": -0.9,
-      "blockHeight": 12.5
+      "blockHeight": 12.5,
+      "color": "#ecc98a",
+      "sideColor": "#c7a062"
     },
     {
       "id": "building-1-7-1",
@@ -11636,7 +11970,9 @@
       "width": 23,
       "height": 25,
       "rotationDegrees": -0.9,
-      "blockHeight": 31.9
+      "blockHeight": 31.9,
+      "color": "#ecc98a",
+      "sideColor": "#c7a062"
     },
     {
       "id": "building-2-7-0",
@@ -11646,7 +11982,9 @@
       "width": 48,
       "height": 16,
       "rotationDegrees": 85.6,
-      "blockHeight": 10.4
+      "blockHeight": 10.4,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-2-7-1",
@@ -11656,7 +11994,9 @@
       "width": 14,
       "height": 32,
       "rotationDegrees": 85.6,
-      "blockHeight": 26.8
+      "blockHeight": 26.8,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-2-7-2",
@@ -11666,7 +12006,9 @@
       "width": 14,
       "height": 32,
       "rotationDegrees": 85.6,
-      "blockHeight": 27.6
+      "blockHeight": 27.6,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-3-7-0",
@@ -11676,7 +12018,9 @@
       "width": 16,
       "height": 46,
       "rotationDegrees": -7.7,
-      "blockHeight": 5.8
+      "blockHeight": 5.8,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-3-7-1",
@@ -11686,7 +12030,9 @@
       "width": 16,
       "height": 38,
       "rotationDegrees": -7.7,
-      "blockHeight": 10.9
+      "blockHeight": 10.9,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-3-7-2",
@@ -11696,7 +12042,9 @@
       "width": 16,
       "height": 30,
       "rotationDegrees": -7.7,
-      "blockHeight": 16
+      "blockHeight": 16,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-4-7-0",
@@ -11706,7 +12054,9 @@
       "width": 40,
       "height": 34,
       "rotationDegrees": 82,
-      "blockHeight": 23.3
+      "blockHeight": 23.3,
+      "color": "#b4c9dc",
+      "sideColor": "#8aa5bf"
     },
     {
       "id": "building-5-7-0",
@@ -11716,7 +12066,9 @@
       "width": 40,
       "height": 34,
       "rotationDegrees": -1.3,
-      "blockHeight": 12.8
+      "blockHeight": 12.8,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-6-7-0",
@@ -11726,7 +12078,9 @@
       "width": 16,
       "height": 46,
       "rotationDegrees": 98,
-      "blockHeight": 5.5
+      "blockHeight": 5.5,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-6-7-1",
@@ -11736,7 +12090,9 @@
       "width": 16,
       "height": 38,
       "rotationDegrees": 98,
-      "blockHeight": 10.9
+      "blockHeight": 10.9,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-6-7-2",
@@ -11746,7 +12102,9 @@
       "width": 16,
       "height": 30,
       "rotationDegrees": 98,
-      "blockHeight": 18.9
+      "blockHeight": 18.9,
+      "color": "#9db7d1",
+      "sideColor": "#7391b0"
     },
     {
       "id": "building-7-7-0",
@@ -11756,7 +12114,9 @@
       "width": 12,
       "height": 46,
       "rotationDegrees": 11.8,
-      "blockHeight": 6.6
+      "blockHeight": 6.6,
+      "color": "#eda57b",
+      "sideColor": "#c77c54"
     },
     {
       "id": "building-7-7-1",
@@ -11766,7 +12126,9 @@
       "width": 12,
       "height": 40,
       "rotationDegrees": 11.8,
-      "blockHeight": 12.5
+      "blockHeight": 12.5,
+      "color": "#eda57b",
+      "sideColor": "#c77c54"
     },
     {
       "id": "building-7-7-2",
@@ -11776,7 +12138,9 @@
       "width": 12,
       "height": 34,
       "rotationDegrees": 11.8,
-      "blockHeight": 19.3
+      "blockHeight": 19.3,
+      "color": "#eda57b",
+      "sideColor": "#c77c54"
     },
     {
       "id": "building-7-7-3",
@@ -11786,7 +12150,9 @@
       "width": 12,
       "height": 28,
       "rotationDegrees": 11.8,
-      "blockHeight": 26.2
+      "blockHeight": 26.2,
+      "color": "#eda57b",
+      "sideColor": "#c77c54"
     },
     {
       "id": "building-8-7-0",
@@ -11796,7 +12162,9 @@
       "width": 48,
       "height": 23,
       "rotationDegrees": 98.8,
-      "blockHeight": 12.1
+      "blockHeight": 12.1,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-8-7-1",
@@ -11806,7 +12174,9 @@
       "width": 16,
       "height": 25,
       "rotationDegrees": 98.8,
-      "blockHeight": 31
+      "blockHeight": 31,
+      "color": "#7f9fc0",
+      "sideColor": "#5d7ea0"
     },
     {
       "id": "building-9-7-0",
@@ -11816,7 +12186,9 @@
       "width": 48,
       "height": 22,
       "rotationDegrees": 0,
-      "blockHeight": 9
+      "blockHeight": 9,
+      "color": "#c3d4ab",
+      "sideColor": "#99ad7f"
     },
     {
       "id": "building-9-7-1",
@@ -11826,7 +12198,9 @@
       "width": 20,
       "height": 18,
       "rotationDegrees": 0,
-      "blockHeight": 30.5
+      "blockHeight": 30.5,
+      "color": "#c3d4ab",
+      "sideColor": "#99ad7f"
     },
     {
       "id": "building-10-7-0",
@@ -11836,7 +12210,9 @@
       "width": 48,
       "height": 21,
       "rotationDegrees": 79.1,
-      "blockHeight": 10.8
+      "blockHeight": 10.8,
+      "color": "#e3b98f",
+      "sideColor": "#b98a63"
     },
     {
       "id": "building-10-7-1",
@@ -11846,7 +12222,9 @@
       "width": 16,
       "height": 27,
       "rotationDegrees": 79.1,
-      "blockHeight": 20.8
+      "blockHeight": 20.8,
+      "color": "#e3b98f",
+      "sideColor": "#b98a63"
     },
     {
       "id": "building-10-7-2",
@@ -11856,7 +12234,9 @@
       "width": 16,
       "height": 27,
       "rotationDegrees": 79.1,
-      "blockHeight": 29.7
+      "blockHeight": 29.7,
+      "color": "#e3b98f",
+      "sideColor": "#b98a63"
     },
     {
       "id": "building-11-7-0",
@@ -11866,7 +12246,9 @@
       "width": 40,
       "height": 34,
       "rotationDegrees": -14,
-      "blockHeight": 13.8
+      "blockHeight": 13.8,
+      "color": "#f1ddb8",
+      "sideColor": "#cbb387"
     },
     {
       "id": "tree-0-0",

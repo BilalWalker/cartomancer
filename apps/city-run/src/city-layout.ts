@@ -17,6 +17,8 @@ import {
   MARGIN_Y,
   PIECES_PER_STREET,
   SPACING,
+  WORLD_HEIGHT,
+  WORLD_WIDTH,
   bend,
   round1,
 } from "./city-plan.js";
@@ -293,6 +295,39 @@ const STREETS = planStreets();
 const NODES = buildNodes(STREETS);
 const ROADS = buildRoads(STREETS);
 
+/** Roof and wall colours of the town centre: glass blues with one warm one among them. */
+const CENTRE_COLOURS: readonly (readonly [string, string])[] = [
+  ["#9db7d1", "#7391b0"],
+  ["#b4c9dc", "#8aa5bf"],
+  ["#7f9fc0", "#5d7ea0"],
+  ["#eda57b", "#c77c54"],
+];
+
+/** Roof and wall colours of the rest of the town: sand, terracotta, cream and sage. */
+const OUTER_COLOURS: readonly (readonly [string, string])[] = [
+  ["#e3b98f", "#b98a63"],
+  ["#e89b78", "#c06f4e"],
+  ["#f1ddb8", "#cbb387"],
+  ["#c3d4ab", "#99ad7f"],
+  ["#ecc98a", "#c7a062"],
+];
+
+/** The centre of town reaches this far from the middle of the map, as a share of the map's smaller half. */
+const CENTRE_REACH = 0.42;
+
+/**
+ * The roof and wall colour of the building `index` at (x, y): one of the
+ * centre's colours near the middle of the map, one of the outer colours
+ * elsewhere. Every part of a building gets the same pair.
+ */
+export function buildingColours(x: number, y: number, index: number): readonly [string, string] {
+  const fromMiddle = Math.hypot(x - WORLD_WIDTH / 2, y - WORLD_HEIGHT / 2);
+  const centre = fromMiddle < CENTRE_REACH * Math.min(WORLD_WIDTH, WORLD_HEIGHT);
+  const list = centre ? CENTRE_COLOURS : OUTER_COLOURS;
+  // A fixed mix of the index, so neighbours differ and every run gives the same town.
+  return list[(index * 7 + Math.floor(index / 3)) % list.length] as readonly [string, string];
+}
+
 /** The town's props (building parts, then trees) for one generator seed. */
 export function buildProps(seed: number): PropData[] {
   const buildings = buildBuildings(buildSites(), seed, {
@@ -300,7 +335,11 @@ export function buildProps(seed: number): PropData[] {
     roads: ROADS,
     blockedAreas: BLOCKED_AREAS,
   });
-  const parts: PropData[] = buildings.flatMap((b) => b.parts.map((part) => ({ ...part })));
+  const parts: PropData[] = buildings.flatMap((b, index) => {
+    const first = b.parts[0];
+    const [color, sideColor] = buildingColours(first?.x ?? 0, first?.y ?? 0, index);
+    return b.parts.map((part) => ({ ...part, color, sideColor }));
+  });
   return [...parts, ...buildTrees(), ...shoreTrees()];
 }
 

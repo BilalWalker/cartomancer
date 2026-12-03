@@ -58,7 +58,7 @@ export const TILT_ANGLE_DEGREES = 50;
  * roof rim and ground shadows. The minimap stays flat (see the decision
  * in .work/minimap-decision.md), so it gets neither `tilted` nor detail.
  */
-export const BLOCK_DETAIL = { windows: true, roofRim: true, shadow: true } as const;
+export const BLOCK_DETAIL = { windows: true, roofRim: true, shadow: true, shading: true } as const;
 
 /**
  * The ground picture is large and a tilted view that follows the player
