@@ -223,6 +223,8 @@ export class Views {
       // From straight above the buildings are flat shapes, and their shadows tell their heights.
       tilted: !this.fullMapFlat,
       flatShadows: this.fullMapFlat,
+      // Tilted, the buildings of a plain look go to the graphics card, as in the driving view.
+      renderer: this.fullMapFlat ? "canvas" : rendererFor(this.options.blockDetail ?? BLOCK_DETAIL),
       tiltAngleDegrees: TILT_ANGLE_DEGREES,
       blockDetail: { ...(this.options.blockDetail ?? BLOCK_DETAIL) },
       playerMarker: "vehicle",
