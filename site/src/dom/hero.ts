@@ -193,6 +193,8 @@ export function mountHero(deps: HeroDeps): HeroHandle {
       blockDetail: { ...HERO_VIEW_OPTIONS.blockDetail },
       playerMarker: HERO_VIEW_OPTIONS.playerMarker,
       smoothPictures: HERO_VIEW_OPTIONS.smoothPictures,
+      // The hero must keep every frame short; turned text costs too much there.
+      roadLabels: false,
       onSelect: (selection) => heroInteraction.onSelect(selection),
       onGuidance: (sentence) => heroInteraction.onGuidance(sentence),
       liveRegion: heroInteraction.liveRegion,
