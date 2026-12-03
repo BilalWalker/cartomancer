@@ -348,10 +348,15 @@ export class Game {
 
   /**
    * The link to the route now chosen, built on `origin`; undefined when the
-   * start or the destination is not a Room (a tapped spot has no id).
+   * start or the destination is not a Room (a tapped spot has no id), or
+   * when both are the same Room.
    */
   currentRouteLink(origin: string): string | undefined {
     if (this.linkFromId === undefined || this.destinationRoomId === undefined) return undefined;
+    // The visitor walked away from the start Room and then chose that Room as
+    // the destination: a link from a Room to itself would open as "already
+    // there", not as this route, so there is no link.
+    if (this.linkFromId === this.destinationRoomId) return undefined;
     return buildRouteLink(origin, this.linkFromId, this.destinationRoomId);
   }
 
