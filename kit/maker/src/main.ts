@@ -16,6 +16,7 @@ import type { EditorCanvasElement, MountedEditor } from "./ui/editor-view.js";
 import { mountDetailsPanel } from "./ui/details-panel.js";
 import { mountLineDetails } from "./ui/line-details.js";
 import { mountNodeDetails } from "./ui/node-details.js";
+import { pageHistoryKey } from "./ui/page-keys.js";
 import type { BoxLike, CheckLike, ChoiceFieldLike, FieldLike, FileFieldLike, NoteLike } from "./ui/dom-like.js";
 import { copyText, downloadText } from "./ui/download.js";
 import { mountGridPanel } from "./ui/grid-panel.js";
@@ -124,6 +125,13 @@ function start(): void {
     row: byId(`${prefix}-chooser`) as unknown as BoxLike,
     labelText: byId(`${prefix}-chooser-label`),
     list: byId(`${prefix}-chooser-kind`) as unknown as KindChooserElements["list"],
+  });
+  // Ctrl+Z and Ctrl+Y also work with the focus on a button or a list of the page.
+  document.addEventListener("keydown", (event) => {
+    const wanted = pageHistoryKey(event, canvas);
+    if (wanted === null) return;
+    event.preventDefault();
+    byId(wanted === "undo" ? "btn-undo" : "btn-redo").click();
   });
   const kindChoosers = mountKindChoosers({
     area: chooserParts("area"),
