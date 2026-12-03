@@ -41,6 +41,11 @@ describe("voice", () => {
     expect(voice.toolHints.road).toBe("Click to add points. Click the last point again, double click, press Enter or pick another tool to finish. Escape cancels.");
   });
 
+  it("gives the Building tool a hint that fits a style and a design alike", () => {
+    expect(voice.toolHints.building).not.toContain("Buildings list");
+    expect(voice.toolHints.building).toContain(voice.pageText.openDesigner);
+  });
+
   it("has a sentence for every Problem code", () => {
     expect([...voice.problemCodes].sort()).toEqual([...allCodes].sort());
     for (const code of allCodes) {
