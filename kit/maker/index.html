@@ -231,6 +231,22 @@
               aria-describedby="place-error"
             />
           </div>
+          <div class="field">
+            <label for="place-icon" data-text="placeIcon"></label>
+            <select id="place-icon">
+              <option value="" data-text="iconNone"></option>
+              <option value="food" data-text="iconFood"></option>
+              <option value="shop" data-text="iconShop"></option>
+              <option value="park" data-text="iconPark"></option>
+              <option value="civic" data-text="iconCivic"></option>
+              <option value="depot" data-text="iconDepot"></option>
+              <option value="star" data-text="iconStar"></option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="place-color" data-text="placeColor"></label>
+            <input type="color" id="place-color" />
+          </div>
           <p id="place-error" role="alert" hidden></p>
           <button type="button" id="place-delete" data-text="deletePlace"></button>
         </div>

@@ -92,6 +92,38 @@ export function setPlaceCategory(doc: Document, placeId: string, categoryText: s
   return { doc: replacePlace(doc, placeId, { category: parsed.category }) };
 }
 
+/** The kit icons a Place marker can carry; "" is the plain marker. */
+export const PLACE_ICON_CHOICES = ["", "food", "shop", "park", "civic", "depot", "star"] as const;
+
+/** A colour as the page's colour field gives it: "#" and six hex digits. */
+const COLOUR = /^#[0-9a-fA-F]{6}$/;
+
+/**
+ * Sets the icon of a Place's marker, or takes it away with "". A name that
+ * is not a kit icon, the same icon, or an unknown id gives the same Document.
+ */
+export function setPlaceIcon(doc: Document, placeId: string, icon: string): PlaceResult {
+  const place = doc.places.find((p) => p.id === placeId);
+  if (!place || !(PLACE_ICON_CHOICES as readonly string[]).includes(icon)) return { doc };
+  if ((place.icon ?? "") === icon) return { doc };
+  if (icon !== "") return { doc: replacePlace(doc, placeId, { icon }) };
+  const { icon: _gone, ...rest } = place;
+  return { doc: { ...doc, places: doc.places.map((p) => (p.id === placeId ? rest : p)) } };
+}
+
+/**
+ * Sets the colour of a Place's marker (shown when it has an icon). Text that
+ * is not "#" and six hex digits, the same colour, or an unknown id gives the
+ * same Document.
+ */
+export function setPlaceColor(doc: Document, placeId: string, color: string): PlaceResult {
+  const place = doc.places.find((p) => p.id === placeId);
+  if (!place || !COLOUR.test(color)) return { doc };
+  const wanted = color.toLowerCase();
+  if (place.color === wanted) return { doc };
+  return { doc: replacePlace(doc, placeId, { color: wanted }) };
+}
+
 /** Moves a Place (kept inside the Work_Area_Size). Ids and the other fields stay. */
 export function movePlace(doc: Document, placeId: string, to: Pt): PlaceResult {
   if (!isFinitePoint(to)) return refuse(doc, "bad-number");

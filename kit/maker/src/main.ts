@@ -222,6 +222,8 @@ function start(): void {
     form: byId("place-form") as unknown as BoxLike,
     nameField: byId("place-name") as unknown as FieldLike,
     categoryField: byId("place-category") as unknown as FieldLike,
+    iconField: byId("place-icon") as unknown as FieldLike,
+    colorField: byId("place-color") as unknown as FieldLike,
     deleteButton: button("place-delete"),
     errorLine: byId("place-error") as unknown as NoteLike,
     statusLine,

@@ -71,6 +71,16 @@ export const roadKindNames = {
   corridor: "Corridor",
 } as const;
 
+export const placeIconNames = {
+  none: "No icon",
+  food: "Food and drink",
+  shop: "Shop",
+  park: "Park",
+  civic: "Public building",
+  depot: "Depot",
+  star: "Star",
+} as const;
+
 export const areaKindNames = {
   mountain: "Mountain",
   water: "Water",
@@ -106,6 +116,8 @@ export const fieldLabels = {
   fileName: "File name",
   placeName: "Name of the place",
   placeCategory: "Category",
+  placeIcon: "Icon on the marker",
+  placeColor: "Colour of the marker",
 } as const;
 
 // --- tool hints and status ---------------------------------------------------
@@ -136,6 +148,8 @@ export const status = {
   placeAdded: "Place added.",
   placeRenamed: "Place renamed.",
   placeCategoryChanged: "Place category changed.",
+  placeIconChanged: "Place icon changed.",
+  placeColorChanged: "Place colour changed.",
   placeAddCancelled: "No place was added.",
   areaAdded: "Blocked area added.",
   areaChanged: "Blocked area changed.",
@@ -493,6 +507,15 @@ export const pageText = {
   placeDetails: "Place",
   placeName: fieldLabels.placeName,
   placeCategory: fieldLabels.placeCategory,
+  placeIcon: fieldLabels.placeIcon,
+  placeColor: fieldLabels.placeColor,
+  iconNone: placeIconNames.none,
+  iconFood: placeIconNames.food,
+  iconShop: placeIconNames.shop,
+  iconPark: placeIconNames.park,
+  iconCivic: placeIconNames.civic,
+  iconDepot: placeIconNames.depot,
+  iconStar: placeIconNames.star,
   addPlace: buttons.addPlace,
   deletePlace: buttons.deletePlace,
   areaDetails: "Blocked area",

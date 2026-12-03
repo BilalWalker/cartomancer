@@ -2,7 +2,7 @@
 // Every change is one History step. A wrong name or category is said in plain
 // words, the old text is put back and the Document is kept.
 
-import { deletePlace, renamePlace, setPlaceCategory } from "../model/places.js";
+import { deletePlace, renamePlace, setPlaceCategory, setPlaceColor, setPlaceIcon } from "../model/places.js";
 import type { PlaceErrorCode } from "../model/places.js";
 import type { Document, ItemRef } from "../model/types.js";
 import { placeError, status } from "../voice.js";
@@ -13,6 +13,10 @@ export interface PlaceDetailsDeps {
   form: BoxLike;
   nameField: FieldLike;
   categoryField: FieldLike;
+  /** The icon of the marker: one of the kit's icon names, or "" for the plain marker. */
+  iconField?: FieldLike;
+  /** The colour of a marker with an icon. */
+  colorField?: FieldLike;
   deleteButton: ButtonLike;
   /** The error under the fields; role alert on the page. */
   errorLine: NoteLike;
@@ -22,6 +26,9 @@ export interface PlaceDetailsDeps {
   /** Makes `doc` the present Document as one History step. */
   commit: (doc: Document) => void;
 }
+
+/** What the colour field shows for a Place that has no colour of its own. */
+export const DEFAULT_MARKER_COLOUR = "#3b78c4";
 
 export interface PlaceDetails {
   /** Shows the fields of the selected Place, or hides them. */
@@ -43,6 +50,8 @@ export function mountPlaceDetails(deps: PlaceDetailsDeps): PlaceDetails {
     if (place === undefined) return;
     deps.nameField.value = place.name;
     deps.categoryField.value = place.category;
+    if (deps.iconField) deps.iconField.value = place.icon ?? "";
+    if (deps.colorField) deps.colorField.value = place.color ?? DEFAULT_MARKER_COLOUR;
   };
 
   const show = (doc: Document, selection: ItemRef | null): void => {
@@ -57,8 +66,7 @@ export function mountPlaceDetails(deps: PlaceDetailsDeps): PlaceDetails {
     if (place.id !== placeId) clearError();
     placeId = place.id;
     deps.form.hidden = false;
-    deps.nameField.value = place.name;
-    deps.categoryField.value = place.category;
+    fill(doc);
   };
 
   const refuse = (error: PlaceErrorCode, field: FieldLike): void => {
@@ -93,6 +101,23 @@ export function mountPlaceDetails(deps: PlaceDetailsDeps): PlaceDetails {
   deps.categoryField.addEventListener("change", () =>
     apply(deps.categoryField, deps.nameField, setPlaceCategory, status.placeCategoryChanged),
   );
+  // The look of the marker: each choice is one History step; nothing can be wrong in it.
+  const look = (field: FieldLike | undefined, change: typeof setPlaceIcon, done: string): void => {
+    field?.addEventListener("change", () => {
+      if (placeId === null) return;
+      const before = deps.getDocument();
+      const result = change(before, placeId, field.value);
+      if (result.doc === before) {
+        fill(before);
+        return;
+      }
+      deps.commit(result.doc);
+      deps.statusLine.textContent = done;
+    });
+  };
+  look(deps.iconField, setPlaceIcon, status.placeIconChanged);
+  look(deps.colorField, setPlaceColor, status.placeColorChanged);
+
   deps.deleteButton.addEventListener("click", () => {
     if (placeId === null) return;
     const result = deletePlace(deps.getDocument(), placeId);
