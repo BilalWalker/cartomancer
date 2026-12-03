@@ -13,7 +13,7 @@ A map is one JSON file, usually named `<name>.map.json`. Read it with `Engine.lo
 - `roads`: list of `id`, `fromNodeId`, `toNodeId`, `width`, `kind` and the optional `oneWay`, `name`, `speed` and `centerLine`.
 - `places`: list of `id`, `name`, `category`, `x`, `y` and the optional `icon` and `color`.
 - `blockedAreas`: list of `id`, `kind` and a `polygon` of three or more points.
-- `props`: list of `id`, `kind`, `x`, `y`, `width`, `height`, `rotationDegrees` and the optional `blockHeight`, `color` and `sideColor`. Props are decoration only.
+- `props`: list of `id`, `kind`, `x`, `y`, `width`, `height`, `rotationDegrees` and the optional `blockHeight`, `color`, `sideColor` and `shape`. Props are decoration only.
 - `groundAreas`: optional list of `id`, `color` and a `polygon` of three or more points. Ground areas are decoration only.
 - `backgroundPicture`: optional, with `ref`, `scale` and `opacity`.
 - `style`: required, with `colors` and `lineStyles`.
@@ -35,6 +35,7 @@ A file without them is as valid as before; use them when the application needs w
 - Road `centerLine`: a CSS colour; a thin line in it is drawn along the middle of the road.
 - Place `icon`: `food`, `shop`, `park`, `civic`, `depot` or `star`, with `color` for the marker.
 - Prop `color` and `sideColor`: the roof and the walls of this raised block, instead of the style's colours.
+- Prop `shape`: `tiers` (each `{ inset, height }`, lowest first, at most 12) standing on the base block of `blockHeight`, and the top part's `roof` (`"flat"`, `"pitched"` or `"spire"`, with an optional `spireHeight`). Drawn by the graphics card renderer; canvas 2D draws the base block.
 - `groundAreas`: land, sand, a park, a pavement: filled polygons drawn on the ground colour and under everything else, in list order. They block nothing.
 
 ## Refusal

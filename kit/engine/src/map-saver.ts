@@ -2,7 +2,7 @@
 // in a fixed order so saving the same map always gives the same text.
 
 import { SUPPORTED_FORMAT_VERSIONS } from "./format.js";
-import type { EngineMap, FormatVersion, MapFile } from "./types.js";
+import type { BuildingShape, EngineMap, FormatVersion, MapFile } from "./types.js";
 
 const CURRENT_FORMAT_VERSION: FormatVersion =
   SUPPORTED_FORMAT_VERSIONS[SUPPORTED_FORMAT_VERSIONS.length - 1] ?? 1;
@@ -53,6 +53,7 @@ function toFile(map: EngineMap): MapFile {
       ...(p.color !== undefined ? { color: p.color } : {}),
       ...(p.sideColor !== undefined ? { sideColor: p.sideColor } : {}),
       ...(p.blockHeight !== undefined ? { blockHeight: p.blockHeight } : {}),
+      ...(p.shape !== undefined ? { shape: copyShape(p.shape) } : {}),
     })),
     style: {
       colors: { ...map.style.colors },
@@ -100,4 +101,13 @@ function toFile(map: EngineMap): MapFile {
 /** Write a map as map file text. */
 export function saveMap(map: EngineMap): string {
   return JSON.stringify(toFile(map), null, 2) + "\n";
+}
+
+/** A copy of a building shape with its fields in a fixed order. */
+function copyShape(shape: BuildingShape): BuildingShape {
+  return {
+    ...(shape.tiers !== undefined ? { tiers: shape.tiers.map((t) => ({ inset: t.inset, height: t.height })) } : {}),
+    ...(shape.roof !== undefined ? { roof: shape.roof } : {}),
+    ...(shape.spireHeight !== undefined ? { spireHeight: shape.spireHeight } : {}),
+  };
 }

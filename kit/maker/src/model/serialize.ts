@@ -38,7 +38,7 @@ const FILE_FIELDS: Record<string, readonly string[]> = {
   roads: ["id", "fromNodeId", "toNodeId", "width", "kind", "oneWay", "centerLine", "speed", "name"],
   places: ["id", "name", "category", "x", "y", "icon", "color"],
   blockedAreas: ["id", "kind", "polygon"],
-  props: ["id", "kind", "x", "y", "width", "height", "rotationDegrees", "blockHeight", "color", "sideColor"],
+  props: ["id", "kind", "x", "y", "width", "height", "rotationDegrees", "blockHeight", "color", "sideColor", "shape"],
   groundAreas: ["id", "color", "polygon"],
   backgroundPicture: ["ref", "scale", "opacity"],
   style: ["colors", "lineStyles"],

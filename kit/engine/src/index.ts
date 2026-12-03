@@ -16,6 +16,9 @@ export type {
   BlockedAreaData,
   GroundAreaData,
   BlockedAreaKind,
+  BuildingRoof,
+  BuildingShape,
+  BuildingTier,
   Destination,
   EngineError,
   EngineMap,
@@ -39,3 +42,4 @@ export type {
   StyleData,
   Turn,
 } from "./types.js";
+export { MAX_BUILDING_TIERS } from "./types.js";

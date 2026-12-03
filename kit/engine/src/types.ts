@@ -80,7 +80,37 @@ export interface PropData {
    * are the ground footprint.
    */
   blockHeight?: number;
+  /**
+   * Optional shape of a raised block above its base: tiers that stand one on
+   * another, each moved in from the sides of the part below, and the roof of
+   * the top part. Absent: a plain block of `blockHeight`.
+   */
+  shape?: BuildingShape;
 }
+
+/** One tier of a shaped building, standing on the part below it. */
+export interface BuildingTier {
+  /** How far each side moves in from the part below, in world units: finite, 0 or more. */
+  inset: number;
+  /** How high the tier is, in world units: finite, above 0. */
+  height: number;
+}
+
+/** The roof of a shaped building's top part. */
+export type BuildingRoof = "flat" | "pitched" | "spire";
+
+/** The shape of a raised block above its base (see `PropData.shape`). */
+export interface BuildingShape {
+  /** The tiers on the base block, lowest first; at most `MAX_BUILDING_TIERS`. */
+  tiers?: BuildingTier[];
+  /** The roof of the top part; flat when absent. */
+  roof?: BuildingRoof;
+  /** A spire's height above the top part, in world units: finite, above 0. Absent: the top part's shorter side. */
+  spireHeight?: number;
+}
+
+/** A shaped building has at most this many tiers. */
+export const MAX_BUILDING_TIERS = 12;
 
 export interface BackgroundPictureData {
   ref: string;

@@ -10,6 +10,7 @@ import {
   wrongType,
 } from "./errors.js";
 import type { EngineError } from "./types.js";
+import { MAX_BUILDING_TIERS } from "./types.js";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -373,7 +374,51 @@ export function checkProps(raw: unknown): EngineError[] {
         errors.push(wrongType(field, "a non-empty text", item));
       }
     }
+    errors.push(...checkShape(entry["shape"], item));
   });
+  return errors;
+}
+
+/**
+ * Checks a prop's optional `shape`: an object whose `tiers`, when present,
+ * is a list of at most `MAX_BUILDING_TIERS` objects with a finite `inset` of
+ * 0 or more and a finite `height` above 0; whose `roof`, when present, is
+ * "flat", "pitched" or "spire"; and whose `spireHeight`, when present, is a
+ * finite number above 0.
+ */
+function checkShape(shape: unknown, item: string): EngineError[] {
+  if (shape === undefined) return [];
+  if (!isRecord(shape)) return [wrongType("shape", "an object", item)];
+  const errors: EngineError[] = [];
+  const tiers = shape["tiers"];
+  if (tiers !== undefined) {
+    if (!Array.isArray(tiers)) {
+      errors.push(wrongType("tiers", "a list", item));
+    } else if (tiers.length > MAX_BUILDING_TIERS) {
+      errors.push(outOfRange("tiers", `a list of at most ${MAX_BUILDING_TIERS}`, item));
+    } else {
+      tiers.forEach((tier: unknown) => {
+        if (!isRecord(tier)) {
+          errors.push(wrongType("tiers", "a list of objects", item));
+          return;
+        }
+        if (!isFiniteNumber(tier["inset"]) || (tier["inset"] as number) < 0) {
+          errors.push(outOfRange("inset", "a finite number of 0 or more", item));
+        }
+        if (!isFiniteNumber(tier["height"]) || (tier["height"] as number) <= 0) {
+          errors.push(outOfRange("height", "a finite number greater than 0", item));
+        }
+      });
+    }
+  }
+  const roof = shape["roof"];
+  if (roof !== undefined && roof !== "flat" && roof !== "pitched" && roof !== "spire") {
+    errors.push(outOfRange("roof", 'one of "flat", "pitched" or "spire"', item));
+  }
+  const spire = shape["spireHeight"];
+  if (spire !== undefined && (!isFiniteNumber(spire) || spire <= 0)) {
+    errors.push(outOfRange("spireHeight", "a finite number greater than 0", item));
+  }
   return errors;
 }
 

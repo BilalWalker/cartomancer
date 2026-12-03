@@ -133,6 +133,14 @@ if (map) {
 }
 ```
 
+### `MAX_BUILDING_TIERS`
+
+The most tiers a shaped building may have in a map file: 12.
+
+```ts
+const spare = MAX_BUILDING_TIERS - (prop.shape?.tiers?.length ?? 0);
+```
+
 ## Types
 
 ### `BackgroundPictureData`
@@ -157,6 +165,30 @@ The kind of a blocked area: `"mountain"`, `"water"` or `"wall"`.
 
 ```ts
 const kind: BlockedAreaKind = "wall";
+```
+
+### `BuildingRoof`
+
+The roof of a shaped building's top part: `"flat"`, `"pitched"` or `"spire"`.
+
+```ts
+const roof: BuildingRoof = "spire";
+```
+
+### `BuildingShape`
+
+The optional `shape` of a raised prop: `tiers` (each a `BuildingTier`), `roof` and `spireHeight`. See the map file format.
+
+```ts
+const shape: BuildingShape = { tiers: [{ inset: 4, height: 24 }], roof: "spire", spireHeight: 18 };
+```
+
+### `BuildingTier`
+
+One tier of a shaped building: `inset` (0 or more) from the part below and `height` (above 0).
+
+```ts
+const tier: BuildingTier = { inset: 3, height: 16 };
 ```
 
 ### `Destination`

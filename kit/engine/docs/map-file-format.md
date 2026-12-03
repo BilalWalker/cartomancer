@@ -102,12 +102,32 @@ Props are decoration only.
 | `blockHeight`     | number | Optional. Finite, 0 or more, in world units. |
 | `color`           | text   | Optional. A CSS colour for this prop instead of the style's; the roof of a raised block. |
 | `sideColor`       | text   | Optional. A CSS colour for the walls of a raised block. |
+| `shape`           | object | Optional. The shape of a raised block above its base; see below. |
 
 `blockHeight` is how tall a prop stands when a view draws it as a raised
 block. It is not called `height` because `width` and `height` are the
 ground footprint of the prop. When it is absent, a view uses a default
 for the kind: `building` 12, `house` 6, `tower` 24, `wall-block` 3, and
 0 for any other kind. A file without `blockHeight` keeps its meaning.
+
+`shape` makes a raised block more than one box. Its block of
+`blockHeight` is the base; on it stand the `tiers`, lowest first (at
+most 12), and the top part has a `roof`.
+
+| Field         | Type   | Rule |
+| ------------- | ------ | ---- |
+| `tiers`       | list   | Optional. Each `{ "inset": number, "height": number }`: `inset` finite, 0 or more, how far each side moves in from the part below; `height` finite, greater than 0. |
+| `roof`        | text   | Optional. `"flat"` (the default), `"pitched"` or `"spire"`. |
+| `spireHeight` | number | Optional. Finite, greater than 0: how high a spire rises above the top part. Absent: the top part's shorter side. |
+
+```json
+{ "id": "tower-1", "kind": "tower", "x": 400, "y": 300, "width": 30, "height": 30, "rotationDegrees": 0,
+  "blockHeight": 30, "shape": { "tiers": [{ "inset": 4, "height": 24 }, { "inset": 3, "height": 16 }], "roof": "spire" } }
+```
+
+Views that draw on the graphics card draw the tiers and the roof; canvas
+2D draws the base block. A tier whose inset leaves no footprint is left
+out, with the tiers above it.
 
 ## Ground areas
 
