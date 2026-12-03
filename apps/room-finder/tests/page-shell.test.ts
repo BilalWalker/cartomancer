@@ -88,6 +88,20 @@ describe("page shell text", () => {
     expect(doc.elements.get(SHELL_IDS.cannotLocate)!.textContent).toBe(voice.cannotLocateLine());
   });
 
+  it("says that the clinic is invented and names the kit", () => {
+    const doc = fakeDoc();
+    fillShell(doc);
+    expect(doc.elements.get(SHELL_IDS.invented)!.textContent).toBe(voice.inventedLine());
+    expect(voice.inventedLine()).toContain("invented");
+    expect(doc.elements.get(SHELL_IDS.closedPassage)!.textContent).toBe(voice.closedPassageLine());
+  });
+
+  it("keeps that line inside the closed details and links to nothing outside the folder", () => {
+    const details = /<details id="about-details">([\s\S]*?)<\/details>/.exec(html)?.[1] ?? "";
+    expect(details).toContain('id="invented-line"');
+    expect(html).not.toMatch(/href="(https?:|\.\.\/)/);
+  });
+
   it("shows an error message in the alert element", () => {
     const doc = fakeDoc();
     showPageError(doc, voice.mapLoadError("bad"));

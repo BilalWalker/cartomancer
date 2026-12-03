@@ -37,6 +37,11 @@ export function closedPassageLine(): string {
   return "The dark red bar on the plan is a closed passage. Routes go round it.";
 }
 
+/** The clinic is not a real place; said so that nobody looks for it. */
+export function inventedLine(): string {
+  return "The clinic is invented; no such building exists. Room Finder is built on the Cartomancer kit.";
+}
+
 /** The title of the closed details element that holds the facts above. */
 export function aboutSummary(): string {
   return "About this guide";
@@ -385,6 +390,7 @@ export const VOICE_PHRASES: readonly string[] = [
   "Staff office",
   "Room kinds",
   "Closed passage",
+  "The clinic is invented; no such building exists.",
   "Try a route:",
   ", round the closed passage",
   "The dark red bar on the plan is a closed passage.",
