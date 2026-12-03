@@ -17,7 +17,7 @@ const CARD_NAMES = {
 } as const;
 
 const CARD_SENTENCES = {
-  cityRun: "Drive five maps with the keyboard, from an island town to a city of 5,500 buildings, with a timer and a minimap.",
+  cityRun: "Drive five maps with the keyboard, from an island town to a city of 5,700 buildings, with a timer and a minimap.",
   roomFinder: "An indoor guide for one floor of a clinic: search a room and read the way in plain words.",
   maker: "Draw streets, places and ground, design buildings of your own, try a route in 3D and save one map file.",
 } as const;
@@ -41,7 +41,7 @@ const MAP_SENTENCES = {
   harbour: "A dense centre, suburbs with pitched roofs, a coast highway, a marina and a causeway island.",
   twin: "Two shores joined by a long raised bridge, with a four-leaf interchange where one highway passes over another.",
   country: "A river valley with villages, hills, woods, a lake and trails between them.",
-  kingsmere: "A full city of 5,500 buildings from the generators: grid quarters at their own angles, a round district, every block cut into lots.",
+  kingsmere: "A full city of 5,700 buildings from the generators: grid quarters at their own angles, a round district, every block cut into lots.",
 } as const;
 
 const MAP_ALTS = {
