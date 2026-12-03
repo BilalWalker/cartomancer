@@ -397,6 +397,63 @@ export function tiltedVisibleRegion(
   };
 }
 
+/** The far clip of `tiltedClipMatrix`, as a multiple of the focal distance: farther ground is not drawn. */
+export const CLIP_FAR_FRACTION = 64;
+
+/**
+ * The same projection as `projectTilted`, as one 4 by 4 matrix for a
+ * graphics card: it takes a map point with its height, (x, y, height, 1), to
+ * clip coordinates. After the division by w, x and y are `projectTilted`'s
+ * screen point scaled to -1..1 (y up), and z, also -1..1, grows with the
+ * depth of the ground point under the point, from the near clip
+ * (`NEAR_CLIP_FRACTION`) to `CLIP_FAR_FRACTION` focal distances. Height does
+ * not change the depth, as it does not in `projectTilted`: of two things at
+ * one spot on the screen, the one whose ground is nearer covers the other,
+ * which is the order the blocks are painted in without a depth buffer.
+ * Column-major, 16 numbers, as WebGL takes a matrix.
+ */
+export function tiltedClipMatrix(
+  camera: Camera,
+  tiltAngleDegrees: number,
+  focalDistancePx?: number,
+): Float32Array | ViewError {
+  const lens = makeLens(camera, tiltAngleDegrees, focalDistancePx);
+  if (isViewError(lens)) return lens;
+  // The flat screen point is a plane function of the map point: fx = ax*x + bx*y + cx, and fy alike.
+  const origin = worldToScreen(camera, { x: 0, y: 0 });
+  const alongX = worldToScreen(camera, { x: 1, y: 0 });
+  const alongY = worldToScreen(camera, { x: 0, y: 1 });
+  if (isViewError(origin)) return origin;
+  if (isViewError(alongX)) return alongX;
+  if (isViewError(alongY)) return alongY;
+  const ax = alongX.x - origin.x;
+  const bx = alongY.x - origin.x;
+  const ay = alongX.y - origin.y;
+  const by = alongY.y - origin.y;
+  const width = 2 * lens.halfW;
+  const height = 2 * lens.halfH;
+  // X = fx - halfW, g = halfH - fy, z = f + g*cos; each row below is its part for x, y, height and 1.
+  const xRow = [ax, bx, 0, origin.x - lens.halfW];
+  const gRow = [-ay, -by, 0, lens.halfH - origin.y];
+  const zRow = [gRow[0]! * lens.cos, gRow[1]! * lens.cos, 0, lens.f + gRow[3]! * lens.cos];
+  const near = NEAR_CLIP_FRACTION * lens.f;
+  const far = CLIP_FAR_FRACTION * lens.f;
+  const alpha = (far + near) / (far - near);
+  const gamma = (-2 * far * near) / (far - near);
+  const lift = [0, 0, lens.zoom * lens.cos, 0];
+  const matrix = new Float32Array(16);
+  for (let column = 0; column < 4; column++) {
+    const z = zRow[column]!;
+    // clip x = (2f/W) * X
+    matrix[column * 4] = ((2 * lens.f) / width) * xRow[column]!;
+    // clip y = z * (1 - 2*row/H) + (2f/H) * (g*sin + height*zoom*cos)
+    matrix[column * 4 + 1] = z * (1 - (2 * lens.row) / height) + ((2 * lens.f) / height) * (gRow[column]! * lens.sin + lift[column]!);
+    matrix[column * 4 + 2] = alpha * z + (column === 3 ? gamma : 0);
+    matrix[column * 4 + 3] = z;
+  }
+  return matrix;
+}
+
 /**
  * World point under the eye: `f * cos(tilt)` CSS pixels behind the player along
  * the heading, converted to world units. Used to decide which side faces of a
