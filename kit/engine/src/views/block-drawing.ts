@@ -44,6 +44,15 @@ export interface BlockDetailOptions {
    * one exact shape (its two edges projected), with smooth edges at any zoom.
    */
   roadShapes?: boolean;
+  /**
+   * Walls lit by the sun. Off by default: every wall of a block has the same
+   * colour. `true` makes a wall lighter the more it faces the sun and darker
+   * the more it faces away. The sun stands in the north-west like the one
+   * that casts the shadows, a little more to the west (`SUN_DIRECTION`), so
+   * that the four sides of a building on a north-south grid all differ. Only colours written as `#rgb` or
+   * `#rrggbb` are shaded; any other colour is drawn as it is.
+   */
+  shading?: boolean;
 }
 
 /** The detail options with every field present; what `drawRaisedBlocks` takes. */
@@ -55,6 +64,8 @@ export interface ResolvedBlockDetail {
   outline?: false;
   /** Present, and true, only when the caller asked for roads as exact shapes. */
   roadShapes?: true;
+  /** Present, and true, only when the caller asked for walls lit by the sun. */
+  shading?: true;
 }
 
 export const DEFAULT_BLOCK_DETAIL: ResolvedBlockDetail = { windows: false, roofRim: false, shadow: false };
@@ -68,15 +79,17 @@ export function resolveBlockDetail(options: BlockDetailOptions | undefined): Res
   };
   if (options?.outline === false) resolved.outline = false;
   if (options?.roadShapes === true) resolved.roadShapes = true;
+  if (options?.shading === true) resolved.shading = true;
   return resolved;
 }
 
 /**
  * A canonical string of the detail options for a cache key, for example
- * "w1r0s1", "w1r0s1o0" with the outline off, "w1r0s1p1" with roads as shapes.
+ * "w1r0s1", "w1r0s1o0" with the outline off, "w1r0s1p1" with roads as shapes,
+ * "w1r0s1l1" with walls lit by the sun.
  */
 export function blockDetailKey(detail: ResolvedBlockDetail): string {
-  return `w${detail.windows ? 1 : 0}r${detail.roofRim ? 1 : 0}s${detail.shadow ? 1 : 0}${detail.outline === false ? "o0" : ""}${detail.roadShapes === true ? "p1" : ""}`;
+  return `w${detail.windows ? 1 : 0}r${detail.roofRim ? 1 : 0}s${detail.shadow ? 1 : 0}${detail.outline === false ? "o0" : ""}${detail.roadShapes === true ? "p1" : ""}${detail.shading === true ? "l1" : ""}`;
 }
 
 /** One block ready to draw: the prop it came from, its ground point and its height. */
@@ -153,6 +166,7 @@ export function drawRaisedBlocks(
     const corners = footprints[sortedIndex]!;
     const { base, top } = shape;
     const sideColor = block.prop.sideColor ?? style.raisedBlockSideColor;
+    const lit = detail.shading === true ? wallLights(corners) : undefined;
     if (block.height > 0) {
       canvas.setFillColor(sideColor);
       // Only a touching block drawn later (and in view) can cover a wall.
@@ -165,6 +179,7 @@ export function drawRaisedBlocks(
       for (const i of facesTowardsEye(corners, eye, camera)) {
         const j = (i + 1) % base.length;
         if (neighbours.length > 0 && faceHiddenByNeighbour(corners, i, block.height, neighbours)) continue;
+        if (lit !== undefined) canvas.setFillColor(shadeColor(sideColor, lit[i]!));
         tracePolygon(canvas, [base[i]!, base[j]!, top[j]!, top[i]!]);
         canvas.fill();
         if (outlined) canvas.stroke();
@@ -181,6 +196,72 @@ export function drawRaisedBlocks(
   }
   canvas.restore();
   return notices;
+}
+
+/** How much lighter the wall that faces the sun squarely is, and how much darker the one that faces away. */
+export const WALL_LIGHT_SHARE = 0.22;
+
+/**
+ * Where the light on the walls comes from: the unit vector from a wall to
+ * the sun, in map coordinates (x right, y down). North-west, 30 degrees
+ * above due west.
+ */
+export const SUN_DIRECTION: Readonly<Point> = { x: -Math.cos(Math.PI / 6), y: -Math.sin(Math.PI / 6) };
+
+/** The steps of light a wall can have between facing away (0) and facing the sun (`WALL_LIGHT_STEPS`). */
+export const WALL_LIGHT_STEPS = 8;
+
+/**
+ * For each wall of a footprint (wall i runs from corner i to the next), how
+ * much it faces the sun, as a whole step from 0 (faces away) to
+ * `WALL_LIGHT_STEPS` (faces it squarely), for the sun at `SUN_DIRECTION`.
+ * The order of the corners does not matter.
+ */
+export function wallLights(corners: readonly Point[]): number[] {
+  let area = 0;
+  for (let i = 0; i < corners.length; i++) {
+    const a = corners[i]!;
+    const b = corners[(i + 1) % corners.length]!;
+    area += a.x * b.y - b.x * a.y;
+  }
+  const side = area >= 0 ? 1 : -1;
+  return corners.map((a, i) => {
+    const b = corners[(i + 1) % corners.length]!;
+    const nx = side * (b.y - a.y);
+    const ny = -side * (b.x - a.x);
+    const length = Math.hypot(nx, ny);
+    if (!(length > 0)) return WALL_LIGHT_STEPS / 2;
+    const facing = (nx * SUN_DIRECTION.x + ny * SUN_DIRECTION.y) / length;
+    return Math.round(((facing + 1) / 2) * WALL_LIGHT_STEPS);
+  });
+}
+
+const shaded = new Map<string, string>();
+
+/**
+ * A wall colour at a step of light: the middle step gives the colour itself,
+ * higher steps mix it towards white, lower ones towards black, by at most
+ * `WALL_LIGHT_SHARE`. A colour not written as `#rgb` or `#rrggbb` is returned
+ * as it is.
+ */
+export function shadeColor(color: string, step: number): string {
+  const key = `${color}|${step}`;
+  const known = shaded.get(key);
+  if (known !== undefined) return known;
+  let result = color;
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(color)?.[1];
+  if (hex !== undefined) {
+    const full = hex.length === 3 ? hex.replace(/./g, (c) => c + c) : hex;
+    const amount = ((step - WALL_LIGHT_STEPS / 2) / (WALL_LIGHT_STEPS / 2)) * WALL_LIGHT_SHARE;
+    const part = (at: number): string => {
+      const value = parseInt(full.slice(at, at + 2), 16);
+      const mixed = amount >= 0 ? value + (255 - value) * amount : value * (1 + amount);
+      return Math.round(Math.min(255, Math.max(0, mixed))).toString(16).padStart(2, "0");
+    };
+    result = `#${part(0)}${part(2)}${part(4)}`;
+  }
+  if (shaded.size < 4096) shaded.set(key, result);
+  return result;
 }
 
 /** The height of one floor in world units; a row of marks is drawn per whole floor. */
