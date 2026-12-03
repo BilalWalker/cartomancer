@@ -197,6 +197,12 @@ export function checkPlaces(raw: unknown): EngineError[] {
         errors.push(outOfRange(axis, "a finite number", item));
       }
     }
+    for (const field of ["icon", "color"]) {
+      const value = entry[field];
+      if (value !== undefined && (typeof value !== "string" || value === "")) {
+        errors.push(wrongType(field, "a non-empty text", item));
+      }
+    }
   });
   return errors;
 }

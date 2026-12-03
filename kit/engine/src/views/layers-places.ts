@@ -8,6 +8,7 @@ import type { PlaceData } from "../types.js";
 import { worldToScreen, type Camera, type Point } from "./camera.js";
 import type { CanvasInterface } from "./canvas-interface.js";
 import { placeLabels, type LabelCandidate } from "./label-placement.js";
+import { fillPlaceIcon, ICON_BADGE_RADIUS_PX, isPlaceIcon } from "./place-icons.js";
 import type { ResolvedStyle } from "./style.js";
 import { isViewError, notice, type Notice, type ViewError } from "./view-errors.js";
 
@@ -63,6 +64,19 @@ export function drawPlaceMarkers(
       continue;
     }
     if (emptyName(place)) notices.push(emptyNameNotice(place));
+    if (isPlaceIcon(place.icon)) {
+      // A badge in the place's colour with the icon on it, upright whatever the camera's turn.
+      const badge = ICON_BADGE_RADIUS_PX / camera.zoom;
+      canvas.setFillColor(place.color ?? style.placeLabelTextColor);
+      canvas.beginPath();
+      canvas.arc(place.x, place.y, badge, 0, Math.PI * 2);
+      canvas.fill();
+      canvas.stroke();
+      canvas.setFillColor(style.placeLabelBackgroundColor);
+      fillPlaceIcon(canvas, place.icon, place.x, place.y, badge, (-camera.rotationDegrees * Math.PI) / 180);
+      canvas.setFillColor(style.placeLabelTextColor);
+      continue;
+    }
     canvas.beginPath();
     canvas.arc(place.x, place.y, radius, 0, Math.PI * 2);
     canvas.fill();

@@ -13,6 +13,7 @@ import type { BlockedAreaData, GroundAreaData, Position, PropData, PlaceData, Ro
 import { validateCamera, worldToScreen, type Camera, type Point } from "./camera.js";
 import type { CanvasInterface } from "./canvas-interface.js";
 import { pictureRefOfKind } from "./image-lookup.js";
+import { fillPlaceIcon, ICON_BADGE_RADIUS_PX, isPlaceIcon } from "./place-icons.js";
 import {
   PLAYER_MARKER_DEFAULT_PX,
   PLAYER_MARKER_MAX_PX,
@@ -696,6 +697,17 @@ export function drawTiltedPlaceMarkers(
     }
     const s = projectInRange(frame, place);
     if (s === undefined) continue;
+    if (isPlaceIcon(place.icon)) {
+      canvas.setFillColor(place.color ?? style.placeLabelTextColor);
+      canvas.beginPath();
+      canvas.arc(s.x, s.y, ICON_BADGE_RADIUS_PX, 0, Math.PI * 2);
+      canvas.fill();
+      canvas.stroke();
+      canvas.setFillColor(style.placeLabelBackgroundColor);
+      fillPlaceIcon(canvas, place.icon, s.x, s.y, ICON_BADGE_RADIUS_PX);
+      canvas.setFillColor(style.placeLabelTextColor);
+      continue;
+    }
     canvas.beginPath();
     canvas.arc(s.x, s.y, PLACE_MARKER_RADIUS_PX, 0, Math.PI * 2);
     canvas.fill();

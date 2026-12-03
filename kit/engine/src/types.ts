@@ -28,6 +28,10 @@ export interface PlaceData {
   category: string;
   x: number;
   y: number;
+  /** Optional: the name of a kit icon ("food", "shop", "park", "civic", "depot", "star") drawn on the marker. */
+  icon?: string;
+  /** Optional: a CSS colour for the marker when it has an icon. */
+  color?: string;
 }
 
 export type BlockedAreaKind = "mountain" | "water" | "wall";

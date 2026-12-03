@@ -65,6 +65,8 @@ it as a notice.
 | `id`       | text   | Non-empty, unique.            |
 | `name`     | text   | Non-empty.                    |
 | `category` | text   | Non-empty.                    |
+| `icon`     | text   | Optional. A kit icon for the marker: `food`, `shop`, `park`, `civic`, `depot` or `star`. Another name gives the plain marker. |
+| `color`    | text   | Optional. A CSS colour for the marker when it has an icon. |
 | `x`        | number | Finite.                       |
 | `y`        | number | Finite.                       |
 

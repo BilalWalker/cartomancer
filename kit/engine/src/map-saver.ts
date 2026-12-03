@@ -27,6 +27,8 @@ function toFile(map: EngineMap): MapFile {
       category: p.category,
       x: p.x,
       y: p.y,
+      ...(p.icon !== undefined ? { icon: p.icon } : {}),
+      ...(p.color !== undefined ? { color: p.color } : {}),
     })),
     blockedAreas: map.blockedAreas.map((a) => ({
       id: a.id,
