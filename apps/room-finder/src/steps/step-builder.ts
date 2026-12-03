@@ -55,7 +55,11 @@ export function buildSteps(
   roomPosition?: { x: number; y: number },
 ): Step[] {
   const steps: Step[] = [];
-  if (route.parts.length === 0) return steps;
+  // A found route without parts starts where it ends (two Rooms at the same
+  // point of a corridor): there is nothing to walk, only the arrival to say.
+  if (route.parts.length === 0) {
+    return [{ distanceWorldUnits: 0, text: voice.stepArrival(destinationName, "ahead") }];
+  }
 
   let walked = 0;
   let previousHeading: number | undefined;

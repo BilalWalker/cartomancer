@@ -60,7 +60,7 @@ describe("buildSteps", () => {
     expect(steps[1]?.distanceWorldUnits).toBe(30);
   });
 
-  it("gives no steps when there is no route", () => {
-    expect(buildSteps(route([]), "Lab")).toEqual([]);
+  it("gives the arrival step alone for a found route without parts", () => {
+    expect(buildSteps(route([]), "Lab").map((s) => s.text)).toEqual(["Lab is ahead. You are there."]);
   });
 });
