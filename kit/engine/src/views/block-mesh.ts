@@ -58,6 +58,20 @@ export const PANE_OUT = 0.08;
 export const GLASS_COLOR: readonly [number, number, number] = [44, 58, 78];
 export const GLASS_SHARE = 0.62;
 
+/** With facades, a flat roof of a block at least a floor high has a rim this high round its edge... */
+export const PARAPET_HEIGHT = 0.7;
+/** ...and this wide, or a fifth of the shorter side when that is less. */
+export const PARAPET_WIDTH = 0.6;
+
+/** With facades, a flat roof of at least this area (square world units) on a block at least `ROOFTOP_MIN_HEIGHT` high carries small boxes. */
+export const ROOFTOP_MIN_AREA = 60;
+export const ROOFTOP_MIN_HEIGHT = 8;
+/** A rooftop box is this high, and its side this share of the roof's shorter side. */
+export const ROOFTOP_BOX_HEIGHT = 1.8;
+export const ROOFTOP_BOX_SHARE = 0.24;
+/** The grey a rooftop box's colour is mixed from, with half of it and half the roof's colour. */
+export const ROOFTOP_GREY: readonly [number, number, number] = [205, 205, 200];
+
 /** The colour used when a colour is not written as `#rgb`, `#rrggbb` or `#rrggbbaa`. */
 export const MESH_FALLBACK_COLOR: readonly [number, number, number, number] = [184, 176, 156, 255];
 
@@ -78,9 +92,10 @@ export function hexColorBytes(color: string): readonly [number, number, number, 
   return bytes ?? undefined;
 }
 
-/** A colour with its red, green and blue times `share`; alpha kept. */
+/** A colour with its red, green and blue times `share`, at most 255 each; alpha kept. */
 function scaled(c: readonly [number, number, number, number], share: number): readonly [number, number, number, number] {
-  return [Math.round(c[0] * share), Math.round(c[1] * share), Math.round(c[2] * share), c[3]];
+  const part = (v: number): number => Math.min(255, Math.round(v * share));
+  return [part(c[0]), part(c[1]), part(c[2]), c[3]];
 }
 
 /**
@@ -145,6 +160,89 @@ export function buildBlockMesh(
         const q = { x: a.x + ux * to + ox, y: a.y + uy * to + oy };
         wall(p, q, sill, head, low, high);
       }
+    }
+  };
+  /**
+   * The rim round a flat roof (outer face in the wall colour, inner face and
+   * top in shades of the roof) and, on a large roof of a tall block, one or
+   * two small boxes. The footprint is a rectangle of four corners.
+   */
+  const roofDetail = (
+    prop: PropData,
+    corners: readonly Point[],
+    height: number,
+    roof: readonly [number, number, number, number],
+    wallBytes: (i: number) => readonly [number, number, number, number],
+  ): void => {
+    const side = (i: number): number => Math.hypot(corners[(i + 1) % 4]!.x - corners[i]!.x, corners[(i + 1) % 4]!.y - corners[i]!.y);
+    const shorter = Math.min(side(0), side(1));
+    const longer = Math.max(side(0), side(1));
+    if (!(shorter > 0)) return;
+    const width = Math.min(PARAPET_WIDTH, shorter / 5);
+    const unit = (from: Point, to: Point): Point => {
+      const l = Math.hypot(to.x - from.x, to.y - from.y);
+      return { x: (to.x - from.x) / l, y: (to.y - from.y) / l };
+    };
+    // Each corner moved in along both of its sides.
+    const inner = corners.map((c, i) => {
+      const next = unit(c, corners[(i + 1) % 4]!);
+      const back = unit(c, corners[(i + 3) % 4]!);
+      return { x: c.x + (next.x + back.x) * width, y: c.y + (next.y + back.y) * width };
+    });
+    const top = height + PARAPET_HEIGHT;
+    const rimTop = scaled(roof, 1.12);
+    const rimIn = scaled(roof, 0.78);
+    for (let i = 0; i < 4; i++) {
+      const j = (i + 1) % 4;
+      const outer = wallBytes(i);
+      wall(corners[i]!, corners[j]!, height, top, outer, outer);
+      wall(inner[j]!, inner[i]!, height, top, rimIn, rimIn);
+      face(
+        [
+          [corners[i]!, top],
+          [corners[j]!, top],
+          [inner[j]!, top],
+          [inner[i]!, top],
+        ],
+        rimTop,
+      );
+    }
+    if (height < ROOFTOP_MIN_HEIGHT || shorter * longer < ROOFTOP_MIN_AREA) return;
+    const grey: readonly [number, number, number, number] = [
+      Math.round((ROOFTOP_GREY[0] + roof[0]) / 2),
+      Math.round((ROOFTOP_GREY[1] + roof[1]) / 2),
+      Math.round((ROOFTOP_GREY[2] + roof[2]) / 2),
+      roof[3],
+    ];
+    // Where the boxes stand comes from the block's id, so a town looks the same every time.
+    let hash = 2166136261;
+    for (let k = 0; k < prop.id.length; k++) hash = Math.imul(hash ^ prop.id.charCodeAt(k), 16777619) >>> 0;
+    const along = unit(corners[0]!, corners[1]!);
+    const across = unit(corners[0]!, corners[3]!);
+    const lengthAlong = side(0);
+    const lengthAcross = side(3);
+    const half = (shorter * ROOFTOP_BOX_SHARE) / 2;
+    const count = shorter * longer >= 3 * ROOFTOP_MIN_AREA ? 2 : 1;
+    for (let n = 0; n < count; n++) {
+      const u = ((hash >>> (n * 8)) & 255) / 255;
+      const v = ((hash >>> (n * 8 + 4)) & 255) / 255;
+      // Kept clear of the rim.
+      const spare = (l: number): number => Math.max(0, l - 2 * (width + half));
+      const a = width + half + u * spare(lengthAlong);
+      const b = width + half + v * spare(lengthAcross);
+      const centre = { x: corners[0]!.x + along.x * a + across.x * b, y: corners[0]!.y + along.y * a + across.y * b };
+      const box = [
+        { x: centre.x - along.x * half - across.x * half, y: centre.y - along.y * half - across.y * half },
+        { x: centre.x + along.x * half - across.x * half, y: centre.y + along.y * half - across.y * half },
+        { x: centre.x + along.x * half + across.x * half, y: centre.y + along.y * half + across.y * half },
+        { x: centre.x - along.x * half + across.x * half, y: centre.y - along.y * half + across.y * half },
+      ];
+      const boxTop = height + ROOFTOP_BOX_HEIGHT;
+      for (let i = 0; i < 4; i++) {
+        const shade = scaled(grey, i % 2 === 0 ? 0.86 : 0.74);
+        wall(box[i]!, box[(i + 1) % 4]!, height, boxTop, shade, shade);
+      }
+      face(box.map((c): readonly [Point, number] => [c, boxTop]), grey);
     }
   };
   /** A flat face of three or more corners, as a fan of triangles from its first corner. */
@@ -254,10 +352,14 @@ export function buildBlockMesh(
       );
       continue;
     }
+    const roofBytes = bytesOf(roofColor, style.raisedBlockTopColor);
     face(
       corners.map((c): readonly [Point, number] => [c, height]),
-      bytesOf(roofColor, style.raisedBlockTopColor),
+      roofBytes,
     );
+    if (detail.facades === true && height >= FACADE_FLOOR && corners.length === 4) {
+      roofDetail(block.prop, corners, height, roofBytes, wallBytes);
+    }
   }
   return {
     positions: new Float32Array(positions),
