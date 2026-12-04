@@ -410,6 +410,8 @@ From Requirement 26: editing `style`; creating picture Props; placing the pictur
 
 ## Redesign round (task group 12, 2026-12-04)
 
+**Reverted (task 12.2).** What this section describes was built in task 12.1 and taken back in task 12.2: the owner was asked to reword criterion 21.1, approved, and then withdrew the approval (owner decision 1 of `requirements.md`). The maker's page is as it was before the round. The text below is kept as the record of what was tried.
+
 The owner asked for a redesign of how the pages look: the page round the maps, not the maps. The
 look is written down once for the four pages in `docs/look.md`. This section says how the maker's
 page joins it. Only the page changes: `index.html` (one link), `src/styles.css`, the page colours
