@@ -65,7 +65,9 @@ async function expectClosed(page: Page): Promise<void> {
   await expect(button(page)).toHaveText(/^Open the street by /);
   await expect(line(page)).toBeVisible();
   const text = (await line(page).textContent()) ?? "";
-  expect(text).toMatch(/^Dispatch notes: /);
+  // Owner decision 1 (Requirement 6.5 as amended): the page's own sentence in plain words.
+  // Before it, this check expected the line to begin with "Dispatch notes: ".
+  expect(text).toBe("The street by Clock Hall is closed. The route now goes round it.");
   await expect(region(page)).toHaveText(text, { timeout: ANNOUNCE_TIMEOUT });
   const s = await state(page);
   expect(s.blockedRoadIds, "the engine lists the closed road as blocked").toContain(CLOSED_ROAD_ID);

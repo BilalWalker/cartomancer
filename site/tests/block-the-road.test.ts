@@ -2,12 +2,12 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import type { Engine } from "@kit/index.js";
-import { noWay, viewNotice } from "../../apps/city-run/src/voice.js";
+import { noWay } from "../../apps/city-run/src/voice.js";
 import { createHeroEngine } from "../src/core/hero-engine.js";
 import { ANNOUNCE_INTERVAL_MS } from "../src/core/announce-throttle.js";
 import { pageVoice } from "../src/core/page-voice.js";
 import { CLOSED_ROAD_ID, CLOSURE_PLACE_ID } from "../src/core/street-closure.js";
-import { createBlockTheRoad } from "../src/dom/block-the-road.js";
+import { createBlockTheRoad, mountBlockTheRoad } from "../src/dom/block-the-road.js";
 import type { StreetHero } from "../src/dom/block-the-road.js";
 import { createFrameLoop } from "../src/dom/frame-loop.js";
 import { mountHero } from "../src/dom/hero.js";
@@ -191,15 +191,42 @@ describe("Block the road: button", () => {
 });
 
 describe("Block the road: lines and their sources", () => {
-  it("shows viewNotice of the engine's own notice when the street is closed", () => {
+  // Owner decision 1 (Requirement 6.5 as amended): the closed line is the page's own sentence in
+  // plain words. Before it, this test expected City Run's viewNotice round the engine's notice.
+  it("says in plain words which street is closed, with no road id, when the engine reports the road blocked", () => {
     const r = rig(cityText);
     r.button.click();
-    const entry = r.engine.getBlockedRoads().find((blocked) => blocked.roadId === CLOSED_ROAD_ID);
-    const message = entry?.notices[0]?.message as string;
-    expect(message.length).toBeGreaterThan(0);
-    expect(r.line.textContent).toBe(viewNotice(message));
+    expect(r.engine.getBlockedRoads().some((blocked) => blocked.roadId === CLOSED_ROAD_ID)).toBe(true);
+    const expected = pageVoice.streetClosed("Clock Hall");
+    expect(expected).toBe("The street by Clock Hall is closed. The route now goes round it.");
+    expect(r.line.textContent).toBe(expected);
     expect(r.line.hidden).toBe(false);
-    expect(r.region.textContent).toBe(viewNotice(message));
+    expect(r.region.textContent).toBe(expected);
+    expect(r.line.textContent).not.toContain(CLOSED_ROAD_ID);
+    expect(r.line.textContent).not.toContain("street-closure");
+  });
+
+  it("fills the Section with the heading, one sentence, and a panel that holds the button and the line", () => {
+    interface Node { tag: string; className: string; textContent: string; hidden: boolean; type: string; children: Node[]; attributes: Record<string, string>; style: { cssText: string }; append(...n: Node[]): void; setAttribute(k: string, v: string): void; addEventListener(): void }
+    const make = (tag: string): Node => {
+      const node: Node = { tag, className: "", textContent: "", hidden: false, type: "", children: [], attributes: {}, style: { cssText: "" }, append: (...n) => { node.children.push(...n); }, setAttribute: (k, v) => { node.attributes[k] = v; }, addEventListener: () => undefined };
+      return node;
+    };
+    const r = rig(cityText);
+    const section = make("section");
+    mountBlockTheRoad({ createElement: make } as unknown as Document, section as unknown as HTMLElement, {
+      engine: r.engine,
+      hero: { reloadMap: () => ({ ok: false, message: "" }) },
+      originalText: cityText,
+      now: () => 0,
+    });
+    expect(section.children.map((c) => `${c.tag}.${c.className}`).slice(0, 3)).toEqual(["h2.", "p.section-intro", "div.street-panel"]);
+    expect(section.children[1]!.textContent).toBe(pageVoice.blockRoadIntro());
+    const panel = section.children[2]!;
+    expect(panel.children.map((c) => `${c.tag}.${c.className}`)).toEqual(["button.street-button", "p.street-line"]);
+    expect(panel.children[1]!.hidden).toBe(true);
+    // Exactly one button in the Section (Requirement 6.1).
+    expect(panel.children.filter((c) => c.tag === "button")).toHaveLength(1);
   });
 
   it("shows the Page_Voice open line when the street is opened", () => {

@@ -1,5 +1,5 @@
 import type { Engine } from "@kit/index.js";
-import { noWay, viewNotice } from "../../../apps/city-run/src/voice.js";
+import { noWay } from "../../../apps/city-run/src/voice.js";
 import { announceThrottled, flushAnnouncement } from "../core/announce-throttle.js";
 import type { TextTarget } from "../core/announce-throttle.js";
 import { pageVoice } from "../core/page-voice.js";
@@ -45,10 +45,9 @@ export interface BlockTheRoad {
   flush(nowMs: number): void;
 }
 
-/** The engine's own notice text for the closed road, or undefined when the engine reports none. */
-function closedNotice(engine: StreetEngine): string | undefined {
-  const entry = engine.getBlockedRoads().find((blocked) => blocked.roadId === CLOSED_ROAD_ID);
-  return entry?.notices[0]?.message;
+/** True when the engine reports the closed road as blocked, so the closure took effect. */
+function closureTookEffect(engine: StreetEngine): boolean {
+  return engine.getBlockedRoads().some((blocked) => blocked.roadId === CLOSED_ROAD_ID);
 }
 
 /**
@@ -87,8 +86,7 @@ export function createBlockTheRoad(deps: BlockTheRoadDeps): BlockTheRoad {
     if (result.outcome === "replaced" || result.outcome === "stuck") {
       show(noWay("other", result.message));
     } else if (closing) {
-      const message = closedNotice(deps.engine);
-      if (message !== undefined) show(viewNotice(message));
+      if (closureTookEffect(deps.engine)) show(pageVoice.streetClosed(placeName()));
     } else {
       show(pageVoice.streetOpen());
     }
@@ -106,7 +104,7 @@ export function createBlockTheRoad(deps: BlockTheRoadDeps): BlockTheRoad {
   };
 }
 
-/** Fills the Section: a heading, the button, the visible line and the live region. */
+/** Fills the Section: a heading, one sentence on what to do, a panel with the button and the visible line, and the live region. */
 export function mountBlockTheRoad(
   doc: Document,
   section: HTMLElement,
@@ -114,6 +112,11 @@ export function mountBlockTheRoad(
 ): BlockTheRoad {
   const heading = doc.createElement("h2");
   heading.textContent = pageVoice.blockRoadHeading();
+  const intro = doc.createElement("p");
+  intro.className = "section-intro";
+  intro.textContent = pageVoice.blockRoadIntro();
+  const panel = doc.createElement("div");
+  panel.className = "street-panel";
   const button = doc.createElement("button");
   button.type = "button";
   button.className = "street-button";
@@ -121,6 +124,7 @@ export function mountBlockTheRoad(
   line.className = "street-line";
   line.hidden = true;
   const announceRegion = createLiveRegion(doc);
-  section.append(heading, button, line, announceRegion);
+  panel.append(button, line);
+  section.append(heading, intro, panel, announceRegion);
   return createBlockTheRoad({ ...deps, button, line, announceRegion });
 }

@@ -81,7 +81,9 @@ export interface PageVoice {
   nowhereToDrive(): string;
   missingDestination(label: string): string;
   streetOpen(): string;
+  streetClosed(placeName: string): string;
   blockRoadHeading(): string;
+  blockRoadIntro(): string;
   playButtonLabel(): string;
   roomButtonLabel(): string;
   drawButtonLabel(): string;
@@ -128,7 +130,10 @@ export const pageVoice: PageVoice = {
   nowhereToDrive: () => "This map has fewer than two places, so there is nowhere to drive.",
   missingDestination: (label) => "Could not open " + label + ". The page it links to is not here.",
   streetOpen: () => "The street is open again.",
+  streetClosed: (placeName) => "The street by " + placeName + " is closed. The route now goes round it.",
   blockRoadHeading: () => "Block the road",
+  blockRoadIntro: () =>
+    "Close one street and watch the route go another way, on the map above and in all three views below.",
   playButtonLabel: () => "Play City Run",
   roomButtonLabel: () => "Find a room",
   drawButtonLabel: () => "Draw your own map",
