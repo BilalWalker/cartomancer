@@ -47,6 +47,7 @@ function entries(): Array<{ name: string; text: string }> {
     { name: "threeViewsHeading", text: pageVoice.threeViewsHeading() },
     { name: "threeViewNoWay", text: pageVoice.threeViewNoWay() },
     { name: "mapsHeading", text: pageVoice.mapsHeading() },
+    { name: "mapAction", text: pageVoice.mapAction() },
     { name: "cardsHeading", text: pageVoice.cardsHeading() },
     { name: "boxHeading", text: pageVoice.boxHeading() },
     { name: "footerCredits", text: pageVoice.footerCredits() },

@@ -100,6 +100,7 @@ export interface PageVoice {
   mapName(map: MapKey): string;
   mapSentence(map: MapKey): string;
   mapAlt(map: MapKey): string;
+  mapAction(): string;
   cardsHeading(): string;
   boxHeading(): string;
   boxName(item: BoxKey): string;
@@ -151,6 +152,7 @@ export const pageVoice: PageVoice = {
   mapName: (map) => MAP_NAMES[map],
   mapSentence: (map) => MAP_SENTENCES[map],
   mapAlt: (map) => MAP_ALTS[map],
+  mapAction: () => "Drive this map",
   cardsHeading: () => "Three things built on the kit",
   boxHeading: () => "What is in the box",
   boxName: (item) => BOX_NAMES[item],

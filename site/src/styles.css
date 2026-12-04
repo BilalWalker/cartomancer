@@ -496,6 +496,17 @@ main > section:not(.hero) > h2 {
   color: var(--page-text-muted);
 }
 
+/* The second line of a map card: what a click on the card does. */
+.card-action {
+  margin: 0 16px 16px;
+  font-weight: 600;
+  color: var(--page-text);
+}
+
+.card-text:has(+ .card-action) {
+  margin-bottom: 8px;
+}
+
 .box-list {
   margin: 0;
 }

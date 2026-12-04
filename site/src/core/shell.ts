@@ -108,7 +108,8 @@ export function renderShell(voice: PageVoice): string {
       `<li class="card"><a class="card-link" data-map="${card.mapId}" href="${CITY_RUN_PATH}?map=${card.mapId}">` +
       picture(`map-${card.mapId}`, voice.mapAlt(card.key), MAP_PICTURE_SIZE) +
       `<span class="card-name">${escapeHtml(voice.mapName(card.key))}</span></a>` +
-      `<p class="card-text">${escapeHtml(voice.mapSentence(card.key))}</p></li>`,
+      `<p class="card-text">${escapeHtml(voice.mapSentence(card.key))}</p>` +
+      `<p class="card-action">${escapeHtml(voice.mapAction())}</p></li>`,
   ).join("");
   const tools = TOOL_CARDS.map(
     (card) =>

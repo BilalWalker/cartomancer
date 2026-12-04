@@ -352,6 +352,19 @@ describe("look of the page", () => {
   });
 });
 
+describe("map cards", () => {
+  it("say on a second line what a click does, and the three other cards keep one sentence", () => {
+    expect(pageVoice.mapAction()).toBe("Drive this map");
+    const maps = page.slice(page.indexOf('<section id="five-maps"'), page.indexOf('<section id="built-on-the-kit"'));
+    expect(maps.match(/<p class="card-action">Drive this map<\/p><\/li>/g)?.length).toBe(5);
+    // The line follows the sentence of its card.
+    expect(maps.match(/<p class="card-text">[^<]+<\/p><p class="card-action">/g)?.length).toBe(5);
+    const tools = page.slice(page.indexOf('<section id="built-on-the-kit"'), page.indexOf('<section id="in-the-box"'));
+    expect(tools).not.toContain("card-action");
+    expect(page.match(/class="card-action"/g)?.length).toBe(5);
+  });
+});
+
 describe("Click_Hint", () => {
   it("is visible text in the Hero_Band, below the Guidance_Line, written into the page without script", () => {
     expect(pageVoice.clickHint()).toBe("Click a place on the map to send the vehicle there.");
