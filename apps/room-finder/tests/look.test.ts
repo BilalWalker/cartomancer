@@ -18,7 +18,7 @@ function rule(selector: string): string {
 }
 
 describe("button levels", () => {
-  // Night dispatch (task 12.1): a plain button was the panel colour with the
+  // Since task 12.1: a plain button was the panel colour with the
   // button colour for text and line. It is now the second surface with the
   // text colour and a line of its own, so the accent is kept for the one
   // solid button, the links and the marks.
@@ -56,7 +56,7 @@ describe("list rows", () => {
     expect(body).toContain("min-height:var(--row-height)");
   });
 
-  // Night dispatch (task 12.1): the bar was tied to the route line colour. It
+  // Since task 12.1: the bar was tied to the route line colour. It
   // is now the accent of the page, the colour of the thing to press; the
   // route line on the plan keeps its colour. The 3 to 1 limit stays.
   it("mark the chosen row by a bar in the accent colour, weight and a tick, not by colour alone", () => {
@@ -76,10 +76,10 @@ describe("list rows", () => {
   });
 });
 
-describe("the look of the pages: Night dispatch, with the lights on", () => {
+describe("the look of the pages: light, in the page colours of City Run", () => {
   const html = readFileSync(fileURLToPath(new URL("../index.html", import.meta.url)), "utf8");
 
-  // Night dispatch (task 12.1): the serif names of the first look are gone.
+  // Since task 12.1: the serif names of the first look are gone.
   // The owner declined font files for Room Finder (owner decision 1), so the
   // style sheet names the system stack and no other typeface.
   it("sets everything in the system stack, the names heavy: the heading, the next instruction, the name of the site", () => {
@@ -109,7 +109,7 @@ describe("the look of the pages: Night dispatch, with the lights on", () => {
     expect(plate).toContain("box-shadow:010px28pxvar(--page-shadow)");
   });
 
-  // Night dispatch (task 12.1): the double line of the first look is gone;
+  // Since task 12.1: the double line of the first look is gone;
   // the plan is a panel with one line and a shadow, at every width.
   it("draws a line round the floor plan outside its box, and a shadow under it", () => {
     const box = rule("#map-container");
@@ -141,7 +141,7 @@ describe("the look of the pages: Night dispatch, with the lights on", () => {
     expect(css.replace(/\/\*[\s\S]*?\*\//g, "")).not.toMatch(/[;{\s]order\s*:/);
   });
 
-  // Night dispatch (task 12.1): the mark was a turned card with the route
+  // Since task 12.1: the mark was a turned card with the route
   // colour along its foot. It is now a tile in the accent with a turn on it.
   it("draws the mark of the site before the link back: a tile in the accent with a turn on it", () => {
     const mark = rule("#home-link::before");

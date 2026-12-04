@@ -67,29 +67,33 @@ export const palette: Palette = {
     rim: { width: 2 },
   },
   page: {
-    text: "#10151c",
-    textMuted: "#4b5766",
+    // The page colours are those of City Run (criterion 9.5): the same page,
+    // surfaces, ink and accent. The colours of the plan above stay this
+    // application's own.
+    text: "#0d1912",
+    textMuted: "#47564d",
     panel: "#ffffff",
     // What lies on a panel: a plain button.
     raised: "#eef1f6",
     buttonText: "#ffffff",
     // The thing to press, the links and the marks of a list.
-    button: "#3730c9",
+    button: "#12752b",
     errorText: "#8a1c12",
     errorBackground: "#fdecea",
-    focusRing: "#8a4b00",
-    page: "#f3f5f8",
+    focusRing: "#1d4ed8",
+    page: "#f4f6f9",
     // The bar that marks what is live or chosen: the colour of the thing to
     // press. The route line on the plan keeps its own colour.
-    thread: "#3730c9",
+    thread: "#12752b",
     // A line with meaning: the edge of a plain button.
     line: "#5d6a7a",
-    // Decoration only: the line round a panel and between list rows, and the
-    // shadow under a panel.
+    // Decoration only: the line round a panel and between list rows, the
+    // shadow under a panel and the glow of the solid button.
     hairline: "#d2d9e2",
-    shadow: "#10151c1f",
+    shadow: "#10151c38",
+    glow: "#12752b47",
     // The fill of the chosen row of a list.
-    rowTint: "#ecebfd",
+    rowTint: "#e6f3ea",
   },
 };
 

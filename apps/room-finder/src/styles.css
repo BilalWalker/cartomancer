@@ -190,9 +190,10 @@ p {
   height: 22px;
   border-radius: 6px;
   background:
-    linear-gradient(var(--page-button-text), var(--page-button-text)) 6px 6px / 3px 10px no-repeat,
-    linear-gradient(var(--page-button-text), var(--page-button-text)) 6px 6px / 10px 3px no-repeat,
+    linear-gradient(var(--page-button-text), var(--page-button-text)) 6px 5px / 3px 11px no-repeat,
+    linear-gradient(var(--page-button-text), var(--page-button-text)) 6px 13px / 10px 3px no-repeat,
     var(--page-thread);
+  box-shadow: 0 0 14px var(--page-glow);
 }
 
 #cannot-locate-line {
@@ -356,7 +357,7 @@ button:hover {
   color: var(--page-button-text);
   background: var(--page-button);
   border-color: var(--page-button);
-  box-shadow: 0 8px 20px var(--page-shadow);
+  box-shadow: 0 0 22px var(--page-glow);
 }
 
 #clear-route {
