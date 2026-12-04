@@ -1122,3 +1122,45 @@ Section first, then Block the road. Never cut the Hero framing or the build comm
 The last hero round (task 13) changes no kit, application or maker file. No other kit, application or maker source file is changed by this spec. A kit defect found during
 implementation is fixed in its own commit (fix and its tests) and listed here and in the
 checkpoint report (Requirements 12.3, 12.4).
+- **D18 (Night dispatch, task group 16, 2026-12-04; replaces the look of D17).** The owner saw
+  the look of D17 running and did not accept it, was shown three new directions and chose the
+  one named "Night dispatch" (`requirements.md`, owner decision 7, which also allows the font
+  files this look uses). `docs/look.md` is rewritten for it. D17's structure stays where it
+  still fits: the numbered Sections, the numbered map cards, the box as rows, Block the road in
+  two columns, the labels. What D18 replaces is colour, type, depth and the mark. The page keeps
+  its elements, words and order; no file under `src/dom/` and no word of the Page_Voice changes.
+  - **Palette (13.3, 13.5, 13.6, 14.7).** A blue-black page (`#080b10`) with two lighter
+    surfaces (`page.panel` `#0f141b`, new `page.raised` `#161d27`), cool white text, one lime
+    (`#c8f73a`, dark text on it) for the solid button, the marks and what is live. New tokens,
+    all decoration and in no pair: `page.edge` (the brighter edge of a surface on the map) and
+    `page.shadow` (black; the style sheet mixes it with transparent). The amber and the bone of
+    D17 are gone. Hue rule (13.5): the lime is the lime of City Run's HUD palette after its own
+    task of this round; until then the hue test passes on the hues the applications already
+    have, and it is run again after City Run changes. The band keeps a luminance under 0.1
+    (13.6).
+  - **Type (13.7, 13.9 as reworded, 4.1).** Names (headline, Section headings, the name of the
+    site, a card, an item of the box, the number of a map card) are set in Urbanist ExtraBold,
+    text in Work Sans Regular and SemiBold. Three `@font-face` rules in `src/styles.css`, each
+    with `font-display: swap` and a `src` under `/fonts/`, which the build rewrites to a
+    relative address; the files are in `public/fonts/` with the licence text of each typeface
+    beside them, and `index.html` preloads the three. The fonts of the system stand behind both
+    names in every stack. The Work Sans SemiBold file is declared for weights 600 to 700 and the
+    Urbanist file for 700 to 900, so no weight is made up by the browser. Headline 30 px under
+    768 px (one line at 375 px), 60 px and 76 px above. Body text stays 18 px.
+  - **Depth.** A surface (card, the panel of Block the road, a view of the three, the zoom
+    control, the Click_Hint chip) has an edge and a shadow in `--page-shadow`; the solid button
+    has a glow of its own colour. No blur filter, no see-through surface, no motion.
+  - **Hero_Band on a narrow screen.** Work Sans is wider than the fonts of the system, so the
+    sentence under the headline takes four lines at 375 px. The gaps of the band under 768 px
+    are smaller (bottom padding 16, sentence margin 12, row gap of the buttons 8), so that the
+    band starts no higher than before and the one-finger move of the Touch_Hint check at y 300
+    still reaches the map.
+  - **Mark and icon.** A lime tile with a turn on it in the dark of the page, drawn by the
+    style sheet with two gradients in the existing `.site-mark`; the page icon shows the same.
+  - **Tests that change, and why.** `tests/palette-files.test.ts`: the test that allowed no font
+    file and no `@font-face` rule checked the old 13.9; it now checks the new one (only the
+    three files of `public/fonts`, each licence text present and saying SIL OFL 1.1, each file
+    named in `THIRD_PARTY.md`, `@font-face` only in the style sheet and only with a local
+    address). `tests/shell.test.ts`: "uses system fonts" becomes "Work Sans with the fonts of
+    the system behind it"; the tests of D17's serif, mark and double line are replaced by tests
+    of D18's faces, mark, edge and shadow. No check of size, contrast, order or words changes.
