@@ -237,3 +237,25 @@ test("at 375 by 667 the plan stays in view when a Room far down a list is picked
     await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
   ).toBe(0);
 });
+
+test("at 375 by 812 the plan starts high and the example routes scroll inside their own row", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/?test");
+  await expect(page.locator("#map-canvas")).toBeVisible();
+  const map = await boxOf(page, "#map-container");
+  // Heading, intro, one row of pills and the details line: under 230 pixels.
+  expect(map.y).toBeLessThan(230);
+  const row = page.locator("#example-routes ul");
+  const sizes = await row.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
+  expect(sizes.scroll).toBeGreaterThan(sizes.client);
+  // The row scrolls; the page does not.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  // The last pill is reached by scrolling the row, and is a full touch target.
+  const last = page.locator("#example-routes a").last();
+  await last.scrollIntoViewIfNeeded();
+  const box = (await last.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(375);
+  expect(await page.evaluate(() => window.scrollX)).toBe(0);
+});
+

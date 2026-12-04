@@ -79,10 +79,13 @@ describe("route card in the page", () => {
   });
 
   it("keeps the head at the bottom of a one-column window", () => {
-    const start = css.indexOf("@media (max-width: 899px) {");
-    expect(start).toBeGreaterThanOrEqual(0);
-    const block = squash(css.slice(start, css.indexOf("\n}\n", start)));
-    expect(block).toMatch(/#route-head\{position:sticky;bottom:0;/);
+    // The style sheet has more than one block for one column; one of them holds the rule.
+    const blocks = css
+      .split("@media (max-width: 899px) {")
+      .slice(1)
+      .map((rest) => squash(rest.slice(0, rest.indexOf("\n}\n"))));
+    expect(blocks.length).toBeGreaterThan(0);
+    expect(blocks.some((block) => /#route-head\{position:sticky;bottom:0;/.test(block))).toBe(true);
   });
 
   it("shows the walk button as off, not hidden, when there is nothing to walk", () => {

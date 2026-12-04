@@ -77,6 +77,46 @@ p {
   background: var(--page-row-tint);
 }
 
+/* One column: the plan should start high. The intro is a little smaller and
+   the example routes are one row that scrolls sideways inside itself, never
+   the page. Its title is still read out; the pills say what they are. */
+@media (max-width: 899px) {
+  #help-text {
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+
+  #example-routes {
+    display: block;
+  }
+
+  #example-routes-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  #example-routes ul {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    /* Room for the focus ring of a pill inside the scrolling row. */
+    padding: 5px;
+    margin: -5px;
+  }
+
+  #example-routes a {
+    white-space: nowrap;
+  }
+
+  #about-details {
+    margin: 4px 0 6px;
+  }
+}
+
 /* The two facts about the guide are tucked away, closed until asked for. */
 #about-details {
   margin: 0 0 8px;
@@ -112,6 +152,26 @@ p {
 @media (min-width: 900px) {
   h1 {
     font-size: 1.5rem;
+  }
+
+  /* The summary of the details sits on the heading row, at its right end. Opened, its
+     lines run under the heading at full width. */
+  #page-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #page-title,
+  #about-details {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  #about-details summary {
+    display: block;
+    width: fit-content;
+    margin-left: auto;
+    line-height: 2.2;
   }
 
   #page-grid {
@@ -532,10 +592,6 @@ label {
   padding-left: 1.5rem;
 }
 
-#step-list:empty {
-  min-height: 1.5em;
-}
-
 #step-list .step-done {
   font-weight: bold;
 }
@@ -658,6 +714,16 @@ label {
 
   #example-routes a {
     min-height: 48px;
+  }
+
+  /* The legend is two short lines on a touch screen: no title line, small squares. */
+  #kind-legend-title {
+    display: none;
+  }
+
+  .kind-swatch {
+    width: 12px;
+    height: 12px;
   }
 
   /* These lines are about the keyboard and the mouse; a touch screen has no use for them. */

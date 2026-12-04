@@ -65,3 +65,34 @@ describe("motion", () => {
     expect(css).not.toMatch(/transition|animation|@keyframes/);
   });
 });
+
+describe("header and legend on a small screen", () => {
+  const narrow = css
+    .split("@media (max-width: 899px) {")
+    .slice(1)
+    .map((rest) => rest.slice(0, rest.indexOf("\n}\n")).replace(/\s+/g, ""))
+    .join("");
+
+  it("keeps the example routes in one row that scrolls inside itself", () => {
+    expect(narrow).toMatch(/#example-routesul\{flex-wrap:nowrap;overflow-x:auto;/);
+    expect(narrow).toMatch(/#example-routesa\{white-space:nowrap;\}/);
+  });
+
+  it("hides the title of the example routes from the eye only", () => {
+    const title = /#example-routes-title\{([^}]*)\}/.exec(narrow)?.[1] ?? "";
+    expect(title).toContain("clip:rect(0000)");
+    expect(title).not.toContain("display:none");
+  });
+
+  it("drops the legend title and shrinks the squares under a coarse pointer", () => {
+    const coarse = css.slice(css.indexOf("@media (pointer: coarse)")).replace(/\s+/g, "");
+    expect(coarse).toContain("#kind-legend-title{display:none;}");
+    expect(coarse).toContain(".kind-swatch{width:12px;height:12px;}");
+  });
+
+  it("puts the details on the heading row from 900 pixels", () => {
+    const wide = css.slice(css.indexOf("@media (min-width: 900px)")).replace(/\s+/g, "");
+    expect(wide).toContain("#page-title,#about-details{grid-row:1;grid-column:1;}");
+  });
+});
+
