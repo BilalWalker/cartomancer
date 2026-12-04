@@ -67,40 +67,40 @@ export const palette: Palette = {
     rim: { width: 3 },
   },
   hud: {
-    // Night dispatch (docs/look.md). Text on a surface.
-    text: "#eef2f6",
-    textMuted: "#9aa7b5",
+    // Day dispatch (docs/look.md). Text on a surface: a green-black ink.
+    text: "#0d1912",
+    textMuted: "#47564d",
     // The first surface: the plates that lie on the map and on the page.
-    panel: "#0f141b",
+    panel: "#ffffff",
     // The second surface: a plain button, the map chooser.
-    raised: "#161d27",
-    // The third surface: a button held down, the driving buttons.
-    button: "#1f2935",
-    buttonText: "#eef2f6",
+    raised: "#eef1f6",
+    // A button held down, and the driving buttons.
+    button: "#ffffff",
+    buttonText: "#0d1912",
     // A line that carries meaning: the edge of a button.
-    line: "#6b7d92",
-    errorText: "#ff9a8f",
-    errorBackground: "#2c1715",
-    focusRing: "#9cc2ff",
-    // The page round the view: blue-black.
-    page: "#080b10",
-    pageText: "#eef2f6",
+    line: "#5d6a7a",
+    errorText: "#8a1c12",
+    errorBackground: "#fdecea",
+    focusRing: "#1d4ed8",
+    // The page round the view: a cool white.
+    page: "#f4f6f9",
+    pageText: "#0d1912",
     // Quiet text on the page colour.
-    pageMuted: "#9aa7b5",
+    pageMuted: "#47564d",
     // The bar that marks what is live.
-    thread: "#c8f73a",
+    thread: "#12752b",
     // Decoration only: the line between the parts of a panel.
-    hairline: "#2b3746",
+    hairline: "#d2d9e2",
     // Decoration only: the edge of a surface that lies on the map.
-    edge: "#40516a",
-    // The veil over the view behind the result card (the page colour, see-through).
-    dim: "#080b10b3",
+    edge: "#b9c3d0",
+    // The veil over the view behind the result card (see-through).
+    dim: "#10151c59",
     // The shadow under a surface that lies on the map, and the glow of the solid button.
-    shadow: "#0000008c",
-    glow: "#c8f73a66",
-    // Lime: the one thing to press next, and the text drawn on it.
-    accent: "#c8f73a",
-    accentText: "#0b1202",
+    shadow: "#10151c38",
+    glow: "#12752b47",
+    // Green: the one thing to press next, and the text drawn on it.
+    accent: "#12752b",
+    accentText: "#ffffff",
   },
   ground: {
     sea: "#86bbd3",

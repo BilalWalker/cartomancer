@@ -1,6 +1,6 @@
-/* City Run page, in the look called Night dispatch (docs/look.md): a
-   night page, dark surfaces with an edge and a shadow where they lie
-   on the map, one lime for the thing to press and for what is live. The
+/* City Run page, in the look called Day dispatch (docs/look.md): a light
+   page, light surfaces with an edge and a soft shadow where they lie on
+   the map, one accent for the thing to press and for what is live. The
    fonts are those of the system only: no font file is loaded and no other
    typeface is named. Colours come only from custom properties that the
    palette sets (--hud-* and --touch-*). */
@@ -89,8 +89,7 @@ body {
   text-underline-offset: 5px;
 }
 
-/* The mark of the site: a lime tile with a turn drawn on it in the dark of
-   the page. */
+/* The mark of the site: a tile in the accent with a turn drawn on it. */
 .home-link::before {
   content: "";
   width: 22px;
@@ -118,7 +117,7 @@ canvas {
 }
 
 /* Buttons have two levels. Plain is the second surface with a line round
-   it. Solid lime, with a glow, is the one thing to press next in its region. */
+   it. Solid in the accent, with a glow, is the one thing to press next in its region. */
 button {
   min-width: 44px;
   min-height: 44px;
@@ -717,7 +716,7 @@ button:active {
   color: var(--touch-button-text);
 }
 
-/* The driving buttons: dark surfaces with an edge and a shadow, so they
+/* The driving buttons: light surfaces with an edge and a shadow, so they
    stand on any ground of the map. */
 .touch-controls button {
   border: 1px solid var(--hud-edge);

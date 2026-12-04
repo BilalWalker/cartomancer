@@ -49,7 +49,7 @@ describe("theme variables", () => {
       ["textMuted", "panel"],
       ["buttonText", "button"],
       ["errorText", "errorBackground"],
-      // Night dispatch: the panel is a dark surface, so text on the page has a colour of its own.
+      // Since Night dispatch (task 19.1): text on the page has a colour of its own, apart from the panel.
       ["pageText", "page"],
       ["text", "raised"],
     ];

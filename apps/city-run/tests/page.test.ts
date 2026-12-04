@@ -128,7 +128,7 @@ describe("page chrome", () => {
     expect(css).toMatch(/@media \(pointer: coarse\) \{[\s\S]*?\.key-hint \{\s*display: none/);
   });
 
-  // Night dispatch: a plain button is the second surface with a line round it and the text colour
+  // Since Night dispatch (task 19.1): a plain button is the second surface with a line round it and the text colour
   // of a surface (before: the panel colour with text and line in the button colour).
   it("keeps one solid button in the map dialog and draws the others plain", () => {
     const outlined = /#map-close,\s*#map-turn-left,\s*#map-turn-right,\s*#map-tilt-more,\s*#map-tilt-less,\s*#map-flat \{([^}]*)\}/.exec(css)?.[1] ?? "";

@@ -108,7 +108,7 @@ describe("desktop: the view fills the window and the plates lie on it", () => {
   });
 });
 
-describe("the look of the pages: Night dispatch", () => {
+describe("the look of the pages: Day dispatch", () => {
   // Owner decision 1 of requirements.md: criterion 7.4 stands, so City Run uses the fonts of the system only.
   it("names the fonts of the system and no other typeface, loads no font file, and sets names heavy", () => {
     const families = [...css.matchAll(/font-family:\s*([^;]+);/g)].map((m) => m[1]);
@@ -139,7 +139,7 @@ describe("the look of the pages: Night dispatch", () => {
     }
   });
 
-  it("draws a plain button as a surface with a line and three buttons solid in the lime, with a glow: Map, Next run, Show whole city", () => {
+  it("draws a plain button as a surface with a line and three buttons solid in the accent, with a glow: Map, Next run, Show whole city", () => {
     const plain = rule(css, "\nbutton");
     expect(plain).toContain("background: var(--hud-raised)");
     expect(plain).toContain("color: var(--hud-text)");

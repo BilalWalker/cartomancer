@@ -19,9 +19,10 @@ describe("look of the town and the page", () => {
     expect(contrast(ring, palette.hud.panel!), "panel").toBeGreaterThanOrEqual(3);
   });
 
-  // Night dispatch: the route blue of the map has less than 3 to 1 on a dark panel, so the bar of
-  // what is live is the lime of the page (before: the colour of the route line, on a light panel).
-  it("draws the bar of the live panel in the lime of the page, at 3 to 1 or more on the panel and on the page", () => {
+  // The bar of what is live is the accent of the page, not the colour of the route line, so the
+  // page has one colour for "press this" and "this is live". Day dispatch (task 20.1): the accent
+  // is a green (before: a lime, on dark panels).
+  it("draws the bar of the live panel in the accent of the page, at 3 to 1 or more on the panel and on the page", () => {
     expect(palette.hud.thread).toBe(palette.hud.accent);
     expect(contrast(palette.hud.thread!, palette.hud.panel!)).toBeGreaterThanOrEqual(3);
     expect(contrast(palette.hud.thread!, palette.hud.page!)).toBeGreaterThanOrEqual(3);
@@ -29,8 +30,11 @@ describe("look of the town and the page", () => {
     expect(palette.colors.routeLine).toBe("#0b4fb3");
   });
 
-  it("has a lime for the thing to press, with dark text on it, readable on the page colour too", () => {
-    expect(palette.hud.accent).toBe("#c8f73a");
+  // Day dispatch (task 20.1): the page is light, and a lime has no edge on white, so the accent is
+  // a green with white text. The contrast limits are as they were.
+  it("has a green for the thing to press, with white text on it, readable on the page colour too", () => {
+    expect(palette.hud.accent).toBe("#12752b");
+    expect(palette.hud.accentText).toBe("#ffffff");
     expect(contrast(palette.hud.accentText!, palette.hud.accent!)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(palette.hud.accent!, palette.hud.page!)).toBeGreaterThanOrEqual(4.5);
     // The line of a plain button on each surface it stands on, and the quiet text of the page.
