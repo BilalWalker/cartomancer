@@ -1047,6 +1047,12 @@ All decisions below were approved by the reviewer, and their amendments are appl
   `pageVoice.mapAction()` ("Drive this map") in a `<p class="card-action">` below its sentence.
   The two application cards and the maker card keep exactly one sentence (Requirement 8.9).
   Requirement 8.11 is new.
+- **D16 (owner decision 4 of `requirements.md`)**: the Footer carries one link to the repository,
+  `<a class="repo-link" href="https://github.com/BilalWalker/cartomancer">` with the link text
+  `pageVoice.repoLinkText()`, which names the repository. It is the only address of the page with
+  a scheme. It has no `target` attribute and loads nothing: the page makes no request to that
+  origin unless the visitor follows the link (Requirements 16.3, 16.4). The test that forbids
+  absolute addresses in the shell allows exactly this one and still forbids every other.
 
 ## What to cut first
 

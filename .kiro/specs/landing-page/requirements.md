@@ -326,7 +326,7 @@ The dedicated frame-time and input-handling measurement tasks and the final meas
 #### Acceptance Criteria
 
 1. THE Landing_Page SHALL build to static files only (pages, styles, scripts, data files and images), with no server code, no account or sign-in step, and no AI model called at run time.
-2. THE Landing_Page SHALL use relative paths for every link, script, style and asset, with none beginning with a slash or a scheme, so that the page, its links to the maker and both applications, and its assets all work when served from a sub-path at least 2 folder levels deep on a host.
+2. THE Landing_Page SHALL use relative paths for every link, script, style and asset, with none beginning with a slash or a scheme, except the one repository link of Requirement 11.2, whose target is the absolute address https://github.com/BilalWalker/cartomancer, so that the page, its links to the maker and both applications, and its assets all work when served from a sub-path at least 2 folder levels deep on a host.
 3. WHILE the Landing_Page is open after its load event has fired, THE Landing_Page SHALL make 0 network requests, including after any click, key press, scroll or resize, and the maps, the floor plan picture and the Counts_File SHALL be part of the build. Following a link to the maker or an application is a navigation by the user and is not counted.
 4. THE Landing_Page SHALL make 0 requests, during and after load, to any origin other than the one that served the page, and SHALL load no web font, no script and no style from another origin.
 5. THE Landing_Page SHALL contain no real-world map data, meaning no geographic coordinates, no map tiles and no data taken from a real place, and SHALL make no request to a map service.
@@ -397,6 +397,12 @@ The three were asked in one question, as three rows of one table. Asked "Approve
 - Decision 3: a new criterion 8.11 (not 6.9; Requirement 6 is Block the road and has no criterion about cards). Criterion 8.9 ("a name, exactly one sentence") covers the two application cards and is not changed. No criterion covered the map cards before.
 
 The owner saw the wording and the effect of each change, not these criterion numbers.
+
+4. **One absolute link, to the repository (2026-12-04).** Asked "The landing page rule 16.2 says every link must be relative, which forbids the GitHub link in the footer (rule 11.2 already asks for 'exactly one link to the repository'). May the footer carry one absolute link to https://github.com/BilalWalker/cartomancer, as the only exception to the relative-links rule (Req 16.2)?", the owner said: "Yes, approve 16.2". Criterion 16.2 now names this one exception. Criteria 16.3 and 16.4 are not changed: the link is followed only when the visitor activates it, which is a navigation by the visitor, and the page itself still makes no request to another origin.
+5. **Criterion 12.2 changed together with 6.5 (2026-12-04).** Asked "Rule 12.2 repeats the old closed-street rule ('the street-closed line SHALL come from City Run's viewNotice around the Engine's notice text'). The chat wants to change 12.2 together with 6.5, so the plain-words line you approved isn't contradicted. Approve changing 12.2 as part of the same decision?", the owner said: "Yes, amend 12.2 too". The second sentence of 12.2 was already changed in the commit that recorded decision 1, on the reading that decision 1 covered it; this reply confirms that reading. No further text changes.
+6. **Criterion 8.11 for the map cards (2026-12-04).** Asked "No rule covers the landing page's 'Five maps, one engine' section at all. To record the approved 'Drive this map' line, the chat would add a new rule 8.11 for those five map cards and record the missing section rule as a named limit. Approve adding rule 8.11?", the owner said: "Yes, add 8.11". Criterion 8.11 and the named limit were already written in the commit that recorded decision 3; this reply confirms them. No further text changes.
+
+Decisions 4 to 6 were asked in one question card with three questions, after the first three.
 
 ## Named limits
 

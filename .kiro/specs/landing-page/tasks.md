@@ -162,7 +162,7 @@ The design refers to the task ids of this file for the Visibility_Gate (5.5) and
     - _Requirements: 3.19_
   - [ ] 14.4 "Drive this map" on the map cards (owner decision 3, design D15).
     - _Requirements: 8.11_
-  - [ ] 14.5 Repository link in the footer. HELD: Requirement 16.2 forbids a link with a scheme; the owner has been asked. Not started until the owner's reply is recorded as an owner decision.
+  - [ ] 14.5 Repository link in the footer (owner decision 4, design D16). Was held until the owner answered on Requirement 16.2; the reply is recorded.
     - _Requirements: 11.2, 16.2_
 
 ## Notes
