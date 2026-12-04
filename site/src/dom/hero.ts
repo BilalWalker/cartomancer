@@ -42,6 +42,8 @@ export interface HeroDeps {
   services?: FullMapMountOptions["services"];
   /** The Guidance_Line, where the no-destination lines are shown. */
   guidanceLine?: ErrorSlot;
+  /** The Click_Hint. It is hidden the first time the visitor sets a destination on the map (Requirement 3.19). */
+  clickHint?: { hidden: boolean };
   /** Random source for the next place (tests only). */
   rng?: () => number;
   /** Replaces the kit mount function (tests pass a fake). */
@@ -170,6 +172,9 @@ export function mountHero(deps: HeroDeps): HeroHandle {
     onFramed: () => setFramed(true),
     onUnframed: () => setFramed(false),
     zoom: deps.zoom,
+    onVisitorDestination: () => {
+      if (deps.clickHint) deps.clickHint.hidden = true;
+    },
   });
   interaction = heroInteraction;
 

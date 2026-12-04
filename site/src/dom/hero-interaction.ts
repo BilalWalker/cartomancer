@@ -75,6 +75,8 @@ export interface HeroInteractionDeps {
   };
   /** The wheel, touch and zoom-button controls, bound to each fresh mount. */
   zoom?: InteractionZoom;
+  /** A click, a tap or the Enter key of the visitor set a destination (the Click_Hint goes). */
+  onVisitorDestination?(): void;
   /** The camera was read back at the Follow_Range with the Vehicle on its row (the Framed_Gate opens). */
   onFramed?(): void;
   /** A resize made the drawn view unframed again (the Framed_Gate closes until `onFramed`). */
@@ -141,6 +143,7 @@ export function createHeroInteraction(deps: HeroInteractionDeps): HeroInteractio
       sim.adoptDestination(target);
       line.release(nowMs);
       line.setSentence(engine.getGuidanceSentence(), nowMs);
+      deps.onVisitorDestination?.();
       return;
     }
     // The engine replaced its state with the answer; put the earlier destination back.

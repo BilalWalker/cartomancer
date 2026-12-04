@@ -352,6 +352,31 @@ describe("look of the page", () => {
   });
 });
 
+describe("Click_Hint", () => {
+  it("is visible text in the Hero_Band, below the Guidance_Line, written into the page without script", () => {
+    expect(pageVoice.clickHint()).toBe("Click a place on the map to send the vehicle there.");
+    expect(page).toContain(`</p><p id="hero-click-hint" class="click-hint">${pageVoice.clickHint()}</p><p class="lead">`);
+    expect(page).toMatch(/<p id="guidance-line" class="guidance"><\/p><p id="hero-click-hint"/);
+    expect(page).not.toMatch(/id="hero-click-hint"[^>]*(hidden|aria-hidden)/);
+    // A line of its own: not the slot of the Wheel_Hint and the Touch_Hint.
+    expect(page.match(/id="hero-hint"/g)?.length).toBe(1);
+    expect(rule(".click-hint[hidden]")).toMatch(/display:\s*none/);
+  });
+
+  it("costs the band no height on a narrow screen: a chip above the band that takes no pointer", () => {
+    const chip = rule(".click-hint");
+    expect(chip).toMatch(/position:\s*absolute/);
+    expect(chip).toMatch(/bottom:\s*100%/);
+    expect(chip).toMatch(/pointer-events:\s*none/);
+    // Its own ground, so it does not rely on the band under it.
+    expect(chip).toContain("background: var(--page-panel)");
+    expect(chip).toContain("color: var(--page-text)");
+    expect(rule(".hero-band")).toMatch(/position:\s*relative/);
+    // From 768 px it stands in the row of the Guidance_Line.
+    expect(rule(".click-hint", "@media (min-width: 768px) {\n  h1")).toMatch(/position:\s*static/);
+  });
+});
+
 describe("page icon", () => {
   it("links the icon from the public folder, so the build keeps it beside the page", () => {
     expect(source).toContain('<link rel="icon" type="image/svg+xml" href="./favicon.svg" />');

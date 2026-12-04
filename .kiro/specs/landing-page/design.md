@@ -1038,11 +1038,18 @@ All decisions below were approved by the reviewer, and their amendments are appl
   changed and still carry the Engine's message through City Run's `noWay`. Requirements 6.5 and
   12.2 are amended.
 - **D14 (owner decision 2 of `requirements.md`)**: Click_Hint. One `<p id="hero-click-hint"
-  class="click-hint">` in the Hero_Band, below the Guidance_Line, with `pageVoice.clickHint()`
-  written into the page at build time, so it shows without script. `hero-interaction.ts` hides
-  it (`hidden = true`) the first time a click or a tap sets a destination. It is plain text in
-  reading order and is not announced in the live region. It does not share the slot of the
-  Wheel_Hint and the Touch_Hint, which come and go within 6 seconds. Requirement 3.19 is new.
+  class="click-hint">` in the Hero_Band, after the Guidance_Line in the reading order, with
+  `pageVoice.clickHint()` written into the page at build time, so it shows without script.
+  `hero.ts` hides it (`hidden = true`) the first time the visitor sets a destination on the map;
+  `hero-interaction.ts` reports that through `onVisitorDestination`. A destination the
+  simulation sets on its own does not hide it. It is plain text and is not announced in the live
+  region. It does not share the slot of the Wheel_Hint and the Touch_Hint, which come and go
+  within 6 seconds. Where it is drawn (changed while task 14.3 was built, see that task): under
+  768 px it is a chip with its own ground, placed directly above the top edge of the band
+  (`position: absolute; bottom: 100%`), and it takes no pointer; from 768 px it stands on the
+  row of the Guidance_Line. The first build put it on a line of its own under the Guidance_Line
+  at every width; on a phone 667 px high that made the band 62 px taller and laid it over the
+  Vehicle. Requirement 3.19 is new.
 - **D15 (owner decision 3 of `requirements.md`)**: each map card carries the second line
   `pageVoice.mapAction()` ("Drive this map") in a `<p class="card-action">` below its sentence.
   The two application cards and the maker card keep exactly one sentence (Requirement 8.9).

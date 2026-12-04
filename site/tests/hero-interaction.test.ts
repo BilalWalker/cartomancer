@@ -83,18 +83,20 @@ function setup() {
   const engine = new Engine();
   const guidanceLine = slot();
   const announceRegion = { textContent: "" as string | null };
+  const clickHint = { hidden: false };
   const deps: HeroDeps = {
     engine,
     canvas: canvas as unknown as HeroDeps["canvas"],
     errorSlot: slot(),
     guidanceLine,
+    clickHint,
     announceRegion,
     mount,
   };
   const hero = mountHero(deps);
   /** Runs a frame; `view.options` is read at call time because a remount replaces it. */
   const frame = (nowMs: number, dtMs = 16): void => hero.frame(nowMs, dtMs);
-  return { view, canvas, engine, guidanceLine, announceRegion, hero, frame };
+  return { view, canvas, engine, guidanceLine, clickHint, announceRegion, hero, frame };
 }
 
 function routeEnd(engine: Engine): string {
@@ -104,6 +106,17 @@ function routeEnd(engine: Engine): string {
 }
 
 describe("hero selection paths", () => {
+  it("keeps the Click_Hint while the vehicle drives on its own and hides it when the visitor sets a destination", () => {
+    const { view, engine, clickHint, frame } = setup();
+    frame(1000);
+    // The simulation has set a destination of its own; the hint stays.
+    expect(engine.getRoute()).toBeDefined();
+    expect(clickHint.hidden).toBe(false);
+    const target = engine.getPlaces().find((p) => !(routeEnd(engine) === `${p.x},${p.y}`));
+    view.options.onSelect?.({ kind: "place", placeId: target!.id });
+    expect(clickHint.hidden).toBe(true);
+  });
+
   it("sets a clicked place as the destination and updates the Guidance_Line in the same call", () => {
     const { view, engine, guidanceLine, frame } = setup();
     frame(1000);

@@ -118,6 +118,7 @@ export interface PageVoice {
   zoomOutSymbol(): string;
   zoomHint(): string;
   touchHint(): string;
+  clickHint(): string;
 }
 
 export const pageVoice: PageVoice = {
@@ -169,4 +170,5 @@ export const pageVoice: PageVoice = {
   zoomOutSymbol: () => "−",
   zoomHint: () => "Hold Ctrl and scroll to zoom the map.",
   touchHint: () => "Use two fingers to move the map, pinch to zoom.",
+  clickHint: () => "Click a place on the map to send the vehicle there.",
 };

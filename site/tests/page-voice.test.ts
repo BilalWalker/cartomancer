@@ -63,6 +63,7 @@ function entries(): Array<{ name: string; text: string }> {
     { name: "zoomOutSymbol", text: pageVoice.zoomOutSymbol() },
     { name: "zoomHint", text: pageVoice.zoomHint() },
     { name: "touchHint", text: pageVoice.touchHint() },
+    { name: "clickHint", text: pageVoice.clickHint() },
   ];
   for (const view of VIEWS) {
     list.push({ name: `threeViewName(${view})`, text: pageVoice.threeViewName(view) });

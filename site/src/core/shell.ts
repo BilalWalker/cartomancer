@@ -19,6 +19,9 @@ export const ZOOM_IN_ID = "hero-zoom-in";
 export const ZOOM_OUT_ID = "hero-zoom-out";
 export const HERO_HINT_ID = "hero-hint";
 
+/** Id of the Click_Hint: the line that says a place on the map can be clicked (Requirement 3.19). */
+export const CLICK_HINT_ID = "hero-click-hint";
+
 /** Id of the polite live region the Hero announces into (created by main.ts). */
 export const HERO_LIVE_ID = "hero-live";
 
@@ -140,6 +143,7 @@ export function renderShell(voice: PageVoice): string {
     `<div class="band-inner">`,
     `<h1>${escapeHtml(voice.heroHeadline())}</h1>`,
     `<p id="${GUIDANCE_LINE_ID}" class="guidance"></p>`,
+    `<p id="${CLICK_HINT_ID}" class="click-hint">${escapeHtml(voice.clickHint())}</p>`,
     `<p class="lead">${escapeHtml(voice.heroSentence())}</p>`,
     `<div class="actions">${buttons}</div>`,
     `</div>`,
