@@ -80,6 +80,8 @@ export const palette: Palette = {
     thread: "#0b4fb3",
     // Decoration only: the line between the parts of a panel.
     hairline: "#d6d0c0",
+    // The veil over the view behind the result card (the page colour, see-through).
+    dim: "#2b3a3f8c",
   },
   ground: {
     sea: "#86bbd3",

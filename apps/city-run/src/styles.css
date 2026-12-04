@@ -107,6 +107,15 @@ button {
   #hud-guidance {
     font-size: 1.125rem;
   }
+
+  /* The score and its scale stay on one line. */
+  #result-score {
+    font-size: 2.125rem;
+  }
+
+  #result-title {
+    font-size: 1.5rem;
+  }
 }
 
 /* The kit sets its own inline outline colour on the full map canvas while it
@@ -116,22 +125,93 @@ button {
   outline-color: var(--hud-focus-ring) !important;
 }
 
-/* Result panel, centred over the view */
+/* Result card, centred over the view. The place name is the headline and
+   the score the large figure, with its scale and a bar. The wide spread of
+   the box shadow is the veil that dims the view behind the card; the view
+   section cuts it at its own edge. */
 #result {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: min(90%, 320px);
-  padding: 16px;
+  z-index: 2;
+  width: min(92%, 400px);
+  padding: 20px 22px;
   transform: translate(-50%, -50%);
-  border-radius: 8px;
+  border-top: 6px solid var(--hud-thread);
+  border-radius: 10px;
   background: var(--hud-panel);
   color: var(--hud-text);
-  text-align: center;
+  box-shadow: 0 0 0 100vmax var(--hud-dim);
 }
 
-#result button {
+#result-kicker {
+  min-height: 1.4em;
+  color: var(--hud-text-muted);
+  font-size: 0.875rem;
+}
+
+#result-title {
+  margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+#result-line {
+  color: var(--hud-text-muted);
+}
+
+.result-score-row {
   margin-top: 12px;
+  white-space: nowrap;
+  color: var(--hud-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+#result-score {
+  color: var(--hud-text);
+  font-size: 2.75rem;
+  font-weight: bold;
+  line-height: 1.1;
+}
+
+#result-bar {
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 4px;
+  background: var(--hud-hairline);
+  overflow: hidden;
+}
+
+#result-bar-fill {
+  width: 0;
+  height: 100%;
+  background: var(--hud-button);
+}
+
+.result-figures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 10px 0;
+  border-top: 1px solid var(--hud-hairline);
+  border-bottom: 1px solid var(--hud-hairline);
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+/* The second button of the card is outlined: one solid button per region. */
+#result-map {
+  border: 1.5px solid var(--hud-button);
+  background: var(--hud-panel);
+  color: var(--hud-button);
 }
 
 /* HUD: the next turn is the headline, with a bar in the route colour on the
@@ -243,6 +323,11 @@ button {
   left: 8px;
   display: block;
   pointer-events: none;
+}
+
+/* The driving buttons are not shown under the card. */
+#result:not([hidden]) ~ #touch-controls-slot {
+  display: none;
 }
 
 /* Help: the wording that fits the pointer. Only one is displayed, so a

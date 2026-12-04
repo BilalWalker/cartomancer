@@ -32,9 +32,25 @@ export function arrived(name: string): string {
   return `Dispatch here. ${name} reached. Well driven.`;
 }
 
+/** The words above the place name on the result card. */
+export function resultKicker(): string {
+  return "Arrived at";
+}
+
+/** The headline of the result card when the destination has no name. */
+export function resultArrived(): string {
+  return "Arrived";
+}
+
+/** The dry line under the place name on the result card. */
+export function resultLine(): string {
+  return "Right on time, give or take.";
+}
+
+/** The whole title in one sentence pair; the result card shows it in parts. */
 export function resultTitle(name?: string): string {
-  const where = name ? `Arrived at ${name}` : "Arrived";
-  return `${where}. Right on time, give or take.`;
+  const where = name ? `${resultKicker()} ${name}` : resultArrived();
+  return `${where}. ${resultLine()}`;
 }
 
 // Failures.
@@ -139,6 +155,11 @@ export function resultDistance(distanceText: string): string {
 
 export function resultScore(score: number): string {
   return `Score: ${score}`;
+}
+
+/** The scale of the score, shown beside it. */
+export function resultScoreScale(top: number): string {
+  return `of ${top}`;
 }
 
 /**

@@ -66,7 +66,7 @@ interface Shared {
   unbinders: Array<() => void>;
 }
 
-function buildPanel(shared: Shared, game: Game): ResultPanel {
+function buildPanel(shared: Shared, game: Game, openMap: () => void): ResultPanel {
   const { deps, hud } = shared;
   const panelEls = resultPanelElementsFrom(deps.doc);
   const panel = new ResultPanel(panelEls, () => {
@@ -79,7 +79,7 @@ function buildPanel(shared: Shared, game: Game): ResultPanel {
       hud.showError(nextRunFailed(answer.message));
       panel.rearm();
     }
-  });
+  }, openMap);
   return panel;
 }
 
@@ -93,8 +93,8 @@ function wireGame(shared: Shared): Running {
     ...(deps.land === undefined ? {} : { land: deps.land }),
     ...(deps.otherLands === undefined ? {} : { otherLands: deps.otherLands }),
   });
-  const panel = buildPanel(shared, game);
   let overlay: MapOverlay | undefined;
+  const panel = buildPanel(shared, game, () => void overlay?.open());
 
   const views = new Views({
     ...deps.mounts,

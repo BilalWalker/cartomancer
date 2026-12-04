@@ -138,6 +138,10 @@ describe("voice lines", () => {
       voice.resultTime("1"),
       voice.resultDistance("1"),
       voice.resultScore(1),
+      voice.resultKicker(),
+      voice.resultLine(),
+      voice.resultArrived(),
+      voice.resultScoreScale(1000),
       voice.showWholeCityLabel(),
       voice.followMeLabel(),
     ].join("\n");

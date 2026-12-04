@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
 import type { ProbeState, TestProbe } from "../src/test-probe";
-import { hudDestination, rerouteNotice, resultTitle } from "../src/voice";
+import { hudDestination, rerouteNotice, resultKicker, resultLine, resultTitle } from "../src/voice";
 import { collectProblems } from "./helpers";
 
 type ProbeWindow = Window & { __cityRun?: TestProbe };
@@ -59,7 +59,17 @@ test("a full run on desktop: reroute, arrive, result, next run", async ({ page }
   await expect(page.locator("#result-time")).toHaveText(/^Time: \d+:\d\d\.\d$/);
   await expect(page.locator("#result-distance")).toHaveText(/^Distance: \d+ m$/);
   await expect(page.locator("#result-score")).toHaveText(/^Score: -?\d+$/);
-  await expect(page.locator("#result-title")).toHaveText(resultTitle(name));
+  // The card shows the title in parts: the place name is the headline.
+  await expect(page.locator("#result-kicker")).toHaveText(resultKicker());
+  await expect(page.locator("#result-title")).toHaveText(name);
+  await expect(page.locator("#result-line")).toHaveText(resultLine());
+  expect(resultTitle(name)).toBe(`${resultKicker()} ${name}. ${resultLine()}`);
+  await expect(page.locator("#result-scale")).toHaveText("of 1000");
+  const bar = await page.locator("#result-bar").boundingBox();
+  const fill = await page.locator("#result-bar-fill").boundingBox();
+  const shown = Number(((await page.locator("#result-score").textContent()) ?? "").replace(/\D+/g, ""));
+  expect(Math.abs(fill!.width / bar!.width - shown / 1000)).toBeLessThanOrEqual(0.02);
+  await expect(page.locator("#result-map")).toBeVisible();
   await expect(page.locator("#next-run")).toBeFocused();
 
   await page.keyboard.press("Enter");

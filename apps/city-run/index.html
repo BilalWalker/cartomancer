@@ -14,11 +14,19 @@
         <canvas id="main-view" aria-label="Driving view, tilted map" role="img"></canvas>
         <canvas id="minimap" aria-label="Minimap" role="img"></canvas>
         <section id="result" hidden aria-label="Run result">
+          <p id="result-kicker"></p>
           <h2 id="result-title"></h2>
-          <p id="result-time"></p>
-          <p id="result-distance"></p>
-          <p id="result-score"></p>
-          <button id="next-run" type="button">Next run</button>
+          <p id="result-line"></p>
+          <p class="result-score-row"><span id="result-score"></span> <span id="result-scale"></span></p>
+          <div id="result-bar" aria-hidden="true"><div id="result-bar-fill"></div></div>
+          <div class="result-figures">
+            <p id="result-time"></p>
+            <p id="result-distance"></p>
+          </div>
+          <div class="result-actions">
+            <button id="next-run" type="button">Next run</button>
+            <button id="result-map" type="button">Pick a place on the map</button>
+          </div>
         </section>
         <div id="touch-controls-slot"></div>
       </section>

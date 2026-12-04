@@ -1,7 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { ResultPanel, resultPanelElementsFrom } from "../src/ui/result-panel.js";
 import { ELEMENT_IDS } from "../src/ui/ids.js";
-import { resultDistance, resultScore, resultTime, resultTitle } from "../src/voice.js";
+import { TOP_SCORE } from "../src/run/score.js";
+import {
+  resultArrived,
+  resultDistance,
+  resultKicker,
+  resultLine,
+  resultScore,
+  resultScoreScale,
+  resultTime,
+  resultTitle,
+} from "../src/voice.js";
 
 const result = { elapsedMs: 83_400, distanceUnits: 1234.4, parMs: 90_000, score: 777 };
 
@@ -171,3 +181,71 @@ describe("resultPanelElementsFrom", () => {
     ).toThrow(/result-score/);
   });
 });
+
+describe("ResultPanel in parts", () => {
+  function parts() {
+    const s = setup();
+    const widths: string[] = [];
+    const mapListeners = new Set<() => void>();
+    const els = {
+      ...s.els,
+      kicker: { textContent: "" as string | null },
+      line: { textContent: "" as string | null },
+      scale: { textContent: "" as string | null },
+      barFill: { style: { setProperty: (_name: string, value: string) => void widths.push(value) } },
+      mapButton: {
+        addEventListener: (_t: "click", l: () => void) => void mapListeners.add(l),
+        removeEventListener: (_t: "click", l: () => void) => void mapListeners.delete(l),
+      },
+    };
+    let maps = 0;
+    const panel = new ResultPanel(els, () => undefined, () => void maps++);
+    const pressMap = () => [...mapListeners].forEach((l) => l());
+    return { els, panel, widths, pressMap, maps: () => maps, mapListeners };
+  }
+
+  it("makes the place name the headline, with the words of the title round it", () => {
+    const s = parts();
+    s.panel.show(result, "Bank");
+    expect(s.els.kicker.textContent).toBe(resultKicker());
+    expect(s.els.title.textContent).toBe("Bank");
+    expect(s.els.line.textContent).toBe(resultLine());
+    expect(`${s.els.kicker.textContent} ${s.els.title.textContent}. ${s.els.line.textContent}`).toBe(resultTitle("Bank"));
+  });
+
+  it("without a name the headline is the plain word and there are no words above it", () => {
+    const s = parts();
+    s.panel.show(result);
+    expect(s.els.kicker.textContent).toBe("");
+    expect(s.els.title.textContent).toBe(resultArrived());
+    expect(`${s.els.title.textContent}. ${s.els.line.textContent}`).toBe(resultTitle());
+  });
+
+  it("shows the scale of the score and fills the bar to the score's share of it", () => {
+    const s = parts();
+    s.panel.show(result, "Bank");
+    expect(s.els.score.textContent).toBe(resultScore(777));
+    expect(s.els.scale.textContent).toBe(resultScoreScale(TOP_SCORE));
+    expect(s.els.scale.textContent).toBe("of 1000");
+    expect(s.widths).toEqual(["78%"]);
+    s.panel.show({ ...result, score: 0 });
+    s.panel.show({ ...result, score: 1000 });
+    expect(s.widths).toEqual(["78%", "0%", "100%"]);
+  });
+
+  it("the map button calls onMap only while the card shows, and dispose unbinds it", () => {
+    const s = parts();
+    s.pressMap();
+    expect(s.maps()).toBe(0);
+    s.panel.show(result);
+    s.pressMap();
+    s.pressMap();
+    expect(s.maps()).toBe(2);
+    s.panel.hide();
+    s.pressMap();
+    expect(s.maps()).toBe(2);
+    s.panel.dispose();
+    expect(s.mapListeners.size).toBe(0);
+  });
+});
+
