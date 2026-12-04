@@ -76,6 +76,12 @@ export const palette: Palette = {
     errorBackground: "#fdecea",
     focusRing: "#8a4b00",
     page: "#f7f5ef",
+    // The bar that marks what is live or chosen: the colour of the route line.
+    thread: "#00695c",
+    // Decoration only: the line round a panel and between list rows.
+    hairline: "#c9c5b9",
+    // The fill of the chosen row of a list.
+    rowTint: "#eef5f3",
   },
 };
 
@@ -115,6 +121,11 @@ export const textPairs: readonly ColorPair[] = [
   { text: palette.page.textMuted!, background: palette.page.panel! },
   { text: palette.page.buttonText!, background: palette.page.button! },
   { text: palette.page.errorText!, background: palette.page.errorBackground! },
+  // An outlined button: the button colour as text on the panel.
+  { text: palette.page.button!, background: palette.page.panel! },
+  // The chosen row of a list, and its tick.
+  { text: palette.page.text!, background: palette.page.rowTint! },
+  { text: palette.page.button!, background: palette.page.rowTint! },
   { text: palette.colors.placeLabelText!, background: palette.colors.placeLabelBackground! },
 ];
 
@@ -123,6 +134,9 @@ export const linePairs: readonly LinePair[] = [
   { line: palette.page.focusRing!, background: palette.page.page! },
   { line: palette.page.focusRing!, background: palette.page.panel! },
   { line: palette.page.button!, background: palette.page.page! },
+  { line: palette.page.button!, background: palette.page.panel! },
+  { line: palette.page.thread!, background: palette.page.panel! },
+  { line: palette.page.thread!, background: palette.page.rowTint! },
   { line: palette.colors.routeLine!, background: palette.colors.ground! },
   { line: palette.colors.routeLine!, background: palette.colors["road.corridor"]! },
   { line: palette.colors.roadOutline!, background: palette.colors.ground! },

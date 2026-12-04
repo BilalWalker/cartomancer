@@ -41,26 +41,40 @@ p {
   margin-bottom: 4px;
 }
 
-/* The example routes: one wrapping row of links under the intro line. */
+/* The example routes: one wrapping row of pills under the intro line. */
 #example-routes {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 12px;
-  margin: 0 0 4px;
+  gap: 4px 12px;
+  margin: 0 0 8px;
 }
 
 #example-routes ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 16px;
+  gap: 6px 8px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 #example-routes a {
-  color: var(--page-text);
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--page-button);
+  text-decoration: none;
+  background: var(--page-panel);
+  border: 1.5px solid var(--page-button);
+  border-radius: 18px;
+}
+
+#example-routes a:hover {
+  background: var(--page-row-tint);
 }
 
 /* The two facts about the guide are tucked away, closed until asked for. */
@@ -162,7 +176,11 @@ section {
 
 /* Controls. The DOM order is the reading order and the tab order; nothing
    here reorders it. Chosen state is shown by weight and underline as well as
-   colour. */
+   colour.
+
+   Buttons have three levels. Outlined is the plain button: an action on this
+   page. Solid is the one thing to do next (walk the route). Quiet is text
+   with an underline, for undoing (clear the route). */
 button,
 input {
   font: inherit;
@@ -171,11 +189,31 @@ input {
 
 button {
   padding: 6px 12px;
+  font-weight: 600;
+  color: var(--page-button);
+  background: var(--page-panel);
+  border: 1.5px solid var(--page-button);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--page-row-tint);
+}
+
+#walk-route {
   color: var(--page-button-text);
   background: var(--page-button);
-  border: 2px solid var(--page-button);
-  border-radius: 4px;
-  cursor: pointer;
+}
+
+#clear-route {
+  padding-left: 0;
+  padding-right: 0;
+  font-weight: normal;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+  border-color: transparent;
 }
 
 button[aria-pressed="true"] {
@@ -194,7 +232,7 @@ input {
   color: var(--page-text);
   background: var(--page-panel);
   border: 2px solid var(--page-text-muted);
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
 input[type="search"],
@@ -215,6 +253,15 @@ label {
 
 #choosers p {
   margin: 0 0 4px;
+}
+
+/* The two help lines differ in length; with the same room for both, the two
+   search fields sit on one line. */
+#chooser-start-help,
+#chooser-destination-help {
+  min-height: 3em;
+  font-size: 0.875rem;
+  color: var(--page-text-muted);
 }
 
 #clear-route-box {
@@ -251,10 +298,12 @@ label {
 /* One option per row. A row is one button plus the gap under it; a list shows
    about five rows and scrolls inside its own box, so the plan is not pushed
    far down a phone. The buttons in it take focus, so the keyboard reaches
-   it. Under a coarse pointer a row is taller (see the end of this file). */
+   it. Under a coarse pointer a row is taller (see the end of this file).
+   Rows are light, with a hairline between them; the chosen row has a bar in
+   the route colour, a tint, bold text and a tick, besides its pressed state. */
 :root {
   --row-height: 2.5rem;
-  --row-gap: 0.25rem;
+  --row-gap: 0px;
 }
 
 #choosers ul {
@@ -269,13 +318,48 @@ label {
   /* The rows measure their place from the list, so the chosen row can be
      scrolled into the box without moving the page. */
   position: relative;
-  border: 1px solid var(--page-text-muted);
+  background: var(--page-panel);
+  border: 1px solid var(--page-hairline);
+  border-radius: 6px;
+}
+
+/* A search with no match leaves no empty box. */
+#choosers ul:empty {
+  display: none;
 }
 
 #choosers li button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   width: 100%;
   min-height: var(--row-height);
+  padding: 4px 10px;
+  font-weight: normal;
   text-align: left;
+  color: var(--page-text);
+  background: var(--page-panel);
+  border: 0;
+  border-bottom: 1px solid var(--page-hairline);
+  border-radius: 0;
+}
+
+#choosers li button:hover {
+  background: var(--page-row-tint);
+}
+
+#choosers li button[aria-pressed="true"] {
+  font-weight: bold;
+  text-decoration: none;
+  background: var(--page-row-tint);
+  box-shadow: inset 5px 0 0 var(--page-thread);
+}
+
+#choosers li button[aria-pressed="true"]::after {
+  content: "\2713";
+  color: var(--page-button);
+  text-decoration: none;
 }
 
 /* The controls under the Step_List are small; a coarse pointer still gets
@@ -287,7 +371,8 @@ label {
 
 #position-controls button,
 #link-controls button {
-  padding: 2px 8px;
+  padding: 4px 10px;
+  font-size: 0.875rem;
 }
 
 #position-controls p,
@@ -424,6 +509,11 @@ label {
 :focus-visible {
   outline: 3px solid var(--page-focus-ring);
   outline-offset: 2px;
+}
+
+/* The ring is drawn inside the row, so the scrolling box does not cut it. */
+#choosers li button:focus-visible {
+  outline-offset: -3px;
 }
 
 /* Touch: every button and field is at least 48 by 48 CSS pixels. */
