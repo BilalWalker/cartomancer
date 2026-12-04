@@ -17,6 +17,7 @@ import type { ToolId } from "./keys.js";
 
 export const titles = {
   app: "Map maker",
+  site: "Cartomancer",
   tagline: "Draw a map, check it, try it, save it.",
   tools: "Tools",
   draw: "Your map",
@@ -593,6 +594,7 @@ export const autosaveText = {
  */
 export const pageText = {
   title: titles.app,
+  homeLink: titles.site,
   tools: titles.tools,
   draw: titles.draw,
   details: titles.details,

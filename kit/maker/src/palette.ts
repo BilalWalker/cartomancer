@@ -1,7 +1,7 @@
-// The one place of colours of the Map_Maker: a dark editor of neutral
-// greys (no tint), filled grey buttons, light text and one blue accent kept
-// for what is active or pressed, as 3D editors look; amber for hints, red
-// for Problems.
+// The one place of colours of the Map_Maker: a dark editor in the ink of
+// the landing page (a slate with a little blue in it, see docs/look.md),
+// filled slate buttons, bone text and one amber accent kept for what is
+// active or pressed; amber text for hints, red for Problems.
 // The map canvas keeps a light ground, so the colours drawn on it (blue
 // selection, red and amber marks) are dark enough for that ground; the text
 // colours of the dark page have bright twins (`redText`, `amberText`). A
@@ -11,21 +11,21 @@
 export const palette = {
   // Page and panels: the gaps between areas, fields, bars and panels, the
   // area round the map, panel headers, buttons.
-  page: "#1f1f1f",
-  field: "#1d1d1d",
-  panel: "#2b2b2b",
-  viewport: "#393939",
-  panelHeader: "#3d3d3d",
-  widget: "#545454",
-  widgetHover: "#656565",
-  ink: "#e6e6e6",
-  inkSoft: "#a8a8a8",
-  disabledText: "#939393",
-  outline: "#8c8c8c",
+  page: "#12181c",
+  field: "#0e1418",
+  panel: "#1b242a",
+  viewport: "#243038",
+  panelHeader: "#222d34",
+  widget: "#34424b",
+  widgetHover: "#415059",
+  ink: "#efe9dc",
+  inkSoft: "#a9b2b5",
+  disabledText: "#8d9aa0",
+  outline: "#74828a",
   // The accent: the active Tool and pressed buttons; the focus ring.
-  accent: "#4772b3",
-  onAccent: "#ffffff",
-  focus: "#80a8e2",
+  accent: "#f2b655",
+  onAccent: "#1a1408",
+  focus: "#8fb6ee",
   // Hints.
   amber: "#8a4b00",
   onAmber: "#ffffff",
@@ -39,7 +39,7 @@ export const palette = {
   // Canvas overlays, on the light map ground.
   canvasGround: "#f1ecdc",
   /** The canvas outside the map's frame: the grey round the map. */
-  outsideMap: "#393939",
+  outsideMap: "#243038",
   gridDot: "#a89f88",
   workBorder: "#5a6b78",
   snapMarker: "#1f6f6b",
@@ -68,7 +68,7 @@ export const textPairs: readonly ColourPair[] = [
   { name: "soft ink on panel", foreground: palette.inkSoft, background: palette.panel },
   { name: "disabled text on panel", foreground: palette.disabledText, background: palette.panel },
   { name: "disabled text on page", foreground: palette.disabledText, background: palette.page },
-  { name: "white on accent button", foreground: palette.onAccent, background: palette.accent },
+  { name: "dark text on accent button", foreground: palette.onAccent, background: palette.accent },
   { name: "amber hint on page", foreground: palette.amberText, background: palette.page },
   { name: "amber hint on panel", foreground: palette.amberText, background: palette.panel },
   { name: "red problem on page", foreground: palette.redText, background: palette.page },

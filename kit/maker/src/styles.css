@@ -1,4 +1,7 @@
 /* Colours come only from the custom properties that theme.ts writes.
+   The look the four pages share is in docs/look.md: ink, bone text, one
+   amber for what is active, labels in small spaced capitals, the name of
+   the site in a serif with its mark.
    The look is a dark editor: a bar of file actions on top, a rail of tools
    on the left, the map in the middle with the active tool's choices in a
    strip above it, panels docked on the right, and a status bar below. */
@@ -12,7 +15,7 @@
 html {
   background: var(--maker-page);
   color: var(--maker-ink);
-  font-family: system-ui, "Segoe UI", sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 100%;
   line-height: 1.35;
   color-scheme: dark;
@@ -42,9 +45,12 @@ h1 {
   letter-spacing: 0.02em;
 }
 
+/* The title of a panel is a label: small spaced capitals. */
 h2 {
-  font-size: 0.8125rem;
-  font-weight: 600;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 h3 {
@@ -197,13 +203,58 @@ input[aria-invalid="true"] {
 
 #file-actions button[aria-pressed="true"],
 #file-actions button[aria-expanded="true"] {
+  color: var(--maker-on-accent);
   background: var(--maker-accent);
+}
+
+/* The name row, as on the other pages: the link back to the landing page
+   stands first, with the mark of the site, and the name of this page after
+   it as a label. */
+#page-header {
+  border-bottom: 1px solid var(--maker-panel-header);
 }
 
 #page-header h1 {
   padding-right: 0.75rem;
-  font-size: 0.875rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--maker-accent);
   border-right: 1px solid var(--maker-panel-header);
+}
+
+#home-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.625rem;
+  padding-right: 0.75rem;
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--maker-ink);
+  text-decoration: none;
+  border-right: 1px solid var(--maker-outline);
+}
+
+#home-link:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--maker-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/* The mark of the site: a small card, a little turned, with the route
+   colour along its foot. */
+#home-link::before {
+  content: "";
+  width: 0.6875rem;
+  height: 1rem;
+  border: 2px solid var(--maker-ink);
+  border-bottom: 4px solid var(--maker-focus);
+  border-radius: 3px;
+  transform: rotate(-9deg);
 }
 
 #file-actions {
@@ -300,9 +351,10 @@ input[aria-invalid="true"] {
   width: min(28rem, calc(100vw - 2rem));
   padding: 1rem;
   background: var(--maker-panel);
-  border: 1px solid var(--maker-accent);
+  border: 1px solid var(--maker-outline);
+  border-top: 4px solid var(--maker-accent);
   border-radius: 0.375rem;
-  box-shadow: 0 12px 32px var(--maker-field);
+  box-shadow: 0 0 0 3px var(--maker-page);
 }
 
 #help-panel {
