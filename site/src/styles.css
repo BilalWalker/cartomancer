@@ -1,3 +1,9 @@
+/* The landing page. The look the four pages share (docs/look.md): a serif
+   for names and figures, small spaced capitals for labels, a bar in the
+   route colour beside whatever is live, a double line round every map.
+   Every colour is a custom property set from the palette file. Nothing
+   here moves: only the maps do. */
+
 * {
   box-sizing: border-box;
 }
@@ -25,8 +31,10 @@ body {
   align-items: center;
   min-height: 44px;
   padding: 0 16px;
+  font-weight: 600;
   color: var(--page-button-text);
   background: var(--page-button);
+  border-radius: 6px;
 }
 
 .skip-link:focus {
@@ -49,23 +57,30 @@ body {
   background: var(--band-bg);
 }
 
+/* The name of the site, in the serif of every name on the page. */
 .site-name {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  font-size: 20px;
   font-weight: 600;
+  letter-spacing: 0.01em;
 }
 
-/* The mark: a ring in the colour of the bar beside what is live. */
+/* The mark: a small card, a little turned, with the route colour along its
+   foot. A card that shows the way. */
 .site-mark {
   width: 14px;
-  height: 14px;
-  border: 3px solid var(--band-thread);
-  border-radius: 50%;
+  height: 19px;
+  border: 2px solid var(--band-text);
+  border-bottom: 5px solid var(--band-thread);
+  border-radius: 3px;
+  transform: rotate(-9deg);
 }
 
-/* Three links to the Sections of the page. Not shown under 600 px, where
-   the row has room for the name only. */
+/* Three links to the Sections of the page, as labels: small spaced capitals.
+   Not shown under 600 px, where the row has room for the name only. */
 .site-nav {
   display: none;
   gap: 4px;
@@ -75,9 +90,20 @@ body {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 10px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
   color: var(--band-text);
-  text-underline-offset: 3px;
+}
+
+.site-nav a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--page-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
 }
 
 .site-nav a:focus-visible {
@@ -107,15 +133,20 @@ body {
 }
 
 .band-inner {
-  max-width: 960px;
+  max-width: 1152px;
   margin: 0 auto;
   padding: 48px 16px 24px;
 }
 
+/* Under 768 px the headline is one line at 375 px wide, so the band is no
+   taller than it was and covers no more of the map. */
 h1 {
   margin: 0 0 8px;
-  font-size: 24px;
-  line-height: 1.2;
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
 }
 
 /* The Guidance_Line is the live line of the page: a strip with a bar in the
@@ -126,7 +157,7 @@ h1 {
   max-width: calc(100% - 4px);
   min-height: calc(1.5em + 8px);
   margin: 0 0 12px 4px;
-  padding: 4px 12px;
+  padding: 4px 14px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   background: var(--band-strip);
@@ -149,6 +180,7 @@ h1 {
   max-width: calc(100% - 32px);
   margin: 0;
   padding: 4px 12px;
+  font-size: 16px;
   color: var(--page-text);
   background: var(--page-panel);
   border-radius: 6px;
@@ -161,7 +193,7 @@ h1 {
 
 .lead {
   max-width: 58ch;
-  margin: 0 0 24px;
+  margin: 0 0 20px;
 }
 
 .actions {
@@ -177,7 +209,7 @@ h1 {
   min-width: 44px;
   min-height: 44px;
   padding: 8px 22px;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
   color: var(--band-text);
   background: var(--band-strip);
@@ -185,11 +217,20 @@ h1 {
   border-radius: 6px;
 }
 
+.button:hover {
+  border-color: var(--page-accent);
+  box-shadow: inset 0 -3px 0 var(--page-accent);
+}
+
 /* One solid button in the Hero: the first of the three. The other two are outlined. */
 .button[data-button="play"] {
   color: var(--band-button-text);
   background: var(--band-button);
   border-color: var(--band-button);
+}
+
+.button[data-button="play"]:hover {
+  box-shadow: inset 0 -3px 0 var(--band-button-text);
 }
 
 a:focus-visible,
@@ -203,19 +244,40 @@ button:focus-visible,
   outline-color: var(--band-focus);
 }
 
-main > section:not(.hero) {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 48px 16px 16px;
+/* The Sections are numbered, like the sheets of an atlas. */
+main {
+  counter-reset: sheet;
 }
 
-/* Each section opens with a large heading over a thin rule. */
+main > section:not(.hero) {
+  max-width: 1152px;
+  margin: 0 auto;
+  padding: 48px 16px 24px;
+  counter-increment: sheet;
+}
+
+/* Each section opens with its number over a large heading. */
 main > section:not(.hero) > h2 {
-  margin: 0 0 20px;
-  padding-bottom: 10px;
-  font-size: 28px;
-  line-height: 1.2;
-  border-bottom: 1px solid var(--page-rule);
+  margin: 0 0 24px;
+  padding-top: 20px;
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.005em;
+  border-top: 1px solid var(--page-hairline);
+}
+
+main > section:not(.hero) > h2::before {
+  content: counter(sheet, decimal-leading-zero);
+  display: block;
+  margin-bottom: 10px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+  color: var(--page-accent);
 }
 
 .hero {
@@ -253,11 +315,11 @@ main > section:not(.hero) > h2 {
   padding: 8px 20px;
   border: 0;
   font: inherit;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--page-button-text);
   background: var(--page-button);
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
 /* Top right, below the header: clear of the Play button and the error slot (top left),
@@ -269,7 +331,9 @@ main > section:not(.hero) > h2 {
   z-index: 3;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 0;
+  border-radius: 6px;
+  box-shadow: 0 0 0 3px var(--band-bg);
 }
 
 .zoom-button {
@@ -284,7 +348,16 @@ main > section:not(.hero) > h2 {
   color: var(--page-text);
   background: var(--page-panel);
   cursor: pointer;
-  border-radius: 6px;
+  border-radius: 6px 6px 0 0;
+}
+
+.zoom-button + .zoom-button {
+  border-top: 0;
+  border-radius: 0 0 6px 6px;
+}
+
+.zoom-button:hover {
+  color: var(--page-accent);
 }
 
 .wheel-hint {
@@ -295,26 +368,16 @@ main > section:not(.hero) > h2 {
   max-width: calc(100% - 92px);
   margin: 0;
   padding: 8px 12px;
+  font-size: 16px;
   color: var(--page-text);
   background: var(--page-panel);
+  border-radius: 6px;
+  box-shadow: -4px 0 0 var(--page-accent);
   pointer-events: none;
 }
 
 .wheel-hint[hidden] {
   display: none;
-}
-
-.street-button {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 8px 20px;
-  border: 1px solid var(--page-text);
-  font: inherit;
-  font-weight: 600;
-  color: var(--page-text);
-  background: var(--page-panel);
-  cursor: pointer;
-  border-radius: 6px;
 }
 
 /* One sentence under the heading of a Section. */
@@ -324,16 +387,41 @@ main > section:not(.hero) > h2 {
   color: var(--page-text-muted);
 }
 
-/* The button and its line share one panel. The button is outlined: it acts
-   on this page and leaves it nowhere. */
+/* The button and its line share one panel: a switch and what it answers.
+   The button is outlined: it acts on this page and leaves it nowhere. */
 .street-panel {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 24px;
-  padding: 16px;
+  gap: 16px 24px;
+  padding: 20px;
   background: var(--page-panel);
+  border: 1px solid var(--page-hairline);
   border-radius: 10px;
+}
+
+.street-button {
+  min-width: 44px;
+  min-height: 48px;
+  padding: 8px 22px;
+  border: 1px solid var(--page-text);
+  font: inherit;
+  font-weight: 700;
+  color: var(--page-text);
+  background: var(--page-panel);
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.street-button:hover {
+  border-color: var(--page-accent);
+  box-shadow: inset 0 -3px 0 var(--page-accent);
+}
+
+/* Pressed: the street is closed. Told by the words of the button and by a
+   bar along its foot, not by colour alone. */
+.street-button[aria-pressed="true"] {
+  box-shadow: inset 0 -4px 0 var(--page-thread);
 }
 
 /* The line is live: a bar in the thread colour on its left, drawn as a shadow
@@ -342,7 +430,7 @@ main > section:not(.hero) > h2 {
   flex: 1 1 280px;
   min-width: 0;
   margin: 0 0 0 4px;
-  padding: 4px 12px;
+  padding: 4px 14px;
   font-weight: 600;
   box-shadow: -4px 0 0 var(--page-thread);
 }
@@ -361,6 +449,7 @@ main > section:not(.hero) > h2 {
   padding: 8px 12px;
   color: var(--page-text);
   background: var(--page-panel);
+  border-radius: 6px;
 }
 
 /* One map, three views: one under the other at 375 px (minimap, flat, tilted),
@@ -369,7 +458,7 @@ main > section:not(.hero) > h2 {
 .three-views-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
+  gap: 24px;
 }
 
 .three-view {
@@ -377,6 +466,7 @@ main > section:not(.hero) > h2 {
   margin: 0;
 }
 
+/* A map on the page is a sheet: a double line round it. */
 .three-view-canvas {
   display: block;
   width: 100%;
@@ -384,17 +474,34 @@ main > section:not(.hero) > h2 {
   background: var(--page-panel);
   touch-action: none;
   border-radius: 6px;
+  box-shadow:
+    0 0 0 3px var(--page-bg),
+    0 0 0 4px var(--page-rule);
 }
 
+/* The caption: the name of the view as a label, its sentence under it. */
 .three-view figcaption {
-  margin-top: 8px;
+  margin-top: 16px;
+  color: var(--page-text-muted);
+}
+
+.three-view figcaption strong {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--page-text);
 }
 
 .three-views-message {
-  margin: 12px 0 0;
-  padding: 8px 12px;
+  margin: 16px 0 0;
+  padding: 8px 14px;
   color: var(--page-text);
   background: var(--page-panel);
+  border-radius: 6px;
+  box-shadow: -4px 0 0 var(--page-thread);
 }
 
 @media (min-width: 768px) {
@@ -409,7 +516,8 @@ main > section:not(.hero) > h2 {
 
 @media (min-width: 768px) {
   h1 {
-    font-size: 44px;
+    margin-bottom: 12px;
+    font-size: 60px;
   }
 
   main > section:not(.hero) > h2 {
@@ -433,7 +541,34 @@ main > section:not(.hero) > h2 {
   }
 
   .band-inner {
-    padding: 48px 16px 40px;
+    padding: 48px 24px 48px;
+  }
+
+  .lead {
+    margin-bottom: 24px;
+  }
+
+  .button {
+    padding: 11px 24px;
+  }
+
+  .site-footer {
+    padding: 32px max(24px, calc((100% - 1104px) / 2)) 48px;
+  }
+
+  .site-header {
+    min-height: 48px;
+    padding: 0 24px;
+  }
+}
+
+@media (min-width: 1100px) {
+  h1 {
+    font-size: 76px;
+  }
+
+  main > section:not(.hero) > h2 {
+    font-size: 40px;
   }
 }
 
@@ -442,7 +577,7 @@ main > section:not(.hero) > h2 {
 .card-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
+  gap: 24px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -451,10 +586,13 @@ main > section:not(.hero) > h2 {
 /* A card is a panel a step lighter than the page, outlined under the pointer. */
 .card {
   position: relative;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   background: var(--page-panel);
   border-radius: 10px;
   overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--page-hairline);
 }
 
 .card:hover {
@@ -475,6 +613,10 @@ main > section:not(.hero) > h2 {
   text-decoration: none;
 }
 
+.card-link:focus-visible {
+  outline-offset: -3px;
+}
+
 .card-picture {
   display: block;
   width: 100%;
@@ -484,54 +626,109 @@ main > section:not(.hero) > h2 {
 
 .card-name {
   display: block;
-  margin: 12px 16px 0;
-  font-weight: 700;
-  text-decoration: underline;
-  text-decoration-color: var(--page-rule);
-  text-underline-offset: 3px;
+  margin: 16px 20px 0;
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 .card-text {
-  margin: 4px 16px 16px;
+  margin: 6px 20px 20px;
+  font-size: 16px;
   color: var(--page-text-muted);
 }
 
-/* The second line of a map card: what a click on the card does. */
+/* The second line of a map card: what a click on the card does. It stands
+   at the foot of the card, over a thin line, with an arrow at its end. */
 .card-action {
-  margin: 0 16px 16px;
-  font-weight: 600;
-  color: var(--page-text);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: auto 20px 0;
+  padding: 12px 0 14px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--page-accent);
+  border-top: 1px solid var(--page-hairline);
+}
+
+.card-action::after {
+  content: "\2192";
+  font-size: 18px;
+  letter-spacing: 0;
 }
 
 .card-text:has(+ .card-action) {
-  margin-bottom: 8px;
+  margin-bottom: 16px;
 }
 
+/* The five maps are a hand of five cards, each with its number in the corner. */
+.card-grid-maps {
+  counter-reset: card;
+}
+
+.card-grid-maps > .card {
+  counter-increment: card;
+}
+
+.card-grid-maps > .card::before {
+  content: counter(card, upper-roman);
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--band-text);
+  background: var(--band-bg);
+  border-radius: 6px;
+  box-shadow: inset 0 -3px 0 var(--page-accent);
+}
+
+/* What is in the box: a list like the index of an atlas, a name and its line. */
 .box-list {
   margin: 0;
+  border-bottom: 1px solid var(--page-hairline);
 }
 
 .box-item {
-  padding: 12px 0;
+  padding: 16px 0;
+  border-top: 1px solid var(--page-hairline);
 }
 
 .box-item dt {
-  font-weight: 700;
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.25;
 }
 
 .box-item dd {
+  max-width: 68ch;
   margin: 4px 0 0;
+  color: var(--page-text-muted);
 }
 
 .site-footer {
-  max-width: 1120px;
-  margin: 32px auto 0;
-  padding: 16px 16px 40px;
+  margin: 48px 0 0;
+  padding: 32px 16px 48px;
   color: var(--page-text-muted);
-  border-top: 1px solid var(--page-rule);
+  background: var(--band-bg);
+  border-top: 1px solid var(--page-hairline);
 }
 
 .site-footer p {
+  max-width: 62ch;
   margin: 0;
 }
 
@@ -539,8 +736,11 @@ main > section:not(.hero) > h2 {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  font-weight: 600;
   color: var(--page-text);
-  text-underline-offset: 3px;
+  text-decoration-color: var(--page-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
 }
 
 @media (min-width: 600px) {
@@ -554,10 +754,47 @@ main > section:not(.hero) > h2 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .box-list {
+  main > section:not(.hero) {
+    padding: 72px 24px 24px;
+  }
+
+  .box-item {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     column-gap: 32px;
+    align-items: baseline;
+    padding: 20px 0;
+  }
+
+  .box-item dd {
+    margin: 0;
+  }
+}
+
+/* From 900 px the street closure is two columns: what it is on the left,
+   the switch on the right. */
+@media (min-width: 900px) {
+  #block-the-road {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    column-gap: 48px;
+    align-items: start;
+  }
+
+  #block-the-road > h2 {
+    grid-column: 1 / -1;
+    margin-bottom: 16px;
+  }
+
+  #block-the-road > .section-intro {
+    grid-column: 1;
+    margin: 0;
+    font-size: 20px;
+  }
+
+  #block-the-road > .street-panel {
+    grid-column: 2;
+    min-height: 96px;
   }
 }
 
@@ -567,7 +804,7 @@ main > section:not(.hero) > h2 {
   .card-grid-maps > .card:last-child:nth-child(odd) {
     grid-column: 1 / -1;
     justify-self: center;
-    width: calc((100% - 20px) / 2);
+    width: calc((100% - 24px) / 2);
   }
 }
 

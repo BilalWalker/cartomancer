@@ -1,10 +1,10 @@
 /**
  * The one file that holds every colour of the landing page.
  *
- * The same neutral greys as the map maker: a near-black band over the live
- * map, a dark grey page with panels a step lighter, light text, and one
- * blue for the buttons. No other file in `site/src` may hold a colour
- * literal. Swap the values here to change the look.
+ * A night page: ink with a little blue in it, bone text, one amber for the
+ * thing to press and one light blue (a light step of the route colour) for
+ * whatever is live. No other file in `site/src` may hold a colour literal.
+ * Swap the values here to change the look.
  */
 
 /** Two colours, as hex values, that are drawn one on the other. */
@@ -21,34 +21,38 @@ export interface LinePair {
 export const palette = {
   /** The dark header band above the live map, and the colours drawn on it. */
   band: {
-    background: "#1f1f1f",
-    text: "#f0f0f0",
-    button: "#4772b3",
-    buttonText: "#ffffff",
-    focusRing: "#80a8e2",
+    background: "#0e1418",
+    text: "#efe9dc",
+    button: "#f2b655",
+    buttonText: "#1a1408",
+    focusRing: "#8fb6ee",
     /** The bar beside what is live (the Guidance_Line), a light step of the route colour. */
-    thread: "#80a8e2",
+    thread: "#8fb6ee",
     /** The ground of the Guidance_Line strip and of the outlined buttons. */
-    strip: "#2e2e2e",
+    strip: "#1b242a",
     /** The colour the Hero_Band gradient ends in, at the bottom of the first screen. */
-    heroBand: "#1f1f1f",
+    heroBand: "#0e1418",
     /** The lightest colour of the map the Hero_Band can lie over (City Run's label ground). */
     lightestGround: "#fffaf0",
   },
   /** The page below the band. */
   page: {
-    background: "#232323",
-    panel: "#2e2e2e",
-    text: "#e6e6e6",
-    textMuted: "#ababab",
-    button: "#4772b3",
-    buttonText: "#ffffff",
+    background: "#12181c",
+    panel: "#1b242a",
+    text: "#efe9dc",
+    textMuted: "#a9b2b5",
+    button: "#f2b655",
+    buttonText: "#1a1408",
     errorText: "#f2877c",
     errorBackground: "#3a2624",
-    focusRing: "#80a8e2",
-    rule: "#8c8c8c",
+    focusRing: "#8fb6ee",
+    rule: "#74828a",
     /** The outline of a card under the pointer and the bar beside a live line. */
-    thread: "#80a8e2",
+    thread: "#8fb6ee",
+    /** The amber of the page: the number of a Section, the mark of a card, the action line. */
+    accent: "#f2b655",
+    /** Decoration only: the thin line between the parts of the page. */
+    hairline: "#2f3b43",
   },
 } as const;
 
@@ -100,6 +104,11 @@ export const textPairs: readonly ColorPair[] = [
   { text: palette.page.textMuted, background: palette.page.panel },
   { text: palette.page.buttonText, background: palette.page.button },
   { text: palette.page.errorText, background: palette.page.errorBackground },
+  { text: palette.page.accent, background: palette.page.background },
+  { text: palette.page.accent, background: palette.page.panel },
+  { text: palette.page.accent, background: palette.band.background },
+  { text: palette.page.text, background: palette.band.background },
+  { text: palette.page.textMuted, background: palette.band.background },
 ];
 
 /** Every line and background pair that must keep a contrast of 3 to 1. */

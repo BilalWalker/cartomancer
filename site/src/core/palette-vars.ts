@@ -23,5 +23,7 @@ export function paletteVariables(): Record<string, string> {
     "--page-focus": palette.page.focusRing,
     "--page-rule": palette.page.rule,
     "--page-thread": palette.page.thread,
+    "--page-accent": palette.page.accent,
+    "--page-hairline": palette.page.hairline,
   };
 }

@@ -34,7 +34,7 @@ text and gives its sizes in pixels):
 | Live | 20 to 28 | 700, Name stack | the next turn, the next step |
 | Heading | 30 to 40 | 600, Name stack | Section headings, the place on the result card |
 | Figure | 38 to 52 | 700, Name stack | the score |
-| Headline | 34, 60, 76 by width | 600, Name stack | the one headline of the landing page |
+| Headline | 28, 60, 76 by width | 600, Name stack | the one headline of the landing page |
 
 Every distance, time, speed and score uses `font-variant-numeric:
 tabular-nums`, so digits do not move while they count.

@@ -370,6 +370,68 @@ describe("look of the page", () => {
   });
 });
 
+describe("the look the four pages share", () => {
+  const SERIF = /font-family:\s*"Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif/;
+
+  it("sets every name in a serif of the system: the headline, the Section headings, the site, a card, an item of the box", () => {
+    for (const selector of ["h1", "main > section:not(.hero) > h2", ".site-name", ".card-name", ".box-item dt"]) {
+      expect(rule(selector), selector).toMatch(SERIF);
+    }
+    // The text of the page stays in the sans of the system.
+    expect(rule("html")).toMatch(/font-family:\s*system-ui/);
+  });
+
+  it("numbers the Sections from the style sheet, so the number is no text of the page", () => {
+    expect(rule("main")).toMatch(/counter-reset:\s*sheet/);
+    expect(rule("main > section:not(.hero)")).toMatch(/counter-increment:\s*sheet/);
+    const number = rule("main > section:not(.hero) > h2::before");
+    expect(number).toMatch(/content:\s*counter\(sheet, decimal-leading-zero\)/);
+    expect(number).toContain("color: var(--page-accent)");
+    expect(page).not.toMatch(/<h2>\s*0\d/);
+  });
+
+  it("numbers the five map cards I to V in a corner of each card", () => {
+    expect(rule(".card-grid-maps")).toMatch(/counter-reset:\s*card/);
+    expect(rule(".card-grid-maps > .card")).toMatch(/counter-increment:\s*card/);
+    const corner = rule(".card-grid-maps > .card::before");
+    expect(corner).toMatch(/content:\s*counter\(card, upper-roman\)/);
+    expect(corner).toMatch(/position:\s*absolute/);
+    // The cover of the link lies over the number, so a click on it still opens the card.
+    expect(rule(".card-link::after")).toMatch(/inset:\s*0/);
+  });
+
+  it("writes labels in small spaced capitals: the links of the header, the name of a view, the action of a card", () => {
+    for (const selector of [".site-nav a", ".three-view figcaption strong", ".card-action"]) {
+      const body = rule(selector);
+      expect(body, selector).toMatch(/text-transform:\s*uppercase/);
+      expect(body, selector).toMatch(/letter-spacing:\s*0\.\d+em/);
+      expect(body, selector).toMatch(/font-weight:\s*700/);
+    }
+  });
+
+  it("draws the mark as a small turned card with the route colour along its foot", () => {
+    const mark = rule(".site-mark");
+    expect(mark).toContain("border-bottom: 5px solid var(--band-thread)");
+    expect(mark).toMatch(/transform:\s*rotate\(-9deg\)/);
+    const icon = read("../public/favicon.svg");
+    expect(icon).toContain(palette.band.thread);
+    expect(icon).toContain(palette.band.button);
+    expect(icon).toContain(palette.band.background);
+  });
+
+  it("puts a double line round a map on the page and a bar beside every live line", () => {
+    expect(rule(".three-view-canvas")).toMatch(/box-shadow:\s*0 0 0 3px var\(--page-bg\),\s*0 0 0 4px var\(--page-rule\)/);
+    for (const selector of [".guidance", ".street-line", ".three-views-message"]) {
+      expect(rule(selector), selector).toMatch(/box-shadow:\s*-4px 0 0 var\(--(band|page)-thread\)/);
+    }
+  });
+
+  it("lists what is in the box as rows under thin lines, a name beside its sentence from 768 px", () => {
+    expect(rule(".box-item")).toContain("border-top: 1px solid var(--page-hairline)");
+    expect(css).toMatch(/@media \(min-width: 768px\) \{[^@]*\.box-item \{\s*display: grid;\s*grid-template-columns: minmax\(0, 1fr\) minmax\(0, 2fr\)/);
+  });
+});
+
 describe("map cards", () => {
   it("say on a second line what a click does, and the three other cards keep one sentence", () => {
     expect(pageVoice.mapAction()).toBe("Drive this map");

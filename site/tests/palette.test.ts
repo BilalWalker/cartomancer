@@ -67,6 +67,20 @@ describe("site palette", () => {
     expect(blend("#102030", 0, "#ffffff")).toBe("#ffffff");
   });
 
+  it("has one amber, for the solid button and for the marks of the page, checked as text on every ground it lies on", () => {
+    expect(palette.page.accent).toBe(palette.band.button);
+    expect(palette.page.button).toBe(palette.band.button);
+    for (const background of [palette.page.background, palette.page.panel, palette.band.background]) {
+      expect(textPairs.some((p) => p.text === palette.page.accent && p.background === background), background).toBe(true);
+    }
+  });
+
+  it("keeps the page dark: the page and its panels at a relative luminance of 0.05 or less", () => {
+    for (const color of [palette.page.background, palette.page.panel, palette.band.background]) {
+      expect(luminance(color), color).toBeLessThanOrEqual(0.05);
+    }
+  });
+
   it("uses every band text colour in a checked pair", () => {
     expect(textPairs.some((p) => p.text === palette.band.text && p.background === headerBand)).toBe(true);
   });

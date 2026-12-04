@@ -1078,7 +1078,7 @@ All decisions below were approved by the reviewer, and their amendments are appl
   - **Type (13.7, 13.9, 4.1).** Names are set in a serif of the system ("Iowan Old Style",
     "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif): the headline, the Section
     headings, the name of the site, the name on a card, an item of the box. No font file and no
-    `@font-face` (13.9). The headline is 34 px under 768 px, 60 px from 768 px and 76 px from
+    `@font-face` (13.9). The headline is 28 px under 768 px (one line at 375 px, so the band is no taller than before), 60 px from 768 px and 76 px from
     1100 px (4.1 asks for at least 24 and 32). Body text stays 18 px in the system sans. Labels
     (header links, the name of a view, the action line of a card) are small spaced capitals.
   - **Sections (13.7).** Each Section opens with a thin line, its number (01 to 05, drawn by a
