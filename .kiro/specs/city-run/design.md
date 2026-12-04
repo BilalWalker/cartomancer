@@ -504,3 +504,31 @@ the view or the minimap drawing changes.
   the turned-card mark, the paper rim and the page-colour line are replaced by tests of the
   system stack, the tile mark, the edge and the shadow. No check of layout, size, order, words,
   targets or contrast limits changes.
+
+## Day dispatch (task group 20, 2026-12-04)
+
+The owner saw Night dispatch running and asked for the black background to go, was shown two
+replacements as pictures of the running pages and chose the light one: "A, light cool white".
+This section replaces the colours of the "Night dispatch" section; its type, its edges and
+shadows, its buttons and its mark stay, and so does the layout of the "Redesign round"
+section. No requirement changes. Only the `hud` object of `src/palette.ts` changes value; no
+colour of the map, the view or the minimap drawing changes; no rule of the style sheet
+changes, only its comments.
+
+- **Palette, the `hud` object only (7.1, 7.3, 7.5).** Page `#f4f6f9`; `panel` `#ffffff`,
+  `raised` `#eef1f6`, `button` `#ffffff` (a button held down and the driving buttons); text
+  `text`, `pageText` and `buttonText` `#0d1912`, a green-black ink; quiet `#47564d`; `line`
+  `#5d6a7a`; `accent` and `thread` a green `#12752b` with `accentText` `#ffffff` (a lime has
+  no edge on a light page); `focusRing` `#1d4ed8`; a dark red error pair on a light red
+  ground; decoration: `hairline` `#d2d9e2`, `edge` `#b9c3d0`, `dim` `#10151c59`, `shadow`
+  `#10151c38`, `glow` `#12752b47`. The names of the tokens and `hudPairs` are as they were.
+- **Unlike Room Finder (Room Finder criterion 9.5).** Both pages are now light. They share
+  no value for page background, text or route line, and the comparison test of Room Finder
+  passes without a change. What tells them apart: City Run is a tilted city that fills the
+  window, with a HUD and a round minimap lying on it, a green accent and a green-black ink;
+  Room Finder is a flat plan beside lists on plates, with an indigo accent and a blue-black
+  ink.
+- **Mark and icon.** The tile is green with a white turn.
+- **Tests that change, and why.** `tests/look.test.ts`: the test that pinned the lime pins
+  the green and its white text; its contrast limits stay. Names and comments of tests that
+  said "lime" or "Night dispatch" follow. No browser check changes.
