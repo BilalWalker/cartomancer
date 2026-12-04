@@ -26,6 +26,10 @@ export const palette = {
     button: "#4772b3",
     buttonText: "#ffffff",
     focusRing: "#80a8e2",
+    /** The bar beside what is live (the Guidance_Line), a light step of the route colour. */
+    thread: "#80a8e2",
+    /** The ground of the Guidance_Line strip and of the outlined buttons. */
+    strip: "#2e2e2e",
     /** The colour the Hero_Band gradient ends in, at the bottom of the first screen. */
     heroBand: "#1f1f1f",
     /** The lightest colour of the map the Hero_Band can lie over (City Run's label ground). */
@@ -43,6 +47,8 @@ export const palette = {
     errorBackground: "#3a2624",
     focusRing: "#80a8e2",
     rule: "#8c8c8c",
+    /** The outline of a card under the pointer and the bar beside a live line. */
+    thread: "#80a8e2",
   },
 } as const;
 
@@ -87,6 +93,7 @@ export const textPairs: readonly ColorPair[] = [
   { text: palette.band.text, background: palette.band.background },
   { text: palette.band.text, background: heroBandWorstCase },
   { text: palette.band.buttonText, background: palette.band.button },
+  { text: palette.band.text, background: palette.band.strip },
   { text: palette.page.text, background: palette.page.background },
   { text: palette.page.text, background: palette.page.panel },
   { text: palette.page.textMuted, background: palette.page.background },
@@ -103,4 +110,9 @@ export const linePairs: readonly LinePair[] = [
   { line: palette.page.focusRing, background: palette.page.panel },
   { line: palette.page.button, background: palette.page.background },
   { line: palette.page.rule, background: palette.page.background },
+  { line: palette.page.rule, background: palette.page.panel },
+  { line: palette.band.thread, background: palette.band.strip },
+  { line: palette.band.text, background: palette.band.strip },
+  { line: palette.page.thread, background: palette.page.background },
+  { line: palette.page.thread, background: palette.page.panel },
 ];

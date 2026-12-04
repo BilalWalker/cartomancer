@@ -119,7 +119,14 @@ export function renderShell(voice: PageVoice): string {
   ).join("");
   return [
     `<a class="skip-link" href="#${SKIP_TARGET_ID}">${escapeHtml(voice.skipLinkLabel())}</a>`,
-    `<header class="site-header">${escapeHtml(voice.siteName())}</header>`,
+    `<header class="site-header">`,
+    `<span class="site-name"><span class="site-mark" aria-hidden="true"></span>${escapeHtml(voice.siteName())}</span>`,
+    `<nav class="site-nav" aria-label="${escapeHtml(voice.navLabel())}">`,
+    `<a href="#${MAPS_ID}">${escapeHtml(voice.navMaps())}</a>`,
+    `<a href="#${CARDS_ID}">${escapeHtml(voice.navCards())}</a>`,
+    `<a href="#${BOX_ID}">${escapeHtml(voice.navBox())}</a>`,
+    `</nav>`,
+    `</header>`,
     `<main>`,
     `<section id="${HERO_ID}" class="hero">`,
     `<canvas id="${HERO_CANVAS_ID}" class="hero-canvas" tabindex="0" aria-label="${escapeHtml(voice.heroCanvasLabel())}"></canvas>`,

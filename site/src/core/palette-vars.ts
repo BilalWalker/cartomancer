@@ -8,6 +8,8 @@ export function paletteVariables(): Record<string, string> {
     "--band-button": palette.band.button,
     "--band-button-text": palette.band.buttonText,
     "--band-focus": palette.band.focusRing,
+    "--band-thread": palette.band.thread,
+    "--band-strip": palette.band.strip,
     "--hero-band": palette.band.heroBand,
     "--hero-band-min-opacity": `${Math.round(HERO_BAND_MIN_OPACITY * 100)}%`,
     "--page-bg": palette.page.background,
@@ -20,5 +22,6 @@ export function paletteVariables(): Record<string, string> {
     "--page-error-bg": palette.page.errorBackground,
     "--page-focus": palette.page.focusRing,
     "--page-rule": palette.page.rule,
+    "--page-thread": palette.page.thread,
   };
 }

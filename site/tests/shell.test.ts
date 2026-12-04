@@ -289,6 +289,69 @@ describe("page styles", () => {
   });
 });
 
+describe("look of the page", () => {
+  it("names the site in the header and links to three Sections of the page", () => {
+    const header = page.slice(page.indexOf("<header"), page.indexOf("</header>"));
+    expect(header).toContain(`<span class="site-mark" aria-hidden="true"></span>${pageVoice.siteName()}</span>`);
+    expect(header).toContain(`<nav class="site-nav" aria-label="${pageVoice.navLabel()}">`);
+    const links = [...header.matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g)].map((m) => [m[1], m[2]]);
+    expect(links).toEqual([
+      ["#five-maps", pageVoice.navMaps()],
+      ["#built-on-the-kit", pageVoice.navCards()],
+      ["#in-the-box", pageVoice.navBox()],
+    ]);
+    // Each target is a Section of the page.
+    for (const [href] of links) expect(page).toContain(`<section id="${href!.slice(1)}"`);
+    // Not shown where the row has room for the name only; 44 px targets where shown.
+    expect(rule(".site-nav")).toMatch(/display:\s*none/);
+    expect(css).toMatch(/@media \(min-width: 600px\) \{\s*\.site-nav \{\s*display:\s*flex/);
+    expect(rule(".site-nav a")).toMatch(/min-height:\s*44px/);
+  });
+
+  it("keeps one solid button in the Hero and outlines the other two", () => {
+    const outlined = rule(".button");
+    expect(outlined).toContain("background: var(--band-strip)");
+    expect(outlined).toContain("border: 1px solid var(--band-text)");
+    const solid = rule('.button[data-button="play"]');
+    expect(solid).toContain("background: var(--band-button)");
+    expect(solid).toContain("color: var(--band-button-text)");
+    expect(css.match(/background: var\(--band-button\)/g)?.length).toBe(1);
+  });
+
+  it("shows the Guidance_Line as a strip with a bar on its left, and no strip while it is empty", () => {
+    const line = rule(".guidance");
+    // The bar lies outside the box of the line, so the text is never drawn on it.
+    expect(line).toContain("box-shadow: -4px 0 0 var(--band-thread)");
+    expect(line).not.toMatch(/border-left/);
+    expect(line).toMatch(/font-weight:\s*600/);
+    expect(line).toMatch(/font-variant-numeric:\s*tabular-nums/);
+    expect(line).toMatch(/min-height:\s*calc\(1\.5em \+ 8px\)/);
+    expect(rule(".guidance:empty")).toMatch(/visibility:\s*hidden/);
+    expect(rule(".lead")).toMatch(/max-width:\s*58ch/);
+  });
+
+  it("draws the Zoom_Buttons as neutral panels, not in the button colour", () => {
+    const button = rule(".zoom-button");
+    expect(button).toContain("background: var(--page-panel)");
+    expect(button).toContain("color: var(--page-text)");
+    expect(button).toContain("border: 1px solid var(--page-rule)");
+  });
+
+  it("sets Section headings to 32 px from 768 px and the top padding of a Section to 48 px", () => {
+    expect(css).toMatch(/@media \(min-width: 768px\) \{[^@]*main > section:not\(\.hero\) > h2 \{\s*font-size:\s*32px/);
+    expect(rule("main > section:not(.hero)")).toMatch(/padding:\s*48px 16px/);
+  });
+
+  it("makes the whole card open its link and outlines it under the pointer", () => {
+    expect(rule(".card")).toMatch(/position:\s*relative/);
+    expect(rule(".card")).toMatch(/border-radius:\s*10px/);
+    const cover = rule(".card-link::after");
+    expect(cover).toMatch(/position:\s*absolute/);
+    expect(cover).toMatch(/inset:\s*0/);
+    expect(rule(".card:hover")).toContain("outline: 2px solid var(--page-thread)");
+  });
+});
+
 describe("page icon", () => {
   it("links the icon from the public folder, so the build keeps it beside the page", () => {
     expect(source).toContain('<link rel="icon" type="image/svg+xml" href="./favicon.svg" />');

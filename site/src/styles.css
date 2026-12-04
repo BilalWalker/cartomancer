@@ -41,11 +41,54 @@ body {
   z-index: 5;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   min-height: 44px;
   padding: 0 16px;
-  font-weight: 600;
   color: var(--band-text);
   background: var(--band-bg);
+}
+
+.site-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+
+/* The mark: a ring in the colour of the bar beside what is live. */
+.site-mark {
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--band-thread);
+  border-radius: 50%;
+}
+
+/* Three links to the Sections of the page. Not shown under 600 px, where
+   the row has room for the name only. */
+.site-nav {
+  display: none;
+  gap: 4px;
+}
+
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  color: var(--band-text);
+  text-underline-offset: 3px;
+}
+
+.site-nav a:focus-visible {
+  outline-color: var(--band-focus);
+  outline-offset: -3px;
+}
+
+@media (min-width: 600px) {
+  .site-nav {
+    display: flex;
+  }
 }
 
 /* The band is transparent at its top edge and has reached its lowest opacity
@@ -75,12 +118,28 @@ h1 {
   line-height: 1.2;
 }
 
+/* The Guidance_Line is the live line of the page: a strip with a bar in the
+   thread colour on its left. The bar is a shadow outside the box of the line, so
+   no text ever lies on it. An empty line keeps its height and shows no strip. */
 .guidance {
-  min-height: 1.5em;
-  margin: 0 0 8px;
+  width: fit-content;
+  max-width: calc(100% - 4px);
+  min-height: calc(1.5em + 8px);
+  margin: 0 0 12px 4px;
+  padding: 4px 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--band-strip);
+  box-shadow: -4px 0 0 var(--band-thread);
+  border-radius: 0 6px 6px 0;
+}
+
+.guidance:empty {
+  visibility: hidden;
 }
 
 .lead {
+  max-width: 58ch;
   margin: 0 0 24px;
 }
 
@@ -99,9 +158,17 @@ h1 {
   padding: 8px 22px;
   font-weight: 600;
   text-decoration: none;
+  color: var(--band-text);
+  background: var(--band-strip);
+  border: 1px solid var(--band-text);
+  border-radius: 6px;
+}
+
+/* One solid button in the Hero: the first of the three. The other two are outlined. */
+.button[data-button="play"] {
   color: var(--band-button-text);
   background: var(--band-button);
-  border-radius: 4px;
+  border-color: var(--band-button);
 }
 
 a:focus-visible,
@@ -118,7 +185,7 @@ button:focus-visible,
 main > section:not(.hero) {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 32px 16px 16px;
+  padding: 48px 16px 16px;
 }
 
 /* Each section opens with a large heading over a thin rule. */
@@ -188,15 +255,15 @@ main > section:not(.hero) > h2 {
   min-width: 44px;
   min-height: 44px;
   padding: 0;
-  border: 0;
+  border: 1px solid var(--page-rule);
   font: inherit;
   font-size: 24px;
   font-weight: 600;
   line-height: 1;
-  color: var(--page-button-text);
-  background: var(--page-button);
+  color: var(--page-text);
+  background: var(--page-panel);
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
 .wheel-hint {
@@ -294,6 +361,10 @@ main > section:not(.hero) > h2 {
     font-size: 44px;
   }
 
+  main > section:not(.hero) > h2 {
+    font-size: 32px;
+  }
+
   .band-inner {
     padding: 48px 16px 40px;
   }
@@ -312,14 +383,22 @@ main > section:not(.hero) > h2 {
 
 /* A card is a panel a step lighter than the page, outlined under the pointer. */
 .card {
+  position: relative;
   min-width: 0;
   background: var(--page-panel);
-  border-radius: 6px;
+  border-radius: 10px;
   overflow: hidden;
 }
 
 .card:hover {
-  outline: 1px solid var(--page-rule);
+  outline: 2px solid var(--page-thread);
+}
+
+/* The link of a card covers the whole card, so a click anywhere on it opens it. */
+.card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
 
 .card-link {

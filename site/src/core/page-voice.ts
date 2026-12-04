@@ -106,6 +106,10 @@ export interface PageVoice {
   skipLinkLabel(): string;
   heroPlayLabel(): string;
   siteName(): string;
+  navLabel(): string;
+  navMaps(): string;
+  navCards(): string;
+  navBox(): string;
   zoomInLabel(): string;
   zoomOutLabel(): string;
   zoomInSymbol(): string;
@@ -150,6 +154,10 @@ export const pageVoice: PageVoice = {
   skipLinkLabel: () => "Skip to the street closure",
   heroPlayLabel: () => "Start the moving map",
   siteName: () => "Cartomancer",
+  navLabel: () => "Sections of this page",
+  navMaps: () => "Maps",
+  navCards: () => "Built on the kit",
+  navBox: () => "In the box",
   zoomInLabel: () => "Zoom in",
   zoomOutLabel: () => "Zoom out",
   zoomInSymbol: () => "+",
