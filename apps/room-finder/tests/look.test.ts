@@ -60,6 +60,71 @@ describe("list rows", () => {
   });
 });
 
+describe("the look the four pages share", () => {
+  const html = readFileSync(fileURLToPath(new URL("../index.html", import.meta.url)), "utf8");
+  const SERIF = 'font-family:"IowanOldStyle","PalatinoLinotype",Palatino,"BookAntiqua",Georgia,serif';
+
+  it("sets the names in a serif of the system: the heading, the next instruction, the name of the site", () => {
+    for (const selector of ["h1", "#guidance-now", "#home-link"]) expect(rule(selector), selector).toContain(SERIF);
+    expect(rule("body")).toContain("font-family:system-ui");
+    expect(css).not.toMatch(/@font-face|url\(/);
+  });
+
+  it("writes labels in small spaced capitals: a field label, the title of the example routes, the title of the legend", () => {
+    for (const selector of ["label", "#example-routes-title", "#kind-legend #kind-legend-title"]) {
+      const body = rule(selector);
+      expect(body, selector).toContain("text-transform:uppercase");
+      expect(body, selector).toMatch(/letter-spacing:0\.\d+em/);
+    }
+  });
+
+  it("puts the lists and the controls under the steps on plates: panel fill, a thin line, round corners", () => {
+    const plate = rule("#choosers, #position-controls, #link-controls");
+    expect(plate).toContain("background:var(--page-panel)");
+    expect(plate).toContain("border:1pxsolidvar(--page-hairline)");
+    expect(plate).toContain("border-radius:10px");
+  });
+
+  it("draws a line round the floor plan outside its box, double from 900 pixels", () => {
+    const box = rule("#map-container");
+    expect(box).toContain("box-shadow:0001pxvar(--page-text-muted)");
+    expect(box).toContain("aspect-ratio:4/3");
+    expect(css.replace(/\s+/g, "")).toContain(
+      "@media(min-width:900px){#map-container{box-shadow:0001pxvar(--page-text-muted),0004pxvar(--page-panel),0005pxvar(--page-text-muted);}",
+    );
+  });
+
+  it("draws the steps as numbered rings on a line, the ring of the step in use filled, and keeps the list a list", () => {
+    expect(rule("#step-list")).toContain("list-style:none");
+    expect(rule("#step-list")).toContain("counter-reset:step");
+    expect(html).toContain('<ol id="step-list" role="list"></ol>');
+    expect(rule("#step-list li")).toContain("counter-increment:step");
+    const ring = rule("#step-list li::before");
+    expect(ring).toContain("content:counter(step)");
+    expect(ring).toContain("border-radius:50%");
+    expect(ring).toContain("border:1.5pxsolidvar(--page-button)");
+    const now = rule('#step-list li[data-step="now"]::before');
+    expect(now).toContain("background:var(--page-thread)");
+    expect(now).toContain("color:var(--page-button-text)");
+    // The words of the mark still come from the page, after the step.
+    expect(rule('#step-list li[data-step-mark]:not([data-step-mark=""])::after')).toContain("attr(data-step-mark)");
+  });
+
+  it("lays the four step buttons out two by two, in the order of the page", () => {
+    const group = rule("#position-group");
+    expect(group).toContain("display:grid");
+    expect(group).toContain("grid-template-columns:repeat(2,minmax(0,1fr))");
+    expect(css.replace(/\/\*[\s\S]*?\*\//g, "")).not.toMatch(/[;{\s]order\s*:/);
+  });
+
+  it("draws the mark of the site before the link back, with the route colour along its foot", () => {
+    const mark = rule("#home-link::before");
+    expect(mark).toContain("border-bottom:5pxsolidvar(--page-thread)");
+    expect(mark).toContain("transform:rotate(-9deg)");
+    expect(palette.page.thread).toBe(palette.colors.routeLine);
+  });
+});
+
 describe("motion", () => {
   it("has no CSS transition and no CSS animation: only the plan moves", () => {
     expect(css).not.toMatch(/transition|animation|@keyframes/);
