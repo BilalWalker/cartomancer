@@ -351,6 +351,49 @@ What still fell short, and whether it is fixed in the kit template (`kit/.kiro/t
 - Not fixed in the template, fixed in the kit README. The hook check step (6.4) asks whether each kit hook fired, but does not say that the kit hooks fire only when `kit/` is the workspace folder. This app was built with the repository root as the workspace folder, so neither kit hook fired during the build; both pass when run by hand. `kit/README.md` now says this in its Hooks section and gives the by-hand commands. `apps/city-run/docs/hook-log.md` has the log and the checkpoint re-check.
 - Not fixed. The template does not say that a browser check should read state through a test-only probe (`?test`) and what it may expose. City Run designed the Test_Probe itself.
 
+## Look round (task group 17, 2026-12-04)
+
+A look at the live page at 1280 by 800 and at 375 by 812 found: on a phone the next turn is under
+the view and under the thumbs; the HUD is five lines of one weight, two of them with no label
+("0:05.3", "0 m/s"); when the start line comes and goes, everything below the HUD jumps; the
+result is a small box of centred text whose "Score: 796" has no scale, and on a phone it sits on
+the driving buttons; the map dialog does not say what it is for and has seven buttons of one
+weight; the title is small, nothing leads back to the landing page, the map chooser is labelled
+"Area", and a phone shows "Map (M)". No requirement changes. Rules that stay: view, minimap, HUD
+and driving buttons on the first phone screen (held by the browser checks of the small window;
+no requirement states it), no sideways scroll at 375 (10.4), the view fills the window height at 1280
+(18.1), the touch and keyboard help wordings (18.4, 18.5), every sentence from the Voice_Layer
+(19.2), the score formula (4.8).
+
+- **HUD.** Under 1024 pixels the page is a grid and `#hud` is placed above the view (the DOM does
+  not change, and no CSS `order` is used). The guidance sentence is the headline, with a bar in
+  the route colour on the left of the HUD. Destination, distance left, time and speed are a two
+  by two grid with labels; "Time:" and "Speed:" are two new Voice_Layer labels. Figures use
+  tabular digits. The message row keeps the height of two lines, so nothing below it moves.
+  Once the Run_State is `arrived` the HUD shows no distance left and no speed.
+- **Result card.** The place name is the headline, with "Arrived at" above it and the dry line
+  under it (the same words of the Voice_Layer, in parts). The score is the large figure, with
+  "of 1000" and a bar filled to score / 1000. Time and distance are two labelled figures. Two
+  buttons: "Next run" (solid, focused, Enter) and "Pick a place on the map" (outlined, opens the
+  map dialog). The view behind the card is dimmed and the driving buttons are not shown while
+  the card is.
+- **Map dialog.** A title row above the map: "Pick a destination: click a place or any street"
+  on the left and Close on the right. "Show whole city" is the solid button; the five turn and
+  tilt buttons are outlined.
+- **Chrome.** The title is 18 pixels and shares its row with one link, "Cartomancer", to `../`.
+  The chooser label is "Map". The "(M)" of the map button is shown only to a fine pointer. On a
+  coarse pointer the help is one quiet line with no panel.
+- **Three button levels**, as on the other two pages: solid (the `button` fill) for the one thing
+  to do next in a region, outlined (panel fill, `button` border and text) for the other actions,
+  no CSS motion.
+- **New palette values** in `palette.hud`: `thread` (the value of the route line), `hairline`
+  (decoration only) and `dim` (the veil over the view behind the result card), with the new
+  contrast pairs in `hudPairs`.
+
+Limits, named: the run still starts its clock before the first driving input (the proposal to
+start on the first input is left out: it changes Requirement 4 and every run check). Touch was
+tried in an emulated phone only.
+
 ## Not done
 
 - No car picture file: the player is the kit's drawn `"vehicle"` marker in the palette colour.

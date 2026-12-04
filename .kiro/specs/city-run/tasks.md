@@ -198,6 +198,17 @@ Block D builds City Run in `apps/city-run/` from the kit's spec template. Kit wo
   - [x] 15.3 Report: real `git status` output, the commit list, test results with times, measured speeds (frame time, route time), what is not done or not verified, which maps were made how, and every Kit_Change (K1, K2, K3, K4), the template fix and the Task 16 test edits. Do not report credit figures. Stop and wait for the reviewer.
     - _Requirements: 11.9_
 
+- [ ] 17. Look round (2026-12-04, branch `ui-polish`)
+
+  From a look at the live page at 1280 by 800 and 375 by 812 (design.md, "Look round"). Each sub-task is one commit with its code, its tests and its tick here; its entry is filled in then: what the player saw, the cause, what changed, what was verified with numbers, and what was not.
+
+  - [ ] 17.1 HUD above the view on a small screen, guidance as the headline, labelled figures, a message row that keeps its height.
+    - _Requirements: 4.12, 5.1, 5.3, 10.4, 18.1, 18.2, 19.2_
+  - [ ] 17.2 Result card: place name as headline, score with its scale and a bar, two next steps, view dimmed, driving buttons not shown under it.
+    - _Requirements: 4.5, 4.7, 4.8, 16.1, 16.3, 19.1_
+  - [ ] 17.3 Map dialog title row and button levels; title row of the page with a link back to the landing page, "Map" label, key hint for a fine pointer only, quiet help on a phone.
+    - _Requirements: 9.4, 18.4, 18.5, 19.2_
+
 ## Notes
 
 - Each sub-task is one commit, except that 2.1 and 2.2 share one commit and the status files are committed only at the checkpoint.
