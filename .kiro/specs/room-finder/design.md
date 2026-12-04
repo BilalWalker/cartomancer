@@ -1038,6 +1038,40 @@ of the floor plan changes: `palette.colors`, `lineStyles` and `kindFills` are no
   stack and the heavy names; the double line test becomes a test of the one line and the
   shadow; the turned card test becomes the tile test. No browser check changes.
 
+## The page colours of City Run (task group 13, 2026-12-04)
+
+The owner chose a light look for the landing page and City Run, then said "make room finder
+match the same look" and, asked how far, "Fully identical, green". Criteria 9.5, 19.7 and 12.6
+and the glossary line of the Compare_Test are reworded with the owner's approval (owner
+decisions 2 to 4). This section replaces the page colours of the "Night dispatch" section
+above; its type, its plates, its buttons and its layout stay.
+
+- **Page colours, `palette.page` only.** Each takes the value of its counterpart in the `hud`
+  object of City Run: `page` `#f4f6f9`, `panel` `#ffffff`, `raised` `#eef1f6`, `text`
+  `#0d1912`, `textMuted` `#47564d`, `button` and `thread` the green `#12752b` (City Run's
+  `accent`) with `buttonText` `#ffffff`, `line` `#5d6a7a`, `hairline` `#d2d9e2`, `focusRing`
+  `#1d4ed8`, the error pair, `shadow` `#10151c38`, and new `glow` `#12752b47`. `rowTint`, which
+  City Run has no counterpart for, is a pale green `#e6f3ea`.
+- **The plan keeps its own colours (9.5, 19.7).** `palette.colors`, `lineStyles` and
+  `kindFills` are not touched: the route line stays `#00695c`, the corridors white, the ground
+  and the label text as they were.
+- **Style sheet.** Two rules follow City Run: the solid button (Walk the route) has the glow
+  of City Run's solid buttons in place of a shadow, and the mark of the site is drawn as City
+  Run draws it (the same two bars, with the glow). The page icon is City Run's.
+- **Fonts (9.3).** Unchanged: the system stack only.
+- **Still a different kind of page (9.4).** A flat, north-up plan beside lists and steps, no
+  car, no timer, no score, no tilted view.
+- **Compare_Test.** The two tests that asked for another page background and another text
+  colour are replaced by a test that fifteen page colours equal their City Run counterparts
+  and a test that the accent is City Run's. The tests that the route line, the label text of
+  the plan and the corridor differ stay, and gain the route line outline, the ground, and a
+  check that the route line is not the accent of the page. The voice test is not touched. The
+  comment at its top has the wording of the new 12.6.
+- **Leftover words.** A test name and five comments of `tests/look.test.ts` said "Night
+  dispatch"; they now say what is true.
+
+## Not done
+
 - No second floor, no floor choice, no stairs or lift.
 - No sound, no saved visit history.
 - No maker-made map for this block: `clinic.map.json` is written by `scripts/make-map.ts` from
