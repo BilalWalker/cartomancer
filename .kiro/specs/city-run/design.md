@@ -394,6 +394,62 @@ Limits, named: the run still starts its clock before the first driving input (th
 start on the first input is left out: it changes Requirement 4 and every run check). Touch was
 tried in an emulated phone only.
 
+## Redesign round (task group 18, 2026-12-04)
+
+The owner asked for a redesign of how the pages look: the page round the maps, not the maps. The
+look is written down once for the four pages in `docs/look.md`. This section says how City Run
+takes it. No requirement changes, and nothing in `palette.colors`, `palette.lineStyles` or
+`palette.ground` changes: the town, the route line and the markers are drawn as before. It
+replaces the look notes of the look round (task group 17) where the two differ: where the HUD
+stands on a wide window, the colours of the page, and which buttons are solid. What task group 17
+built stays: the HUD above the view under 1024 pixels, the labelled figures, the message row that
+keeps its height, the result card and its parts, the title row of the map dialog, the link back.
+
+Rules that hold it: the view fills the window height at 1280 (18.1; it now also fills its
+width), the minimap stays inside the view and is shown in every Run_State (6.2), the driving
+buttons over the bottom of the view on a phone, at least 56 pixels (18.2, 18.3), both help
+wordings (18.4, 18.5, 9.4), landmark regions for the view, the HUD and the controls (9.5), a
+focus outline on every control (9.2), every HUD colour from the palette file with its pair at
+4.5 to 1 (7.1, 7.3, 7.5), no asset from the network and no font file (7.4), every sentence from
+the Voice_Layer (19.2; this round adds no sentence).
+
+- **Wide window (1024 pixels and more).** The view takes the whole window under a title row of
+  52 pixels, edge to edge. The HUD is a plate that lies on the view, top left; the help is a plate
+  bottom left; the minimap keeps the top right corner. The Map button and the map chooser stand
+  in the title row, at its right end. The page is still one grid; the DOM order and the Tab order
+  do not change and no CSS `order` is used. A plate on the view has its own fill and a 3 pixel
+  line in the page colour round it, no shadow.
+- **Title row.** The link back to the landing page stands first, with the mark of the site (a
+  small turned card, drawn by the style sheet), in the serif of the names; the name of the page
+  follows as a label. The row is drawn from its end (`flex-direction: row-reverse`), so the
+  heading still comes before the link in the page.
+- **Type.** The next turn, the place on the result card, the score and the title of the map
+  dialog are set in a serif of the system ("Iowan Old Style", "Palatino Linotype", Palatino,
+  "Book Antiqua", Georgia, serif). On the wide plate the next turn is 1.75 rem. Labels are small
+  spaced capitals: the name of the page, the heading of the help, "Arrived at", the label of the
+  chooser. The key of the map button is drawn as a key cap.
+- **Buttons.** A plain button is outlined: paper fill, an ink line, ink text. Three are solid, in
+  amber with dark text, one per region: "Map" (title row or controls), "Next run" (result card),
+  "Show whole city" (map dialog). A button under the pointer gets a bar along its foot. The
+  driving buttons are ink plates with a paper line, so they stand on any ground of the map.
+- **Result card.** A line in the page colour round the card, the kicker as a label, the place in
+  the serif, the score larger, and the bar of the score marked at every tenth and filled in the
+  route colour.
+- **Map dialog.** From 900 pixels the line of the map and the row of tools share one row under
+  the map; under 600 pixels the tools are a grid of three. The line of the map has the bar of
+  what is live.
+- **Palette (`palette.hud` only).** Deeper ink for the page (`page`), paper for the plates
+  (`panel`), ink for outlined buttons and the driving buttons (`button`), and new keys: `accent`
+  and `accentText` (the amber and the text on it), `pageMuted` (quiet text on the page colour),
+  `threadLight` (the bar of what is live where it lies on the page colour). Each has its pair in
+  `hudPairs`. `thread` stays the value of the route line.
+- **Motion.** None of its own, as before.
+
+Limits, named: the plates of the wide window lie on the view, so the top left and bottom left of
+the town are covered; the car is drawn near the middle and the minimap shows what is ahead. The
+look was tried in Chromium at 1440 by 900, 1280 by 800 and 375 by 812 (touch emulated), not on a
+phone in the hand.
+
 ## Not done
 
 - No car picture file: the player is the kit's drawn `"vehicle"` marker in the palette colour.
