@@ -164,6 +164,15 @@ describe("the look the four pages share", () => {
     expect(phone).toMatch(/#map-whole \{[^}]*grid-column:\s*1 \/ -1/);
   });
 
+  it("sets the smaller score of a phone after the general rule of the score, so it wins and the scale stays in the card", () => {
+    const general = css.indexOf("\n#result-score {");
+    const phone = css.indexOf("@media (max-width: 480px)", general);
+    expect(general).toBeGreaterThan(-1);
+    expect(phone).toBeGreaterThan(general);
+    expect(css.slice(phone, css.indexOf("\n}\n", phone))).toMatch(/#result-score \{\s*font-size:\s*1\.75rem/);
+    expect(rule(css, "\n.result-score-row")).toMatch(/white-space:\s*nowrap/);
+  });
+
   it("gives the line of the map dialog the bar of what is live, and none while it is empty", () => {
     expect(rule(css, "\n#map-live")).toMatch(/border-left:\s*4px solid var\(--hud-thread-light\)/);
     expect(rule(css, "\n#map-live:empty")).toMatch(/border-left-color:\s*transparent/);

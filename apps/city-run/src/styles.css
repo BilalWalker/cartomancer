@@ -201,19 +201,6 @@ button:active {
   #hud-guidance {
     font-size: 1.25rem;
   }
-
-  /* The score and its scale stay on one line. */
-  #result-score {
-    font-size: 2.375rem;
-  }
-
-  #result-title {
-    font-size: 1.625rem;
-  }
-
-  #result {
-    padding: 18px 18px 16px;
-  }
 }
 
 /* The kit sets its own inline outline colour on the full map canvas while it
@@ -337,6 +324,23 @@ button:active {
   border: 1.5px solid var(--hud-button);
   background: var(--hud-panel);
   color: var(--hud-button);
+}
+
+/* A phone: a smaller card. The score and its scale stay on one line inside
+   it, also at the top score of four digits on a 320 px screen. These rules
+   stand after the general ones of the card, so they win. */
+@media (max-width: 480px) {
+  #result {
+    padding: 18px 18px 16px;
+  }
+
+  #result-title {
+    font-size: 1.625rem;
+  }
+
+  #result-score {
+    font-size: 1.75rem;
+  }
 }
 
 /* HUD: the next turn is the headline, with a bar in the route colour on the
