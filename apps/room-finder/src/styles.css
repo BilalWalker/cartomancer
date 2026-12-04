@@ -202,6 +202,8 @@ button:hover {
 }
 
 #walk-route {
+  min-height: 44px;
+  padding: 8px 14px;
   color: var(--page-button-text);
   background: var(--page-button);
 }
@@ -274,6 +276,59 @@ label {
   color: var(--page-text-muted);
 }
 
+/* The route card: the next instruction, the status line, the walk button and
+   the steps read as one panel, with a bar in the route colour on its left.
+   The head (instruction, status line, button) and the steps are two boxes
+   that touch; the head is a box of its own so that it can stay at the bottom
+   of a one-column window (see below). */
+#route-head,
+#step-list-region {
+  background: var(--page-panel);
+  border: 1px solid var(--page-hairline);
+  border-left: 6px solid var(--page-thread);
+}
+
+#route-head {
+  margin: 0;
+  padding: 12px 14px 8px;
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+}
+
+#step-list-region {
+  padding: 8px 14px 12px;
+  border-top: 0;
+  border-radius: 0 0 10px 10px;
+}
+
+#guidance {
+  margin: 0 0 6px;
+}
+
+#guidance-now {
+  display: block;
+  font-size: 1.375rem;
+  font-weight: bold;
+  line-height: 1.25;
+}
+
+#guidance-left {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--page-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The status line: what the last press did. Empty, it takes no room. */
+#live-region {
+  margin: 0 0 6px;
+  font-size: 0.875rem;
+}
+
+#live-region:empty {
+  margin: 0;
+}
+
 /* The actions under the guidance line: walk the route and, on arrival, pick
    another Room. The help line takes a row of its own under the buttons. */
 #arrival-actions {
@@ -281,7 +336,69 @@ label {
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 8px;
-  margin: 0 0 8px;
+  margin: 0;
+}
+
+/* Nothing to walk: the button is shown as off. It still takes the focus and
+   a press still says why. */
+#walk-route[aria-disabled="true"] {
+  color: var(--page-text-muted);
+  background: var(--page-page);
+  border-color: var(--page-text-muted);
+  cursor: default;
+}
+
+#walk-route[hidden],
+#walk-route-help[hidden] {
+  display: none;
+}
+
+/* On arrival the last word of the card is the arrival line. */
+#route-head[data-arrived] #guidance-now::before {
+  content: "\2713  ";
+  color: var(--page-button);
+}
+
+/* One column: the head of the route card stays at the bottom of the window
+   until the visitor scrolls to its place, so a picked route shows its first
+   instruction, and a press its answer, where the thumb is. The DOM order and
+   the tab order do not change. */
+@media (max-width: 899px) {
+  #route-head {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 12px;
+    padding: 8px 12px;
+  }
+
+  #guidance {
+    margin: 0;
+  }
+
+  #guidance-now {
+    font-size: 1.125rem;
+  }
+
+  #live-region {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin: 4px 0 0;
+  }
+
+  #arrival-actions {
+    grid-column: 2;
+    grid-row: 1;
+    flex-wrap: nowrap;
+  }
+
+  /* The help line of the walk button is still read with the button. */
+  #walk-route-help {
+    display: none;
+  }
 }
 
 #walk-route-help {
@@ -413,6 +530,10 @@ label {
 #step-list {
   margin: 0;
   padding-left: 1.5rem;
+}
+
+#step-list:empty {
+  min-height: 1.5em;
 }
 
 #step-list .step-done {

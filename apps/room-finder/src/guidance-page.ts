@@ -54,8 +54,15 @@ export function wireGuidance(options: {
   stepList?: StepListNode;
   /** Called once when the visitor arrives (true) and once when that ends (false). */
   onArrival?: (arrived: boolean) => void;
+  /**
+   * Two elements inside the container. When given, the next instruction is
+   * written to `now` and the distance left to `left`, so the page can show
+   * the first large and the second small; the text of the container as a
+   * whole is the same sentence as without them.
+   */
+  parts?: { now: GuidanceNode; left: GuidanceNode };
 }): GuidanceDisplay {
-  const { game, container, stepList, onArrival } = options;
+  const { game, container, stepList, onArrival, parts } = options;
   let shown: string | undefined;
   let wasArrived = false;
   // The Steps that carry a mark, with the text each had before it. A new
@@ -114,15 +121,18 @@ export function wireGuidance(options: {
       }
       const sentence = game.getGuidanceSentence();
       const left = game.getDistanceLeft();
-      const text =
-        arrivalName !== undefined
-          ? arrived(arrivalName)
-          : left === undefined
-            ? sentence
-            : `${sentence}. ${distanceLeftLine(Math.round(left))}`;
+      const now =
+        arrivalName !== undefined ? arrived(arrivalName) : left === undefined ? sentence : `${sentence}.`;
+      const rest = arrivalName !== undefined || left === undefined ? "" : ` ${distanceLeftLine(Math.round(left))}`;
+      const text = now + rest;
       if (text === shown) return false;
       shown = text;
-      container.textContent = text;
+      if (parts === undefined) {
+        container.textContent = text;
+      } else {
+        parts.now.textContent = now;
+        parts.left.textContent = rest;
+      }
       return true;
     },
   };

@@ -59,11 +59,25 @@ if (typeof document !== "undefined") {
       window.history.replaceState(null, "", link ?? pageAddress());
     };
     let linkPage: LinkPage | undefined;
+    // The guidance block holds two spans: the next instruction, shown large,
+    // and the distance left, shown small on a line of its own.
+    const guidanceBlock = document.getElementById("guidance") as HTMLElement;
+    const routeHead = document.getElementById("route-head") as HTMLElement;
+    const guidanceNow = document.createElement("span");
+    guidanceNow.id = "guidance-now";
+    const guidanceLeft = document.createElement("span");
+    guidanceLeft.id = "guidance-left";
+    guidanceBlock.append(guidanceNow, guidanceLeft);
     const guidance = wireGuidance({
       game,
-      container: document.getElementById("guidance") as HTMLElement,
+      container: guidanceBlock,
+      parts: { now: guidanceNow, left: guidanceLeft },
       stepList: document.getElementById("step-list") as HTMLElement,
-      onArrival: (arrived) => choosing.setArrived(arrived),
+      onArrival: (arrived) => {
+        choosing.setArrived(arrived);
+        // The style sheet marks the route card as done.
+        routeHead.toggleAttribute("data-arrived", arrived);
+      },
     });
     const follower = createAddressFollower({
       game,
@@ -96,6 +110,7 @@ if (typeof document !== "undefined") {
       reducedMotion: () => reducedMotion.matches,
       nowMs: () => performance.now(),
       show: choosing.show,
+      arrived: () => game.getArrivalName() !== undefined,
     });
     wireMoving({
       doc: document as unknown as ControlDocument,

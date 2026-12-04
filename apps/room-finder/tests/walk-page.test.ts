@@ -180,3 +180,55 @@ describe("marks on the Steps", () => {
     expect(writes).toBe(0);
   });
 });
+
+describe("walk button with nothing to walk, and at arrival", () => {
+  it("is marked as off with no route, says why in its help line, and still answers a press", () => {
+    const s = setup();
+    expect(s.button.attributes.get("aria-disabled")).toBe("true");
+    const help = s.container.children.find((c) => c.id === "walk-route-help")!;
+    expect(help.textContent).toBe(voice.walkNoRoute());
+    // Not the disabled property: the button keeps the focus and the press.
+    expect((s.button as unknown as { disabled?: boolean }).disabled).toBeUndefined();
+    s.button.click();
+    expect(s.liveRegion.textContent).toBe(voice.walkNoRoute());
+  });
+
+  it("is on with a route and keeps the walking help line", () => {
+    const s = setup({ destination: "pharmacy" });
+    expect(s.button.attributes.get("aria-disabled")).toBe("false");
+    const help = s.container.children.find((c) => c.id === "walk-route-help")!;
+    expect(help.textContent).toBe(voice.walkRouteHelp(false));
+    s.button.click();
+    expect(s.button.attributes.get("aria-disabled")).toBe("false");
+  });
+
+  it("is not shown once the visitor has arrived, and comes back for the next route", () => {
+    const game = new Game({ mapText: clinicText });
+    game.start(0);
+    let there = false;
+    const container = new FakeNode("section");
+    const page = wireWalk({
+      doc: { createElement: (tag) => new FakeNode(tag) as unknown as ControlNode },
+      container: container as unknown as ControlNode,
+      walker: createRouteWalker(game),
+      liveRegion: { textContent: "" },
+      destinationName: () => undefined,
+      reducedMotion: () => false,
+      nowMs: () => 0,
+      show: () => undefined,
+      arrived: () => there,
+    });
+    const button = page.button as unknown as FakeNode;
+    const help = container.children.find((c) => c.id === "walk-route-help")!;
+    expect(button.hidden).toBe(false);
+    there = true;
+    page.refresh();
+    expect(button.hidden).toBe(true);
+    expect(help.hidden).toBe(true);
+    there = false;
+    page.refresh();
+    expect(button.hidden).toBe(false);
+    expect(help.hidden).toBe(false);
+  });
+});
+

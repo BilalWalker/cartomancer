@@ -20,6 +20,8 @@ export interface WalkPageOptions {
   nowMs: () => number;
   /** Shows an outcome that changed something (the page's `show`). */
   show: (outcome: MoveOutcome) => void;
+  /** True once the visitor has arrived: the button and its help line are then not shown. */
+  arrived?: () => boolean;
 }
 
 export interface WalkPage {
@@ -29,7 +31,7 @@ export interface WalkPage {
 }
 
 export function wireWalk(options: WalkPageOptions): WalkPage {
-  const { doc, container, walker, liveRegion, destinationName, reducedMotion, nowMs, show } = options;
+  const { doc, container, walker, liveRegion, destinationName, reducedMotion, nowMs, show, arrived } = options;
 
   const button = doc.createElement("button");
   button.type = "button";
@@ -42,6 +44,8 @@ export function wireWalk(options: WalkPageOptions): WalkPage {
   let shownLabel: string | undefined;
   let shownPressed: string | undefined;
   let shownHelp: string | undefined;
+  let shownOff: string | undefined;
+  let shownArrived: boolean | undefined;
 
   function refresh(): void {
     const reduced = reducedMotion();
@@ -57,10 +61,23 @@ export function wireWalk(options: WalkPageOptions): WalkPage {
       shownPressed = pressed;
       if (pressed !== "") button.setAttribute("aria-pressed", pressed);
     }
-    const helpText = walkRouteHelp(reduced);
+    // With nothing to walk the button is marked as off and the help line
+    // says why. It stays in the tab order and a press still gets the answer.
+    const off = walker.canWalk() || walking ? "false" : "true";
+    if (off !== shownOff) {
+      shownOff = off;
+      button.setAttribute("aria-disabled", off);
+    }
+    const helpText = off === "true" ? walkNoRoute() : walkRouteHelp(reduced);
     if (helpText !== shownHelp) {
       shownHelp = helpText;
       help.textContent = helpText;
+    }
+    const there = arrived?.() ?? false;
+    if (there !== shownArrived) {
+      shownArrived = there;
+      button.hidden = there;
+      help.hidden = there;
     }
   }
 

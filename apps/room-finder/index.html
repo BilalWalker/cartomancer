@@ -31,8 +31,11 @@
         </section>
         <div id="side-column">
           <section id="choosers"></section>
-          <section id="guidance" aria-live="polite"></section>
-          <div id="arrival-actions"></div>
+          <div id="route-head">
+            <section id="guidance" aria-live="polite"></section>
+            <p id="live-region" role="status" aria-live="polite"></p>
+            <div id="arrival-actions"></div>
+          </div>
           <section id="step-list-region">
             <ol id="step-list"></ol>
           </section>
@@ -40,7 +43,6 @@
           <section id="link-controls"></section>
         </div>
       </div>
-      <p id="live-region" role="status" aria-live="polite"></p>
       <p id="view-live-region" class="visually-hidden"></p>
     </main>
     <script type="module" src="/src/main.ts"></script>
