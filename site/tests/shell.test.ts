@@ -241,8 +241,9 @@ describe("page shell", () => {
 });
 
 describe("page styles", () => {
-  it("uses system fonts and 18 px body text", () => {
-    expect(rule("html")).toMatch(/font-family:\s*system-ui/);
+  it("sets the text in Work Sans with the fonts of the system behind it, and 18 px body text", () => {
+    // Owner decision 7 (criterion 13.9): font files shipped with the page are allowed.
+    expect(rule("html")).toMatch(/font-family:\s*"Work Sans", system-ui, -apple-system, "Segoe UI", Roboto/);
     expect(rule("body")).toMatch(/font-size:\s*18px/);
   });
 
@@ -371,14 +372,37 @@ describe("look of the page", () => {
 });
 
 describe("the look the four pages share", () => {
-  const SERIF = /font-family:\s*"Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif/;
+  const NAME = /font-family:\s*"Urbanist", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif/;
 
-  it("sets every name in a serif of the system: the headline, the Section headings, the site, a card, an item of the box", () => {
+  it("sets every name in Urbanist at weight 800: the headline, the Section headings, the site, a card, an item of the box", () => {
     for (const selector of ["h1", "main > section:not(.hero) > h2", ".site-name", ".card-name", ".box-item dt"]) {
-      expect(rule(selector), selector).toMatch(SERIF);
+      expect(rule(selector), selector).toMatch(NAME);
+      expect(rule(selector), selector).toMatch(/font-weight:\s*800/);
     }
-    // The text of the page stays in the sans of the system.
-    expect(rule("html")).toMatch(/font-family:\s*system-ui/);
+    // No serif is left on the page.
+    expect(css).not.toMatch(/Georgia|Palatino|[ ,]serif;/);
+  });
+
+  it("declares three font faces, each a file of the page shown at once in a system font until it arrives", () => {
+    const faces = [...css.matchAll(/@font-face \{([^}]*)\}/g)].map((m) => m[1] ?? "");
+    expect(faces).toHaveLength(3);
+    const files = faces.map((face) => /src:\s*url\("\/fonts\/([A-Za-z-]+\.woff2)"\) format\("woff2"\)/.exec(face)?.[1]);
+    expect(files).toEqual(["Urbanist-ExtraBold.woff2", "WorkSans-Regular.woff2", "WorkSans-SemiBold.woff2"]);
+    for (const face of faces) expect(face).toMatch(/font-display:\s*swap/);
+    // No address with a host: the files come from the origin of the page (16.4).
+    expect(css).not.toMatch(/url\(\s*["']?(?:[a-z]+:)?\/\//i);
+    const source = read("../index.html");
+    for (const file of files) {
+      expect(source).toContain(`<link rel="preload" href="./fonts/${file}" as="font" type="font/woff2" crossorigin />`);
+    }
+  });
+
+  it("lifts a surface from the page with an edge and a shadow in the shadow colour of the palette", () => {
+    for (const selector of [".card", ".street-panel", ".three-view-canvas", ".zoom-controls"]) {
+      expect(rule(selector), selector).toMatch(/color-mix\(in srgb, var\(--page-shadow\) \d+%, transparent\)/);
+    }
+    expect(rule('.button[data-button="play"]')).toMatch(/0 0 28px color-mix\(in srgb, var\(--band-button\) 40%, transparent\)/);
+    expect(css).not.toMatch(/transition|animation|@keyframes/);
   });
 
   it("numbers the Sections from the style sheet, so the number is no text of the page", () => {
@@ -409,18 +433,19 @@ describe("the look the four pages share", () => {
     }
   });
 
-  it("draws the mark as a small turned card with the route colour along its foot", () => {
+  it("draws the mark as a lime tile with a turn on it in the dark of the page", () => {
     const mark = rule(".site-mark");
-    expect(mark).toContain("border-bottom: 5px solid var(--band-thread)");
-    expect(mark).toMatch(/transform:\s*rotate\(-9deg\)/);
+    expect(mark).toMatch(/linear-gradient\(var\(--band-button-text\), var\(--band-button-text\)\) 6px 5px \/ 3px 11px no-repeat/);
+    expect(mark).toMatch(/linear-gradient\(var\(--band-button-text\), var\(--band-button-text\)\) 6px 13px \/ 10px 3px no-repeat/);
+    expect(mark).toContain("var(--band-button);");
     const icon = read("../public/favicon.svg");
-    expect(icon).toContain(palette.band.thread);
     expect(icon).toContain(palette.band.button);
+    expect(icon).toContain(palette.band.buttonText);
     expect(icon).toContain(palette.band.background);
   });
 
-  it("puts a double line round a map on the page and a bar beside every live line", () => {
-    expect(rule(".three-view-canvas")).toMatch(/box-shadow:\s*0 0 0 3px var\(--page-bg\),\s*0 0 0 4px var\(--page-rule\)/);
+  it("puts an edge round a map on the page and a bar beside every live line", () => {
+    expect(rule(".three-view-canvas")).toMatch(/box-shadow:\s*0 0 0 1px var\(--page-edge\)/);
     for (const selector of [".guidance", ".street-line", ".three-views-message"]) {
       expect(rule(selector), selector).toMatch(/box-shadow:\s*-4px 0 0 var\(--(band|page)-thread\)/);
     }

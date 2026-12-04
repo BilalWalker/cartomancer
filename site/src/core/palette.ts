@@ -1,10 +1,11 @@
 /**
  * The one file that holds every colour of the landing page.
  *
- * A night page: ink with a little blue in it, bone text, one amber for the
- * thing to press and one light blue (a light step of the route colour) for
- * whatever is live. No other file in `site/src` may hold a colour literal.
- * Swap the values here to change the look.
+ * Night dispatch (docs/look.md): a blue-black page with layered surfaces,
+ * each a step lighter and edged by a thin line, cool white text, and one
+ * lime for the thing to press and for whatever is live. No other file in
+ * `site/src` may hold a colour literal. Swap the values here to change the
+ * look.
  */
 
 /** Two colours, as hex values, that are drawn one on the other. */
@@ -21,38 +22,46 @@ export interface LinePair {
 export const palette = {
   /** The dark header band above the live map, and the colours drawn on it. */
   band: {
-    background: "#0e1418",
-    text: "#efe9dc",
-    button: "#f2b655",
-    buttonText: "#1a1408",
-    focusRing: "#8fb6ee",
-    /** The bar beside what is live (the Guidance_Line), a light step of the route colour. */
-    thread: "#8fb6ee",
-    /** The ground of the Guidance_Line strip and of the outlined buttons. */
-    strip: "#1b242a",
+    background: "#080b10",
+    text: "#eef2f6",
+    button: "#c8f73a",
+    buttonText: "#0b1202",
+    focusRing: "#9cc2ff",
+    /** The bar beside what is live (the Guidance_Line): the lime of the page. */
+    thread: "#c8f73a",
+    /** The ground of the Guidance_Line strip and of the outlined buttons: the second surface. */
+    strip: "#161d27",
     /** The colour the Hero_Band gradient ends in, at the bottom of the first screen. */
-    heroBand: "#0e1418",
+    heroBand: "#080b10",
     /** The lightest colour of the map the Hero_Band can lie over (City Run's label ground). */
     lightestGround: "#fffaf0",
   },
   /** The page below the band. */
   page: {
-    background: "#12181c",
-    panel: "#1b242a",
-    text: "#efe9dc",
-    textMuted: "#a9b2b5",
-    button: "#f2b655",
-    buttonText: "#1a1408",
-    errorText: "#f2877c",
-    errorBackground: "#3a2624",
-    focusRing: "#8fb6ee",
-    rule: "#74828a",
+    background: "#080b10",
+    /** The first surface: cards, panels. */
+    panel: "#0f141b",
+    /** The second surface: what lies on a panel. */
+    raised: "#161d27",
+    text: "#eef2f6",
+    textMuted: "#9aa7b5",
+    button: "#c8f73a",
+    buttonText: "#0b1202",
+    errorText: "#ff9a8f",
+    errorBackground: "#2c1715",
+    focusRing: "#9cc2ff",
+    /** A line that carries meaning: the edge of a button, of a field. */
+    rule: "#6b7d92",
     /** The outline of a card under the pointer and the bar beside a live line. */
-    thread: "#8fb6ee",
-    /** The amber of the page: the number of a Section, the mark of a card, the action line. */
-    accent: "#f2b655",
-    /** Decoration only: the thin line between the parts of the page. */
-    hairline: "#2f3b43",
+    thread: "#c8f73a",
+    /** The lime of the page: the number of a Section, the mark of a card, the action line. */
+    accent: "#c8f73a",
+    /** Decoration only: the thin line round a surface and between the parts of the page. */
+    hairline: "#2b3746",
+    /** Decoration only: the brighter edge of a surface that lies on the map. */
+    edge: "#40516a",
+    /** The shadow under a surface, mixed with transparent in the style sheet. */
+    shadow: "#000000",
   },
 } as const;
 
@@ -109,6 +118,9 @@ export const textPairs: readonly ColorPair[] = [
   { text: palette.page.accent, background: palette.band.background },
   { text: palette.page.text, background: palette.band.background },
   { text: palette.page.textMuted, background: palette.band.background },
+  { text: palette.page.text, background: palette.page.raised },
+  { text: palette.page.textMuted, background: palette.page.raised },
+  { text: palette.page.accent, background: palette.page.raised },
 ];
 
 /** Every line and background pair that must keep a contrast of 3 to 1. */
@@ -124,4 +136,6 @@ export const linePairs: readonly LinePair[] = [
   { line: palette.band.text, background: palette.band.strip },
   { line: palette.page.thread, background: palette.page.background },
   { line: palette.page.thread, background: palette.page.panel },
+  { line: palette.page.rule, background: palette.page.raised },
+  { line: palette.band.text, background: palette.band.background },
 ];

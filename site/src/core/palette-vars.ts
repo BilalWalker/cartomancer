@@ -25,5 +25,8 @@ export function paletteVariables(): Record<string, string> {
     "--page-thread": palette.page.thread,
     "--page-accent": palette.page.accent,
     "--page-hairline": palette.page.hairline,
+    "--page-raised": palette.page.raised,
+    "--page-edge": palette.page.edge,
+    "--page-shadow": palette.page.shadow,
   };
 }

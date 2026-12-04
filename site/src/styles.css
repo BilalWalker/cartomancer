@@ -1,15 +1,43 @@
-/* The landing page. The look the four pages share (docs/look.md): a serif
-   for names and figures, small spaced capitals for labels, a bar in the
-   route colour beside whatever is live, a double line round every map.
-   Every colour is a custom property set from the palette file. Nothing
-   here moves: only the maps do. */
+/* The landing page, in the look called Night dispatch (docs/look.md): a
+   blue-black page with layered surfaces, each edged by a thin line and
+   lifted by a shadow; names and figures in Urbanist, text in Work Sans;
+   one lime for the thing to press and for whatever is live. Every colour
+   is a custom property set from the palette file. Nothing here moves:
+   only the maps do. */
+
+/* The two typefaces are files of this page (public/fonts, SIL Open Font
+   License 1.1, see THIRD_PARTY.md). Until a file has arrived the fonts of
+   the system show the text. Work Sans SemiBold also serves weight 700. */
+@font-face {
+  font-family: "Urbanist";
+  font-style: normal;
+  font-weight: 700 900;
+  font-display: swap;
+  src: url("/fonts/Urbanist-ExtraBold.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Work Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/WorkSans-Regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Work Sans";
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: swap;
+  src: url("/fonts/WorkSans-SemiBold.woff2") format("woff2");
+}
 
 * {
   box-sizing: border-box;
 }
 
 html {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: "Work Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 18px;
 }
 
@@ -55,28 +83,31 @@ body {
   padding: 0 16px;
   color: var(--band-text);
   background: var(--band-bg);
+  border-bottom: 1px solid var(--page-hairline);
 }
 
-/* The name of the site, in the serif of every name on the page. */
+/* The name of the site, in the face of every name on the page. */
 .site-name {
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  font-family: "Urbanist", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 20px;
-  font-weight: 600;
+  font-weight: 800;
   letter-spacing: 0.01em;
 }
 
-/* The mark: a small card, a little turned, with the route colour along its
-   foot. A card that shows the way. */
+/* The mark: a lime tile with a turn drawn on it in the dark of the page,
+   two bars that meet at a corner. A route that turns. */
 .site-mark {
-  width: 14px;
-  height: 19px;
-  border: 2px solid var(--band-text);
-  border-bottom: 5px solid var(--band-thread);
-  border-radius: 3px;
-  transform: rotate(-9deg);
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background:
+    linear-gradient(var(--band-button-text), var(--band-button-text)) 6px 5px / 3px 11px no-repeat,
+    linear-gradient(var(--band-button-text), var(--band-button-text)) 6px 13px / 10px 3px no-repeat,
+    var(--band-button);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--band-button) 50%, transparent);
 }
 
 /* Three links to the Sections of the page, as labels: small spaced capitals.
@@ -93,7 +124,7 @@ body {
   padding: 0 12px;
   font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   text-decoration: none;
   color: var(--band-text);
@@ -135,18 +166,18 @@ body {
 .band-inner {
   max-width: 1152px;
   margin: 0 auto;
-  padding: 48px 16px 24px;
+  padding: 48px 16px 16px;
 }
 
 /* Under 768 px the headline is one line at 375 px wide, so the band is no
    taller than it was and covers no more of the map. */
 h1 {
-  margin: 0 0 8px;
-  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-  font-size: 28px;
-  font-weight: 600;
-  line-height: 1.05;
-  letter-spacing: -0.01em;
+  margin: 0 0 4px;
+  font-family: "Urbanist", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
 }
 
 /* The Guidance_Line is the live line of the page: a strip with a bar in the
@@ -156,13 +187,13 @@ h1 {
   width: fit-content;
   max-width: calc(100% - 4px);
   min-height: calc(1.5em + 8px);
-  margin: 0 0 12px 4px;
+  margin: 0 0 8px 4px;
   padding: 4px 14px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   background: var(--band-strip);
-  box-shadow: -4px 0 0 var(--band-thread);
-  border-radius: 0 6px 6px 0;
+  box-shadow: -4px 0 0 var(--band-thread), -6px 0 18px color-mix(in srgb, var(--band-thread) 45%, transparent);
+  border-radius: 0 8px 8px 0;
 }
 
 .guidance:empty {
@@ -183,7 +214,9 @@ h1 {
   font-size: 16px;
   color: var(--page-text);
   background: var(--page-panel);
-  border-radius: 6px;
+  border: 1px solid var(--page-edge);
+  border-radius: 8px;
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--page-shadow) 55%, transparent);
   pointer-events: none;
 }
 
@@ -191,15 +224,18 @@ h1 {
   display: none;
 }
 
+/* Under 768 px the gaps of the band are small: Work Sans sets the sentence
+   on four lines at 375 px, and the band must cover no more of the map than
+   it did. */
 .lead {
   max-width: 58ch;
-  margin: 0 0 20px;
+  margin: 0 0 12px;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 8px 12px;
 }
 
 .button {
@@ -214,7 +250,10 @@ h1 {
   color: var(--band-text);
   background: var(--band-strip);
   border: 1px solid var(--band-text);
-  border-radius: 6px;
+  border-radius: 8px;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--band-text) 8%, transparent),
+    0 8px 20px color-mix(in srgb, var(--page-shadow) 50%, transparent);
 }
 
 .button:hover {
@@ -222,11 +261,15 @@ h1 {
   box-shadow: inset 0 -3px 0 var(--page-accent);
 }
 
-/* One solid button in the Hero: the first of the three. The other two are outlined. */
+/* One solid button in the Hero: the first of the three, in the lime, with a
+   glow of its own colour round it. The other two are surfaces with an edge. */
 .button[data-button="play"] {
   color: var(--band-button-text);
   background: var(--band-button);
   border-color: var(--band-button);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--band-button) 50%, transparent),
+    0 0 28px color-mix(in srgb, var(--band-button) 40%, transparent);
 }
 
 .button[data-button="play"]:hover {
@@ -244,7 +287,7 @@ button:focus-visible,
   outline-color: var(--band-focus);
 }
 
-/* The Sections are numbered, like the sheets of an atlas. */
+/* The Sections are numbered from the style sheet. */
 main {
   counter-reset: sheet;
 }
@@ -260,11 +303,11 @@ main > section:not(.hero) {
 main > section:not(.hero) > h2 {
   margin: 0 0 24px;
   padding-top: 20px;
-  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  font-family: "Urbanist", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 30px;
-  font-weight: 600;
+  font-weight: 800;
   line-height: 1.1;
-  letter-spacing: -0.005em;
+  letter-spacing: -0.015em;
   border-top: 1px solid var(--page-hairline);
 }
 
@@ -272,7 +315,7 @@ main > section:not(.hero) > h2::before {
   content: counter(sheet, decimal-leading-zero);
   display: block;
   margin-bottom: 10px;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: "Work Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -332,8 +375,8 @@ main > section:not(.hero) > h2::before {
   display: flex;
   flex-direction: column;
   gap: 0;
-  border-radius: 6px;
-  box-shadow: 0 0 0 3px var(--band-bg);
+  border-radius: 10px;
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--page-shadow) 60%, transparent);
 }
 
 .zoom-button {
@@ -348,12 +391,12 @@ main > section:not(.hero) > h2::before {
   color: var(--page-text);
   background: var(--page-panel);
   cursor: pointer;
-  border-radius: 6px 6px 0 0;
+  border-radius: 10px 10px 0 0;
 }
 
 .zoom-button + .zoom-button {
   border-top: 0;
-  border-radius: 0 0 6px 6px;
+  border-radius: 0 0 10px 10px;
 }
 
 .zoom-button:hover {
@@ -398,19 +441,22 @@ main > section:not(.hero) > h2::before {
   background: var(--page-panel);
   border: 1px solid var(--page-hairline);
   border-radius: 10px;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--page-text) 6%, transparent),
+    0 18px 40px color-mix(in srgb, var(--page-shadow) 55%, transparent);
 }
 
 .street-button {
   min-width: 44px;
   min-height: 48px;
   padding: 8px 22px;
-  border: 1px solid var(--page-text);
+  border: 1px solid var(--page-rule);
   font: inherit;
   font-weight: 700;
   color: var(--page-text);
-  background: var(--page-panel);
+  background: var(--page-raised);
   cursor: pointer;
-  border-radius: 6px;
+  border-radius: 8px;
 }
 
 .street-button:hover {
@@ -466,17 +512,17 @@ main > section:not(.hero) > h2::before {
   margin: 0;
 }
 
-/* A map on the page is a sheet: a double line round it. */
+/* A map on the page is a window in a surface: an edge and a shadow. */
 .three-view-canvas {
   display: block;
   width: 100%;
   height: 280px;
   background: var(--page-panel);
   touch-action: none;
-  border-radius: 6px;
+  border-radius: 10px;
   box-shadow:
-    0 0 0 3px var(--page-bg),
-    0 0 0 4px var(--page-rule);
+    0 0 0 1px var(--page-edge),
+    0 18px 40px color-mix(in srgb, var(--page-shadow) 55%, transparent);
 }
 
 /* The caption: the name of the view as a label, its sentence under it. */
@@ -526,6 +572,7 @@ main > section:not(.hero) > h2::before {
 
   .guidance {
     display: inline-block;
+    margin-bottom: 12px;
     vertical-align: middle;
   }
 
@@ -538,6 +585,8 @@ main > section:not(.hero) > h2::before {
     padding: 4px 0;
     color: inherit;
     background: none;
+    border: 0;
+    box-shadow: none;
   }
 
   .band-inner {
@@ -592,7 +641,9 @@ main > section:not(.hero) > h2::before {
   background: var(--page-panel);
   border-radius: 10px;
   overflow: hidden;
-  box-shadow: inset 0 0 0 1px var(--page-hairline);
+  box-shadow:
+    inset 0 0 0 1px var(--page-hairline),
+    0 18px 40px color-mix(in srgb, var(--page-shadow) 55%, transparent);
 }
 
 .card:hover {
@@ -627,9 +678,9 @@ main > section:not(.hero) > h2::before {
 .card-name {
   display: block;
   margin: 16px 20px 0;
-  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  font-family: "Urbanist", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 24px;
-  font-weight: 600;
+  font-weight: 800;
   line-height: 1.2;
 }
 
@@ -665,7 +716,7 @@ main > section:not(.hero) > h2::before {
   margin-bottom: 16px;
 }
 
-/* The five maps are a hand of five cards, each with its number in the corner. */
+/* The five map cards, each with its number on a lime tile in the corner. */
 .card-grid-maps {
   counter-reset: card;
 }
@@ -686,16 +737,16 @@ main > section:not(.hero) > h2::before {
   min-width: 34px;
   height: 34px;
   padding: 0 8px;
-  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-  font-size: 17px;
-  font-weight: 600;
-  color: var(--band-text);
-  background: var(--band-bg);
-  border-radius: 6px;
-  box-shadow: inset 0 -3px 0 var(--page-accent);
+  font-family: "Urbanist", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--page-button-text);
+  background: var(--page-accent);
+  border-radius: 8px;
+  box-shadow: 0 0 16px color-mix(in srgb, var(--page-accent) 45%, transparent);
 }
 
-/* What is in the box: a list like the index of an atlas, a name and its line. */
+/* What is in the box: a list of rows, a name and its line. */
 .box-list {
   margin: 0;
   border-bottom: 1px solid var(--page-hairline);
@@ -707,9 +758,9 @@ main > section:not(.hero) > h2::before {
 }
 
 .box-item dt {
-  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  font-family: "Urbanist", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 22px;
-  font-weight: 600;
+  font-weight: 800;
   line-height: 1.25;
 }
 
