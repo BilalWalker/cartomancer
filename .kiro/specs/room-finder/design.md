@@ -956,6 +956,49 @@ order), state never by colour alone, one palette file (9.1), a look unlike City 
 Limits, named: the tick of the chosen row is drawn by the style sheet and is not text of the
 page (the pressed state is). Touch was tried in an emulated phone only.
 
+## Redesign round (task group 11, 2026-12-04)
+
+The owner asked for a redesign of how the pages look: the page round the maps, not the maps. The
+look is written down once for the four pages in `docs/look.md`. This section says how Room Finder
+takes it. No requirement changes; the floor plan, its fills, the route line and the markers are
+drawn as before, and no value of the palette file changes, so the page is as unlike City Run as
+it was (9.5, 23.7). It adds to the look round (task group 10) and replaces none of its rules:
+three button levels with "Walk the route" the one solid button, light list rows with a marked
+chosen row, the thread, the route card and its sticky head on one column, the phone header, the
+link back, no CSS motion.
+
+Rules that hold it: a light page with dark text and a flat floor plan (9.4), no font file and no
+picture but the floor plan (9.3), every colour from the palette file (9.1, 9.2) with its pair
+checked (10.1, 10.2), state never by colour alone (10.3), real controls (11.2), a focus outline
+on every control and the tab order equal to the reading order (11.3), 48 pixel targets on touch
+(11.7), no sideways scroll at 375 (11.6, 17.8), two columns from 900 pixels with the plan kept in
+view (17.1, 17.2), the controls under the Step_List (17.3), the plan first on a phone (17.4),
+five-row lists (17.7), the legend next to the plan (23.3).
+
+- **Type.** The heading of the page, the next instruction of the route card and the name of the
+  site in the link back are set in a serif of the system ("Iowan Old Style", "Palatino
+  Linotype", Palatino, "Book Antiqua", Georgia, serif). Labels are small spaced capitals: the
+  label of a field, the title of the example routes, the title of the legend.
+- **Header.** From 900 pixels the header ends in a thin line. The link back carries the mark of
+  the site (a small turned card with the route colour along its foot), drawn by the style sheet.
+- **The plan is a sheet.** A line round the floor plan, drawn outside its box so the box keeps
+  the shape of the floor (the 4 to 3 of 6.x and the box rule of the layout checks); from 900
+  pixels the line is double.
+- **Plates.** The two Choosers share one plate (panel fill, a thin line, round corners); the
+  position controls and the Route_Link field have one each, under the Step_List as before.
+- **Steps.** The Step_List is drawn as numbered rings on a line, a thread from the first step to
+  the last. The ring of the Step in use is filled in the route colour; a walked Step has a quiet
+  ring. The numbers are drawn by a CSS counter, so the list has no markers of its own and says
+  that it is a list (`role="list"` on the `ol`). The words of the mark ("(now)") still come from
+  the page.
+- **Step buttons.** The four are laid out two by two (forward, back; left, right), which is the
+  order of the page, so reading order and tab order agree (11.3).
+- **Motion.** None, as before.
+
+Limits, named: the rings of the steps are drawn by the style sheet and are not text of the page
+(the list keeps its items and its order). The look was tried in Chromium at 1440 by 900, 1280 by
+800 and 375 by 812 (touch emulated), not on a phone in the hand and not with a screen reader.
+
 ## Not done
 
 - No second floor, no floor choice, no stairs or lift.
