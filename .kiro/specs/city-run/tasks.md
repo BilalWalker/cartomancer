@@ -218,6 +218,13 @@ Block D builds City Run in `apps/city-run/` from the kit's spec template. Kit wo
   - [x] 18.2 The scale of the score stays inside the result card on a phone. What the player saw (still of the page at 375 by 812 on arrival, made after 18.1): "Score: 665 of 1000" ran past the right edge of the card and was cut after "of 100". Cause: 18.1 put the smaller score of a phone (`#result-score` in the block `@media (max-width: 480px)`) before the general rule of `#result-score` in `src/styles.css`; both have the same weight, so the later, general one won and the score stayed 52 px on a phone. The same held for the smaller title and padding of the card. No check measured the card at 375 px. What changed: `src/styles.css`: the three phone rules of the card (`#result` padding, `#result-title` 1.625 rem, `#result-score`) moved to a block `@media (max-width: 480px)` that stands after the general rules of the card; the score of a phone is 1.75 rem, so the top score of four digits fits a 320 px screen too. Verified: measured in Chromium with the text "Score: 1000 of 1000" in the card: right edge of the scale at 257, 259, 259 and 261 px against the inner right edge of the card at 282, 320, 335 and 372 px, at widths 320, 360, 375 and 414 px (before the fix: 399 to 403 px, outside at every width); `npm test` 637 passed (636 before, 1 new), `tsc --noEmit` clean, 30 browser checks passed unchanged. Not verified: a real phone; a font other than the first of the serif stack, which may be wider. Existing tests changed: none. Commits: this commit. Tests: `tests/layout-css.test.ts` ("sets the smaller score of a phone after the general rule of the score ...").
     - _Requirements: 7.3, 18.4, 18.5_
 
+- [ ] 19. Night dispatch (2026-12-04, branch `redesign`)
+
+  The owner did not accept the look of group 18 and chose a new one, "Night dispatch" (`docs/look.md`; design.md, "Night dispatch"). The owner declined font files for City Run (owner decision 1 of `requirements.md`), so the fonts are those of the system. No requirement changes. Each sub-task is one commit with its code, its tests and its tick here.
+
+  - [ ] 19.1 Dark surfaces with an edge and a shadow in place of paper plates; lime for the thing to press and for what is live; names heavy in the system stack; the new mark and page icon.
+    - _Requirements: 6.2, 7.1, 7.3, 7.4, 7.5, 9.2, 18.1, 18.2, 18.3_
+
 ## Notes
 
 - Each sub-task is one commit, except that 2.1 and 2.2 share one commit and the status files are committed only at the checkpoint.

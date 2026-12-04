@@ -457,3 +457,50 @@ phone in the hand.
 - No second map and no map choice.
 - No touch gestures on the Tilted_Main_View.
 - The map is written by a script, not made in the maker.
+
+## Night dispatch (task group 19, 2026-12-04)
+
+The owner saw the look of the "Redesign round" section above running and did not accept it, was
+shown three new directions and chose the one named "Night dispatch". `docs/look.md` is
+rewritten for it. This section says how City Run takes it. It replaces the colours, the type
+and the edges of the "Redesign round" section; the layout of that section stays (from 1024 px
+the view fills the window under a 52 px title row, the HUD and the help lie on it, the controls
+stand in the title row; under 1024 px the HUD stands above the view). No requirement changes.
+`index.html`, the words and every module of the game are as they were. No colour of the map,
+the view or the minimap drawing changes.
+
+- **Fonts (7.4, owner decision 1 of `requirements.md`).** The owner was asked whether City Run
+  may load the two font files of the landing page and said no: "No, system fonts". So the style
+  sheet names the system stack and the key cap stack and nothing else, has no `@font-face` rule
+  and no `url(`. To read as one family with the landing page, names (the place on the result
+  card, the score, the name of the site, the title of the map dialog) are set at weight 800 with
+  a little negative letter spacing, and labels are small spaced capitals as before. The next
+  turn keeps `font-weight: bold` and 1.25 rem (1.75 rem from 1024 px).
+- **Palette, the `hud` object only (7.1, 7.3, 7.5).** Page `#080b10` with text `pageText`
+  `#eef2f6`; three surfaces: `panel` `#0f141b` (the HUD, the help, the result card), `raised`
+  `#161d27` (a plain button, the map chooser), `button` `#1f2935` (a button held down and the
+  driving buttons, with `buttonText`); text on a surface `#eef2f6`, quiet `#9aa7b5`; `line`
+  `#6b7d92` for the edge of a plain button (3 to 1 on the page and on both surfaces); lime
+  `accent` `#c8f73a` with `accentText` `#0b1202`; `thread`, the bar of what is live, is the
+  same lime (the route blue of the map has less than 3 to 1 on a dark panel; the route line on
+  the map keeps its blue); decoration: `hairline`, `edge`, `dim` (the veil behind the result
+  card), `shadow` and `glow`. `threadLight` is gone. Every text pair is in `hudPairs`.
+- **Depth.** What lies on the map has an edge in `--hud-edge` and a shadow in `--hud-shadow`:
+  the HUD and the help from 1024 px, the result card, the minimap (with a ring in the page
+  colour), the driving buttons. The three solid buttons (Map, Next run, Show whole city) have a
+  glow in `--hud-glow`. No blur and no see-through surface of this page's own; the kit's rule
+  for the driving buttons keeps its 0.85 opacity, as the kit's text is used verbatim.
+- **Buttons.** A plain button is the second surface with a one-pixel line and the text colour
+  of a surface (before: the panel colour with text and line in one ink).
+- **Mark and icon.** A lime tile with a turn on it, drawn by two gradients in
+  `.home-link::before`; the page icon shows the same.
+- **Tests that change, and why.** `tests/look.test.ts`: the test that tied `hud.thread` to the
+  route line colour now ties it to the lime and keeps the 3 to 1 check, on the panel and on the
+  page, and pins the route line colour of the map; the amber test becomes the lime test and
+  checks the new `line` on three grounds. `tests/theme.test.ts`: the pair "panel on page" (the
+  panel colour used as text) becomes "pageText on page", and "text on raised" is added.
+  `tests/page.test.ts`: the plain buttons of the map dialog are checked for the new surface,
+  text and line tokens. `tests/layout-css.test.ts`: the tests of the first look for the serif,
+  the turned-card mark, the paper rim and the page-colour line are replaced by tests of the
+  system stack, the tile mark, the edge and the shadow. No check of layout, size, order, words,
+  targets or contrast limits changes.
