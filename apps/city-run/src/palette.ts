@@ -67,31 +67,40 @@ export const palette: Palette = {
     rim: { width: 3 },
   },
   hud: {
-    text: "#1b2529",
-    textMuted: "#4a5759",
-    // Paper: the plates that lie on the map and on the page.
-    panel: "#f6f1e4",
-    buttonText: "#ffffff",
-    // Ink: the outlined buttons, the lines round a plate, the driving buttons.
-    button: "#1b3a47",
-    errorText: "#7a1d14",
-    errorBackground: "#fbe9e5",
-    focusRing: "#2f7fd6",
-    // The page round the view: night ink.
-    page: "#16242a",
-    // The bar that marks what is live: the colour of the route line.
-    thread: "#0b4fb3",
-    // Decoration only: the line between the parts of a panel.
-    hairline: "#d9d2bf",
-    // The veil over the view behind the result card (the page colour, see-through).
-    dim: "#16242a99",
-    // Amber: the one thing to press next, and the text drawn on it.
-    accent: "#f2b655",
-    accentText: "#1a1408",
+    // Night dispatch (docs/look.md). Text on a surface.
+    text: "#eef2f6",
+    textMuted: "#9aa7b5",
+    // The first surface: the plates that lie on the map and on the page.
+    panel: "#0f141b",
+    // The second surface: a plain button, the map chooser.
+    raised: "#161d27",
+    // The third surface: a button held down, the driving buttons.
+    button: "#1f2935",
+    buttonText: "#eef2f6",
+    // A line that carries meaning: the edge of a button.
+    line: "#6b7d92",
+    errorText: "#ff9a8f",
+    errorBackground: "#2c1715",
+    focusRing: "#9cc2ff",
+    // The page round the view: blue-black.
+    page: "#080b10",
+    pageText: "#eef2f6",
     // Quiet text on the page colour.
-    pageMuted: "#a9b8bc",
-    // The bar of what is live where it lies on the page colour: a light step of the route colour.
-    threadLight: "#8fb6ee",
+    pageMuted: "#9aa7b5",
+    // The bar that marks what is live.
+    thread: "#c8f73a",
+    // Decoration only: the line between the parts of a panel.
+    hairline: "#2b3746",
+    // Decoration only: the edge of a surface that lies on the map.
+    edge: "#40516a",
+    // The veil over the view behind the result card (the page colour, see-through).
+    dim: "#080b10b3",
+    // The shadow under a surface that lies on the map, and the glow of the solid button.
+    shadow: "#0000008c",
+    glow: "#c8f73a66",
+    // Lime: the one thing to press next, and the text drawn on it.
+    accent: "#c8f73a",
+    accentText: "#0b1202",
   },
   ground: {
     sea: "#86bbd3",
@@ -115,12 +124,15 @@ export const palette: Palette = {
 export const hudPairs: readonly HudPair[] = [
   { text: "text", background: "panel" },
   { text: "textMuted", background: "panel" },
+  { text: "text", background: "raised" },
+  { text: "textMuted", background: "raised" },
   { text: "buttonText", background: "button" },
   { text: "errorText", background: "errorBackground" },
   { text: "accentText", background: "accent" },
-  { text: "panel", background: "page" },
+  { text: "pageText", background: "page" },
   { text: "pageMuted", background: "page" },
   { text: "accent", background: "page" },
-  { text: "button", background: "panel" },
-  { text: "threadLight", background: "page" },
+  { text: "accent", background: "panel" },
+  { text: "thread", background: "panel" },
+  { text: "thread", background: "page" },
 ];

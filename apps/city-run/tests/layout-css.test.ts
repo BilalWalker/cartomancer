@@ -90,10 +90,10 @@ describe("desktop: the view fills the window and the plates lie on it", () => {
     expect(rule(desktop, "  #main-view-section")).toMatch(/grid-area:\s*2 \/ 1 \/ -1 \/ -1/);
   });
 
-  it("lays the HUD and the help on the view as plates with a line in the page colour round them", () => {
+  it("lays the HUD and the help on the view as surfaces with an edge and a shadow", () => {
     const plates = /  #hud,\s*#help \{([^}]*)\}/.exec(desktop)?.[1] ?? "";
     expect(plates).toMatch(/z-index:\s*1/);
-    expect(plates).toContain("box-shadow: 0 0 0 3px var(--hud-page)");
+    expect(plates).toContain("box-shadow: 0 0 0 1px var(--hud-edge), 0 18px 40px var(--hud-shadow)");
     expect(rule(desktop, "  #hud")).toMatch(/grid-area:\s*2 \/ 2/);
     expect(desktop).toMatch(/\n  #help \{[^}]*grid-area:\s*4 \/ 2/);
   });
@@ -108,15 +108,26 @@ describe("desktop: the view fills the window and the plates lie on it", () => {
   });
 });
 
-describe("the look the four pages share", () => {
-  const SERIF = /font-family:\s*"Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif/;
-
-  it("sets the names and the figures in a serif of the system", () => {
-    for (const selector of ["\n#hud-guidance", "\n#result-title", "\n#result-score", "\n.home-link", "\n#map-title"]) {
-      expect(rule(css, selector), selector).toMatch(SERIF);
-    }
-    expect(css).toMatch(/\n\nbody \{[^}]*font-family:\s*system-ui/);
+describe("the look of the pages: Night dispatch", () => {
+  // Owner decision 1 of requirements.md: criterion 7.4 stands, so City Run uses the fonts of the system only.
+  it("names the fonts of the system and no other typeface, loads no font file, and sets names heavy", () => {
+    const families = [...css.matchAll(/font-family:\s*([^;]+);/g)].map((m) => m[1]);
+    expect(families).toEqual([
+      'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+      'ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace',
+    ]);
     expect(css).not.toMatch(/@font-face|url\(/);
+    for (const selector of ["\n#result-title", "\n#result-score", "\n.home-link", "\n#map-title"]) {
+      expect(rule(css, selector), selector).toMatch(/font-weight:\s*800/);
+      expect(rule(css, selector), selector).toMatch(/letter-spacing:\s*-0\.0[12]em/);
+    }
+  });
+
+  it("lifts what lies on the map with the shadow of the palette: the result card, the minimap, the driving buttons", () => {
+    expect(rule(css, "\n#result")).toContain("0 24px 60px var(--hud-shadow)");
+    expect(rule(css, "\n#result")).toContain("0 0 0 100vmax var(--hud-dim)");
+    expect(css).toMatch(/\.touch-controls button \{\s*border: 1px solid var\(--hud-edge\);[^}]*box-shadow: 0 10px 22px var\(--hud-shadow\)/);
+    expect(css).not.toMatch(/blur\(|backdrop-filter/);
   });
 
   it("writes labels in small spaced capitals: the name of the page, the heading of the help, the kicker of the card, the label of the chooser", () => {
@@ -128,11 +139,12 @@ describe("the look the four pages share", () => {
     }
   });
 
-  it("draws a plain button outlined and three buttons solid in the amber: Map, Next run, Show whole city", () => {
+  it("draws a plain button as a surface with a line and three buttons solid in the lime, with a glow: Map, Next run, Show whole city", () => {
     const plain = rule(css, "\nbutton");
-    expect(plain).toContain("background: var(--hud-panel)");
-    expect(plain).toContain("color: var(--hud-button)");
-    expect(plain).toContain("border: 1.5px solid var(--hud-button)");
+    expect(plain).toContain("background: var(--hud-raised)");
+    expect(plain).toContain("color: var(--hud-text)");
+    expect(plain).toContain("border: 1px solid var(--hud-line)");
+    expect(rule(css, "\n#map-button,\n#next-run,\n#map-whole")).toContain("box-shadow: 0 0 22px var(--hud-glow)");
     const solid = [...css.matchAll(/([^{}]+)\{[^}]*background:\s*var\(--hud-accent\)/g)].map((m) => m[1]!.trim());
     expect(solid).toEqual(["#map-button,\n#next-run,\n#map-whole"]);
     expect(rule(css, "\n#map-button,\n#next-run,\n#map-whole")).toContain("color: var(--hud-accent-text)");
@@ -142,15 +154,16 @@ describe("the look the four pages share", () => {
     expect(rule(css, "\n.page-head")).toMatch(/flex-direction:\s*row-reverse/);
     expect(rule(css, "\n.page-head")).toMatch(/justify-content:\s*flex-end/);
     const mark = rule(css, "\n.home-link::before");
-    expect(mark).toMatch(/transform:\s*rotate\(-9deg\)/);
-    expect(mark).toMatch(/border-bottom:\s*5px solid/);
+    expect(mark).toMatch(/linear-gradient\(var\(--hud-accent-text\), var\(--hud-accent-text\)\) 6px 5px \/ 3px 11px no-repeat/);
+    expect(mark).toContain("var(--hud-accent);");
     expect(css).not.toMatch(/[;{\s]order\s*:/);
   });
 
-  it("draws the minimap as a round plate: a paper rim and a line in the page colour", () => {
+  it("draws the minimap as a round plate: an edge, a ring in the page colour and a shadow", () => {
     const mini = rule(css, "\n#minimap");
-    expect(mini).toContain("border: 3px solid var(--hud-panel)");
-    expect(mini).toContain("box-shadow: 0 0 0 3px var(--hud-page)");
+    expect(mini).toMatch(/border-radius:\s*50%/);
+    expect(mini).toContain("border: 2px solid var(--hud-edge)");
+    expect(mini).toContain("box-shadow: 0 0 0 4px var(--hud-page), 0 14px 30px var(--hud-shadow)");
   });
 
   it("marks the bar of the score at every tenth and fills it in the route colour", () => {
@@ -174,7 +187,7 @@ describe("the look the four pages share", () => {
   });
 
   it("gives the line of the map dialog the bar of what is live, and none while it is empty", () => {
-    expect(rule(css, "\n#map-live")).toMatch(/border-left:\s*4px solid var\(--hud-thread-light\)/);
+    expect(rule(css, "\n#map-live")).toMatch(/border-left:\s*4px solid var\(--hud-thread\)/);
     expect(rule(css, "\n#map-live:empty")).toMatch(/border-left-color:\s*transparent/);
   });
 });

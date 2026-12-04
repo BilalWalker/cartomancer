@@ -128,10 +128,13 @@ describe("page chrome", () => {
     expect(css).toMatch(/@media \(pointer: coarse\) \{[\s\S]*?\.key-hint \{\s*display: none/);
   });
 
-  it("keeps one solid button in the map dialog and outlines the others", () => {
+  // Night dispatch: a plain button is the second surface with a line round it and the text colour
+  // of a surface (before: the panel colour with text and line in the button colour).
+  it("keeps one solid button in the map dialog and draws the others plain", () => {
     const outlined = /#map-close,\s*#map-turn-left,\s*#map-turn-right,\s*#map-tilt-more,\s*#map-tilt-less,\s*#map-flat \{([^}]*)\}/.exec(css)?.[1] ?? "";
-    expect(outlined).toContain("background: var(--hud-panel)");
-    expect(outlined).toContain("color: var(--hud-button)");
+    expect(outlined).toContain("background: var(--hud-raised)");
+    expect(outlined).toContain("color: var(--hud-text)");
+    expect(outlined).toContain("border: 1px solid var(--hud-line)");
     expect(outlined).not.toContain("#map-whole");
   });
 

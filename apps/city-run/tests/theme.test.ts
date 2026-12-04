@@ -49,7 +49,9 @@ describe("theme variables", () => {
       ["textMuted", "panel"],
       ["buttonText", "button"],
       ["errorText", "errorBackground"],
-      ["panel", "page"],
+      // Night dispatch: the panel is a dark surface, so text on the page has a colour of its own.
+      ["pageText", "page"],
+      ["text", "raised"],
     ];
     for (const [text, background] of pairs) {
       expect(contrast(palette.hud[text]!, palette.hud[background]!), `${text} on ${background}`).toBeGreaterThanOrEqual(4.5);

@@ -1,8 +1,9 @@
-/* City Run page. The look the four pages share (docs/look.md): a serif for
-   names and figures, small spaced capitals for labels, a bar in the route
-   colour beside what is live, paper plates with an ink line where they lie
-   on the map. Colours come only from custom properties that the palette
-   sets (--hud-* and --touch-*). */
+/* City Run page, in the look called Night dispatch (docs/look.md): a
+   night page, dark surfaces with an edge and a shadow where they lie
+   on the map, one lime for the thing to press and for what is live. The
+   fonts are those of the system only: no font file is loaded and no other
+   typeface is named. Colours come only from custom properties that the
+   palette sets (--hud-* and --touch-*). */
 
 *,
 *::before,
@@ -23,7 +24,7 @@ body {
 
 body {
   background: var(--hud-page);
-  color: var(--hud-panel);
+  color: var(--hud-page-text);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 1rem;
   line-height: 1.4;
@@ -74,10 +75,10 @@ body {
   align-items: center;
   gap: 10px;
   min-height: 44px;
-  color: var(--hud-panel);
-  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  color: var(--hud-page-text);
   font-size: 1.125rem;
-  font-weight: 600;
+  font-weight: 800;
+  letter-spacing: -0.01em;
   text-decoration: none;
 }
 
@@ -88,16 +89,18 @@ body {
   text-underline-offset: 5px;
 }
 
-/* The mark of the site: a small card, a little turned, with the route
-   colour along its foot. */
+/* The mark of the site: a lime tile with a turn drawn on it in the dark of
+   the page. */
 .home-link::before {
   content: "";
-  width: 13px;
-  height: 18px;
-  border: 2px solid var(--hud-panel);
-  border-bottom: 5px solid var(--hud-thread-light);
-  border-radius: 3px;
-  transform: rotate(-9deg);
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background:
+    linear-gradient(var(--hud-accent-text), var(--hud-accent-text)) 6px 5px / 3px 11px no-repeat,
+    linear-gradient(var(--hud-accent-text), var(--hud-accent-text)) 6px 13px / 10px 3px no-repeat,
+    var(--hud-accent);
+  box-shadow: 0 0 14px var(--hud-glow);
 }
 
 h2 {
@@ -114,16 +117,16 @@ canvas {
   max-width: 100%;
 }
 
-/* Buttons have two levels. Outlined is the plain button: paper with an ink
-   line. Solid amber is the one thing to press next in its region. */
+/* Buttons have two levels. Plain is the second surface with a line round
+   it. Solid lime, with a glow, is the one thing to press next in its region. */
 button {
   min-width: 44px;
   min-height: 44px;
   padding: 8px 16px;
-  border: 1.5px solid var(--hud-button);
-  border-radius: 6px;
-  background: var(--hud-panel);
-  color: var(--hud-button);
+  border: 1px solid var(--hud-line);
+  border-radius: 8px;
+  background: var(--hud-raised);
+  color: var(--hud-text);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -133,7 +136,7 @@ button:hover {
   box-shadow: inset 0 -3px 0 var(--hud-accent);
 }
 
-/* Held down, a button is ink with light text. */
+/* Held down, a button is the third surface. */
 button:active {
   background: var(--hud-button);
   color: var(--hud-button-text);
@@ -146,6 +149,7 @@ button:active {
   background: var(--hud-accent);
   color: var(--hud-accent-text);
   font-weight: 700;
+  box-shadow: 0 0 22px var(--hud-glow);
 }
 
 #map-button:hover,
@@ -175,17 +179,18 @@ button:active {
   height: 100%;
 }
 
-/* The minimap: a round plate with a paper rim and an ink line round it. */
+/* The minimap: a round plate with an edge, a ring in the page colour and a
+   shadow, so it stands on any ground of the map. */
 #minimap {
   position: absolute;
   top: 10px;
   right: 10px;
   width: 130px;
   height: 130px;
-  border: 3px solid var(--hud-panel);
+  border: 2px solid var(--hud-edge);
   border-radius: 50%;
   background: var(--hud-panel);
-  box-shadow: 0 0 0 3px var(--hud-page);
+  box-shadow: 0 0 0 4px var(--hud-page), 0 14px 30px var(--hud-shadow);
 }
 
 /* Small phones: keep the touch buttons on the first screen */
@@ -210,11 +215,11 @@ button:active {
   outline-color: var(--hud-focus-ring) !important;
 }
 
-/* Result card, centred over the view: a card dealt on the map. The place
-   name is the headline and the score the large figure, with its scale and
-   a bar. The wide spread of the box shadow is the veil that dims the view
-   behind the card; the view section cuts it at its own edge. The line round
-   the card is drawn inside it, as on a playing card. */
+/* Result card, centred over the view: a surface on the map with the bar of
+   what is live along its top. The place name is the headline and the score
+   the large figure, with its scale and a bar. The wide spread of the box
+   shadow is the veil that dims the view behind the card; the view section
+   cuts it at its own edge. */
 #result {
   position: absolute;
   top: 50%;
@@ -228,8 +233,8 @@ button:active {
   background: var(--hud-panel);
   color: var(--hud-text);
   box-shadow:
-    inset 0 0 0 1px var(--hud-hairline),
-    0 0 0 3px var(--hud-page),
+    inset 0 0 0 1px var(--hud-edge),
+    0 24px 60px var(--hud-shadow),
     0 0 0 100vmax var(--hud-dim);
 }
 
@@ -244,11 +249,10 @@ button:active {
 
 #result-title {
   margin: 2px 0 2px;
-  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   font-size: 2.125rem;
-  font-weight: 600;
+  font-weight: 800;
   line-height: 1.1;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 
 #result-line {
@@ -264,10 +268,10 @@ button:active {
 
 #result-score {
   color: var(--hud-text);
-  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   font-size: 3.25rem;
-  font-weight: bold;
+  font-weight: 800;
   line-height: 1;
+  letter-spacing: -0.02em;
   font-variant-numeric: lining-nums tabular-nums;
 }
 
@@ -319,11 +323,11 @@ button:active {
   margin-top: 16px;
 }
 
-/* The second button of the card is outlined: one solid button per region. */
+/* The second button of the card is plain: one solid button per region. */
 #result-map {
-  border: 1.5px solid var(--hud-button);
-  background: var(--hud-panel);
-  color: var(--hud-button);
+  border: 1px solid var(--hud-line);
+  background: var(--hud-raised);
+  color: var(--hud-text);
 }
 
 /* A phone: a smaller card. The score and its scale stay on one line inside
@@ -343,7 +347,7 @@ button:active {
   }
 }
 
-/* HUD: the next turn is the headline, with a bar in the route colour on the
+/* HUD: the next turn is the headline, with the bar of what is live on the
    left of the panel. Under it the four figures, two by two, each with its
    label, in digits of one width so that they do not wobble. Last the message
    row, which keeps the height of two lines, so nothing under the HUD moves
@@ -358,6 +362,7 @@ button:active {
   border-radius: 10px;
   background: var(--hud-panel);
   color: var(--hud-text);
+  box-shadow: 0 0 0 1px var(--hud-hairline);
 }
 
 #hud-guidance {
@@ -366,10 +371,10 @@ button:active {
   margin-bottom: 4px;
   padding-bottom: 6px;
   border-bottom: 1px solid var(--hud-hairline);
-  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   font-size: 1.25rem;
   font-weight: bold;
   line-height: 1.2;
+  letter-spacing: -0.01em;
   font-variant-numeric: lining-nums tabular-nums;
 }
 
@@ -443,9 +448,9 @@ button:active {
   align-items: center;
   gap: 4px;
   padding: 0 4px 0 12px;
-  border: 1.5px solid var(--hud-button);
-  border-radius: 6px;
-  background: var(--hud-panel);
+  border: 1px solid var(--hud-line);
+  border-radius: 8px;
+  background: var(--hud-raised);
   color: var(--hud-text);
 }
 
@@ -461,8 +466,8 @@ button:active {
   min-height: 41px;
   padding: 4px 8px;
   border: 0;
-  border-radius: 6px;
-  background: var(--hud-panel);
+  border-radius: 8px;
+  background: var(--hud-raised);
   color: var(--hud-text);
   font: inherit;
   font-weight: 600;
@@ -539,12 +544,13 @@ button:active {
   }
 }
 
-/* Help: a plate with its heading as a label. */
+/* Help: a surface with its heading as a label. */
 #help {
   margin-top: 8px;
   padding: 10px 14px 12px;
   border-radius: 10px;
   background: var(--hud-panel);
+  box-shadow: 0 0 0 1px var(--hud-hairline);
   color: var(--hud-text-muted);
   font-size: 0.9375rem;
 }
@@ -572,7 +578,7 @@ button:active {
   gap: 8px;
   padding: 8px;
   background: var(--hud-page);
-  color: var(--hud-panel);
+  color: var(--hud-page-text);
 }
 
 #full-map {
@@ -581,6 +587,7 @@ button:active {
   min-height: 0;
   background: var(--hud-panel);
   border-radius: 10px;
+  box-shadow: 0 0 0 1px var(--hud-edge);
 }
 
 /* The title row of the dialog says what it is for. Close sits at its right
@@ -591,10 +598,10 @@ button:active {
   min-height: 44px;
   margin: 0;
   padding-right: 124px;
-  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   font-size: 1.25rem;
-  font-weight: 600;
+  font-weight: 800;
   line-height: 1.2;
+  letter-spacing: -0.01em;
 }
 
 #map-close {
@@ -607,7 +614,7 @@ button:active {
 #map-live {
   min-height: 1.4em;
   padding-left: 10px;
-  border-left: 4px solid var(--hud-thread-light);
+  border-left: 4px solid var(--hud-thread);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -624,7 +631,7 @@ button:active {
 }
 
 /* Button levels in the dialog: the whole-city button is the solid one. Close and
-   the five buttons that turn and tilt the map are outlined. The pressed one
+   the five buttons that turn and tilt the map are plain. The pressed one
    is told by weight and a bar as well as by its pressed state. */
 #map-close,
 #map-turn-left,
@@ -632,9 +639,9 @@ button:active {
 #map-tilt-more,
 #map-tilt-less,
 #map-flat {
-  border: 1.5px solid var(--hud-button);
-  background: var(--hud-panel);
-  color: var(--hud-button);
+  border: 1px solid var(--hud-line);
+  background: var(--hud-raised);
+  color: var(--hud-text);
 }
 
 #map-flat[aria-pressed="true"] {
@@ -710,12 +717,13 @@ button:active {
   color: var(--touch-button-text);
 }
 
-/* The driving buttons: ink plates with a paper line, so they stand on any
-   ground of the map. */
+/* The driving buttons: dark surfaces with an edge and a shadow, so they
+   stand on any ground of the map. */
 .touch-controls button {
-  border: 2px solid var(--hud-panel);
+  border: 1px solid var(--hud-edge);
   border-radius: 10px;
   font-weight: 700;
+  box-shadow: 0 10px 22px var(--hud-shadow);
 }
 
 .touch-controls button:hover {
@@ -785,7 +793,7 @@ button:active {
 }
 
 /* Desktop layout: the view fills the window under the title row, edge to
-   edge. The HUD and the help are plates that lie on the view, top left and
+   edge. The HUD and the help are surfaces that lie on the view, top left and
    bottom left; the controls stand in the title row, at its right end. The
    minimap keeps the top right corner of the view. */
 @media (min-width: 1024px) {
@@ -812,11 +820,11 @@ button:active {
     border-radius: 0;
   }
 
-  /* A plate on the map: paper, with an ink line round it. */
+  /* A surface on the map: a brighter edge and a shadow under it. */
   #hud,
   #help {
     z-index: 1;
-    box-shadow: 0 0 0 3px var(--hud-page);
+    box-shadow: 0 0 0 1px var(--hud-edge), 0 18px 40px var(--hud-shadow);
   }
 
   #hud {
