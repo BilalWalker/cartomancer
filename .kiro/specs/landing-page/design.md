@@ -1060,6 +1060,45 @@ All decisions below were approved by the reviewer, and their amendments are appl
   a scheme. It has no `target` attribute and loads nothing: the page makes no request to that
   origin unless the visitor follows the link (Requirements 16.3, 16.4). The test that forbids
   absolute addresses in the shell allows exactly this one and still forbids every other.
+- **D17 (redesign round, task group 15, 2026-12-04; the owner asked for a redesign of how the
+  pages look, not of the maps)**: the page takes the look written down in `docs/look.md`, shared
+  with City Run, Room Finder and the maker. No requirement changes; the rules that hold it are
+  named here. It replaces the look notes of the look and wording round (task group 14) where the
+  two differ: the colours, the type of the names, the look of a card and of the box list. What
+  task group 14 built stays: one solid button, the live strip, the header links, the plain
+  closed-street line, the Click_Hint, the action line of a map card, the repository link.
+  - **Palette (13.3, 13.5, 13.6, 14.7).** A night page in place of the neutral greys: ink with a
+    little blue in it for the page and the band, bone for text, one amber for the solid button
+    and for the marks of the page, a light step of the route blue for what is live. Every
+    non-neutral value stays within 20 degrees of a hue of an application palette (13.5): the
+    ink and the blue beside City Run's page and route line, the bone and the amber beside its
+    sand and its roofs. The band colour keeps a relative luminance under 0.1 (13.6) and every
+    pair is in `textPairs` or `linePairs`. Two new tokens: `page.accent` (the amber as text)
+    and `page.hairline` (decoration only, in no pair).
+  - **Type (13.7, 13.9, 4.1).** Names are set in a serif of the system ("Iowan Old Style",
+    "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif): the headline, the Section
+    headings, the name of the site, the name on a card, an item of the box. No font file and no
+    `@font-face` (13.9). The headline is 34 px under 768 px, 60 px from 768 px and 76 px from
+    1100 px (4.1 asks for at least 24 and 32). Body text stays 18 px in the system sans. Labels
+    (header links, the name of a view, the action line of a card) are small spaced capitals.
+  - **Sections (13.7).** Each Section opens with a thin line, its number (01 to 05, drawn by a
+    CSS counter, so it is no text of the page) and its heading: 30 px, 32 px from 768 px, 40 px
+    from 1100 px. Top padding 48 px, 72 px from 768 px.
+  - **Maps on the page.** A double line round each of the three views; the name of a view is a
+    label over its sentence. The two Zoom_Buttons are one joined control with a line in the band
+    colour round it.
+  - **Cards.** The five map cards are numbered I to V in a corner (a CSS counter). The name of a
+    card is in the serif; "Drive this map" stands at the foot of the card over a thin line, as a
+    label in amber with an arrow. The whole card still opens its link (the cover of the link
+    lies over the number).
+  - **Block the road.** From 900 px two columns: the sentence on the left, the panel with the
+    button and its line on the right.
+  - **In the box.** Five rows under thin lines, the name beside its sentence from 768 px, in
+    place of two columns with a fifth item alone.
+  - **Mark and icon.** The mark of the site is a small card turned nine degrees with the route
+    colour along its foot, drawn by the style sheet in the existing `.site-mark`; the page icon
+    shows the same card with a route on it.
+  - **Motion.** None, as before.
 
 ## What to cut first
 
