@@ -493,14 +493,16 @@ and help lines. The mapping is:
 
 | Situation | Line | Source |
 | --- | --- | --- |
-| Street closed (Req 6.5) | `viewNotice(notice.message)`, where `notice` is the first entry in `engine.getBlockedRoads()` whose `roadId` is `CLOSED_ROAD_ID` | City Run wrapper around the Engine's own notice text; no new sentence |
+| Street closed (Req 6.5) | `pageVoice.streetClosed(placeName)`: "The street by Clock Hall is closed. The route now goes round it." | Page_Voice (owner decision 1 in `requirements.md`). Until then: `viewNotice(notice.message)` with the Engine's notice for `CLOSED_ROAD_ID` |
 | Street open (Req 6.6) | `pageVoice.streetOpen()` | Page_Voice; Requirement 6.6 does not limit this line to City Run lines |
 | No way after closing (Req 6.7, 6.8) | `noWay("other", engineMessage)` | City Run voice, with the Engine's no-way message |
 | Route replanned, still reachable | none beyond the closed line | `rerouteNotice()` is not used: it says the driver took a wrong turn, which is untrue here |
 
 This satisfies Requirement 6.5 and 12.2 without a new sentence in City Run's voice and without
-a change to `voice.ts`. The wording of the closed line is whatever the Engine's notice says, so
-a test reads it from the engine instead of hard-coding it (Decision D3, flagged for review).
+a change to `voice.ts`. The closed line is a Page_Voice sentence that names the place the street
+is by (the name of `CLOSURE_PLACE_ID`, read from the engine) and says that the route goes round
+it. The line is shown only when the engine reports the road as blocked, so the sentence is never
+shown for a closure that did not take effect (Decision D13, which replaces D3 for this line).
 
 ### Lake line (`core/lake-line.ts`)
 
@@ -1028,6 +1030,23 @@ All decisions below were approved by the reviewer, and their amendments are appl
   about 2.3, and more ground beyond the map edge is visible.
 - **Counts rule (approved)**: the Counts scan deliberately under-counts rather than risk over-counting, so the page cannot
   overstate test coverage.
+
+- **D13 (owner decision 1 of `requirements.md`; replaces D3 for the closed line)**: the
+  street-closed line is `pageVoice.streetClosed(placeName)`, in plain words, with no road id and
+  no Engine notice text. `block-the-road.ts` still reads `engine.getBlockedRoads()` and shows the
+  line only when `CLOSED_ROAD_ID` is in it. The no-way lines (Requirements 6.7 and 6.8) are not
+  changed and still carry the Engine's message through City Run's `noWay`. Requirements 6.5 and
+  12.2 are amended.
+- **D14 (owner decision 2 of `requirements.md`)**: Click_Hint. One `<p id="hero-click-hint"
+  class="click-hint">` in the Hero_Band, below the Guidance_Line, with `pageVoice.clickHint()`
+  written into the page at build time, so it shows without script. `hero-interaction.ts` hides
+  it (`hidden = true`) the first time a click or a tap sets a destination. It is plain text in
+  reading order and is not announced in the live region. It does not share the slot of the
+  Wheel_Hint and the Touch_Hint, which come and go within 6 seconds. Requirement 3.19 is new.
+- **D15 (owner decision 3 of `requirements.md`)**: each map card carries the second line
+  `pageVoice.mapAction()` ("Drive this map") in a `<p class="card-action">` below its sentence.
+  The two application cards and the maker card keep exactly one sentence (Requirement 8.9).
+  Requirement 8.11 is new.
 
 ## What to cut first
 

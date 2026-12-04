@@ -150,6 +150,21 @@ The design refers to the task ids of this file for the Visibility_Gate (5.5) and
   - [x] 13.5 Final run and report (STOP). From `site/` run the whole browser suite in full with `npm run test:e2e` (every check of the earlier suite, which was 28 checks, plus the new hero-opening, hero-wheel, hero-touch and frame-time checks, must pass; none skipped; no limit raised and no threshold loosened; a failing check is named plainly), run the Default_Suite of `site/` (`npm test`) and of `kit/engine`, `kit`, `apps/city-run`, `apps/room-finder` and `kit/maker`, each as its own command, run `npm run test:timing` in `site/` (each property test alone under 1 second and with three suites at once under 1 second), and run `npm run build:site` from the repository root. Write `site/docs/hero-round-report.md`: the real `git status` output (tree clean), the commit list of this round, the test results (passed, failed and skipped counts and the run time in seconds, for the Default_Suite and for the browser suite), the measured Hero frame-time median and the number of frames at 1280 px and at 375 px (each median at most 17 ms; a width that fails is named with its value and the limit is not raised), the property timing numbers, the list of changes inside the kit, the applications and the maker (none expected), and everything "not done" or "not verified", each marked so. State plainly which of the two cases of 13.1 (kit ground colour or new palette token) and 13.2 (fall-back camera or gate alone) applied. No credit figures. Mark the finished sub-tasks of task 13 in this file and in `tasks.meta.json` and commit the marks with the report. Then **STOP and report to the reviewer.** Commit: `Site: add hero round report and task status`.
     - _Requirements: 15.6, 15.7, 18.7, 18.8, 18.9, 19.3, 19.4, 19.8_
 
+- [ ] 14. Look and wording round (2026-12-04, branch `ui-polish`)
+
+  From a look at the live page at 1280 by 800 and 375 by 812: three equal buttons and nothing marked as live on the first screen; the closed-street line reads like a log line; cards do not say what they do. Each sub-task is one commit with its code, its tests and its tick here, and its entry is filled in then: what the visitor saw, the cause, what changed, what was verified with numbers, and what was not. Shared look for the three pages: three button levels (solid, outlined, quiet) with at most one solid per region, a bar in the route colour for whatever is live, no CSS motion, each page keeps its own palette.
+
+  - [ ] 14.1 Hero hierarchy, section rhythm and header (inside existing rules).
+    - _Requirements: 4.3, 13.1, 13.3, 14.1_
+  - [ ] 14.2 Block the road reads like a demo, with the closed-street line in plain words (owner decision 1, design D13).
+    - _Requirements: 6.5, 6.11, 12.2_
+  - [ ] 14.3 The hint that the map can be clicked (owner decision 2, design D14).
+    - _Requirements: 3.19_
+  - [ ] 14.4 "Drive this map" on the map cards (owner decision 3, design D15).
+    - _Requirements: 8.11_
+  - [ ] 14.5 Repository link in the footer. HELD: Requirement 16.2 forbids a link with a scheme; the owner has been asked. Not started until the owner's reply is recorded as an owner decision.
+    - _Requirements: 11.2, 16.2_
+
 ## Notes
 
 - Property tests are separate sub-tasks, each annotated with its property number, and share the commit of the code they test. Each runs under 1 second alone and under 1 second with three suites at once.

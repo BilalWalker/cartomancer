@@ -116,6 +116,7 @@ The camera is not limited by the City_Map bounds (Requirement 1.12); the zoom li
 16. WHEN one finger moves over the Hero canvas, THE Hero SHALL leave the touch events to the browser so that the page scrolls vertically, SHALL NOT call `preventDefault` on any touch event of a one-finger move, SHALL NOT pan the map by it, and SHALL NOT count it as camera input for Requirement 3.8. THE Landing_Page SHALL set the canvas to allow vertical panning by the browser (CSS `touch-action: pan-y`, set again after every mount because the kit sets `none`) and SHALL stop one-finger touch events and the pointer events of a touch before the kit's own touch and pointer handlers, so that the kit does not pan the map or call `preventDefault`. A one-finger press and release that moves less than 5 pixels is a tap and sets the destination as in 3.4 and 3.5 (see 3.7).
 17. WHEN two fingers move on the Hero canvas, THE Hero SHALL move the camera so that the map point under the midpoint of the two fingers stays within 2 pixels of that midpoint on every frame, SHALL zoom the camera by the change of the distance between the fingers with the map point under the midpoint within 2 pixels of it and the zoom level between the kit's limits (see 3.2 and 3.3), and SHALL call `preventDefault` on those touch events so that the page neither scrolls nor zooms during the gesture.
 18. WHEN one finger moves over the Hero canvas for the first time since the page loaded, and the browser reports a coarse pointer (`any-pointer: coarse`) and no fine pointer, THE Landing_Page SHALL show the Touch_Hint, taken from the Page_Voice, announce it once in the Hero's polite live region, and hide it within 6 seconds; THE Landing_Page SHALL show it at most once per page load, at the place and with the clearance of the Wheel_Hint, and SHALL NOT show it when the device reports a fine pointer.
+19. THE Hero SHALL show, while no destination has been clicked, the hint "Click a place on the map to send the vehicle there." THE hint SHALL be taken from the Page_Voice, SHALL be visible text and not only part of the canvas label, and SHALL be removed when a click or a tap on the Hero canvas sets a destination (criteria 4 and 5). It is a line of its own and does not use the slot of the Wheel_Hint and the Touch_Hint. (Owner decision 2.)
 
 ### Requirement 4: Headline, one sentence and three buttons
 
@@ -156,7 +157,7 @@ The camera is not limited by the City_Map bounds (Requirement 1.12); the zoom li
 2. WHEN the visitor presses the button while the street is open, THE Landing_Page SHALL add one Street_Closure to the loaded City_Map and load the changed map into the Hero_Engine with `loadMap` within 100 ms of the press.
 3. WHEN the Street_Closure is loaded, THE Engine SHALL leave out every road that the Street_Closure crosses.
 4. WHEN the Street_Closure is loaded and a route to the destination exists, THE Hero_Engine SHALL replan the route of the Vehicle from the Vehicle's current position to the same destination within 500 ms, and the new route SHALL NOT use any road that the Street_Closure crosses.
-5. WHEN the Street_Closure is loaded, THE Landing_Page SHALL show exactly one line that says the street is closed, formed by City Run's `viewNotice` wrapper around the Engine's own notice text for the closed road, and THE Landing_Page SHALL add no new sentence to the Dispatcher_Voice for it (decision D3).
+5. WHEN the Street_Closure is loaded, THE status line SHALL say in plain words which street is closed and that the route now goes round it, as exactly one line taken from the Page_Voice, for example "The street by Clock Hall is closed. The route now goes round it." THE Landing_Page SHALL add no new sentence to the Dispatcher_Voice for it. (Owner decision 1. Before it, the line was City Run's `viewNotice` wrapper around the Engine's own notice text for the closed road, decision D3.)
 6. WHEN the visitor presses the button while the street is closed, THE Landing_Page SHALL remove the Street_Closure, load the original City_Map text into the Hero_Engine with `loadMap`, and show exactly one line that says the street is open, taken from the Page_Voice.
 7. IF the Street_Closure leaves no way from the Vehicle to the destination, THEN THE Landing_Page SHALL show the no-way line of the Dispatcher_Voice, SHALL NOT draw a route, and SHALL set a new destination that has a route from the Vehicle's current position.
 8. IF the Street_Closure leaves no way to any place of the City_Map, THEN THE Landing_Page SHALL show the no-way line of the Dispatcher_Voice, SHALL NOT draw a route, and SHALL keep the button usable so that the visitor can open the street again.
@@ -198,6 +199,7 @@ OUT OF SCOPE of this spec: built by the owner afterwards as a further section.
 8. WHILE a card is not Visible, THE Landing_Page SHALL draw no frame of that card's preview.
 9. THE Landing_Page SHALL give each card a name, exactly one sentence of at most 140 characters written in the Page_Voice, and a Text_Alternative of 1 to 150 characters that describes the preview.
 10. WHILE the viewport width is 375 px, THE Landing_Page SHALL show both cards without horizontal scrolling, with each card's preview, name, sentence and link fully inside the viewport width.
+11. A card for a City Run map (a map card) MAY carry a second line, "Drive this map", taken from the Page_Voice, below its sentence. (Owner decision 3. Limit: no other criterion of this spec covers the map cards; see "Named limits" below.)
 
 ### Requirement 9: Draw your own
 
@@ -261,7 +263,7 @@ OUT OF SCOPE of this spec: built by the owner afterwards as a further section.
 #### Acceptance Criteria
 
 1. THE Landing_Page SHALL import kit code only through the kit's public exports, and SHALL contain zero import statements that name a kit file by an internal path (a path below a kit package's source folder).
-2. THE Landing_Page SHALL import City Run's view options, Autopilot, driving code, voice and palette from City Run's source, and SHALL contain zero copies of them (no duplicated definition of any of these in Landing_Page files). The street-closed line SHALL come from City Run's `viewNotice` around the Engine's notice text, and the street-open line SHALL come from the Page_Voice.
+2. THE Landing_Page SHALL import City Run's view options, Autopilot, driving code, voice and palette from City Run's source, and SHALL contain zero copies of them (no duplicated definition of any of these in Landing_Page files). The street-closed line and the street-open line SHALL come from the Page_Voice (the street-closed line by owner decision 1; before it, it came from City Run's `viewNotice` around the Engine's notice text).
 3. IF a kit defect blocks the Landing_Page, THEN THE Landing_Page work SHALL fix it in a separate commit that contains the fix and its tests, and SHALL list that commit in the checkpoint report.
 4. WHERE the Landing_Page needs an export that an application or the maker does not yet provide, THE change SHALL consist of the export line only, SHALL be in its own commit, and SHALL be listed in the checkpoint report. The one planned export is `HERO_VIEW_OPTIONS` in City Run's views module (decision K1).
 5. WHEN the default test suite and the browser checks of the Engine, the views, City Run, Room Finder and the maker are run after the Landing_Page is added, THE Landing_Page SHALL leave every one of those tests passing, with no test changed, skipped or loosened, and SHALL change no source file of those parts except export lines allowed by criterion 4.
@@ -377,3 +379,26 @@ The dedicated frame-time and input-handling measurement tasks and the final meas
 6. THE work SHALL put each logical change in its own commit on the branch `wip/build`, with code and its tests in the same commit, a subject of the form `Area: what changed` of at most 72 characters, a body wrapped at 72 characters that says why and how it was verified, and no attribution lines.
 7. IF the budget runs short, THEN THE work SHALL reduce the Draw your own Section to a still of a small map with the button before it cuts any other Section, and THE report SHALL state that this reduction was made.
 8. IF a check fails at the Early_Look or at a Checkpoint, THEN THE report SHALL state the failure in plain words, and THE work SHALL NOT weaken, skip or loosen any test or threshold to hide it.
+
+## Owner decisions
+
+Rule changes that the owner approved in the owner's own words. Each entry quotes the question and the reply exactly. Numbers only go up.
+
+1. **Closed-street line in plain words (2026-12-04).** Drafted wording shown to the owner: "WHEN the street is closed, THE status line SHALL say in plain words which street is closed and that the route now goes round it", with the example "The street by Clock Hall is closed. The route now goes round it." in place of the Engine's notice line with the road id.
+2. **A hint that the map can be clicked (2026-12-04).** Drafted wording shown to the owner: "THE Hero SHALL show, while no destination has been clicked, the hint 'Click a place on the map to send the vehicle there.'"
+3. **A second line on map cards (2026-12-04).** Drafted wording shown to the owner: "Map cards may carry a second line, "Drive this map"".
+
+The three were asked in one question, as three rows of one table. Asked "Approve all three rule changes above, then start the UI work on its own branch?", the owner said: "Approve all three".
+
+**Honesty note on the criterion numbers.** The question named the rules "Landing page Req 5.5", "Landing page Req 3 (hints)" and "Landing page Req 6.9". Two of these numbers were wrong. The criteria actually changed are:
+
+- Decision 1: criterion 6.5 (not 5.5), and the second sentence of criterion 12.2, which repeated the same rule about where the street-closed line comes from. Decision D3 in `design.md` is replaced for the closed line.
+- Decision 2: a new criterion 3.19 in Requirement 3, beside the Wheel_Hint (3.15) and the Touch_Hint (3.18). No existing criterion was changed.
+- Decision 3: a new criterion 8.11 (not 6.9; Requirement 6 is Block the road and has no criterion about cards). Criterion 8.9 ("a name, exactly one sentence") covers the two application cards and is not changed. No criterion covered the map cards before.
+
+The owner saw the wording and the effect of each change, not these criterion numbers.
+
+## Named limits
+
+- **The "Five maps, one engine" Section has no requirement.** The page shows five map cards that open City Run on a chosen map. The Section was built outside this spec. Criterion 8.11 is the only rule about it. Its names, sentences, pictures and links are checked by `site/tests/shell.test.ts` and `site/tests/page-voice.test.ts` only.
+- **The hint of criterion 3.19 says "Click" on a touch device too.** The approved wording has one sentence; a touch wording was not asked for.
