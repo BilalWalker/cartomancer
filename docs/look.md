@@ -1,4 +1,4 @@
-# The look of the pages: Night dispatch
+# The look of the pages: Day dispatch
 
 The landing page, City Run and Room Finder are three pages of one product.
 Each keeps its own palette file and its own colours (Room Finder must stay
@@ -7,17 +7,22 @@ depth, type rhythm and a few marks. This file is the one place that says
 what those are. A page's style sheet repeats the values; nothing is imported
 between pages.
 
-The idea in one line: **a control room at night**. The maps are the
-pictures. The page round them is blue-black, built of surfaces that lie one
-on another, each edged by a thin line and lifted by a shadow, with one lime
-for the thing to press and for whatever is live. Room Finder is the same
-room with the lights on: a cool white page with an indigo accent.
+The idea in one line: **a control room by day**. The maps are the pictures.
+The page round them is a cool white, built of white surfaces that lie one on
+another, each edged by a thin line and lifted by a soft shadow, with one
+accent for the thing to press and for whatever is live: a green on the
+landing page and in City Run, an indigo in Room Finder. One surface is dark:
+the band under the headline of the landing page, over the live map
+(landing-page criterion 13.6).
 
 History, said plainly: the redesign round first built another look ("an
 atlas at night": ink and paper, an amber accent, serif names). The owner saw
 it running and did not accept it, was shown three new directions, and chose
-this one. The first look is in the history of the branch; this file
-describes only the look that stands.
+one named "Night dispatch": this look with a blue-black page and a lime
+accent. The owner saw that running too, asked for the black background to
+go, was shown two replacements and chose the light one; asked about the band
+under the headline, the owner kept it dark. Both earlier looks are in the
+history of the branch; this file describes only the look that stands.
 
 The map maker is not part of this look. Its page is as it was before the
 redesign round (map-maker `requirements.md`, owner decision 1).
@@ -66,21 +71,32 @@ tabular-nums`.
 
 | Role | Landing | City Run | Room Finder |
 |---|---|---|---|
-| Page | `#080b10` | `#080b10` | `#f3f5f8` |
-| Surface 1 (panel, card, plate) | `#0f141b` | `#0f141b` | `#ffffff` |
-| Surface 2 (what lies on a surface, a plain button) | `#161d27` | `#161d27` | `#eef1f6` |
-| Text | `#eef2f6` | `#eef2f6` | `#10151c` |
-| Quiet text | `#9aa7b5` | `#9aa7b5` | `#4b5766` |
-| The thing to press | lime `#c8f73a`, text `#0b1202` | lime `#c8f73a`, text `#0b1202` | indigo `#3730c9`, text white |
-| What is live (bar, dot) | lime | lime | indigo |
-| Line with meaning | `#6b7d92` | `#6b7d92` | `#5d6a7a` |
-| Edge of a surface (decoration) | `#2b3746`, on a map `#40516a` | the same | `#d2d9e2` |
-| Focus ring | `#9cc2ff` | `#9cc2ff` | `#8a4b00` |
-| Shadow | black, mixed with transparent | the same | `#10151c`, mixed with transparent |
+| Page | `#f4f6f9` | `#f4f6f9` | `#f3f5f8` |
+| Surface 1 (panel, card, plate) | `#ffffff` | `#ffffff` | `#ffffff` |
+| Surface 2 (what lies on a surface, a plain button) | `#eef1f6` | `#eef1f6` | `#eef1f6` |
+| Text | `#10151c` | `#0d1912` (green-black) | `#10151c` |
+| Quiet text | `#4b5766` | `#47564d` | `#4b5766` |
+| The thing to press | green `#12752b`, text white | green `#12752b`, text white | indigo `#3730c9`, text white |
+| What is live (bar, dot) | green | green | indigo |
+| Line with meaning | `#5d6a7a` | `#5d6a7a` | `#5d6a7a` |
+| Edge of a surface (decoration) | `#d2d9e2`, on a map `#b9c3d0` | the same | `#d2d9e2` |
+| Focus ring | `#1d4ed8` | `#1d4ed8` | `#8a4b00` |
+| Shadow | `#9aa6b6`, mixed with transparent | `#10151c` at 22 percent | `#10151c` at 12 percent |
+
+The band of the landing page: ground `#080b10`, strip `#161d27`, text
+`#eef2f6`, and the same green made lighter, `#3ddc6b` with text `#04140a`,
+for its solid button and its bars. A 3 px bar in that green closes the band
+where the light page begins.
+
+City Run and Room Finder are both light and must stay unlike (Room Finder
+criterion 9.5). They share no value for page, text or route line. What
+tells them apart: City Run is a tilted city that fills the window, with a
+HUD and a round minimap lying on it, a green accent and a green-black ink;
+Room Finder is a flat plan beside lists on plates, with an indigo accent.
 
 Rules:
 
-- The lime (indigo in Room Finder) is for one thing per region, the thing to
+- The green (indigo in Room Finder) is for one thing per region, the thing to
   press next, and for the mark of what is live. Nothing else is filled with
   it.
 - Every text pair keeps 4.5 to 1 and every line that carries meaning keeps
@@ -91,26 +107,26 @@ Rules:
 
 ## Depth
 
-Depth is what makes the dark page read. There are three levels:
+There are three levels:
 
-1. **The page.** The darkest colour.
+1. **The page.**
 2. **A surface on the page** (a card, a panel): surface 1, a one-pixel edge,
-   a soft shadow below it (`0 18px 40px`, the shadow colour at 55 percent)
-   and a faint light line along its top inside.
+   and a soft shadow below it (`0 18px 40px`, the shadow colour at 55
+   percent).
 3. **A surface on a map** (the HUD, the result card, the zoom buttons, the
-   minimap, a hint): the same, with the brighter edge, because a map is
-   lighter than the page.
+   minimap, a hint): the same, with the stronger edge, because a map has
+   more colours than the page.
 
-A solid lime button has a glow of its own colour (`0 0 28px` at 40 percent).
+A solid button has a glow of its own colour (`0 0 28px` at 40 percent on
+the landing page).
 Nothing else glows except the mark of the site and the bar or dot of what is
 live. There is no blur filter, and every surface that carries text is
 opaque, so the contrast of its text never depends on the map behind it. One
 thing is see-through: the driving buttons of City Run, whose rule comes
 word for word from the kit and sets them at 0.85 opacity.
 
-Room Finder is lit, so its shadows are light: the text colour at 12 percent,
-`0 10px 28px` under a plate and `0 14px 34px` under the plan, and its solid
-button has a shadow, not a glow.
+In Room Finder the shadows are `0 10px 28px` under a plate and `0 14px 34px`
+under the plan, and its solid button has a shadow, not a glow.
 
 ## Spacing, radius
 
@@ -126,19 +142,18 @@ button has a shadow, not a glow.
 - **Labels.** Small spaced capitals (see Type). A label names a thing; it is
   never a sentence.
 - **Numbers from the style sheet.** The Sections of the landing page are
-  numbered 01 to 05, its five map cards I to V on a lime tile, the steps of
+  numbered 01 to 05, its five map cards I to V on a green tile, the steps of
   a route in a ring on a line. These numbers are drawn by CSS counters; they
   are not text of the page, and a list keeps its list role.
-- **The mark of the site.** A lime tile with a turn drawn on it in the dark
-  of the page: a route that turns. In Room Finder the tile is indigo with a
-  white turn. It is drawn by the style sheet beside the name "Cartomancer"
+- **The mark of the site.** A green tile with a white turn drawn on it: a
+  route that turns. In Room Finder the tile is indigo. It is drawn by the style sheet beside the name "Cartomancer"
   and is the page icon.
 
 ## Buttons
 
 | Level | Look | Used for |
 |---|---|---|
-| Solid | filled with "the thing to press", weight 700, a glow on a dark page | one per region: Play City Run, Map, Next run, Show whole city, Walk the route |
+| Solid | filled with "the thing to press", weight 700, a glow or a shadow | one per region: Play City Run, Map, Next run, Show whole city, Walk the route |
 | Plain | surface 2, a one-pixel line | every other action |
 | Quiet | underlined text | undoing: Clear route |
 
