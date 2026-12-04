@@ -3,6 +3,7 @@
 // real page are measured by the browser checks.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { contrastRatio as contrast } from "@kit/index.js";
 import { describe, expect, it } from "vitest";
 
 import { palette } from "../src/palette.js";
@@ -17,11 +18,19 @@ function rule(selector: string): string {
 }
 
 describe("button levels", () => {
-  it("draws a plain button outlined: panel fill, button colour for border and text", () => {
+  // Night dispatch (task 12.1): a plain button was the panel colour with the
+  // button colour for text and line. It is now the second surface with the
+  // text colour and a line of its own, so the accent is kept for the one
+  // solid button, the links and the marks.
+  it("draws a plain button as the second surface: its fill, the text colour, a line", () => {
     const body = rule("button");
-    expect(body).toContain("color:var(--page-button)");
-    expect(body).toContain("background:var(--page-panel)");
-    expect(body).toContain("border:1.5pxsolidvar(--page-button)");
+    expect(body).toContain("color:var(--page-text)");
+    expect(body).toContain("background:var(--page-raised)");
+    expect(body).toContain("border:1pxsolidvar(--page-line)");
+    for (const ground of ["panel", "page", "raised"]) {
+      expect(contrast(palette.page.line!, palette.page[ground]!), ground).toBeGreaterThanOrEqual(3);
+    }
+    expect(contrast(palette.page.text!, palette.page.raised!)).toBeGreaterThanOrEqual(4.5);
   });
 
   it("draws exactly one button solid: walk the route", () => {
@@ -47,12 +56,19 @@ describe("list rows", () => {
     expect(body).toContain("min-height:var(--row-height)");
   });
 
-  it("mark the chosen row by a bar in the route colour, weight and a tick, not by colour alone", () => {
+  // Night dispatch (task 12.1): the bar was tied to the route line colour. It
+  // is now the accent of the page, the colour of the thing to press; the
+  // route line on the plan keeps its colour. The 3 to 1 limit stays.
+  it("mark the chosen row by a bar in the accent colour, weight and a tick, not by colour alone", () => {
     const body = rule('#choosers li button[aria-pressed="true"]');
     expect(body).toContain("font-weight:bold");
     expect(body).toContain("box-shadow:inset5px00var(--page-thread)");
     expect(rule('#choosers li button[aria-pressed="true"]::after')).toMatch(/content:"\\2713"/);
-    expect(palette.page.thread).toBe(palette.colors.routeLine);
+    expect(palette.page.thread).toBe(palette.page.button);
+    expect(palette.colors.routeLine).toBe("#00695c");
+    for (const ground of ["panel", "page", "rowTint"]) {
+      expect(contrast(palette.page.thread!, palette.page[ground]!), ground).toBeGreaterThanOrEqual(3);
+    }
   });
 
   it("give the two help lines the same room, so the two fields line up", () => {
@@ -60,13 +76,20 @@ describe("list rows", () => {
   });
 });
 
-describe("the look the four pages share", () => {
+describe("the look of the pages: Night dispatch, with the lights on", () => {
   const html = readFileSync(fileURLToPath(new URL("../index.html", import.meta.url)), "utf8");
-  const SERIF = 'font-family:"IowanOldStyle","PalatinoLinotype",Palatino,"BookAntiqua",Georgia,serif';
 
-  it("sets the names in a serif of the system: the heading, the next instruction, the name of the site", () => {
-    for (const selector of ["h1", "#guidance-now", "#home-link"]) expect(rule(selector), selector).toContain(SERIF);
+  // Night dispatch (task 12.1): the serif names of the first look are gone.
+  // The owner declined font files for Room Finder (owner decision 1), so the
+  // style sheet names the system stack and no other typeface.
+  it("sets everything in the system stack, the names heavy: the heading, the next instruction, the name of the site", () => {
     expect(rule("body")).toContain("font-family:system-ui");
+    expect([...css.matchAll(/font-family:/g)]).toHaveLength(1);
+    expect(css).not.toMatch(/[^-]serif;|Georgia|Palatino|Urbanist|Work Sans/);
+    for (const selector of ["h1", "#guidance-now", "#home-link"]) {
+      expect(rule(selector), selector).toContain("font-weight:800");
+      expect(rule(selector), selector).toMatch(/letter-spacing:-0\.0\d+em/);
+    }
     expect(css).not.toMatch(/@font-face|url\(/);
   });
 
@@ -78,20 +101,21 @@ describe("the look the four pages share", () => {
     }
   });
 
-  it("puts the lists and the controls under the steps on plates: panel fill, a thin line, round corners", () => {
+  it("puts the lists and the controls under the steps on plates: panel fill, a thin line, round corners, a shadow", () => {
     const plate = rule("#choosers, #position-controls, #link-controls");
     expect(plate).toContain("background:var(--page-panel)");
     expect(plate).toContain("border:1pxsolidvar(--page-hairline)");
     expect(plate).toContain("border-radius:10px");
+    expect(plate).toContain("box-shadow:010px28pxvar(--page-shadow)");
   });
 
-  it("draws a line round the floor plan outside its box, double from 900 pixels", () => {
+  // Night dispatch (task 12.1): the double line of the first look is gone;
+  // the plan is a panel with one line and a shadow, at every width.
+  it("draws a line round the floor plan outside its box, and a shadow under it", () => {
     const box = rule("#map-container");
-    expect(box).toContain("box-shadow:0001pxvar(--page-text-muted)");
+    expect(box).toContain("box-shadow:0001pxvar(--page-line),014px34pxvar(--page-shadow)");
     expect(box).toContain("aspect-ratio:4/3");
-    expect(css.replace(/\s+/g, "")).toContain(
-      "@media(min-width:900px){#map-container{box-shadow:0001pxvar(--page-text-muted),0004pxvar(--page-panel),0005pxvar(--page-text-muted);}",
-    );
+    expect([...css.matchAll(/#map-container\s*\{[^}]*box-shadow/g)]).toHaveLength(1);
   });
 
   it("draws the steps as numbered rings on a line, the ring of the step in use filled, and keeps the list a list", () => {
@@ -117,11 +141,16 @@ describe("the look the four pages share", () => {
     expect(css.replace(/\/\*[\s\S]*?\*\//g, "")).not.toMatch(/[;{\s]order\s*:/);
   });
 
-  it("draws the mark of the site before the link back, with the route colour along its foot", () => {
+  // Night dispatch (task 12.1): the mark was a turned card with the route
+  // colour along its foot. It is now a tile in the accent with a turn on it.
+  it("draws the mark of the site before the link back: a tile in the accent with a turn on it", () => {
     const mark = rule("#home-link::before");
-    expect(mark).toContain("border-bottom:5pxsolidvar(--page-thread)");
-    expect(mark).toContain("transform:rotate(-9deg)");
-    expect(palette.page.thread).toBe(palette.colors.routeLine);
+    expect(mark).toContain("width:22px");
+    expect(mark).toContain("border-radius:6px");
+    expect(mark).toContain("var(--page-thread)");
+    expect(mark.match(/linear-gradient\(var\(--page-button-text\),var\(--page-button-text\)\)/g)).toHaveLength(2);
+    expect(mark).not.toContain("transform");
+    expect(contrast(palette.page.buttonText!, palette.page.thread!)).toBeGreaterThanOrEqual(3);
   });
 });
 

@@ -4,7 +4,7 @@
  * `colors` and `lineStyles` use the kit's map style keys; the map builder
  * copies them into the map file. `page` holds the page colours; they are set
  * as CSS custom properties at start. Swap the values here to change the look.
- * Light page, dark text, flat shapes.
+ * Light page, dark text; panels with an edge and a soft shadow.
  */
 
 export interface PaletteLineStyle {
@@ -67,21 +67,29 @@ export const palette: Palette = {
     rim: { width: 2 },
   },
   page: {
-    text: "#161616",
-    textMuted: "#4a4a4a",
+    text: "#10151c",
+    textMuted: "#4b5766",
     panel: "#ffffff",
+    // What lies on a panel: a plain button.
+    raised: "#eef1f6",
     buttonText: "#ffffff",
-    button: "#0b5c52",
+    // The thing to press, the links and the marks of a list.
+    button: "#3730c9",
     errorText: "#8a1c12",
     errorBackground: "#fdecea",
     focusRing: "#8a4b00",
-    page: "#f7f5ef",
-    // The bar that marks what is live or chosen: the colour of the route line.
-    thread: "#00695c",
-    // Decoration only: the line round a panel and between list rows.
-    hairline: "#c9c5b9",
+    page: "#f3f5f8",
+    // The bar that marks what is live or chosen: the colour of the thing to
+    // press. The route line on the plan keeps its own colour.
+    thread: "#3730c9",
+    // A line with meaning: the edge of a plain button.
+    line: "#5d6a7a",
+    // Decoration only: the line round a panel and between list rows, and the
+    // shadow under a panel.
+    hairline: "#d2d9e2",
+    shadow: "#10151c1f",
     // The fill of the chosen row of a list.
-    rowTint: "#eef5f3",
+    rowTint: "#ecebfd",
   },
 };
 
@@ -120,8 +128,10 @@ export const textPairs: readonly ColorPair[] = [
   { text: palette.page.textMuted!, background: palette.page.page! },
   { text: palette.page.textMuted!, background: palette.page.panel! },
   { text: palette.page.buttonText!, background: palette.page.button! },
+  // A plain button: text on the second surface.
+  { text: palette.page.text!, background: palette.page.raised! },
   { text: palette.page.errorText!, background: palette.page.errorBackground! },
-  // An outlined button: the button colour as text on the panel.
+  // A link and a mark: the button colour as text on the panel.
   { text: palette.page.button!, background: palette.page.panel! },
   // The chosen row of a list, and its tick.
   { text: palette.page.text!, background: palette.page.rowTint! },
@@ -136,6 +146,10 @@ export const linePairs: readonly LinePair[] = [
   { line: palette.page.button!, background: palette.page.page! },
   { line: palette.page.button!, background: palette.page.panel! },
   { line: palette.page.thread!, background: palette.page.panel! },
+  { line: palette.page.thread!, background: palette.page.page! },
+  { line: palette.page.line!, background: palette.page.panel! },
+  { line: palette.page.line!, background: palette.page.page! },
+  { line: palette.page.line!, background: palette.page.raised! },
   { line: palette.page.thread!, background: palette.page.rowTint! },
   { line: palette.colors.routeLine!, background: palette.colors.ground! },
   { line: palette.colors.routeLine!, background: palette.colors["road.corridor"]! },
