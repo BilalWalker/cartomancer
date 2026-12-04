@@ -28,6 +28,12 @@ export const HERO_LIVE_ID = "hero-live";
 /** Where City Run lives, relative to the landing page. */
 export const CITY_RUN_PATH = "./city-run/";
 
+/**
+ * The repository of the kit. The one address of the page with a scheme
+ * (Requirement 16.2 as amended, owner decision 4). The page loads nothing from it.
+ */
+export const REPOSITORY_URL = "https://github.com/BilalWalker/cartomancer";
+
 /** The map the "Play" button opens: the harbour city, a full town with a coast and bridges. */
 export const PLAY_MAP_ID = "harbour";
 
@@ -165,6 +171,7 @@ export function renderShell(voice: PageVoice): string {
     `<dl class="box-list">${box}</dl>`,
     `</section>`,
     `</main>`,
-    `<footer class="site-footer"><p>${escapeHtml(voice.footerCredits())}</p></footer>`,
+    `<footer class="site-footer"><p>${escapeHtml(voice.footerCredits())}</p>` +
+      `<p><a class="repo-link" href="${REPOSITORY_URL}">${escapeHtml(voice.repoLinkText())}</a></p></footer>`,
   ].join("");
 }

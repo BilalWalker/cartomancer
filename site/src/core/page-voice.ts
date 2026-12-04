@@ -106,6 +106,7 @@ export interface PageVoice {
   boxName(item: BoxKey): string;
   boxSentence(item: BoxKey): string;
   footerCredits(): string;
+  repoLinkText(): string;
   skipLinkLabel(): string;
   heroPlayLabel(): string;
   siteName(): string;
@@ -159,6 +160,7 @@ export const pageVoice: PageVoice = {
   boxSentence: (item) => BOX_SENTENCES[item],
   footerCredits: () =>
     "Original maps and art, no real-world map data, no server and no account. Free to copy and change.",
+  repoLinkText: () => "The Cartomancer repository",
   skipLinkLabel: () => "Skip to the street closure",
   heroPlayLabel: () => "Start the moving map",
   siteName: () => "Cartomancer",

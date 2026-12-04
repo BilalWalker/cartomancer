@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { injectShell, SHELL_MARKER } from "../scripts/shell-plugin.js";
 import { pageVoice } from "../src/core/page-voice.js";
+import { REPOSITORY_URL } from "../src/core/shell.js";
 import { paletteVariables } from "../src/core/palette-vars.js";
 import { palette } from "../src/core/palette.js";
 
@@ -136,7 +137,9 @@ describe("page shell", () => {
       expect(section).toContain(`<dt>${pageVoice.boxName(key)}</dt><dd>${pageVoice.boxSentence(key)}</dd>`);
     }
     const footer = page.slice(page.indexOf("</main>"));
-    expect(footer).toContain(`<footer class="site-footer"><p>${pageVoice.footerCredits()}</p></footer>`);
+// Task 14.5: the footer now also holds the repository link, so it no longer ends at the credits.
+    expect(footer).toContain(`<footer class="site-footer"><p>${pageVoice.footerCredits()}</p>`);
+    expect(footer.match(/<p>/g)?.length).toBe(2);
   });
 
   it("gives every picture a text, its size and lazy loading, and ships a file for each", () => {
@@ -217,8 +220,23 @@ describe("page shell", () => {
     }
   });
 
-  it("holds no absolute link or leading slash path anywhere in the page", () => {
-    expect(/(?:href|src)="(?:\/|[a-z][a-z0-9+.-]*:)/i.test(page)).toBe(false);
+  // Requirement 16.2 as amended (owner decision 4): one address with a scheme, the repository
+  // link of the footer. Before task 14.5 this test allowed none.
+  it("holds no absolute link or leading slash path anywhere in the page, except the one repository link", () => {
+    const absolute = [...page.matchAll(/(?:href|src)="((?:\/|[a-z][a-z0-9+.-]*:)[^"]*)"/gi)].map((m) => m[1]);
+    expect(absolute).toEqual([REPOSITORY_URL]);
+    expect(REPOSITORY_URL).toBe("https://github.com/BilalWalker/cartomancer");
+  });
+
+  it("shows exactly one link to the repository, in the footer, named by the Page_Voice", () => {
+    const footer = page.slice(page.indexOf("<footer"));
+    expect(footer).toContain(`<a class="repo-link" href="${REPOSITORY_URL}">${pageVoice.repoLinkText()}</a>`);
+    expect(page.match(/class="repo-link"/g)?.length).toBe(1);
+    expect(pageVoice.repoLinkText()).toMatch(/Cartomancer repository/);
+    // An ordinary link: it opens in the same tab and the page loads nothing from that address.
+    expect(footer).not.toMatch(/<a class="repo-link"[^>]*(target|ping|rel)=/);
+    expect(page).not.toMatch(/<(?:script|link|img|iframe)[^>]*(?:src|href)="[a-z][a-z0-9+.-]*:/i);
+    expect(rule(".repo-link")).toMatch(/min-height:\s*44px/);
   });
 });
 

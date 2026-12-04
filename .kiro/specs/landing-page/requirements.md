@@ -407,4 +407,5 @@ Decisions 4 to 6 were asked in one question card with three questions, after the
 ## Named limits
 
 - **The "Five maps, one engine" Section has no requirement.** The page shows five map cards that open City Run on a chosen map. The Section was built outside this spec. Criterion 8.11 is the only rule about it. Its names, sentences, pictures and links are checked by `site/tests/shell.test.ts` and `site/tests/page-voice.test.ts` only.
+- **The target of the repository link holds the name of its host.** Criteria 11.4 and 13.8 say the page names no commercial product, in link targets and in code too. The address of owner decision 4 holds such a name. The owner approved that exact address; the link text ("The Cartomancer repository") holds none. Nothing else on the page does.
 - **The hint of criterion 3.19 says "Click" on a touch device too.** The approved wording has one sentence; a touch wording was not asked for.

@@ -129,9 +129,14 @@ describe("built index.html files", () => {
       buildSite({ root, run: fakeRunner() });
       dir = join(root, "dist-site");
     }
+    // Requirement 16.2 as amended (owner decision 4): the landing page may hold one address
+    // with a scheme, the repository link of its footer. A page built before that link has none.
+    const REPOSITORY = "https://github.com/BilalWalker/cartomancer";
     for (const entry of ["index.html", "city-run/index.html", "room-finder/index.html", "maker/index.html"]) {
       const html = readFileSync(join(dir, entry), "utf8");
-      expect(badReferences(html), entry).toEqual([]);
+      const allowed = entry === "index.html" ? [REPOSITORY] : [];
+      expect(badReferences(html).filter((value) => !allowed.includes(value)), entry).toEqual([]);
+      if (entry === "index.html") expect(badReferences(html).length).toBeLessThanOrEqual(1);
     }
   });
 });

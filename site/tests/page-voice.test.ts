@@ -51,6 +51,7 @@ function entries(): Array<{ name: string; text: string }> {
     { name: "cardsHeading", text: pageVoice.cardsHeading() },
     { name: "boxHeading", text: pageVoice.boxHeading() },
     { name: "footerCredits", text: pageVoice.footerCredits() },
+    { name: "repoLinkText", text: pageVoice.repoLinkText() },
     { name: "skipLinkLabel", text: pageVoice.skipLinkLabel() },
     { name: "heroPlayLabel", text: pageVoice.heroPlayLabel() },
     { name: "siteName", text: pageVoice.siteName() },
