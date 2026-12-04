@@ -999,7 +999,44 @@ Limits, named: the rings of the steps are drawn by the style sheet and are not t
 (the list keeps its items and its order). The look was tried in Chromium at 1440 by 900, 1280 by
 800 and 375 by 812 (touch emulated), not on a phone in the hand and not with a screen reader.
 
-## Not done
+## Night dispatch (task group 12, 2026-12-04)
+
+The owner saw the look of the "Redesign round" section above running and did not accept it, was
+shown three new directions and chose the one named "Night dispatch". `docs/look.md` is
+rewritten for it; Room Finder is "the same room with the lights on". This section replaces the
+type, the page colours and the edges of the "Redesign round" section. Its layout stays (the
+plates, the steps as numbered rings, the step buttons two by two, the labels in capitals).
+No requirement changes. `index.html`, the words and every module are as they were. No colour
+of the floor plan changes: `palette.colors`, `lineStyles` and `kindFills` are not touched.
+
+- **Fonts (9.3, owner decision 1 of `requirements.md`).** The owner was asked whether Room
+  Finder may load the two font files of the landing page and said no: "No, system fonts". The
+  style sheet has one `font-family`, the system stack, no `@font-face` rule and no `url(`. The
+  heading, the next instruction and the name of the site are set at weight 800 with a little
+  negative letter spacing, to read as one family with the landing page.
+- **Page colours, `palette.page` only (9.1, 9.2, 9.5).** A cool white page `#f3f5f8`, panel
+  `#ffffff`, new `raised` `#eef1f6` (a plain button), text `#10151c`, quiet `#4b5766`; the
+  accent `button` is indigo `#3730c9` with white text; `thread`, the bar of what is live or
+  chosen, is the same indigo (it was the route green; the route line on the plan keeps its
+  green); new `line` `#5d6a7a`, the edge of a plain button and of the plan (3 to 1 on page,
+  panel and raised); decoration: `hairline` `#d2d9e2`, new `shadow` `#10151c1f`; `rowTint`
+  `#ecebfd`. The page stays unlike City Run: light against dark, indigo against lime, and the
+  four comparisons of `tests/compare-with-city-run.test.ts` hold unchanged.
+- **Depth.** The plates (the Choosers, the controls under the steps, the link box) keep their
+  hairline and get a soft shadow. The floor plan has one line in `--page-line` round it, drawn
+  outside its box, and a shadow; the double line from 900 px is gone. The box of the plan, its
+  shape and its fill are as they were.
+- **Buttons.** Plain: the second surface, the text colour, a one-pixel line, radius 8; under
+  the pointer the row tint and a 3 px bar along its foot. Solid (Walk the route only): indigo
+  with white text and a shadow. Quiet (Clear route): underlined text in the accent colour.
+- **Mark and icon.** An indigo tile with a white turn on it, drawn by two gradients in
+  `#home-link::before`; the page icon shows the same.
+- **Tests that change, and why.** All in `tests/look.test.ts`: the plain button is checked for
+  the new surface, text and line tokens, and gains contrast checks; the test that tied
+  `page.thread` to the route line colour ties it to the accent, pins the route line colour of
+  the plan and checks 3 to 1 on three grounds; the serif test becomes a test of the system
+  stack and the heavy names; the double line test becomes a test of the one line and the
+  shadow; the turned card test becomes the tile test. No browser check changes.
 
 - No second floor, no floor choice, no stairs or lift.
 - No sound, no saved visit history.
