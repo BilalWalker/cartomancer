@@ -67,21 +67,31 @@ export const palette: Palette = {
     rim: { width: 3 },
   },
   hud: {
-    text: "#1f2a2e",
-    textMuted: "#44514f",
-    panel: "#f6f3ea",
+    text: "#1b2529",
+    textMuted: "#4a5759",
+    // Paper: the plates that lie on the map and on the page.
+    panel: "#f6f1e4",
     buttonText: "#ffffff",
-    button: "#1d5a6c",
+    // Ink: the outlined buttons, the lines round a plate, the driving buttons.
+    button: "#1b3a47",
     errorText: "#7a1d14",
     errorBackground: "#fbe9e5",
-    focusRing: "#4a90c8",
-    page: "#2b3a3f",
+    focusRing: "#2f7fd6",
+    // The page round the view: night ink.
+    page: "#16242a",
     // The bar that marks what is live: the colour of the route line.
     thread: "#0b4fb3",
     // Decoration only: the line between the parts of a panel.
-    hairline: "#d6d0c0",
+    hairline: "#d9d2bf",
     // The veil over the view behind the result card (the page colour, see-through).
-    dim: "#2b3a3f8c",
+    dim: "#16242a99",
+    // Amber: the one thing to press next, and the text drawn on it.
+    accent: "#f2b655",
+    accentText: "#1a1408",
+    // Quiet text on the page colour.
+    pageMuted: "#a9b8bc",
+    // The bar of what is live where it lies on the page colour: a light step of the route colour.
+    threadLight: "#8fb6ee",
   },
   ground: {
     sea: "#86bbd3",
@@ -107,4 +117,10 @@ export const hudPairs: readonly HudPair[] = [
   { text: "textMuted", background: "panel" },
   { text: "buttonText", background: "button" },
   { text: "errorText", background: "errorBackground" },
+  { text: "accentText", background: "accent" },
+  { text: "panel", background: "page" },
+  { text: "pageMuted", background: "page" },
+  { text: "accent", background: "page" },
+  { text: "button", background: "panel" },
+  { text: "threadLight", background: "page" },
 ];

@@ -24,6 +24,17 @@ describe("look of the town and the page", () => {
     expect(contrast(palette.hud.thread!, palette.hud.panel!)).toBeGreaterThanOrEqual(3);
   });
 
+  it("has an amber for the thing to press, with dark text on it, readable on the page colour too", () => {
+    expect(contrast(palette.hud.accentText!, palette.hud.accent!)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(palette.hud.accent!, palette.hud.page!)).toBeGreaterThanOrEqual(4.5);
+    // The line of an outlined button and the quiet text of the page.
+    expect(contrast(palette.hud.button!, palette.hud.panel!)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(palette.hud.pageMuted!, palette.hud.page!)).toBeGreaterThanOrEqual(4.5);
+    for (const key of ["accentText", "accent", "pageMuted", "button", "panel", "page"]) {
+      expect(hudPairs.some((pair) => pair.text === key || pair.background === key), key).toBe(true);
+    }
+  });
+
   it("overrides the kit's inline focus colour on the full map with the palette ring", () => {
     const css = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
     expect(css).toMatch(/#full-map:focus[^{]*\{[^}]*outline-color:\s*var\(--hud-focus-ring\)\s*!important/);
