@@ -179,6 +179,13 @@ The design refers to tasks by the ids of this file: kit support log 0.2, `saveMa
   - [x] 11.5 Stop. Run all suites in `kit/maker/` (`npm test`, `npm run typecheck`, `npm run build`, `npm run test:timing`, `npm run test:e2e`, `npm run measure`), mark group 11 done in `tasks.md` and `tasks.meta.json`, commit the status files: `Specs: mark map-maker last round done`. Give a short report (real `git status`, commits, test results with times, speeds, what is not done or not verified) and wait for "go".
     - _Requirements: 25.1, 25.2_
 
+- [ ] 12. Redesign round (2026-12-04, branch `redesign`)
+
+  The owner asked for a redesign of how the pages look (the page round the maps, not the maps). The look is in `docs/look.md`; design.md, "Redesign round", says how the maker's page joins it. No requirement changes. The sub-task is one commit with its code, its tests and its tick here; its entry is filled in then: what the user saw, the cause, what changed, what was verified with numbers, and what was not.
+
+  - [ ] 12.1 Page colours in the ink of the landing page with one amber accent, the name row with the link back and the mark, panel titles as labels, a line round a dialog.
+    - _Requirements: 18.3, 20.1, 20.3, 21.2, 21.3, 21.4, 21.5_
+
 ## Notes
 
 - Property tests are written inside the task of the code they test and share its commit, each annotated with its property number. Property 2 is an example check on the two shipped maps. Property 17 belongs to the City Run rider (task 4.1). Property 15 (the building tool) is out of scope here.

@@ -408,6 +408,42 @@ From Requirement 26: editing `style`; creating picture Props; placing the pictur
 - **Focus after New map (11.3).** The New map panel calls a `onClosed` callback on create and on cancel; `main.ts` focuses the editor canvas there. The keyboard-only check in `e2e/comfort.spec.ts` no longer focuses the canvas by hand.
 - **Check pause (11.4).** Size rule: `checkWaitMs(doc) = roads.length >= 1000 ? 600 : 250`, a pure function in `src/model/debounce.ts`, chosen at each change so the Debouncer (injected Scheduler) restarts with the wait that fits the current map. The Problems panel shows `voice.checking` with `role="status"`, then the page yields one frame through the Scheduler and runs `runCheck`, so the text can paint. `runCheck` is unchanged. Measured cost on 5,000 Roads is about 0.75 s per run (see `docs/speed.md`), the reason for the longer quiet period.
 
+## Redesign round (task group 12, 2026-12-04)
+
+The owner asked for a redesign of how the pages look: the page round the maps, not the maps. The
+look is written down once for the four pages in `docs/look.md`. This section says how the maker's
+page joins it. Only the page changes: `index.html` (one link), `src/styles.css`, the page colours
+of `src/palette.ts`, one word in `src/voice.ts`, and the page icon. No tool, no model file and no
+canvas drawing changes; the colours drawn on the map (`canvasGround`, `gridDot`, `workBorder`,
+`snapMarker`, `nodeHandle`, `drawing`, `blue`, `red`, `amber`) keep their values.
+
+Said plainly, because the documents and the page have differed since before this round: the
+maker has been a dark editor since the commits "Maker: a dark editor layout, like 3D and game
+editors" and "Maker: neutral greys and dense controls, the map as a sheet on a grey desk". The
+palette line of this document ("Family: warm paper ...") and criterion 21.1 still describe the
+first, light page. This round does not change that difference in either direction: the page
+stays a dark editor. The question of rewording 21.1 is put to the owner; until the owner answers,
+21.1 is not edited.
+
+- **Page colours.** The neutral greys become the ink of the landing page (a slate with a little
+  blue in it): `page`, `field`, `panel`, `viewport`, `panelHeader`, `widget`, `widgetHover`,
+  `outsideMap`. Text is bone (`ink`), quiet text and disabled text are steps of the same slate.
+  The accent, for the active Tool and pressed buttons, is the amber of the other pages with dark
+  text on it (`accent`, `onAccent`); the focus ring is a light step of the route blue. Every pair
+  stays in `textPairs` or `linePairs` (21.2).
+- **Name row.** The link back to the landing page (`../`, its text "Cartomancer" from the
+  Voice_File) stands first, with the mark of the site drawn by the style sheet, in the serif of
+  the names; the name of the page follows as a label in the accent. The link comes before the
+  heading in the page, so no CSS `order` is needed and the Tab order is the reading order (18.3).
+- **Labels.** The titles of the docked panels and of the dialogs are small spaced capitals.
+- **Dialogs.** A line in the page colour round a floating dialog and a bar in the accent along
+  its top, in place of a blurred shadow.
+- **Motion.** None is added (21.5).
+
+Limits, named: on a narrow screen the name row wraps as it did; the look of the fields, the tool
+rail and the status bar is the dense look of before in the new colours. Tried in Chromium at 1440
+by 900, 1280 by 800 and 375 by 812 (touch emulated).
+
 ## Template feedback
 
 ### Template_Notes
