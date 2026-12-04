@@ -4,7 +4,7 @@
 
 Room Finder is an indoor guide for one floor of an invented building, in `apps/room-finder/`. The visitor says where they are and where they want to go, from a searchable list or by tapping the floor plan. The page draws the route on the floor plan and lists short plain steps. There is no driving, no timer and no score. This is application 2 of the kit's Skeleton Crew entry (Block E). It is built from the kit's spec template `kit/.kiro/templates/new-application/`, and the write-up will say how that went, including the lessons City Run left open.
 
-Room Finder uses the kit's engine and views through their public API only and does not change them. It must look and feel clearly unlike City Run, so that a reader sees one kit carrying two different applications. City Run is a tilted driving view with a minimap, a timer and a score on a dark page. Room Finder is a flat, north-up floor plan on a light page, with a list of steps, and no game.
+Room Finder uses the kit's engine and views through their public API only and does not change them. It has the same look as City Run and is a different kind of page, so that a reader sees one kit carrying two different applications. City Run is a tilted driving view with a minimap, a timer and a score. Room Finder is a flat, north-up floor plan on a light page, with a list of steps, and no game.
 
 A kit change is allowed only for a real defect found while building, and for one planned export, KE1: the engine exports its two turn helpers `classifyTurn` and `headingOfSegment` so that Room_Finder does not copy them (Requirement 15). One City Run fix rides along as its own task (Requirement 14). The only edits outside `apps/room-finder/` are that City Run fix, its test, the planned export KE1 with its doc lines and test, and any kit defect fix of Requirement 15.
 
@@ -43,7 +43,7 @@ After the checkpoint of the first build, a review of the page found problems in 
 - **Voice_Fix**: the City_Run change of Requirement 14.
 - **Turn_Helpers**: the two engine functions `headingOfSegment(a, b)` and `classifyTurn(delta)` from `kit/engine/src/geometry.ts`, exported from `kit/engine/src/index.ts` by the planned kit change KE1.
 - **KE1**: the planned kit change that exports the Turn_Helpers; one commit of its own, not a Kit_Defect.
-- **Compare_Test**: the one file `apps/room-finder/tests/compare-with-city-run.test.ts`, which holds the voice-phrase disjointness test and the palette inequality test.
+- **Compare_Test**: the one file `apps/room-finder/tests/compare-with-city-run.test.ts`, which holds the voice-phrase disjointness test, the test that the page colours match those of City_Run, and the test that the route line and the map colours of the floor plan stay Room_Finder's own.
 - **Template_Notes**: the "Template feedback" section of this spec's `design.md`.
 - **Room_Kind**: the category of a Room, one of `exam`, `service`, `waiting`, `office` and `facilities`.
 - **Kind_Legend**: the small list on the page that shows each Room_Kind with its fill colour and its name.
@@ -198,9 +198,9 @@ Not supported, so Room_Finder does not offer it:
 7. FOR ALL pairs of place ids of the Map_File, parsing the Route_Link built from them SHALL return the same pair (round-trip property).
 8. FOR ALL texts, parsing the address fragment SHALL return a pair or a plain error and SHALL throw no exception (error condition property).
 
-### Requirement 9: Look, one palette, different from City Run
+### Requirement 9: Look, one palette, same look as City Run, a different kind of page
 
-**User Story:** As the owner, I want an original plain look that is clearly different from City Run, so that two unlike applications show what the kit can carry.
+**User Story:** As the owner, I want an original plain look that is the same as City Run's on a different kind of page, so that two applications that do unlike things show what the kit can carry.
 
 #### Acceptance Criteria
 
@@ -208,7 +208,7 @@ Not supported, so Room_Finder does not offer it:
 2. THE Room_Finder SHALL set the page colours from the Palette_File as CSS custom properties at start.
 3. THE Room_Finder SHALL draw every shape with canvas drawing, SVG or CSS and SHALL load no font file and no picture other than the Floor_Plan_Picture.
 4. THE Room_Finder SHALL use a light page with dark text and a flat, north-up floor plan, and SHALL show no car marker, no timer, no score, no speed and no tilted view.
-5. THE Palette_File SHALL share no colour value for page background, route line or text with the City_Run Palette_File, and the Compare_Test SHALL check it.
+5. THE Room_Finder page SHALL use the same page background, panel, text and accent colours as the City_Run page, and the Compare_Test SHALL check that they match; the floor plan's own map colours and its route line SHALL stay Room_Finder's own.
 6. THE Room_Finder SHALL name no existing game or product in its code, text, documents, Map_File or Floor_Plan_Picture.
 7. THE Room_Finder SHALL draw each Room name once on the floor plan, as specified in Requirement 19.
 
@@ -251,7 +251,7 @@ Not supported, so Room_Finder does not offer it:
 3. THE Guidance_Sentence from the Engine SHALL stay plain and SHALL NOT pass through the Voice_Layer.
 4. FOR ALL generated Room names, each Voice_Layer function SHALL return a non-empty text of at most 120 characters that includes the name when the function takes one.
 5. THE Default_Suite SHALL include a test that no other source file under `src/` hard-codes a Voice_Layer sentence.
-6. THE Voice_Layer SHALL share no sentence with the City_Run Voice_Layer, and the Compare_Test SHALL check it. The Compare_Test SHALL carry a comment at its top saying that a City_Run change to its voice or palette can break it, and that the fix is to update the Room_Finder side to stay different and never to loosen the test.
+6. THE Voice_Layer SHALL share no sentence with the City_Run Voice_Layer, and the Compare_Test SHALL check it. The Compare_Test SHALL carry a comment at its top saying that a City_Run change to its voice or palette can break it, and that the fix is to update the Room_Finder side (to stay different in voice and in the colours of the floor plan, and to match in the page colours) and never to loosen the test.
 7. THE Voice_Layer SHALL be pure functions that read no clock and no DOM.
 
 ### Requirement 13: Checks
@@ -417,7 +417,7 @@ Not supported, so Room_Finder does not offer it:
 4. THE Room_Finder SHALL NOT use colour alone to tell Room_Kinds apart; THE Chooser option text SHALL keep the Room_Kind as text.
 5. THE Palette_File text colours over each Room_Kind fill SHALL have a contrast ratio of at least 4.5 to 1, and a test over every such pair SHALL fail below that bound.
 6. THE Palette_File outline and line colours over each Room_Kind fill SHALL have a contrast ratio of at least 3 to 1, and a test over every such pair SHALL fail below that bound.
-7. THE Palette_File SHALL keep the page background, route line and text values different from those of City_Run (Requirement 9.5).
+7. THE Palette_File SHALL keep the route line value and the map colours of the floor plan Room_Finder's own, different from those of City_Run, and SHALL use the page colours of City_Run (Requirement 9.5).
 
 ### Requirement 24: Review round reporting
 
@@ -435,3 +435,9 @@ Not supported, so Room_Finder does not offer it:
 Rule changes put to the owner, with the question and the reply quoted exactly, whether approved or declined. Numbers only go up.
 
 1. **Font files in Room Finder: declined (2026-12-04).** Asked "Room Finder rule 9.3 forbids loading any font file. Approve rewording it to: \"THE Room_Finder SHALL draw every shape with canvas drawing, SVG or CSS and SHALL load no picture other than the Floor_Plan_Picture. It SHALL load no font from another host; it MAY use font files shipped in the repository under an open licence (SIL OFL or similar), each named with its licence and source in THIRD_PARTY.md.\" — so Room Finder uses the same two fonts?", the owner said: "No, system fonts". The option the owner chose read: "Room Finder keeps the new look but uses the computer's own fonts." Criterion 9.3 is not changed. Room Finder loads no font file, has no `@font-face` rule, and its style sheet names only the fonts of the system.
+
+2. **How far "the same look" goes (2026-12-04).** The owner said of the light look of the landing page and City Run: "make room finder match the same look". Asked "Room Finder rule 9.5 says it must share no page, text or route-line colour with City Run. How far should 'the same look' go?", the owner said: "Fully identical, green". The option the owner chose read: "Room Finder takes the same green accent and colours as City Run. Needs rule 9.5 (and its test) changed with your approval; the two apps would then look the same."
+
+3. **Criterion 9.5 (2026-12-04).** Asked "Approve changing Room Finder rule 9.5 from \"THE Palette_File SHALL share no colour value for page background, route line or text with the City_Run Palette_File, and the Compare_Test SHALL check it.\" to \"THE Room_Finder page SHALL use the same page background, panel, text and accent colours as the City_Run page, and the Compare_Test SHALL check that they match; the floor plan's own map colours and its route line SHALL stay Room_Finder's own.\"? The intro line 'must look and feel clearly unlike City Run' and Requirement 9's title and user story would be reworded to 'same look, different kind of page'. Note: Skeleton Crew asks for two distinct apps; they would stay distinct by what they do (flat floor plan and steps vs tilted city driving), not by colour.", the owner said: "Yes, approve 9.5". Criterion 9.5 now has the approved wording, word for word. The intro sentence and the title and user story of Requirement 9 are reworded as the question said; the intro also no longer says that City Run has a dark page, which stopped being true with City Run task 20.1.
+
+4. **Criteria 19.7 and 12.6 and the glossary line of the Compare_Test (2026-12-04).** Asked "Room Finder rules 19.7 and 12.6 (and one glossary line) repeat the old 'different colours from City Run' rule you just changed in 9.5. Approve rewording them to match the new 9.5: 19.7 → the floor plan's route line and map colours stay Room Finder's own while the page colours are City Run's; 12.6 → the test comment says fix by staying different in voice and floor-plan colours and matching in page colours, never loosening the test; glossary → the Compare_Test checks voice differs, page colours match, floor-plan colours stay its own? (The voice rule, no shared sentence with City Run, stays.)", the owner said: "Yes, approve both". The wording put in is the wording drafted for that question: 19.7 "THE Palette_File SHALL keep the route line value and the map colours of the floor plan Room_Finder's own, different from those of City_Run, and SHALL use the page colours of City_Run (Requirement 9.5)."; in 12.6 the words "to stay different" became "(to stay different in voice and in the colours of the floor plan, and to match in the page colours)"; the glossary line names the three tests of the file. The first sentence of 12.6, no shared sentence with City Run, is not changed.
