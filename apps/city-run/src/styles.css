@@ -101,12 +101,11 @@ button {
   }
 
   #hud {
-    margin-top: 6px;
-    padding: 6px 8px;
+    padding: 6px 10px;
   }
 
   #hud-guidance {
-    font-size: 1rem;
+    font-size: 1.125rem;
   }
 }
 
@@ -135,29 +134,67 @@ button {
   margin-top: 12px;
 }
 
-/* HUD */
+/* HUD: the next turn is the headline, with a bar in the route colour on the
+   left of the panel. Under it the four figures, two by two, each with its
+   label, in digits of one width so that they do not wobble. Last the message
+   row, which keeps the height of two lines, so nothing under the HUD moves
+   when a line comes or goes. */
 #hud {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0 12px;
   margin-top: 8px;
-  padding: 8px;
-  border-radius: 6px;
+  padding: 10px 12px;
+  border-left: 6px solid var(--hud-thread);
+  border-radius: 10px;
   background: var(--hud-panel);
   color: var(--hud-text);
 }
 
 #hud-guidance {
-  font-size: 1.1rem;
+  grid-column: 1 / -1;
+  min-height: 1.2em;
+  margin-bottom: 4px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--hud-hairline);
+  font-size: 1.25rem;
   font-weight: bold;
+  line-height: 1.2;
 }
 
 #hud-destination,
 #hud-distance,
 #hud-timer,
 #hud-speed {
+  min-height: 1.4em;
   color: var(--hud-text-muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+#hud-destination {
+  grid-area: 2 / 1;
+}
+
+#hud-timer {
+  grid-area: 2 / 2;
+}
+
+#hud-distance {
+  grid-area: 3 / 1;
+}
+
+#hud-speed {
+  grid-area: 3 / 2;
 }
 
 #hud-message {
-  min-height: 1.4em;
+  grid-column: 1 / -1;
+  min-height: calc(2.8em + 5px);
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--hud-hairline);
+  font-size: 0.875rem;
 }
 
 #hud-message[data-kind="error"] {
@@ -320,6 +357,47 @@ button {
 @media (max-width: 768px), (pointer: coarse) {
   #touch-controls-slot {
     display: block;
+  }
+}
+
+/* Below the desktop layout the HUD is placed above the view, so the next
+   turn is read above the road and not under the thumbs. Only the places
+   change: the order of the elements in the page is the same. */
+@media (max-width: 1023px) {
+  #game {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "title"
+      "hud"
+      "view"
+      "controls"
+      "help";
+    row-gap: 8px;
+  }
+
+  .page-title {
+    grid-area: title;
+    margin: 0;
+  }
+
+  #hud {
+    grid-area: hud;
+    margin-top: 0;
+  }
+
+  #main-view-section {
+    grid-area: view;
+  }
+
+  #controls {
+    grid-area: controls;
+    margin-top: 0;
+  }
+
+  #help {
+    grid-area: help;
+    margin-top: 0;
   }
 }
 

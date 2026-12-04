@@ -19,6 +19,11 @@ describe("look of the town and the page", () => {
     expect(contrast(ring, palette.hud.panel!), "panel").toBeGreaterThanOrEqual(3);
   });
 
+  it("takes the bar of the live panel from the route line, at 3 to 1 or more on the panel", () => {
+    expect(palette.hud.thread).toBe(palette.colors.routeLine);
+    expect(contrast(palette.hud.thread!, palette.hud.panel!)).toBeGreaterThanOrEqual(3);
+  });
+
   it("overrides the kit's inline focus colour on the full map with the palette ring", () => {
     const css = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
     expect(css).toMatch(/#full-map:focus[^{]*\{[^}]*outline-color:\s*var\(--hud-focus-ring\)\s*!important/);

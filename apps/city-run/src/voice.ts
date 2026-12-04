@@ -121,6 +121,14 @@ export function hudDistanceLeft(distanceText: string): string {
   return `Distance left: ${distanceText}`;
 }
 
+export function hudTime(timeText: string): string {
+  return `Time: ${timeText}`;
+}
+
+export function hudSpeed(speedText: string): string {
+  return `Speed: ${speedText}`;
+}
+
 export function resultTime(timeText: string): string {
   return `Time: ${timeText}`;
 }

@@ -133,6 +133,8 @@ describe("voice lines", () => {
       voice.helpTouch(),
       voice.hudDestination("A"),
       voice.hudDistanceLeft("1"),
+      voice.hudTime("1"),
+      voice.hudSpeed("1"),
       voice.resultTime("1"),
       voice.resultDistance("1"),
       voice.resultScore(1),

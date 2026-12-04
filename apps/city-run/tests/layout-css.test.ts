@@ -53,3 +53,30 @@ describe("small phone layout", () => {
     expect(rule(css, "#minimap")).toMatch(/border-radius:\s*50%/);
   });
 });
+
+describe("HUD above the view below the desktop layout", () => {
+  const small = css.slice(css.indexOf("@media (max-width: 1023px)"), css.indexOf("@media (min-width: 1024px)"));
+
+  it("places the HUD above the view with grid areas, and sets no CSS order", () => {
+    expect(small).toMatch(/grid-template-areas:\s*"title"\s*"hud"\s*"view"\s*"controls"\s*"help"/);
+    expect(rule(small, "  #hud")).toMatch(/grid-area:\s*hud/);
+    expect(rule(small, "  #main-view-section")).toMatch(/grid-area:\s*view/);
+    expect(css).not.toMatch(/[;{\s]order\s*:/);
+  });
+
+  it("makes the guidance the headline, with a bar in the route colour on the panel", () => {
+    // The rules at the start of a line are the general ones, not those of a media block.
+    expect(rule(css, "\n#hud")).toMatch(/border-left:\s*6px solid var\(--hud-thread\)/);
+    expect(rule(css, "\n#hud-guidance")).toMatch(/font-size:\s*1\.25rem/);
+    expect(rule(css, "\n#hud-guidance")).toMatch(/font-weight:\s*bold/);
+  });
+
+  it("keeps the message row two lines high, so nothing under it moves", () => {
+    expect(rule(css, "\n#hud-message")).toMatch(/min-height:\s*calc\(2\.8em/);
+  });
+
+  it("uses digits of one width for the figures", () => {
+    expect(css).toMatch(/#hud-speed \{\s*min-height: 1\.4em;\s*color: var\(--hud-text-muted\);\s*font-size: 0\.875rem;\s*font-variant-numeric: tabular-nums/);
+  });
+});
+

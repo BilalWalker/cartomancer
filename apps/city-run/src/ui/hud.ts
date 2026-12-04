@@ -6,7 +6,7 @@ import type { NoWayReason } from "@kit/index.js";
 import type { FrameSummary } from "../game.js";
 import type { NoWayCause } from "../no-way-cause.js";
 import { formatDistance, formatSpeed, formatTime } from "../format.js";
-import { hudDestination, hudDistanceLeft, noWay, rerouteNotice } from "../voice.js";
+import { hudDestination, hudDistanceLeft, hudSpeed, hudTime, noWay, rerouteNotice } from "../voice.js";
 import { ELEMENT_IDS } from "./ids.js";
 
 export interface ElementLike {
@@ -96,14 +96,17 @@ export class Hud {
       this.lastGuidance = summary.guidanceSentence;
     }
     this.write("destination", summary.destinationName ? hudDestination(summary.destinationName) : "");
+    // Once arrived, the distance left and the speed say nothing: the result
+    // card has the figures of the run.
+    const there = summary.phase === "arrived";
     this.write(
       "distance",
-      summary.distanceLeft === undefined
+      there || summary.distanceLeft === undefined
         ? ""
         : hudDistanceLeft(formatDistance(summary.distanceLeft)),
     );
-    this.write("timer", formatTime(summary.elapsedMs));
-    this.write("speed", formatSpeed(summary.speed));
+    this.write("timer", hudTime(formatTime(summary.elapsedMs)));
+    this.write("speed", there ? "" : hudSpeed(formatSpeed(summary.speed)));
     this.renderMessage();
   }
 

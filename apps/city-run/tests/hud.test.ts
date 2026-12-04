@@ -4,7 +4,7 @@ import type { FrameSummary } from "../src/game.js";
 import { Hud, hudElementsFrom } from "../src/ui/hud.js";
 import type { ElementLike } from "../src/ui/hud.js";
 import { ELEMENT_IDS } from "../src/ui/ids.js";
-import { hudDestination, hudDistanceLeft, noWay, rerouteNotice } from "../src/voice.js";
+import { hudDestination, hudDistanceLeft, noWay, rerouteNotice, hudSpeed, hudTime } from "../src/voice.js";
 
 const REROUTE_NOTICE = rerouteNotice();
 
@@ -61,8 +61,24 @@ describe("Hud", () => {
     expect(els.guidance.textContent).toBe("Turn left in 40 m.");
     expect(els.destination.textContent).toBe(hudDestination("Bank"));
     expect(els.distance.textContent).toBe(hudDistanceLeft("123 m"));
-    expect(els.timer.textContent).toBe("0:12.3");
-    expect(els.speed.textContent).toBe("7 m/s");
+    // Since the look round the two figures carry their labels.
+    expect(els.timer.textContent).toBe(hudTime("0:12.3"));
+    expect(els.timer.textContent).toBe("Time: 0:12.3");
+    expect(els.speed.textContent).toBe(hudSpeed("7 m/s"));
+    expect(els.speed.textContent).toBe("Speed: 7 m/s");
+  });
+
+  it("shows no distance left and no speed once arrived, and keeps the time", () => {
+    const { els, hud } = setup();
+    hud.update(summary(), 16);
+    hud.update(summary({ phase: "arrived", distanceLeft: 0, speed: 24 }), 16);
+    expect(els.distance.textContent).toBe("");
+    expect(els.speed.textContent).toBe("");
+    expect(els.timer.textContent).toBe(hudTime("0:12.3"));
+    expect(els.destination.textContent).toBe(hudDestination("Bank"));
+    hud.update(summary(), 16);
+    expect(els.distance.textContent).toBe(hudDistanceLeft("123 m"));
+    expect(els.speed.textContent).toBe(hudSpeed("7 m/s"));
   });
 
   it("writes the live region only when the sentence changes", () => {

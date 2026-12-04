@@ -76,6 +76,10 @@ export const palette: Palette = {
     errorBackground: "#fbe9e5",
     focusRing: "#4a90c8",
     page: "#2b3a3f",
+    // The bar that marks what is live: the colour of the route line.
+    thread: "#0b4fb3",
+    // Decoration only: the line between the parts of a panel.
+    hairline: "#d6d0c0",
   },
   ground: {
     sea: "#86bbd3",
