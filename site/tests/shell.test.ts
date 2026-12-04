@@ -433,15 +433,16 @@ describe("the look the four pages share", () => {
     }
   });
 
-  it("draws the mark as a lime tile with a turn on it in the dark of the page", () => {
+  // Day dispatch (task 17.1): the header is in the page colours now, not on the dark band, so
+  // the mark and the page icon take the button colours of the page.
+  it("draws the mark as a tile in the accent with a turn on it", () => {
     const mark = rule(".site-mark");
-    expect(mark).toMatch(/linear-gradient\(var\(--band-button-text\), var\(--band-button-text\)\) 6px 5px \/ 3px 11px no-repeat/);
-    expect(mark).toMatch(/linear-gradient\(var\(--band-button-text\), var\(--band-button-text\)\) 6px 13px \/ 10px 3px no-repeat/);
-    expect(mark).toContain("var(--band-button);");
+    expect(mark).toMatch(/linear-gradient\(var\(--page-button-text\), var\(--page-button-text\)\) 6px 5px \/ 3px 11px no-repeat/);
+    expect(mark).toMatch(/linear-gradient\(var\(--page-button-text\), var\(--page-button-text\)\) 6px 13px \/ 10px 3px no-repeat/);
+    expect(mark).toContain("var(--page-button);");
     const icon = read("../public/favicon.svg");
-    expect(icon).toContain(palette.band.button);
-    expect(icon).toContain(palette.band.buttonText);
-    expect(icon).toContain(palette.band.background);
+    expect(icon).toContain(palette.page.button);
+    expect(icon).toContain(palette.page.buttonText);
   });
 
   it("puts an edge round a map on the page and a bar beside every live line", () => {

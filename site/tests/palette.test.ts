@@ -25,6 +25,16 @@ function luminance(hex: string): number {
   return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
 }
 
+/** The hue of a colour, in degrees. */
+function hue(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
+  const max = Math.max(r, g, b);
+  const d = max - Math.min(r, g, b);
+  if (d === 0) return 0;
+  const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return (h * 60 + 360) % 360;
+}
+
 describe("site palette", () => {
   it("holds only valid hex colours", () => {
     for (const color of allColors()) expect(color, color).toMatch(HEX);
@@ -67,16 +77,28 @@ describe("site palette", () => {
     expect(blend("#102030", 0, "#ffffff")).toBe("#ffffff");
   });
 
-  it("has one amber, for the solid button and for the marks of the page, checked as text on every ground it lies on", () => {
-    expect(palette.page.accent).toBe(palette.band.button);
-    expect(palette.page.button).toBe(palette.band.button);
-    for (const background of [palette.page.background, palette.page.panel, palette.band.background]) {
+  // Day dispatch (task 17.1): the page is light and the band stays dark (criterion 13.6), so the
+  // accent has two values of one hue: a green on the light page, a lighter green on the dark
+  // band. Before, one value served both, and the accent was also text on the band colour (the
+  // header and the footer had it; they are now in the page colours).
+  it("has one accent, for the solid button and for the marks of the page, checked as text on every ground it lies on", () => {
+    expect(palette.page.button).toBe(palette.page.accent);
+    expect(palette.page.thread).toBe(palette.page.accent);
+    expect(palette.band.thread).toBe(palette.band.button);
+    for (const background of [palette.page.background, palette.page.panel, palette.page.raised]) {
       expect(textPairs.some((p) => p.text === palette.page.accent && p.background === background), background).toBe(true);
     }
+    expect(Math.abs(hue(palette.page.accent) - hue(palette.band.button))).toBeLessThanOrEqual(10);
+    expect(contrastRatio(palette.band.button, palette.band.background)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("keeps the page dark: the page and its panels at a relative luminance of 0.05 or less", () => {
-    for (const color of [palette.page.background, palette.page.panel, palette.band.background]) {
+  // Day dispatch (task 17.1): the owner asked for the black background to go. This test kept the
+  // page dark; it now keeps the page light and the one dark surface, the band, dark.
+  it("keeps the page light and the band dark: page and panels at a luminance of 0.85 or more, the band at 0.05 or less", () => {
+    for (const color of [palette.page.background, palette.page.panel, palette.page.raised]) {
+      expect(luminance(color), color).toBeGreaterThanOrEqual(0.85);
+    }
+    for (const color of [palette.band.background, palette.band.heroBand, palette.band.strip]) {
       expect(luminance(color), color).toBeLessThanOrEqual(0.05);
     }
   });

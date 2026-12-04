@@ -1,9 +1,10 @@
 /**
  * The one file that holds every colour of the landing page.
  *
- * Night dispatch (docs/look.md): a blue-black page with layered surfaces,
- * each a step lighter and edged by a thin line, cool white text, and one
- * lime for the thing to press and for whatever is live. No other file in
+ * Day dispatch (docs/look.md): a cool white page with white surfaces, each
+ * edged by a thin line and lifted by a soft shadow, dark text, and one green
+ * for the thing to press and for whatever is live. One surface stays dark:
+ * the band under the headline, over the live map. No other file in
  * `site/src` may hold a colour literal. Swap the values here to change the
  * look.
  */
@@ -20,15 +21,16 @@ export interface LinePair {
 }
 
 export const palette = {
-  /** The dark header band above the live map, and the colours drawn on it. */
+  /** The dark Hero_Band over the live map, and the colours drawn on it. */
   band: {
     background: "#080b10",
     text: "#eef2f6",
-    button: "#c8f73a",
-    buttonText: "#0b1202",
+    /** The green of the page, lighter, so that it stands on the dark band. */
+    button: "#3ddc6b",
+    buttonText: "#04140a",
     focusRing: "#9cc2ff",
-    /** The bar beside what is live (the Guidance_Line): the lime of the page. */
-    thread: "#c8f73a",
+    /** The bar beside what is live (the Guidance_Line) and the bar that closes the band. */
+    thread: "#3ddc6b",
     /** The ground of the Guidance_Line strip and of the outlined buttons: the second surface. */
     strip: "#161d27",
     /** The colour the Hero_Band gradient ends in, at the bottom of the first screen. */
@@ -38,34 +40,34 @@ export const palette = {
   },
   /** The page below the band. */
   page: {
-    background: "#080b10",
+    background: "#f4f6f9",
     /** The first surface: cards, panels. */
-    panel: "#0f141b",
-    /** The second surface: what lies on a panel. */
-    raised: "#161d27",
-    text: "#eef2f6",
-    textMuted: "#9aa7b5",
-    button: "#c8f73a",
-    buttonText: "#0b1202",
-    errorText: "#ff9a8f",
-    errorBackground: "#2c1715",
-    focusRing: "#9cc2ff",
+    panel: "#ffffff",
+    /** The second surface: what lies on a panel, and the footer. */
+    raised: "#eef1f6",
+    text: "#10151c",
+    textMuted: "#4b5766",
+    button: "#12752b",
+    buttonText: "#ffffff",
+    errorText: "#8a1c12",
+    errorBackground: "#fdecea",
+    focusRing: "#1d4ed8",
     /** A line that carries meaning: the edge of a button, of a field. */
-    rule: "#6b7d92",
+    rule: "#5d6a7a",
     /** The outline of a card under the pointer and the bar beside a live line. */
-    thread: "#c8f73a",
-    /** The lime of the page: the number of a Section, the mark of a card, the action line. */
-    accent: "#c8f73a",
+    thread: "#12752b",
+    /** The green of the page: the number of a Section, the mark of a card, the action line. */
+    accent: "#12752b",
     /** Decoration only: the thin line round a surface and between the parts of the page. */
-    hairline: "#2b3746",
-    /** Decoration only: the brighter edge of a surface that lies on the map. */
-    edge: "#40516a",
+    hairline: "#d2d9e2",
+    /** Decoration only: the stronger edge of a surface that lies on the map. */
+    edge: "#b9c3d0",
     /** The shadow under a surface, mixed with transparent in the style sheet. */
-    shadow: "#000000",
+    shadow: "#9aa6b6",
   },
 } as const;
 
-/** The header band colour. */
+/** The colour of the dark band (the name is from when the header strip shared it). */
 export const headerBand: string = palette.band.background;
 
 /**
@@ -115,9 +117,6 @@ export const textPairs: readonly ColorPair[] = [
   { text: palette.page.errorText, background: palette.page.errorBackground },
   { text: palette.page.accent, background: palette.page.background },
   { text: palette.page.accent, background: palette.page.panel },
-  { text: palette.page.accent, background: palette.band.background },
-  { text: palette.page.text, background: palette.band.background },
-  { text: palette.page.textMuted, background: palette.band.background },
   { text: palette.page.text, background: palette.page.raised },
   { text: palette.page.textMuted, background: palette.page.raised },
   { text: palette.page.accent, background: palette.page.raised },
@@ -138,4 +137,6 @@ export const linePairs: readonly LinePair[] = [
   { line: palette.page.thread, background: palette.page.panel },
   { line: palette.page.rule, background: palette.page.raised },
   { line: palette.band.text, background: palette.band.background },
+  { line: palette.band.thread, background: palette.band.background },
+  { line: palette.page.thread, background: palette.page.raised },
 ];

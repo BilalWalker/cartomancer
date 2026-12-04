@@ -1,7 +1,8 @@
-/* The landing page, in the look called Night dispatch (docs/look.md): a
-   blue-black page with layered surfaces, each edged by a thin line and
-   lifted by a shadow; names and figures in Urbanist, text in Work Sans;
-   one lime for the thing to press and for whatever is live. Every colour
+/* The landing page, in the look called Day dispatch (docs/look.md): a
+   light page with layered surfaces, each edged by a thin line and lifted
+   by a soft shadow; names and figures in Urbanist, text in Work Sans; one
+   accent for the thing to press and for whatever is live. The band under
+   the headline, over the live map, is the one dark surface. Every colour
    is a custom property set from the palette file. Nothing here moves:
    only the maps do. */
 
@@ -81,8 +82,8 @@ body {
   gap: 16px;
   min-height: 44px;
   padding: 0 16px;
-  color: var(--band-text);
-  background: var(--band-bg);
+  color: var(--page-text);
+  background: var(--page-bg);
   border-bottom: 1px solid var(--page-hairline);
 }
 
@@ -97,17 +98,17 @@ body {
   letter-spacing: 0.01em;
 }
 
-/* The mark: a lime tile with a turn drawn on it in the dark of the page,
+/* The mark: a tile in the accent with a turn drawn on it,
    two bars that meet at a corner. A route that turns. */
 .site-mark {
   width: 22px;
   height: 22px;
   border-radius: 6px;
   background:
-    linear-gradient(var(--band-button-text), var(--band-button-text)) 6px 5px / 3px 11px no-repeat,
-    linear-gradient(var(--band-button-text), var(--band-button-text)) 6px 13px / 10px 3px no-repeat,
-    var(--band-button);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--band-button) 50%, transparent);
+    linear-gradient(var(--page-button-text), var(--page-button-text)) 6px 5px / 3px 11px no-repeat,
+    linear-gradient(var(--page-button-text), var(--page-button-text)) 6px 13px / 10px 3px no-repeat,
+    var(--page-button);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--page-button) 30%, transparent);
 }
 
 /* Three links to the Sections of the page, as labels: small spaced capitals.
@@ -127,7 +128,7 @@ body {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   text-decoration: none;
-  color: var(--band-text);
+  color: var(--page-text);
 }
 
 .site-nav a:hover {
@@ -138,7 +139,7 @@ body {
 }
 
 .site-nav a:focus-visible {
-  outline-color: var(--band-focus);
+  outline-color: var(--page-focus);
   outline-offset: -3px;
 }
 
@@ -161,6 +162,9 @@ body {
     color-mix(in srgb, var(--hero-band) var(--hero-band-min-opacity), transparent) 48px,
     var(--hero-band)
   );
+  /* The band is the one dark surface of the page. A bar in its thread colour
+     closes it, inside its box, where the light page begins. */
+  box-shadow: inset 0 -3px 0 var(--band-thread);
 }
 
 .band-inner {
@@ -257,11 +261,11 @@ h1 {
 }
 
 .button:hover {
-  border-color: var(--page-accent);
-  box-shadow: inset 0 -3px 0 var(--page-accent);
+  border-color: var(--band-thread);
+  box-shadow: inset 0 -3px 0 var(--band-thread);
 }
 
-/* One solid button in the Hero: the first of the three, in the lime, with a
+/* One solid button in the Hero: the first of the three, in the accent, with a
    glow of its own colour round it. The other two are surfaces with an edge. */
 .button[data-button="play"] {
   color: var(--band-button-text);
@@ -716,7 +720,7 @@ main > section:not(.hero) > h2::before {
   margin-bottom: 16px;
 }
 
-/* The five map cards, each with its number on a lime tile in the corner. */
+/* The five map cards, each with its number on a tile in the accent in the corner. */
 .card-grid-maps {
   counter-reset: card;
 }
@@ -774,7 +778,7 @@ main > section:not(.hero) > h2::before {
   margin: 48px 0 0;
   padding: 32px 16px 48px;
   color: var(--page-text-muted);
-  background: var(--band-bg);
+  background: var(--page-raised);
   border-top: 1px solid var(--page-hairline);
 }
 
