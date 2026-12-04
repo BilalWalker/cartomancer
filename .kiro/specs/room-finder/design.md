@@ -915,6 +915,47 @@ Requirements and tasks were checked against this and not amended: the open findi
 the camera gap are recorded in this section and in `docs/early-look.md`, and a tasks amendment would
 have to add layout tasks that are not part of this block's scope.
 
+## Look round (task group 10, 2026-12-04)
+
+A look at the live page at 1280 by 800 and at 375 by 812 found that the page works and reads as
+unfinished: about twenty buttons, every room row and every action, share one solid dark green
+style; the guidance line is one plain line between rows of buttons; on a phone a picked route
+shows no words on the first screen, because the guidance line is far below the lists; and the
+heading, a three-line intro and three stacked example links push the floor plan 345 pixels down
+a phone. No requirement changes. The rules that stay as they are: five-row lists (17.7), real
+real buttons (11.2), 48 pixel targets on touch, the reading order and the tab order (the DOM
+order), state never by colour alone, one palette file (9.1), a look unlike City Run (9.5).
+
+- **Three button levels.** Solid (the palette's `button` fill, white text): only "Walk the
+  route". Outlined (panel fill, 1.5 pixel `button` border, `button` colour text): the step
+  buttons, "Move me here", the two view buttons, "Copy link", "Pick another room". Quiet
+  (underlined text): "Clear route". A pressed toggle keeps bold and underline.
+- **List rows.** Panel fill, page text colour, a hairline between rows. The chosen row has a
+  5 pixel bar in the route colour, a tinted fill, bold text and a tick drawn by the style sheet;
+  `aria-pressed` still carries the state.
+- **The thread.** A bar in the route colour (`palette.page.thread`, the value of the route line)
+  marks what is live: the chosen row and the route card.
+- **Route card.** The guidance line, the status line (`#live-region`, moved here from the end of
+  `main`), the walk button and the Step_List read as one panel. `#guidance` holds two spans, the
+  next instruction (large, bold) and the distance left (muted, on its own line); the text of the
+  element is the same sentence as before. In one column the head of the card (guidance, status
+  line, walk button) is `position: sticky; bottom: 0`, so it stays at the bottom of the window
+  until the visitor scrolls to its place. With no route the walk button is marked
+  `aria-disabled="true"` (it stays focusable and still answers with the no-route line). On
+  arrival the walk button is hidden and the card carries `data-arrived`.
+- **Phone header.** Smaller intro text, the example routes as pills in one row that scrolls
+  sideways inside itself, "About this guide" on the heading row from 900 pixels, and on a coarse
+  pointer a legend without its title line and with 12 pixel squares.
+- **New palette values**, each with its contrast pair in `palette.ts`: `thread`, `hairline`
+  (decoration only), `rowTint`.
+- **Link back.** The header carries one link to the landing page, `../`, with its text from the
+  Voice_Layer. The test that forbade a link out of the folder changes, with the reason in the
+  task.
+- **No CSS motion.** No transition and no animation; only the map moves.
+
+Limits, named: the tick of the chosen row is drawn by the style sheet and is not text of the
+page (the pressed state is). Touch was tried in an emulated phone only.
+
 ## Not done
 
 - No second floor, no floor choice, no stairs or lift.

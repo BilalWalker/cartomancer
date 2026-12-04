@@ -181,6 +181,19 @@ Group 9, "Review fixes", is a review round added after the checkpoint (Requireme
   - [x] 9.8 Final run and review report. Run the Default_Suite, the E2E_Suite, `npm --prefix kit/engine run test` and `npm run test:kit` as separate commands. Open the built page in a real Chromium window at 1280 by 800 and at 375 by 667, look at both screenshots by eye (floor plan first, no view note, each name once, kinds distinguishable, no room on a corridor), and save them as `apps/room-finder/docs/review-fix-1280.png` and `apps/room-finder/docs/review-fix-375.png`. Write `apps/room-finder/docs/review-fix-report.md` with: the real `git status` output, the commit list of the round, test results with times, each existing test changed on purpose with its reason, the repository search findings of task 9.1, the thresholds with old and new values, which name source was kept (task 9.4), whether F5, F6 and F9 are closed and what the tests do not show, the speeds measured again, and anything not done or not verified, said plainly. No credit figures. Mark tasks 9 and 9.1 to 9.8 in this file and in `tasks.meta.json`, and commit the marks with the report and the screenshots. Commit: `Room Finder: add review fix report and task status`.
     - _Requirements: 19.5, 20.7, 24.1, 24.2, 24.3, 24.4_
 
+- [ ] 10. Look round (2026-12-04, branch `ui-polish`)
+
+  From a look at the live page at 1280 by 800 and 375 by 812 (design.md, "Look round"). Each sub-task is one commit with its code, its tests and its tick here; its entry is filled in then: what the visitor saw, the cause, what changed, what was verified with numbers, and what was not.
+
+  - [ ] 10.1 Three button levels, light list rows with a marked chosen row, fields that line up, example routes as pills.
+    - _Requirements: 9.1, 9.2, 9.5, 10.1, 10.2, 11.2, 17.7_
+  - [ ] 10.2 Route card: large next instruction, status line beside it, the card head at the bottom of a phone window, walk button off with no route and hidden on arrival.
+    - _Requirements: 5.2, 5.4, 11.6, 17.1, 17.4_
+  - [ ] 10.3 Floor plan higher on a phone: compact header and legend.
+    - _Requirements: 17.4, 17.5, 17.8_
+  - [ ] 10.4 One link back to the landing page in the header.
+    - _Requirements: 11.10_
+
 ## Notes
 
 - Property tests are written as separate sub-tasks, each annotated with its property number, and share the commit of the code they test.
