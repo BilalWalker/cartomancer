@@ -1164,3 +1164,41 @@ checkpoint report (Requirements 12.3, 12.4).
     address). `tests/shell.test.ts`: "uses system fonts" becomes "Work Sans with the fonts of
     the system behind it"; the tests of D17's serif, mark and double line are replaced by tests
     of D18's faces, mark, edge and shadow. No check of size, contrast, order or words changes.
+
+- **D19 (Day dispatch, task group 17, 2026-12-04; replaces the colours of D18).** The owner saw
+  Night dispatch running and asked for the black background to go, was shown two replacements
+  as pictures of the running pages and chose the light one: "A, light cool white". The owner
+  was then asked whether the band under the headline may be light too, which criterion 13.6
+  forbids, and said no (owner decision 8 of `requirements.md`). So the page is light and the
+  Hero_Band stays dark, as 13.6, 6.7 and the glossary say. D18's faces, sizes, edges, shadows,
+  numbers and mark shape stay; the layout stays.
+  - **Page colours.** Page `#f4f6f9`, `panel` `#ffffff`, `raised` `#eef1f6`, text `#10151c`,
+    quiet `#4b5766`; `button`, `thread` and `accent` a green `#12752b` with white text (a lime
+    has no edge on a light page); `rule` `#5d6a7a`; focus ring `#1d4ed8`; a dark red error
+    pair; decoration: `hairline` `#d2d9e2`, `edge` `#b9c3d0`, `shadow` `#9aa6b6`.
+  - **The band.** `band.background`, `band.heroBand` and `band.strip` are as in D18 (dark,
+    `#080b10` and `#161d27`), `band.text` `#eef2f6`. The accent on the band is the same hue,
+    lighter, so that it stands on the dark: `band.button` and `band.thread` `#3ddc6b` with text
+    `#04140a`. The plain buttons of the band take `--band-thread` under the pointer (before:
+    the page accent, which is now too dark for the band).
+  - **The join.** The band ends at the bottom of the first screen and the light page begins.
+    A 3 px bar in `--band-thread` closes the band, drawn inside its box
+    (`box-shadow: inset 0 -3px 0`), so the height of the band and the place of everything on
+    it are as they were.
+  - **Header and footer.** They were in the band colours. The header is now in the page
+    colours (`--page-bg`, `--page-text`, focus ring `--page-focus`) and the footer is on
+    `--page-raised`. The mark of the site and the page icon take the button colours of the
+    page: a green tile with a white turn.
+  - **Hue rule (13.5).** The green is also the accent of City Run (City Run task 20.1), and
+    the lighter green of the band is within 10 degrees of it, so every non-neutral colour is
+    still within 20 degrees of an application hue; `tests/palette-hue.test.ts` passes
+    unchanged.
+  - **Pairs.** Three text pairs that put page colours on the band colour (for the old header
+    and footer) are removed; two line pairs are added (the band thread on the band, the page
+    thread on `raised`).
+  - **Tests that change, and why.** `tests/palette.test.ts`: the test that kept the page dark
+    keeps the page light (luminance 0.85 or more) and the band dark (0.05 or less); the test
+    of the one accent allows its two values and checks that they are one hue and that the
+    band's has 4.5 to 1 on the band. `tests/shell.test.ts`: the mark is checked for the page
+    button colours. The tests of 13.6 and 6.7 (band luminance at most 0.1; text on the band at
+    its lowest opacity over the lightest ground) are not touched.
