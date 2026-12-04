@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { TOUCH_CONTROLS_CSS } from "../src/input/touch-controls.js";
 import { ELEMENT_IDS } from "../src/ui/ids.js";
+import { homeLinkLabel, mapChoiceLabel, mapTitle } from "../src/voice.js";
 
 const read = (rel: string): string =>
   readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
@@ -101,3 +102,42 @@ describe("page icon", () => {
     expect(icon).toContain('viewBox="0 0 32 32"');
   });
 });
+
+describe("page chrome", () => {
+  it("has a title row with the page name and one link back to the landing page", () => {
+    const head = /<header class="page-head">([\s\S]*?)<\/header>/.exec(html)?.[1] ?? "";
+    expect(head).toContain('<h1 class="page-title">City Run</h1>');
+    expect(head).toContain(`<a class="home-link" href="../">${homeLinkLabel()}</a>`);
+    // The one link of the page that leaves its folder, and it is relative.
+    expect(html.match(/<a\b/g)?.length).toBe(1);
+    expect(html).not.toMatch(/href="https?:/);
+  });
+
+  it("says in the title row of the map dialog what the dialog is for", () => {
+    expect(html).toContain(`<h2 id="map-title">${mapTitle()}</h2>`);
+    const overlay = html.slice(html.indexOf('id="map-overlay"'));
+    // The title comes before the map and takes no focus, so the Tab order is unchanged.
+    expect(overlay.indexOf('id="map-title"')).toBeLessThan(overlay.indexOf('id="full-map"'));
+    expect(overlay.indexOf('id="full-map"')).toBeLessThan(overlay.indexOf('id="map-whole"'));
+    expect(overlay.indexOf('id="map-whole"')).toBeLessThan(overlay.indexOf('id="map-close"'));
+  });
+
+  it("labels the map list as a map and shows the key of the map button apart", () => {
+    expect(html).toContain(`<span>${mapChoiceLabel()}</span>`);
+    expect(html).toContain('<button id="map-button" type="button">Map<span class="key-hint"> (M)</span></button>');
+    expect(css).toMatch(/@media \(pointer: coarse\) \{[\s\S]*?\.key-hint \{\s*display: none/);
+  });
+
+  it("keeps one solid button in the map dialog and outlines the others", () => {
+    const outlined = /#map-close,\s*#map-turn-left,\s*#map-turn-right,\s*#map-tilt-more,\s*#map-tilt-less,\s*#map-flat \{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(outlined).toContain("background: var(--hud-panel)");
+    expect(outlined).toContain("color: var(--hud-button)");
+    expect(outlined).not.toContain("#map-whole");
+  });
+
+  it("has no CSS motion of its own", () => {
+    const own = css.replace(/@media \(prefers-reduced-motion: reduce\) \{[\s\S]*$/, "");
+    expect(own).not.toMatch(/transition\s*:|animation\s*:|@keyframes/);
+  });
+});
+

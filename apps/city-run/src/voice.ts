@@ -102,6 +102,23 @@ export function noSuchPlace(): string {
   return "That place is not on the map.";
 }
 
+// Page chrome.
+
+/** The title row of the map dialog: what the dialog is for. */
+export function mapTitle(): string {
+  return "Pick a destination: click a place or any street";
+}
+
+/** The text of the link back to the landing page. */
+export function homeLinkLabel(): string {
+  return "Cartomancer";
+}
+
+/** The label of the list that chooses the map to drive. */
+export function mapChoiceLabel(): string {
+  return "Map";
+}
+
 // Help.
 
 export function helpTitle(): string {
@@ -191,6 +208,7 @@ export const VOICE_PHRASES: readonly string[] = [
   "Hold Left and Right to steer",
   "How to play",
   "Distance left: ",
+  "Pick a destination: click a place or any street",
   "Show whole city",
   "Follow me",
 ];

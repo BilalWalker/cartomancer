@@ -9,7 +9,10 @@
   </head>
   <body>
     <main id="game">
-      <h1 class="page-title">City Run</h1>
+      <header class="page-head">
+        <h1 class="page-title">City Run</h1>
+        <a class="home-link" href="../">Cartomancer</a>
+      </header>
       <section id="main-view-section" aria-label="Driving view">
         <canvas id="main-view" aria-label="Driving view, tilted map" role="img"></canvas>
         <canvas id="minimap" aria-label="Minimap" role="img"></canvas>
@@ -39,9 +42,9 @@
         <p id="hud-message" role="status"></p>
       </section>
       <nav id="controls" aria-label="Controls">
-        <button id="map-button" type="button">Map (M)</button>
+        <button id="map-button" type="button">Map<span class="key-hint"> (M)</span></button>
         <label class="map-choice" for="map-choice">
-          <span>Area</span>
+          <span>Map</span>
           <select id="map-choice"></select>
         </label>
       </nav>
@@ -58,6 +61,7 @@
       </section>
     </main>
     <div id="map-overlay" role="dialog" aria-modal="true" aria-label="Map" hidden>
+      <h2 id="map-title">Pick a destination: click a place or any street</h2>
       <canvas id="full-map" aria-label="Full map: choose a destination" tabindex="0"></canvas>
       <p id="map-live" aria-live="polite"></p>
       <div class="map-actions">

@@ -32,9 +32,28 @@ body {
   padding: 8px;
 }
 
-.page-title {
+/* The title row: the name of the page and one link back to the landing page. */
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   margin: 0 0 8px;
-  font-size: 1.25rem;
+}
+
+.page-title {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.home-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -10px 0;
+  color: var(--hud-panel);
+  font-size: 0.875rem;
+  text-underline-offset: 3px;
 }
 
 h2 {
@@ -358,6 +377,30 @@ button {
   .help-touch {
     display: block;
   }
+
+  /* A touch screen has no M key. */
+  .key-hint {
+    display: none;
+  }
+
+  /* On a touch screen the help is one quiet line with no panel; its heading
+     is still read out. */
+  #help {
+    padding: 0 2px;
+    background: none;
+    color: var(--hud-panel);
+    font-size: 0.875rem;
+  }
+
+  #help h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
 }
 
 /* Help */
@@ -392,6 +435,24 @@ button {
   background: var(--hud-panel);
 }
 
+/* The title row of the dialog says what it is for. Close sits at its right
+   end; it keeps its place in the Tab order, after the whole-city button. */
+#map-title {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  padding-right: 124px;
+  font-size: 1.125rem;
+  line-height: 1.2;
+}
+
+#map-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
 #map-live {
   min-height: 1.4em;
 }
@@ -401,6 +462,25 @@ button {
   flex-wrap: wrap;
   gap: 8px;
   align-self: flex-start;
+}
+
+/* Button levels in the dialog: the whole-city button is the solid one. Close and
+   the five buttons that turn and tilt the map are outlined. The pressed one
+   is told by weight and a bar as well as by its pressed state. */
+#map-close,
+#map-turn-left,
+#map-turn-right,
+#map-tilt-more,
+#map-tilt-less,
+#map-flat {
+  border: 1.5px solid var(--hud-button);
+  background: var(--hud-panel);
+  color: var(--hud-button);
+}
+
+#map-flat[aria-pressed="true"] {
+  font-weight: bold;
+  box-shadow: inset 0 -4px 0 var(--hud-thread);
 }
 
 /* Touch controls (from src/input/touch-controls.ts) */
@@ -461,7 +541,7 @@ button {
     row-gap: 8px;
   }
 
-  .page-title {
+  .page-head {
     grid-area: title;
     margin: 0;
   }
@@ -505,10 +585,9 @@ button {
     overflow: hidden;
   }
 
-  .page-title {
+  .page-head {
     grid-area: title;
     margin-bottom: 8px;
-    font-size: 1rem;
   }
 
   #main-view-section {

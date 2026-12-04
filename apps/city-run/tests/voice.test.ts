@@ -142,6 +142,7 @@ describe("voice lines", () => {
       voice.resultLine(),
       voice.resultArrived(),
       voice.resultScoreScale(1000),
+      voice.mapTitle(),
       voice.showWholeCityLabel(),
       voice.followMeLabel(),
     ].join("\n");
