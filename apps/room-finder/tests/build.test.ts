@@ -42,7 +42,10 @@ describe("static build", () => {
     const html = readFileSync(join(outDir, "index.html"), "utf8");
     const refs = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map((m) => m[1] ?? "");
     expect(refs.length).toBeGreaterThan(0);
-    for (const ref of refs) {
+    // Task 10.4: one address is the folder above (the link back to the landing page).
+    // Before it every address had to begin with "./". Every asset still does.
+    expect(refs.filter((ref) => ref === "../")).toHaveLength(1);
+    for (const ref of refs.filter((r) => r !== "../")) {
       expect(ref.startsWith("./"), `not relative: ${ref}`).toBe(true);
     }
   });

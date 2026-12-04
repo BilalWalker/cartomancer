@@ -42,6 +42,11 @@ export function inventedLine(): string {
   return "The clinic is invented; no such building exists. Room Finder is built on the Cartomancer kit.";
 }
 
+/** The text of the link back to the landing page of the kit. */
+export function homeLinkLabel(): string {
+  return "Cartomancer";
+}
+
 /** The title of the closed details element that holds the facts above. */
 export function aboutSummary(): string {
   return "About this guide";

@@ -99,7 +99,23 @@ describe("page shell text", () => {
   it("keeps that line inside the closed details and links to nothing outside the folder", () => {
     const details = /<details id="about-details">([\s\S]*?)<\/details>/.exec(html)?.[1] ?? "";
     expect(details).toContain('id="invented-line"');
-    expect(html).not.toMatch(/href="(https?:|\.\.\/)/);
+    // Task 10.4: the header now holds one link to the folder above, the landing page of the
+    // kit. Before it this test allowed no address that leaves the folder; it still allows no
+    // address with a scheme.
+    expect(html).not.toMatch(/href="https?:/);
+    expect(html.match(/href="\.\.\//g)?.length).toBe(1);
+  });
+
+  it("has one link back to the landing page in the header, named by the voice", () => {
+    const header = /<header id="page-header">([\s\S]*?)<\/header>/.exec(html)?.[1] ?? "";
+    expect(header).toContain('<a id="home-link" href="../"></a>');
+    // Before the details in the page, so it stands on the line of the summary.
+    expect(header.indexOf('id="home-link"')).toBeLessThan(header.indexOf('id="about-details"'));
+    expect(header.indexOf('id="home-link"')).toBeGreaterThan(header.indexOf('id="example-routes"'));
+    const doc = fakeDoc();
+    fillShell(doc);
+    expect(doc.elements.get(SHELL_IDS.home)!.textContent).toBe(voice.homeLinkLabel());
+    expect(voice.homeLinkLabel()).toBe("Cartomancer");
   });
 
   it("shows an error message in the alert element", () => {

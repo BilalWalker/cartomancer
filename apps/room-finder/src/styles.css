@@ -132,6 +132,14 @@ p {
   margin: 4px 0 0;
 }
 
+/* The link back to the landing page stands at the right end of the line of
+   the details summary, so it adds no line above the plan. */
+#home-link {
+  float: right;
+  color: var(--page-text);
+  text-underline-offset: 3px;
+}
+
 #cannot-locate-line {
   color: var(--page-text-muted);
 }
@@ -158,7 +166,20 @@ p {
      lines run under the heading at full width. */
   #page-header {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 20px;
+  }
+
+  #help-text,
+  #example-routes {
+    grid-column: 1 / -1;
+  }
+
+  #home-link {
+    grid-row: 1;
+    grid-column: 2;
+    align-self: start;
+    line-height: 2.2;
   }
 
   #page-title,
@@ -707,9 +728,15 @@ label {
   }
 
   #about-details summary,
-  #example-routes a {
+  #example-routes a,
+  #home-link {
     display: inline-flex;
     align-items: center;
+  }
+
+  #home-link {
+    min-height: 48px;
+    line-height: inherit;
   }
 
   #example-routes a {

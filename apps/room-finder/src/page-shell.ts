@@ -3,6 +3,7 @@
 import {
   aboutSummary,
   cannotLocateLine,
+  homeLinkLabel,
   closedPassageLine,
   helpText,
   inventedLine,
@@ -27,6 +28,7 @@ export interface ShellDocument {
 /** Element ids of the landmarks in index.html. */
 export const SHELL_IDS = {
   title: "page-title",
+  home: "home-link",
   aboutSummary: "about-summary",
   oneFloor: "one-floor-line",
   cannotLocate: "cannot-locate-line",
@@ -54,6 +56,7 @@ export function fillShell(doc: ShellDocument): void {
     if (el) el.textContent = text;
   };
   set(SHELL_IDS.title, pageTitle());
+  set(SHELL_IDS.home, homeLinkLabel());
   set(SHELL_IDS.aboutSummary, aboutSummary());
   set(SHELL_IDS.oneFloor, oneFloorLine());
   set(SHELL_IDS.cannotLocate, cannotLocateLine());
