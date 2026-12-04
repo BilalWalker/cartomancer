@@ -439,3 +439,9 @@ One City Run change (Requirement 24) and the export of the kit's `saveMap` (Requ
 9. WHILE the Check runs, THE Map_Maker SHALL show the text "Checking..." (from the Voice_File) in the Problems panel with `role="status"`; the text SHALL be set, one frame SHALL pass so that it can paint, and then the Check SHALL run.
 10. THE change in 8 and 9 SHALL NOT change what the Check finds; `runCheck` and its tests stay unchanged.
 11. THE work for this requirement SHALL touch no file outside `kit/maker/` other than the spec files.
+
+## Owner decisions
+
+Rule changes put to the owner, with the question and the reply quoted exactly, whether approved, declined or withdrawn. Numbers only go up.
+
+1. **Criterion 21.1: asked, approved, then withdrawn (2026-12-04).** Asked "So the maker matches Night dispatch: maker rule 21.1 still describes a light paper page with teal, though the maker has been dark for a while. Approve rewording 21.1 to: \"THE Palette_File SHALL hold every colour of the Map_Maker's page and canvas overlays: a dark page in the page colours of the landing page with one accent for what is active, and a map canvas in the warm paper family of the kit's default map colours.\"?", the owner first said: "Yes, approve 21.1". Before the criterion was edited, the owner withdrew that reply with the words: "DONT APPROVE THIS AS WELL". Criterion 21.1 is not changed and was at no time edited. The maker's page gets no new colours and no new fonts in the redesign round; the restyle of task 12.1 is taken back by a revert (task 12.2). The difference between 21.1 and the page that task group 12 of `design.md` describes stands as it stood before the round: the page has been a dark editor since the commits "Maker: a dark editor layout, like 3D and game editors" and "Maker: neutral greys and dense controls, the map as a sheet on a grey desk".

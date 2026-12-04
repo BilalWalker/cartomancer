@@ -429,3 +429,9 @@ Not supported, so Room_Finder does not offer it:
 2. THE Review_Report SHALL list each existing test changed on purpose with the reason, the commit list, the Default_Suite and E2E_Suite results with times, anything not done, and two screenshots saved under `apps/room-finder/docs/`, one at 1280 pixels wide and one at 375 pixels wide, taken in a real Chromium window.
 3. THE Review_Report SHALL report no credit figures.
 4. THE review round SHALL end with the final report commit that also holds the task status marks of group 9.
+
+## Owner decisions
+
+Rule changes put to the owner, with the question and the reply quoted exactly, whether approved or declined. Numbers only go up.
+
+1. **Font files in Room Finder: declined (2026-12-04).** Asked "Room Finder rule 9.3 forbids loading any font file. Approve rewording it to: \"THE Room_Finder SHALL draw every shape with canvas drawing, SVG or CSS and SHALL load no picture other than the Floor_Plan_Picture. It SHALL load no font from another host; it MAY use font files shipped in the repository under an open licence (SIL OFL or similar), each named with its licence and source in THIRD_PARTY.md.\" — so Room Finder uses the same two fonts?", the owner said: "No, system fonts". The option the owner chose read: "Room Finder keeps the new look but uses the computer's own fonts." Criterion 9.3 is not changed. Room Finder loads no font file, has no `@font-face` rule, and its style sheet names only the fonts of the system.

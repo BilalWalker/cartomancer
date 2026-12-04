@@ -283,7 +283,7 @@ OUT OF SCOPE of this spec: built by the owner afterwards as a further section.
 6. THE Landing_Page SHALL show the Hero_Band as a dark gradient over the live map, whose colour at its lightest point over the map has a relative luminance of at most 0.1, with text contrast against that colour of at least 4.5:1.
 7. THE Landing_Page SHALL set body text to at least 18 px, headings to at least 32 px on viewports 768 px wide or more, and vertical padding of each section to at least 48 px, with no horizontal scrolling at 375 px width.
 8. THE Landing_Page SHALL name no existing game or commercial product in its text, code, tests or documents.
-9. THE Landing_Page SHALL use only system fonts, with no `@font-face` rule and no font file request, and IF a font file is requested, THE font test SHALL fail.
+9. THE page SHALL load no font from another host. It MAY use font files shipped in the repository under an open licence (SIL OFL or similar), each named with its licence and source in THIRD_PARTY.md. (Owner decision 7. Before: "THE Landing_Page SHALL use only system fonts, with no `@font-face` rule and no font file request, and IF a font file is requested, THE font test SHALL fail.")
 
 ### Requirement 14: Small screen, keyboard and screen reader
 
@@ -403,6 +403,10 @@ The owner saw the wording and the effect of each change, not these criterion num
 6. **Criterion 8.11 for the map cards (2026-12-04).** Asked "No rule covers the landing page's 'Five maps, one engine' section at all. To record the approved 'Drive this map' line, the chat would add a new rule 8.11 for those five map cards and record the missing section rule as a named limit. Approve adding rule 8.11?", the owner said: "Yes, add 8.11". Criterion 8.11 and the named limit were already written in the commit that recorded decision 3; this reply confirms them. No further text changes.
 
 Decisions 4 to 6 were asked in one question card with three questions, after the first three.
+
+7. **Font files shipped in the repository (2026-12-04).** Asked "Landing rule 13.9 says system fonts only. Approve rewording it to: \"THE page SHALL load no font from another host. It MAY use font files shipped in the repository under an open licence (SIL OFL or similar), each named with its licence and source in THIRD_PARTY.md.\" — so the chosen fonts can be shipped in the repo?", the owner said: "Yes, approve 13.9". The option the owner chose read: "Fonts for the chosen direction get downloaded from their official source, stored in the repo, licence noted in THIRD_PARTY.md." Criterion 13.9 now has the approved wording, word for word. Criterion 16.4 is not changed: the page still makes no request to another origin and loads no web font from one; the font files are served by the origin that serves the page.
+
+Not a rule change, and recorded here because it decides what the fonts are for: the owner saw the first look of the redesign round (task 15.1) running and did not accept it, was shown three new directions as pictures, and chose the one named "Night dispatch" (the owner's reply: "Night dispatch"). Design decision D18 records that look.
 
 ## Named limits
 

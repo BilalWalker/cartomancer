@@ -331,3 +331,9 @@ The application uses the kit's engine and views through their public API only. I
 2. THE Kit_README SHALL give the by-hand commands for `check-map-file` and `kit-tests-after-task`, taken from `apps/city-run/docs/hook-log.md`, with an example for a map in `apps/city-run/`.
 3. THE kit test SHALL fail when the Kit_README does not mention both hook names and the text "workspace folder".
 4. IF the Kit_README already exists, THEN THE task SHALL extend it and SHALL leave every existing test unweakened.
+
+## Owner decisions
+
+Rule changes put to the owner, with the question and the reply quoted exactly, whether approved or declined. Numbers only go up.
+
+1. **Font files in City Run: declined (2026-12-04).** Asked "City Run rule 7.4 forbids loading any font file. Approve rewording it to: \"THE City_Run SHALL load no picture file and no other asset over the network, except font files shipped in the repository under an open licence (SIL OFL or similar) and served with the page, each named with its licence and source in THIRD_PARTY.md, and SHALL draw every shape with canvas drawing or CSS.\" — so City Run uses the same two fonts as the landing page?", the owner said: "No, system fonts". The option the owner chose read: "City Run keeps the Night dispatch look but uses the computer's own fonts." Criterion 7.4 is not changed. City Run loads no font file, has no `@font-face` rule, and its style sheet names only the fonts of the system.
