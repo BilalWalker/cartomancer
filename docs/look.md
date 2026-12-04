@@ -103,8 +103,14 @@ Depth is what makes the dark page read. There are three levels:
 
 A solid lime button has a glow of its own colour (`0 0 28px` at 40 percent).
 Nothing else glows except the mark of the site and the bar or dot of what is
-live. There is no blur filter and no see-through surface: every surface is
-opaque, so the contrast of its text never depends on the map behind it.
+live. There is no blur filter, and every surface that carries text is
+opaque, so the contrast of its text never depends on the map behind it. One
+thing is see-through: the driving buttons of City Run, whose rule comes
+word for word from the kit and sets them at 0.85 opacity.
+
+Room Finder is lit, so its shadows are light: the text colour at 12 percent,
+`0 10px 28px` under a plate and `0 14px 34px` under the plan, and its solid
+button has a shadow, not a glow.
 
 ## Spacing, radius
 
@@ -133,7 +139,7 @@ opaque, so the contrast of its text never depends on the map behind it.
 | Level | Look | Used for |
 |---|---|---|
 | Solid | filled with "the thing to press", weight 700, a glow on a dark page | one per region: Play City Run, Map, Next run, Show whole city, Walk the route |
-| Plain | surface 2, a one-pixel line, a shadow | every other action |
+| Plain | surface 2, a one-pixel line | every other action |
 | Quiet | underlined text | undoing: Clear route |
 
 States: under the pointer a button gets a 3 px bar along its foot (inside
